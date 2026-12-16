@@ -1,0 +1,116 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
+import { ApiError, apiFetch, getCsrfToken, resetCsrfToken } from "./client";
+
+const okSchema = z.object({ value: z.number() });
+
+function json(body: unknown, status = 200, headers?: HeadersInit) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json", ...headers },
+  });
+}
+
+function requestHeaders(call: unknown[]) {
+  const init = call[1] as RequestInit | undefined;
+  return new Headers(init?.headers);
+}
+
+describe("apiFetch", () => {
+  beforeEach(() => {
+    resetCsrfToken();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("unwraps data envelopes and sends credentials without CSRF for GET", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(json({ data: { value: 3 } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await apiFetch("/thing", okSchema);
+
+    expect(result).toEqual({ value: 3 });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("http://localhost:3000/api/v1/thing");
+    expect(init.credentials).toBe("include");
+    expect(requestHeaders(fetchMock.mock.calls[0]).has("X-CSRF-Token")).toBe(false);
+  });
+
+  it("fetches a CSRF token before mutation requests", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json({ data: { csrfToken: "token-1" } }))
+      .mockResolvedValueOnce(json({ data: { value: 9 } }, 201));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await apiFetch("/thing", okSchema, {
+      method: "POST",
+      body: JSON.stringify({ name: "test" }),
+    });
+
+    expect(result).toEqual({ value: 9 });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:3000/api/v1/auth/csrf");
+    const [url, init] = fetchMock.mock.calls[1] as [string, RequestInit];
+    expect(url).toBe("http://localhost:3000/api/v1/thing");
+    expect(init.method).toBe("POST");
+    expect(requestHeaders(fetchMock.mock.calls[1]).get("X-CSRF-Token")).toBe("token-1");
+  });
+
+  it("reuses a CSRF token for consecutive mutations", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json({ data: { csrfToken: "token-1" } }))
+      .mockResolvedValueOnce(json({ data: { value: 1 } }))
+      .mockResolvedValueOnce(json({ data: { value: 2 } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await apiFetch("/one", okSchema, { method: "POST" });
+    await apiFetch("/two", okSchema, { method: "PATCH" });
+
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(await getCsrfToken()).toBe("token-1");
+  });
+
+  it("throws a typed API error and refreshes CSRF after a 403", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json({ data: { csrfToken: "token-1" } }))
+      .mockResolvedValueOnce(json({ error: { code: "CSRF_INVALID", message: "CSRF token expired." } }, 403))
+      .mockResolvedValueOnce(json({ data: { csrfToken: "token-2" } }))
+      .mockResolvedValueOnce(json({ data: { value: 4 } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const error = await apiFetch("/thing", okSchema, { method: "POST" }).catch((reason: unknown) => reason);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 403, code: "CSRF_INVALID", message: "CSRF token expired." });
+
+    await expect(apiFetch("/thing", okSchema, { method: "POST" })).resolves.toEqual({ value: 4 });
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(requestHeaders(fetchMock.mock.calls[3]).get("X-CSRF-Token")).toBe("token-2");
+  });
+
+  it("returns undefined for 204 responses", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json({ data: { csrfToken: "token-1" } }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(apiFetch("/logout", z.void(), { method: "POST" })).resolves.toBeUndefined();
+  });
+
+  it("rejects an invalid success envelope", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(json({ data: { wrong: true } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(apiFetch("/thing", okSchema)).rejects.toMatchObject({
+      status: 200,
+      code: "INVALID_RESPONSE",
+    });
+  });
+});

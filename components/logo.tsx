@@ -1,0 +1,18 @@
+import Link from "next/link";
+import { Lightning } from "@phosphor-icons/react";
+import { cn } from "@/lib/utils";
+
+export function Logo({ href = "/", className }: { href?: string; className?: string }) {
+  return (
+    <Link
+      href={href}
+      className={cn("inline-flex items-center gap-3 font-mono text-sm font-semibold uppercase tracking-[0.12em]", className)}
+      aria-label="Upsolve home"
+    >
+      <span className="grid size-7 place-items-center bg-[var(--accent)] text-[var(--on-accent)]" aria-hidden>
+        <Lightning size={16} weight="light" />
+      </span>
+      Upsolve
+    </Link>
+  );
+}
