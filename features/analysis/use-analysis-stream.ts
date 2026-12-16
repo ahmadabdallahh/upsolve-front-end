@@ -15,6 +15,7 @@ import {
   openRetryAnalysisStream,
   streamReducer,
   toStreamFailure,
+  type AnalysisAiSelection,
   type AnalysisFailure,
 } from "./stream";
 
@@ -23,6 +24,7 @@ interface RunStreamArgs {
   handle: string;
   analysisId?: string;
   idempotencyKey: string;
+  ai?: AnalysisAiSelection | null;
 }
 
 export function useAnalysisStream() {
@@ -48,6 +50,7 @@ export function useAnalysisStream() {
     handle,
     analysisId,
     idempotencyKey,
+    ai,
   }: RunStreamArgs) => {
     abortRef.current?.abort();
     const controller = new AbortController();
@@ -69,11 +72,11 @@ export function useAnalysisStream() {
         ? await openRetryAnalysisStream(analysisId, handle, {
             idempotencyKey,
             signal: controller.signal,
-          })
+          }, ai)
         : await openAnalysisStream(handle, {
             idempotencyKey,
             signal: controller.signal,
-          });
+          }, ai);
 
       if (!response.body) {
         throw new Error("The analysis stream returned no body.");
@@ -148,7 +151,7 @@ export function useAnalysisStream() {
     }
   }, []);
 
-  const start = useCallback((handle: string) => {
+  const start = useCallback((handle: string, ai?: AnalysisAiSelection | null) => {
     const normalized = handle.trim();
     // Reuse the in-flight key until a run terminates so a rapid double submit cannot create two analyses.
     const idempotencyKey =
@@ -156,10 +159,10 @@ export function useAnalysisStream() {
         ? idempotencyKeyRef.current
         : createIdempotencyKey();
     idempotencyKeyRef.current = idempotencyKey;
-    void runStream({ mode: "create", handle: normalized, idempotencyKey });
+    void runStream({ mode: "create", handle: normalized, idempotencyKey, ai });
   }, [runStream]);
 
-  const retry = useCallback(() => {
+  const retry = useCallback((ai?: AnalysisAiSelection | null) => {
     if (state.phase !== "failed" && state.phase !== "disconnected") return;
     const handle = state.handle;
 
@@ -171,6 +174,7 @@ export function useAnalysisStream() {
         analysisId: state.analysisId,
         handle,
         idempotencyKey,
+        ai,
       });
       return;
     }
@@ -184,12 +188,13 @@ export function useAnalysisStream() {
         analysisId: state.retryOfId,
         handle,
         idempotencyKey,
+        ai,
       });
       return;
     }
 
     // Failed before an analysis ID existed: replay the same key so create is not duplicated.
-    void runStream({ mode: "create", handle, idempotencyKey });
+    void runStream({ mode: "create", handle, idempotencyKey, ai });
   }, [runStream, state.analysisId, state.handle, state.phase, state.retryOfId]);
 
   const reset = useCallback(() => {

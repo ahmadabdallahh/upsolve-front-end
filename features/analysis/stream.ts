@@ -20,6 +20,18 @@ export interface StreamRequestOptions {
   signal?: AbortSignal;
 }
 
+export interface AnalysisAiSelection {
+  provider: string;
+  model: string;
+}
+
+function analysisBody(handle: string, ai?: AnalysisAiSelection | null): Record<string, string> {
+  return {
+    codeforcesUsername: handle,
+    ...(ai ? { aiProvider: ai.provider, aiModel: ai.model } : {}),
+  };
+}
+
 async function postAnalysisStream(
   path: string,
   body: Record<string, string>,
@@ -46,18 +58,23 @@ async function postAnalysisStream(
   return response;
 }
 
-export function openAnalysisStream(handle: string, options: StreamRequestOptions) {
-  return postAnalysisStream("/analyses", { codeforcesUsername: handle }, options);
+export function openAnalysisStream(
+  handle: string,
+  options: StreamRequestOptions,
+  ai?: AnalysisAiSelection | null,
+) {
+  return postAnalysisStream("/analyses", analysisBody(handle, ai), options);
 }
 
 export function openRetryAnalysisStream(
   analysisId: string,
   handle: string,
   options: StreamRequestOptions,
+  ai?: AnalysisAiSelection | null,
 ) {
   return postAnalysisStream(
     `/analyses/${encodeURIComponent(analysisId)}/retry`,
-    { codeforcesUsername: handle },
+    analysisBody(handle, ai),
     options,
   );
 }

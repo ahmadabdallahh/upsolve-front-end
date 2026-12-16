@@ -1,12 +1,25 @@
 "use client";
 
+import { useState } from "react";
+import { RunAiPicker } from "@/features/ai/components/run-ai-picker";
+import { useAiSettingsQuery } from "@/features/ai/hooks";
+import type { AiSettings } from "@/lib/api/contracts";
+import type { AnalysisAiSelection } from "../stream";
 import { useAnalysisStream } from "../use-analysis-stream";
 import { AnalysisHistory } from "./analysis-history";
 import { AnalysisProgress } from "./analysis-progress";
 import { HandleForm } from "./handle-form";
 
 export function DashboardView() {
+  const { data: aiSettings } = useAiSettingsQuery();
+  return <DashboardContent key={aiSettings ? "ready" : "loading"} aiSettings={aiSettings} />;
+}
+
+function DashboardContent({ aiSettings }: { aiSettings: AiSettings | undefined }) {
   const { state, start, retry, reset, pollError } = useAnalysisStream();
+  const [aiSelection, setAiSelection] = useState<AnalysisAiSelection | null>(
+    aiSettings?.preference ?? null,
+  );
   const isLocked = state.phase !== "idle";
   const showSpinner =
     state.phase === "connecting" || state.phase === "streaming" || state.phase === "disconnected";
@@ -38,16 +51,25 @@ export function DashboardView() {
           </h2>
         </div>
 
+        {aiSettings ? (
+          <RunAiPicker
+            settings={aiSettings}
+            selection={aiSelection}
+            onChange={setAiSelection}
+            disabled={isLocked}
+          />
+        ) : null}
+
         <HandleForm
           disabled={isLocked}
           pending={showSpinner}
-          onStart={start}
+          onStart={(handle) => start(handle, aiSelection)}
         />
 
         <AnalysisProgress
           state={state}
           pollError={pollError}
-          onRetry={retry}
+          onRetry={() => retry(aiSelection)}
           onReset={reset}
         />
       </section>
