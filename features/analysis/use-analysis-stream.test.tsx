@@ -1,0 +1,173 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, renderHook, waitFor } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useAnalysisStream } from "./use-analysis-stream";
+
+const analysisId = "c4721c7d-5b90-4743-8db9-7ab3dfd95754";
+
+const mocks = vi.hoisted(() => ({
+  push: vi.fn(),
+  poll: {
+    data: undefined as unknown,
+    isError: false,
+    isFetching: false,
+    refetch: vi.fn(async () => undefined),
+  },
+  openAnalysisStream: vi.fn(),
+  readAnalysisStream: vi.fn(),
+}));
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: mocks.push }),
+}));
+
+vi.mock("./hooks", () => ({
+  useAnalysis: () => mocks.poll,
+}));
+
+vi.mock("./stream", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./stream")>();
+  return { ...actual, openAnalysisStream: mocks.openAnalysisStream };
+});
+
+vi.mock("@/lib/api/sse", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/api/sse")>();
+  return { ...actual, readAnalysisStream: mocks.readAnalysisStream };
+});
+
+function wrapper(queryClient: QueryClient) {
+  return function Wrapper({ children }: { children: ReactNode }) {
+    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+  };
+}
+
+function newQueryClient() {
+  return new QueryClient({ defaultOptions: { queries: { retry: false } } });
+}
+
+function metaThenEnd() {
+  return (async function* () {
+    yield {
+      event: "meta",
+      data: { analysisId, status: "processing", createdAt: "2026-01-03T10:15:00.000Z" },
+    };
+  })();
+}
+
+function idempotencyKeys() {
+  return mocks.openAnalysisStream.mock.calls.map(
+    (call) => (call[1] as { idempotencyKey: string }).idempotencyKey,
+  );
+}
+
+describe("useAnalysisStream", () => {
+  beforeEach(() => {
+    mocks.poll.data = undefined;
+    mocks.poll.isError = false;
+    mocks.poll.isFetching = false;
+    mocks.poll.refetch.mockClear();
+    mocks.push.mockClear();
+    mocks.openAnalysisStream.mockReset().mockResolvedValue({ body: {} } as Response);
+    mocks.readAnalysisStream.mockReset().mockImplementation(metaThenEnd);
+  });
+
+  it("polls a dropped stream to completion and opens the report", async () => {
+    const { result, rerender } = renderHook(() => useAnalysisStream(), { wrapper: wrapper(newQueryClient()) });
+
+    await act(async () => {
+      result.current.start("tourist");
+    });
+    await waitFor(() => expect(result.current.state.phase).toBe("disconnected"));
+    expect(result.current.state.analysisId).toBe(analysisId);
+
+    mocks.poll.data = { id: analysisId, status: "completed" };
+    rerender();
+
+    await waitFor(() => expect(result.current.state.phase).toBe("completed"));
+    expect(mocks.push).toHaveBeenCalledWith(`/reports/${analysisId}`);
+  });
+
+  it("gates Retry on the poll error code", async () => {
+    const cases = [
+      ["ANALYSIS_NOT_RETRYABLE", "failed", false],
+      ["ANALYSIS_CANCELLED", "cancelled", false],
+      ["RATE_LIMITED", "failed", false],
+      ["ANALYSIS_FAILED", "failed", true],
+    ] as const;
+
+    for (const [code, status, retryable] of cases) {
+      mocks.poll.data = { id: analysisId, status, errorCode: code };
+      const { result, unmount } = renderHook(() => useAnalysisStream(), { wrapper: wrapper(newQueryClient()) });
+
+      await act(async () => {
+        result.current.start("tourist");
+      });
+      await waitFor(() => expect(result.current.state.phase).toBe("failed"));
+      expect(result.current.state.error).toMatchObject({ code, retryable });
+      unmount();
+    }
+  });
+
+  it("reschedules poll retries after each failure without spinning", async () => {
+    const { result, rerender } = renderHook(() => useAnalysisStream(), { wrapper: wrapper(newQueryClient()) });
+
+    await act(async () => {
+      result.current.start("tourist");
+    });
+    await waitFor(() => expect(result.current.state.phase).toBe("disconnected"));
+
+    vi.useFakeTimers();
+    try {
+      await act(async () => {
+        mocks.poll.isError = true;
+        rerender();
+      });
+      expect(mocks.poll.refetch).not.toHaveBeenCalled();
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(3_000);
+      });
+      expect(mocks.poll.refetch).toHaveBeenCalledTimes(1);
+
+      // A failed refetch flips isFetching back to false; the timer must reschedule.
+      await act(async () => {
+        mocks.poll.isFetching = true;
+        rerender();
+        mocks.poll.isFetching = false;
+        rerender();
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(3_000);
+      });
+      expect(mocks.poll.refetch).toHaveBeenCalledTimes(2);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1_000);
+      });
+      expect(mocks.poll.refetch).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("reuses the in-flight idempotency key and mints a fresh one after reset", async () => {
+    const { result } = renderHook(() => useAnalysisStream(), { wrapper: wrapper(newQueryClient()) });
+
+    await act(async () => {
+      result.current.start("tourist");
+      result.current.start("tourist");
+    });
+    const keys = idempotencyKeys();
+    expect(keys).toHaveLength(2);
+    expect(new Set(keys).size).toBe(1);
+
+    await act(async () => {
+      result.current.reset();
+      result.current.start("tourist");
+    });
+    const freshKeys = idempotencyKeys();
+    expect(freshKeys).toHaveLength(3);
+    expect(freshKeys[2]).not.toBe(keys[0]);
+  });
+});

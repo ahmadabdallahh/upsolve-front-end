@@ -1,5 +1,8 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { useSessionQuery } from "@/features/auth/hooks";
 import { useAnalysis } from "@/features/analysis/hooks";
 import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/utils";
@@ -16,21 +19,31 @@ import {
 
 export function ReportView({ analysisId }: { analysisId: string }) {
   const query = useAnalysis(analysisId);
+  const router = useRouter();
+  const { refetch: refetchSession } = useSessionQuery();
+  const status = query.error instanceof ApiError ? query.error.status : undefined;
+  const sessionExpired = query.isError && status === 401;
   const retry = () => {
     void query.refetch();
   };
+
+  useEffect(() => {
+    if (!sessionExpired) return;
+    void refetchSession();
+    router.replace("/login");
+  }, [refetchSession, router, sessionExpired]);
 
   if (query.isPending) {
     return <PageSkeleton label="Loading report" />;
   }
 
   if (query.isError) {
-    const status = query.error instanceof ApiError ? query.error.status : undefined;
-    if (status === 401) return <PageSkeleton label="Checking session" />;
+    if (status === 401) return <PageSkeleton label="Redirecting to login" />;
     if (status === 404) return <ReportLinkError status="not-found" />;
     if (status === 422) return <ReportLinkError status="invalid" />;
     return (
       <main id="main-content" className="mx-auto grid w-full max-w-3xl gap-6 px-5 py-12 sm:px-8">
+        <h1 className="sr-only">Report</h1>
         <ErrorState
           title="Could not load report"
           description={errorMessage(query.error, "Could not load this report. Try again.")}

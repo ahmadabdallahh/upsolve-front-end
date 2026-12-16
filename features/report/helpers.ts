@@ -45,25 +45,11 @@ function compareRateBars(a: RateBarDatum, b: RateBarDatum) {
 }
 
 export function mapTopicBars(rows: AnalysisReport["topicStatistics"]): RateBarDatum[] {
-  return rows
-    .map((row) => ({
-      ...toRateBarDatum(row.tag, row.solveRate),
-      rawRate: row.solveRate,
-      ratePercent: row.solveRate === null ? 0 : row.solveRate * 100,
-      rateLabel: formatPercent(row.solveRate),
-    }))
-    .sort(compareRateBars);
+  return rows.map((row) => toRateBarDatum(row.tag, row.solveRate)).sort(compareRateBars);
 }
 
 export function mapDifficultyBars(rows: AnalysisReport["difficultyStatistics"]): RateBarDatum[] {
-  return rows
-    .map((row) => ({
-      ...toRateBarDatum(row.label, row.solveRate),
-      rawRate: row.solveRate,
-      ratePercent: row.solveRate === null ? 0 : row.solveRate * 100,
-      rateLabel: formatPercent(row.solveRate),
-    }))
-    .sort(compareRateBars);
+  return rows.map((row) => toRateBarDatum(row.label, row.solveRate)).sort(compareRateBars);
 }
 
 export type RatingChartDatum = {

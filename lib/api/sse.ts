@@ -79,6 +79,7 @@ export async function* readAnalysisStream(
   const reader = body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
+  let drained = false;
 
   const drain = function* () {
     let match = /\r?\n\r?\n/.exec(buffer);
@@ -91,15 +92,29 @@ export async function* readAnalysisStream(
     }
   };
 
-  while (true) {
-    const { done, value } = await reader.read();
-    buffer += decoder.decode(value, { stream: !done });
-    yield* drain();
-    if (done) break;
-  }
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      buffer += decoder.decode(value, { stream: !done });
+      yield* drain();
+      if (done) {
+        drained = true;
+        break;
+      }
+    }
 
-  if (buffer.trim()) {
-    const event = parseSseFrame(buffer);
-    if (event) yield event;
+    if (buffer.trim()) {
+      const event = parseSseFrame(buffer);
+      if (event) yield event;
+    }
+  } finally {
+    if (!drained) {
+      try {
+        await reader.cancel();
+      } catch {
+        // The stream already closed; nothing to cancel.
+      }
+    }
+    reader.releaseLock();
   }
 }

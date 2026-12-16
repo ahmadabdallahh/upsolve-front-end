@@ -6,6 +6,7 @@ import { useCallback, useEffect, useReducer, useRef } from "react";
 import { queryKeys } from "@/lib/api/query-keys";
 import { readAnalysisStream } from "@/lib/api/sse";
 import { useAnalysis } from "./hooks";
+import { isRetryableCode } from "./retryable";
 import {
   createIdempotencyKey,
   initialStreamState,
@@ -31,6 +32,7 @@ export function useAnalysisStream() {
 
   const abortRef = useRef<AbortController | null>(null);
   const runIdRef = useRef(0);
+  const runActiveRef = useRef(false);
   const idempotencyKeyRef = useRef<string | null>(null);
   const navigatedRef = useRef<string | null>(null);
 
@@ -51,6 +53,7 @@ export function useAnalysisStream() {
     const controller = new AbortController();
     abortRef.current = controller;
     const runId = ++runIdRef.current;
+    runActiveRef.current = true;
     navigatedRef.current = null;
 
     dispatch({
@@ -100,9 +103,11 @@ export function useAnalysisStream() {
             });
             break;
           case "complete":
+            runActiveRef.current = false;
             dispatch({ type: "complete", analysisId: event.data.analysisId });
             return;
           case "error":
+            runActiveRef.current = false;
             dispatch({
               type: "error",
               failure: {
@@ -121,6 +126,7 @@ export function useAnalysisStream() {
       if (streamAnalysisId) {
         dispatch({ type: "disconnected" });
       } else {
+        runActiveRef.current = false;
         dispatch({
           type: "error",
           failure: {
@@ -136,6 +142,7 @@ export function useAnalysisStream() {
         // The backend keeps processing after SSE delivery drops; poll instead of restarting.
         dispatch({ type: "disconnected" });
       } else {
+        runActiveRef.current = false;
         dispatch({ type: "error", failure: toStreamFailure(error) });
       }
     }
@@ -143,7 +150,11 @@ export function useAnalysisStream() {
 
   const start = useCallback((handle: string) => {
     const normalized = handle.trim();
-    const idempotencyKey = createIdempotencyKey();
+    // Reuse the in-flight key until a run terminates so a rapid double submit cannot create two analyses.
+    const idempotencyKey =
+      runActiveRef.current && idempotencyKeyRef.current
+        ? idempotencyKeyRef.current
+        : createIdempotencyKey();
     idempotencyKeyRef.current = idempotencyKey;
     void runStream({ mode: "create", handle: normalized, idempotencyKey });
   }, [runStream]);
@@ -184,6 +195,8 @@ export function useAnalysisStream() {
   const reset = useCallback(() => {
     abortRef.current?.abort();
     runIdRef.current += 1;
+    runActiveRef.current = false;
+    idempotencyKeyRef.current = null;
     navigatedRef.current = null;
     dispatch({ type: "reset" });
   }, []);
@@ -202,30 +215,42 @@ export function useAnalysisStream() {
     if (state.analysisId && pollData.id !== state.analysisId) return;
 
     if (pollData.status === "completed") {
+      runActiveRef.current = false;
       dispatch({ type: "complete", analysisId: pollData.id });
       return;
     }
     if (pollData.status === "failed" || pollData.status === "cancelled") {
+      const code =
+        pollData.errorCode ??
+        (pollData.status === "cancelled" ? "ANALYSIS_CANCELLED" : "ANALYSIS_FAILED");
       const failure: AnalysisFailure = {
-        code:
-          pollData.errorCode ??
-          (pollData.status === "cancelled" ? "ANALYSIS_CANCELLED" : "ANALYSIS_FAILED"),
+        code,
         message:
           pollData.status === "cancelled"
             ? "Analysis was cancelled."
             : "Analysis could not be completed.",
-        retryable: true,
+        retryable: isRetryableCode(code),
       };
+      runActiveRef.current = false;
       dispatch({ type: "poll-failed", failure });
     }
   }, [pollData, state.analysisId, state.phase]);
 
+  // Retry at a bounded 3s cadence until the poll succeeds or the phase leaves disconnected.
   useEffect(() => {
     if (state.phase !== "disconnected" || !pollIsError || !state.analysisId) return;
-    const timer = window.setTimeout(() => {
+    let timer = 0;
+    let active = true;
+    const tick = () => {
+      if (!active) return;
       void refetchPoll();
-    }, 3_000);
-    return () => window.clearTimeout(timer);
+      timer = window.setTimeout(tick, 3_000);
+    };
+    timer = window.setTimeout(tick, 3_000);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
   }, [pollIsError, refetchPoll, state.analysisId, state.phase]);
 
   const isStreamActive = state.phase === "connecting" || state.phase === "streaming";

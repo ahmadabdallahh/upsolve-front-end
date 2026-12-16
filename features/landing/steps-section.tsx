@@ -24,7 +24,7 @@ const steps = [
 export function StepsSection() {
   return (
     <section className="pinsec" id="v7-how">
-      <div className="panwrap" data-reveal role="region" aria-labelledby="v7-how-title" tabIndex={0}>
+      <div className="panwrap" role="region" aria-labelledby="v7-how-title" tabIndex={0}>
         <div className="panhead wrap">
           <div>
             <h2 id="v7-how-title">How it works</h2>

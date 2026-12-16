@@ -44,7 +44,17 @@ export function ReportHeader({ analysis, report }: { analysis: Analysis; report:
           <div className="grid gap-1">
             <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">Analysis window</dt>
             <dd>
-              {formatDate(metadata.analysisWindow.startAt)} — {formatDate(metadata.analysisWindow.endAt)}
+              {formatDate(metadata.analysisWindow.startAt, {
+                dateStyle: "medium",
+                timeStyle: "short",
+                timeZone: "UTC",
+              })}{" "}
+              —{" "}
+              {formatDate(metadata.analysisWindow.endAt, {
+                dateStyle: "medium",
+                timeStyle: "short",
+                timeZone: "UTC",
+              })}
             </dd>
           </div>
           <div className="grid gap-1">

@@ -26,7 +26,11 @@ export class ApiError extends Error {
 }
 
 export function apiUrl(path: string) {
-  const base = (process.env.NEXT_PUBLIC_API_BASE_URL ?? DEFAULT_API_BASE_URL).replace(/\/$/, "");
+  const configured = process.env.NEXT_PUBLIC_API_BASE_URL;
+  if (!configured && process.env.NODE_ENV === "production") {
+    throw new Error("NEXT_PUBLIC_API_BASE_URL must be set in production.");
+  }
+  const base = (configured ?? DEFAULT_API_BASE_URL).replace(/\/$/, "");
   return `${base}${path.startsWith("/") ? path : `/${path}`}`;
 }
 

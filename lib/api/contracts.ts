@@ -208,9 +208,6 @@ export const analysisSchema = analysisHistoryItemSchema.extend({
 });
 
 export const analysisResponseSchema = z.object({ analysis: analysisSchema });
-export const analysisStatusResponseSchema = z.object({
-  analysis: analysisHistoryItemSchema.extend({ errorCode: z.string().nullable() }),
-});
 
 export type User = z.infer<typeof userSchema>;
 export type AnalysisStatus = z.infer<typeof analysisStatusSchema>;
@@ -218,4 +215,3 @@ export type AnalysisHistoryItem = z.infer<typeof analysisHistoryItemSchema>;
 export type AnalysisHistory = z.infer<typeof analysisHistorySchema>;
 export type AnalysisReport = z.infer<typeof analysisReportSchema>;
 export type Analysis = z.infer<typeof analysisSchema>;
-export type AnalysisStatusView = z.infer<typeof analysisStatusResponseSchema>["analysis"];

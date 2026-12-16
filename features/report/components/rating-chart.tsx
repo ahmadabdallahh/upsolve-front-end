@@ -49,18 +49,17 @@ export function RatingProgressionChart({
     );
   }
 
+  const labelsByContestId = new Map(data.map((datum) => [datum.contestId, datum.dateLabel]));
+
   return (
     <figure className="grid gap-4">
-      <div
-        role="img"
-        aria-label={summary}
-        className="min-h-[320px] w-full min-w-0 border border-[var(--line)] bg-[var(--surface)] p-3"
-      >
+      <div className="min-h-[320px] w-full min-w-0 border border-[var(--line)] bg-[var(--surface)] p-3">
         <ResponsiveContainer width="100%" height={300}>
           <LineChart data={data} margin={{ top: 12, right: 16, bottom: 4, left: 0 }} accessibilityLayer>
             <CartesianGrid stroke="var(--line)" strokeDasharray="2 4" vertical={false} />
             <XAxis
-              dataKey="dateLabel"
+              dataKey="contestId"
+              tickFormatter={(value: number) => labelsByContestId.get(value) ?? String(value)}
               tickLine={false}
               axisLine={{ stroke: "var(--line-2)" }}
               tick={{ fill: "var(--muted)", fontSize: 11, fontFamily: "var(--font-geist-mono)" }}

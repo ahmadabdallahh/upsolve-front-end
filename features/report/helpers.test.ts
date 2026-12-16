@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { Analysis, AnalysisReport } from "@/lib/api/contracts";
+import type { RatingChartDatum } from "./helpers";
 import {
   buildRateSummary,
   buildRatingSummary,
+  formatContestDate,
+  formatNumber,
   formatPercentagePointDifference,
+  formatRatio,
+  formatSigned,
   mapDifficultyBars,
   mapRatingProgression,
   mapTopicBars,
@@ -152,6 +157,28 @@ describe("rate bar mapping", () => {
     expect(buildRateSummary("topic", bars)).toContain("Lowest: graphs at 50%");
     expect(buildRateSummary("topic", [toRateBarDatum("math", null)])).toContain("unavailable");
   });
+
+  it("breaks equal-rate ties alphabetically for both bar scopes", () => {
+    const topics = mapTopicBars([
+      { ...baseReport.topicStatistics[0], tag: "zeta", solveRate: 0.5 },
+      { ...baseReport.topicStatistics[0], tag: "alpha", solveRate: 0.5 },
+    ]);
+    expect(topics.map((bar) => bar.label)).toEqual(["alpha", "zeta"]);
+
+    const difficulties = mapDifficultyBars([
+      { ...baseReport.difficultyStatistics[0], label: "1200-1399", solveRate: 0.25 },
+      { ...baseReport.difficultyStatistics[0], label: "800-999", solveRate: 0.25 },
+    ]);
+    expect(difficulties.map((bar) => bar.label)).toEqual(["1200-1399", "800-999"]);
+  });
+
+  it("keeps the [0,1] clamp from toRateBarDatum", () => {
+    expect(mapTopicBars([{ ...baseReport.topicStatistics[0], solveRate: 1.4 }])[0]).toMatchObject({
+      rawRate: 1,
+      ratePercent: 100,
+      rateLabel: "100%",
+    });
+  });
 });
 
 describe("rating progression mapping", () => {
@@ -181,6 +208,26 @@ describe("rating progression mapping", () => {
     expect(summary).toContain("Peak rating 1520");
     expect(summary).toContain("net +120");
   });
+
+  it("reports negative and zero net rating changes without a plus sign", () => {
+    const point = (
+      contestId: number,
+      ratingBefore: number,
+      ratingAfter: number,
+    ): RatingChartDatum => ({
+      contestId,
+      contestName: `Contest ${contestId}`,
+      date: "2026-01-01T00:00:00.000Z",
+      timestamp: Date.parse("2026-01-01T00:00:00.000Z"),
+      dateLabel: "Jan 1, 26",
+      ratingBefore,
+      ratingAfter,
+      change: ratingAfter - ratingBefore,
+    });
+
+    expect(buildRatingSummary([point(1, 1500, 1480), point(2, 1480, 1400)])).toContain("net -100");
+    expect(buildRatingSummary([point(1, 1500, 1520), point(2, 1520, 1500)])).toContain("net 0");
+  });
 });
 
 describe("formatting helpers", () => {
@@ -188,5 +235,22 @@ describe("formatting helpers", () => {
     expect(formatPercentagePointDifference(0.15)).toBe("+15.0 pp");
     expect(formatPercentagePointDifference(-0.08)).toBe("-8.0 pp");
     expect(formatPercentagePointDifference(null)).toBe("—");
+  });
+
+  it("formats numbers, signed values, ratios, and nulls", () => {
+    expect(formatNumber(1234.5)).toBe("1,234.5");
+    expect(formatNumber(0.5, { maximumFractionDigits: 2 })).toBe("0.5");
+    expect(formatNumber(null)).toBe("—");
+    expect(formatSigned(5)).toBe("+5");
+    expect(formatSigned(-5)).toBe("-5");
+    expect(formatSigned(0)).toBe("0");
+    expect(formatSigned(null)).toBe("—");
+    expect(formatRatio(0.75)).toBe("75%");
+    expect(formatRatio(0)).toBe("0%");
+    expect(formatRatio(null)).toBe("—");
+  });
+
+  it("formats contest dates in UTC", () => {
+    expect(formatContestDate("2026-01-01T10:00:00.000Z")).toBe("Jan 1, 2026");
   });
 });

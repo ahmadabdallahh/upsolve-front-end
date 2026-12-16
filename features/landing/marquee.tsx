@@ -25,11 +25,16 @@ function TickerGroup() {
 
 export function Marquee() {
   return (
-    <div className="marq" aria-label="Tracked topics">
+    <div className="marq">
       <div className="mtrack" aria-hidden="true">
         <TickerGroup />
         <TickerGroup />
       </div>
+      <ul className="sr-only" aria-label="Tracked topics">
+        {topics.map((topic) => (
+          <li key={topic}>{topic}</li>
+        ))}
+      </ul>
     </div>
   );
 }

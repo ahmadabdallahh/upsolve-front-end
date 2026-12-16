@@ -1,4 +1,3 @@
-import { GithubLogo } from "@phosphor-icons/react";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import type { OpenAuth } from "./types";
@@ -41,17 +40,7 @@ export function LandingFooter({ onOpenAuth }: { onOpenAuth: OpenAuth }) {
                   Log in
                 </Link>
               </li>
-              <li>
-                <a href="#v7-about">Contact</a>
-              </li>
             </ul>
-          </div>
-          <div>
-            <p className="fh">Source</p>
-            <a className="gh" href="#v7" aria-label="GitHub repository placeholder">
-              <GithubLogo size={17} weight="light" aria-hidden />
-              GitHub
-            </a>
           </div>
         </div>
         <div className="fbot">

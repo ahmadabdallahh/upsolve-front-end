@@ -51,11 +51,7 @@ export function RateBarChart({
 
   return (
     <figure className="grid gap-4">
-      <div
-        role="img"
-        aria-label={summary}
-        className="w-full min-w-0 overflow-hidden border border-[var(--line)] bg-[var(--surface)] p-3"
-      >
+      <div className="w-full min-w-0 overflow-hidden border border-[var(--line)] bg-[var(--surface)] p-3">
         <ResponsiveContainer width="100%" height={height}>
           <BarChart
             layout="vertical"

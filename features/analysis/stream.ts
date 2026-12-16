@@ -6,6 +6,7 @@ import {
   resetCsrfToken,
 } from "@/lib/api/client";
 import type { AnalysisSectionName } from "@/lib/api/sse";
+import { isRetryableCode } from "./retryable";
 
 export function createIdempotencyKey() {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -198,7 +199,11 @@ export function streamReducer(state: StreamState, action: StreamAction): StreamS
 
 export function toStreamFailure(error: unknown): AnalysisFailure {
   if (error instanceof ApiError) {
-    return { code: error.code, message: error.message, retryable: true };
+    return {
+      code: error.code,
+      message: error.message,
+      retryable: isRetryableCode(error.code, error.retryAfter),
+    };
   }
   return {
     code: "NETWORK_ERROR",

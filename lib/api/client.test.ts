@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { ApiError, apiFetch, getCsrfToken, resetCsrfToken } from "./client";
+import { ApiError, apiFetch, apiUrl, getCsrfToken, resetCsrfToken } from "./client";
 
 const okSchema = z.object({ value: z.number() });
 
@@ -112,5 +112,25 @@ describe("apiFetch", () => {
       status: 200,
       code: "INVALID_RESPONSE",
     });
+  });
+});
+
+describe("apiUrl", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("throws in production when NEXT_PUBLIC_API_BASE_URL is missing", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", undefined);
+
+    expect(() => apiUrl("/analyses")).toThrow("NEXT_PUBLIC_API_BASE_URL must be set in production.");
+  });
+
+  it("uses the configured base in production", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "https://api.example/api/v1/");
+
+    expect(apiUrl("analyses")).toBe("https://api.example/api/v1/analyses");
   });
 });

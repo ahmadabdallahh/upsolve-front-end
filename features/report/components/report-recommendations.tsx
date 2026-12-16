@@ -67,9 +67,9 @@ export function ReportRecommendations({ items }: { items: Recommendation[] }) {
                     <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">
                       Evidence paths
                     </span>
-                    {item.evidenceMetricPaths.map((path) => (
+                    {item.evidenceMetricPaths.map((path, index) => (
                       <code
-                        key={path}
+                        key={`${path}-${index}`}
                         className="border border-[var(--line)] bg-[var(--bg)] px-2 py-1 font-mono text-[10px] text-[var(--text-2)]"
                       >
                         {path}

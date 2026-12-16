@@ -12,6 +12,7 @@ export function AuthDialog({ initialMode, onClose }: { initialMode: AuthMode; on
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const modalRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const focusTabRef = useRef<string | null>(null);
 
   useEffect(() => {
     previousFocusRef.current = document.activeElement as HTMLElement | null;
@@ -33,6 +34,11 @@ export function AuthDialog({ initialMode, onClose }: { initialMode: AuthMode; on
   }, [onClose]);
 
   useEffect(() => {
+    if (focusTabRef.current) {
+      document.getElementById(focusTabRef.current)?.focus();
+      focusTabRef.current = null;
+      return;
+    }
     const timer = window.setTimeout(() => {
       modalRef.current?.querySelector<HTMLInputElement>("input")?.focus();
     }, 0);
@@ -62,8 +68,8 @@ export function AuthDialog({ initialMode, onClose }: { initialMode: AuthMode; on
     if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
     event.preventDefault();
     const next = mode === "login" ? "signup" : "login";
+    focusTabRef.current = `auth-tab-${next}`;
     setMode(next);
-    window.setTimeout(() => document.getElementById(`auth-tab-${next}`)?.focus(), 0);
   }
 
   const titleId = mode === "login" ? "auth-title-login" : "auth-title-signup";
@@ -97,7 +103,7 @@ export function AuthDialog({ initialMode, onClose }: { initialMode: AuthMode; on
               role="tab"
               id="auth-tab-login"
               aria-selected={mode === "login"}
-              aria-controls="auth-panel-login"
+              aria-controls="auth-panel"
               tabIndex={mode === "login" ? 0 : -1}
               className="ups-auth-tab"
               onClick={() => setMode("login")}
@@ -110,7 +116,7 @@ export function AuthDialog({ initialMode, onClose }: { initialMode: AuthMode; on
               role="tab"
               id="auth-tab-signup"
               aria-selected={mode === "signup"}
-              aria-controls="auth-panel-signup"
+              aria-controls="auth-panel"
               tabIndex={mode === "signup" ? 0 : -1}
               className="ups-auth-tab"
               onClick={() => setMode("signup")}
@@ -120,7 +126,7 @@ export function AuthDialog({ initialMode, onClose }: { initialMode: AuthMode; on
             </button>
           </div>
           <div
-            id={mode === "login" ? "auth-panel-login" : "auth-panel-signup"}
+            id="auth-panel"
             role="tabpanel"
             aria-labelledby={mode === "login" ? "auth-tab-login" : "auth-tab-signup"}
             className="ups-auth-panel"

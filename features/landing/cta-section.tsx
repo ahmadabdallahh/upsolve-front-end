@@ -4,7 +4,7 @@ import type { OpenAuth } from "./types";
 
 export function CtaSection({ onOpenAuth }: { onOpenAuth: OpenAuth }) {
   return (
-    <section className="cta" id="v7-cta" data-reveal>
+    <section className="cta" id="v7-cta">
       <div className="cta-shell">
         <div className="wrap cta-core">
           <p className="kicker rv">Final step</p>

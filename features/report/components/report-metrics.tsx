@@ -119,7 +119,7 @@ export function ReportMetrics({ report }: { report: AnalysisReport }) {
         {cards.map((card, index) => (
           <div
             key={card.label}
-            className="grid gap-1 border-b border-[var(--line)] p-5 sm:[&:nth-child(2n)]:border-l sm:[&:nth-child(2n)]:border-[var(--line)] lg:[&:nth-child(2n)]:border-l-0 lg:[&:nth-child(3n)]:border-l lg:[&:nth-child(3n)]:border-[var(--line)] lg:last:border-b-0"
+            className="grid gap-1 border-b border-[var(--line)] p-5 sm:[&:nth-child(n+2)]:border-l sm:[&:nth-child(n+2)]:border-[var(--line)] lg:[&:nth-child(3n+1)]:border-l-0 lg:last:border-b-0"
           >
             <dt className="flex items-baseline justify-between font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
               <span>{card.label}</span>

@@ -25,7 +25,7 @@ const features = [
 
 export function FeaturesSection() {
   return (
-    <section className="sect" id="v7-features" data-reveal>
+    <section className="sect" id="v7-features">
       <div className="wrap">
         <div className="shead">
           <h2>Everything you need to improve</h2>

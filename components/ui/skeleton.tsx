@@ -7,7 +7,6 @@ export function Skeleton({ className }: { className?: string }) {
 export function PageSkeleton({ label = "Loading page" }: { label?: string }) {
   return (
     <main id="main-content" className="mx-auto grid w-full max-w-7xl gap-8 px-5 py-12 sm:px-8" role="status" aria-label={label}>
-      <span className="sr-only">{label}</span>
       <div className="grid gap-3">
         <Skeleton className="h-4 w-32" />
         <Skeleton className="h-12 w-2/3" />

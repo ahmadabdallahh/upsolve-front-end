@@ -9,7 +9,7 @@ export function buttonStyles({ variant = "primary", className }: { variant?: But
     primary: "bg-[var(--accent)] text-[var(--on-accent)] border-[var(--accent)] hover:shadow-[4px_4px_0_var(--text)]",
     secondary: "bg-[var(--surface)] text-[var(--text)] border-[var(--line-2)] hover:shadow-[4px_4px_0_var(--accent)]",
     ghost: "bg-transparent text-[var(--text)] border-transparent hover:bg-[var(--surface-2)]",
-    danger: "bg-[var(--danger)] text-white border-[var(--danger)] hover:shadow-[4px_4px_0_var(--text)]",
+    danger: "bg-[var(--danger)] text-[var(--on-danger)] border-[var(--danger)] hover:shadow-[4px_4px_0_var(--text)]",
   };
   return cn(
     "inline-flex min-h-12 items-center justify-center gap-2 border px-6 font-mono text-xs font-semibold uppercase tracking-[0.1em] transition duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-0 active:shadow-none disabled:cursor-not-allowed disabled:opacity-55 disabled:transform-none disabled:shadow-none",

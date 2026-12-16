@@ -23,6 +23,19 @@ function ProvenanceGroup({ title, rows }: { title: string; rows: [string, string
 
 export function ReportProvenance({ analysis, report }: { analysis: Analysis; report: AnalysisReport }) {
   const { metadata, analysisWindow } = report;
+  const windowRange = `${formatDate(analysisWindow.startAt)} — ${formatDate(analysisWindow.endAt)}`;
+  const sameWindow =
+    metadata.analysisWindow.startAt === analysisWindow.startAt &&
+    metadata.analysisWindow.endAt === analysisWindow.endAt;
+  const windowRows: [string, string][] = sameWindow
+    ? [["Analysis window", windowRange]]
+    : [
+        [
+          "Metadata analysis window",
+          `${formatDate(metadata.analysisWindow.startAt)} — ${formatDate(metadata.analysisWindow.endAt)}`,
+        ],
+        ["Report analysis window", windowRange],
+      ];
   return (
     <ReportSection
       id="provenance"
@@ -40,14 +53,7 @@ export function ReportProvenance({ analysis, report }: { analysis: Analysis; rep
             ["Requested at", formatDate(analysis.createdAt)],
             ["Started at", formatDate(analysis.startedAt)],
             ["Generated at", formatDate(metadata.generatedAt)],
-            [
-              "Metadata analysis window",
-              `${formatDate(metadata.analysisWindow.startAt)} — ${formatDate(metadata.analysisWindow.endAt)}`,
-            ],
-            [
-              "Report analysis window",
-              `${formatDate(analysisWindow.startAt)} — ${formatDate(analysisWindow.endAt)}`,
-            ],
+            ...windowRows,
             ["Source provider", metadata.source.provider],
             ["Source handle", metadata.source.handle],
             ["Submissions fetched", formatNumber(metadata.source.submissionsFetched)],

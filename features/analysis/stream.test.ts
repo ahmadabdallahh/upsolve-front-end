@@ -104,12 +104,20 @@ describe("analysis stream requests", () => {
     expect(first).toMatch(/^[A-Za-z0-9._:-]{1,128}$/);
   });
 
-  it("maps API and network failures to retryable inline failures", () => {
+  it("gates retries on stable codes and keeps network/5xx failures retryable", () => {
     expect(toStreamFailure(new ApiError("Rate limited.", 429, "RATE_LIMITED"))).toEqual({
       code: "RATE_LIMITED",
       message: "Rate limited.",
+      retryable: false,
+    });
+    expect(toStreamFailure(new ApiError("Rate limited.", 429, "RATE_LIMITED", undefined, "30"))).toMatchObject({
+      code: "RATE_LIMITED",
       retryable: true,
     });
+    for (const code of ["AUTH_REQUIRED", "CSRF_INVALID", "VALIDATION_ERROR", "IDEMPOTENCY_CONFLICT"]) {
+      expect(toStreamFailure(new ApiError("Denied.", 400, code)).retryable).toBe(false);
+    }
+    expect(toStreamFailure(new ApiError("Server error.", 500, "INTERNAL_ERROR")).retryable).toBe(true);
     expect(toStreamFailure(new TypeError("Failed to fetch"))).toMatchObject({
       code: "NETWORK_ERROR",
       retryable: true,
