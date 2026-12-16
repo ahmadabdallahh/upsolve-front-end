@@ -33,6 +33,7 @@ Every API request uses `credentials: "include"`. CORS must allow credentials and
 | `/signup` | Public deep link | Standalone signup page using the same form and Zod schema as the modal. Submits `POST /auth/signup` with `{username,email,password}`. |
 | `/verify-email` | Registration flow; directly loadable | Confirms `{email,code}` through `POST /auth/email-verifications/confirm` and offers resend through `POST /auth/email-verifications/resend`. Preserve the signup email when available; a direct visit must still allow email entry. |
 | `/dashboard` | Authenticated | Combines the Codeforces handle form, inline analysis progress, and owned history. Creates analyses, consumes SSE, polls after disconnect, and uses cursor-based **Load more**. |
+| `/settings` | Authenticated | Manages BYOK AI provider API keys (encrypted, masked after save), default provider/model, and one-off analysis AI selection through `GET /ai/settings`, `PUT/DELETE /ai/keys/:provider`, and `PUT /ai/preference`. |
 | `/reports/[analysisId]` | Authenticated owner | Loads `GET /analyses/:analysisId` and presents one comprehensive report from `fullContent`, including deterministic metrics, AI interpretations, and Recharts visualizations. |
 
 Paths in the API column are relative to `/api/v1`. An analysis ID is a UUID. The backend returns not found for both missing and non-owned reports.

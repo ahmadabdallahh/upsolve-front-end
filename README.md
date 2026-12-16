@@ -54,3 +54,7 @@ Signup requires email verification before login. The backend owns sessions and C
 Included: email/password signup, verification, login, logout, session guards, analysis creation with inline SSE progress, manual retry and disconnect polling, cursor history, full report with charts, light/dark themes.
 
 Deferred: Google OAuth UI, password reset, profile editing, analysis deletion, sharing, export.
+
+## BYOK AI providers
+
+Settings at `/settings` let a user save encrypted provider keys (Gemini, xAI Grok, DeepSeek, OpenCode Zen, or a custom OpenAI-compatible endpoint), validate them, choose a default model, and override provider/model per analysis. The backend stores keys encrypted at rest and returns only masked tails; reports record the actual provider/model used.
