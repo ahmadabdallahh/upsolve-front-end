@@ -1,0 +1,15 @@
+{
+  "screen": "CP Intelligence homepage — direction 07 (editorial brutalist)",
+  "file": "direction-07.html",
+  "language": "en",
+  "generated": "2026-12-14",
+  "shots": [
+    { "path": "d07-dark-1440.png", "state": "full page, default scroll position", "theme": "dark", "viewport": "1440x900", "shows": "nav, hero with season snapshot card, topic ticker, stats, feature rail, pinned steps, CTA, footer" },
+    { "path": "d07-light-1440.png", "state": "full page, default scroll position", "theme": "light", "viewport": "1440x900", "shows": "same sections in light theme" },
+    { "path": "d07-dark-390.png", "state": "full page, default scroll position", "theme": "dark", "viewport": "390x844", "shows": "mobile layout: stacked hero, hamburger nav, single-column cards" },
+    { "path": "d07-light-390.png", "state": "full page, default scroll position", "theme": "light", "viewport": "390x844", "shows": "same mobile layout in light theme" },
+    { "path": "d07-login-dark-1440.png", "state": "auth dialog open, log in panel", "theme": "dark", "viewport": "1440x900", "shows": "login dialog over dimmed page" },
+    { "path": "d07-signup-light-390.png", "state": "auth dialog open, sign up panel", "theme": "light", "viewport": "390x844", "shows": "signup dialog over dimmed page" }
+  ],
+  "notes": "Captured with agent-browser after scrolling through the page so scroll-triggered counters and charts render. GSAP pin reverted before full-page shots, so the horizontal steps section shows its start position; the section is full-viewport-height by design."
+}

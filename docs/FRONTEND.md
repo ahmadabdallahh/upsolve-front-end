@@ -1,0 +1,98 @@
+# Upsolve frontend MVP
+
+This document defines the Next.js frontend's pages, backend contracts, local setup, and verification scope. The API remains owned by the sibling `../custom-code-force-backend` Express application. The other documents in this directory describe that backend; their `src/**` references are not frontend paths.
+
+## Topology and local development
+
+| Process | Local origin | Responsibility |
+|---|---|---|
+| Next.js | `http://localhost:3001` | Upsolve pages, forms, client-side streaming, and Recharts report rendering |
+| Express | `http://localhost:3000` | `/api/v1` API, sessions, CSRF, analysis, and persistence |
+
+The browser calls Express directly; no Next.js route-handler proxy is required. Configure the full API base in `NEXT_PUBLIC_API_BASE_URL`, including `/api/v1`. For local development:
+
+```dotenv
+# upsolve-front-end
+NEXT_PUBLIC_API_BASE_URL=http://localhost:3000/api/v1
+
+# custom-code-force-backend
+PORT=3000
+FRONTEND_URL=http://localhost:3001
+```
+
+Start the sibling backend with `npm run dev`, then start this app from its root with `bun dev`. The configured frontend origin must match exactly, including scheme and port. Production uses the same direct-browser topology with deployment-specific origins and cookie settings; do not hard-code localhost.
+
+Every API request uses `credentials: "include"`. CORS must allow credentials and the configured frontend origin. The `HttpOnly` `cfai.sid` cookie is the session credential, not a token stored in JavaScript. The Direction 07 HTML prototype's `localStorage` auth is demo behavior only, and its `CP Intelligence` label is prototype content; the product name is Upsolve.
+
+## Page map
+
+| Route | Access | Page and primary API contracts |
+|---|---|---|
+| `/` | Public | Direction 07 (**Editorial Brutalist**) landing page. Sign in and get-started actions open the shared auth modal in login or signup mode. |
+| `/login` | Public deep link | Standalone login page using the same form and Zod schema as the modal. Submits `POST /auth/login` with `{identifier,password}`. |
+| `/signup` | Public deep link | Standalone signup page using the same form and Zod schema as the modal. Submits `POST /auth/signup` with `{username,email,password}`. |
+| `/verify-email` | Registration flow; directly loadable | Confirms `{email,code}` through `POST /auth/email-verifications/confirm` and offers resend through `POST /auth/email-verifications/resend`. Preserve the signup email when available; a direct visit must still allow email entry. |
+| `/dashboard` | Authenticated | Combines the Codeforces handle form, inline analysis progress, and owned history. Creates analyses, consumes SSE, polls after disconnect, and uses cursor-based **Load more**. |
+| `/reports/[analysisId]` | Authenticated owner | Loads `GET /analyses/:analysisId` and presents one comprehensive report from `fullContent`, including deterministic metrics, AI interpretations, and Recharts visualizations. |
+
+Paths in the API column are relative to `/api/v1`. An analysis ID is a UUID. The backend returns not found for both missing and non-owned reports.
+
+The MVP authentication sequence is **signup → verify email → login → dashboard**. Signup success leads to verification; successful verification leads to login; successful login establishes the cookie session and leads to the dashboard. Verification resend is part of this flow, not a separate account-recovery flow.
+
+### Modal and deep links
+
+- On `/`, the modal switches between login and signup without leaving the landing page. Both modes use the dedicated pages' form components and schemas; do not maintain a second set of validation rules.
+- `/login` and `/signup` render those forms directly and survive reload, bookmarks, and shared links. They do not require a query parameter or a prior visit to `/`.
+- Client validation mirrors the documented API constraints with Zod. The backend remains authoritative and its stable error envelope still needs display handling.
+- Session-aware navigation uses `GET /users/me`; a `401 AUTH_REQUIRED` means the protected view must return to login. Logout uses `POST /auth/logout` with CSRF.
+
+## Session, CSRF, and JSON conventions
+
+1. Fetch `GET /auth/csrf` with credentials and read `data.csrfToken`. Keep the session-bound token available to the API client.
+2. Send `X-CSRF-Token` on every unsafe method (`POST`, `PUT`, `PATCH`, `DELETE`), including signup, verification, login, logout, analysis creation, and retry. Login rotates the session ID while preserving this token.
+3. Send `Accept: application/json` for JSON requests and `Content-Type: application/json` when a JSON body is present. Analysis creation and retry instead accept `text/event-stream`.
+4. Read success data from `{ "data": ... }` and failures from `{ "error": { "code", "message", "details"? } }`. Preserve stable codes for auth, verification, retry, and rate-limit behavior; use those codes rather than HTTP status alone to drive error handling.
+5. Let the browser manage `cfai.sid`. Do not replace it with a bearer token or treat a React Query cache as proof of a valid server session.
+
+See [API_ENDPOINTS.md](API_ENDPOINTS.md) and [SECURITY.md](SECURITY.md) for validation limits, rate limits, cookie lifetimes, and deployment requirements.
+
+## Dashboard analysis contract
+
+### Create and stream
+
+Submit `{codeforcesUsername}` to `POST /analyses` using `fetch()`, cookies, JSON, CSRF, and `Accept: text/event-stream`. Native `EventSource` is not used because this is a POST with headers and a body.
+
+Parse `Response.body` incrementally; chunks may split events or contain several events. Handle `meta`, `progress`, `section`, `complete`, and `error` as defined in [SSE_PROTOCOL.md](SSE_PROTOCOL.md), and ignore heartbeat comments. Save `meta.analysisId` before later events so recovery does not depend on receiving `complete`.
+
+- Render progress and validated sections inline on `/dashboard`; do not replace the page for each stage.
+- `complete` is emitted only after the full report is committed. Open `/reports/[analysisId]` with that ID.
+- A terminal SSE `error` includes `retryable`. Offer `POST /analyses/:analysisId/retry` only for failures marked `retryable: true`; do not retry every failure automatically.
+
+### Disconnect, poll, and paginate
+
+A browser disconnect closes SSE delivery only. It **does not cancel backend processing** and must not trigger a duplicate analysis creation. After losing a stream before a terminal event, poll `GET /analyses/:analysisId` with credentials until the owned analysis reaches `completed`, `failed`, or `cancelled`. This endpoint returns both terminal state and, when complete, `fullContent`; `/status` remains the backend's lightweight alternative. Use bounded polling that respects the documented read rate limit.
+
+Explicit `POST /analyses/:analysisId/cancel` is a separate user action that aborts active work and persists `cancelled`. Closing a tab, aborting the local fetch reader, or unmounting a component is not an explicit cancellation request.
+
+Load history through `GET /analyses?limit=20` and pass the returned `nextCursor` as `cursor` on **Load more**. Append the next page without duplicating IDs; `nextCursor: null` ends pagination. History items link to the same comprehensive report route.
+
+## Report rendering
+
+`GET /analyses/:analysisId` is the report page's source of truth. Render only a completed analysis's validated `fullContent`; pending, processing, failed, and cancelled records have no partial report. Use the versioned fields in [ANALYSIS_DATA_CONTRACT.md](ANALYSIS_DATA_CONTRACT.md), including `ratingProgression`, `topicStatistics`, `difficultyStatistics`, `consistencyMetrics`, `strengths`, `weaknesses`, and `interpretations`.
+
+Recharts renders chart data in the browser from this report. The backend `/visualizations` endpoint is available but is not required for the MVP report. There are no separate frontend routes for individual report sections.
+
+## MVP boundary
+
+Backend priorities describe available capabilities, not a requirement to ship every backend feature as a frontend page. This MVP includes local signup, verification and resend, login/logout, session-aware dashboard/history, analysis creation/recovery/retry, and the full report.
+
+Deferred frontend UI: **Google OAuth, password reset, profile editing, account/analysis deletion, sharing, and export**. Their documented backend routes remain supported. In particular, backend P0 password-request/reset stories do not add forgot/reset pages to this MVP, and OAuth may later use the backend's `/auth/callback` redirect contract.
+
+## Verification approach
+
+- Keep the backend Jest suites and their recorded evidence in [TEST_REPORT.md](TEST_REPORT.md); this documentation change does not add a new backend runtime result.
+- Use **Vitest** for focused frontend unit/component coverage: shared Zod schemas, API envelopes and CSRF headers, incremental SSE chunk parsing, disconnect-to-poll transitions, retryable-only actions, cursor pagination, and report-data mapping.
+- Use **Playwright browser smoke tests** for the critical browser path: landing modal and direct auth URLs; signup, verification/resend, login, and dashboard; handle submission with inline progress; disconnect followed by polling rather than cancellation; **Load more**; and one Recharts report. Include modal keyboard/focus behavior and protected-route session restoration.
+- Run smoke tests with Next on 3001 and Express on 3000, or against controlled API responses that preserve the same cookie/CORS/CSRF contracts. Do not treat component tests as proof of cross-origin browser behavior.
+
+This is a focused smoke layer, not a full frontend end-to-end suite yet. Record commands and outcomes when those tests run; none are claimed by this document.

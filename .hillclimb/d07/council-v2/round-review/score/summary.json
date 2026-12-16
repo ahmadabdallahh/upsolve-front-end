@@ -1,0 +1,29 @@
+{
+  "mode": "score",
+  "round": "review",
+  "criteria": [
+    "brutalist_fidelity",
+    "craft_consistency",
+    "non_ai_look",
+    "readability_hierarchy"
+  ],
+  "judges": {
+    "review-main": {
+      "scores": {
+        "non_ai_look": 10,
+        "brutalist_fidelity": 10,
+        "readability_hierarchy": 9,
+        "craft_consistency": 9,
+        "overall": 9
+      },
+      "verdict": "A strong, coherent brutalist design that successfully avoids AI-generated clichés by sticking to a disciplined grid, typography-first hierarchy, and sharp edges.",
+      "findings": 2,
+      "high": 0
+    }
+  },
+  "noVerdict": {
+    "review-debate": "the judge did not finish (status \"failed\")",
+    "feature": "the judge did not finish (status \"failed\")"
+  },
+  "complete": false
+}

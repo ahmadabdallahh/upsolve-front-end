@@ -1,0 +1,40 @@
+{
+  "mode": "score",
+  "round": "review",
+  "criteria": [
+    "brutalist_fidelity",
+    "craft_consistency",
+    "non_ai_look",
+    "readability_hierarchy"
+  ],
+  "judges": {
+    "review-debate": {
+      "scores": {
+        "non_ai_look": 9,
+        "brutalist_fidelity": 9,
+        "readability_hierarchy": 8,
+        "craft_consistency": 7,
+        "overall": 8
+      },
+      "verdict": "The design effectively adopts a bold, editorial-brutalist aesthetic with strong typographic hierarchy, though minor inconsistencies in craft and alignment keep it from being perfectly polished.",
+      "findings": 2,
+      "high": 0
+    },
+    "review-main": {
+      "scores": {
+        "non_ai_look": 10,
+        "brutalist_fidelity": 10,
+        "readability_hierarchy": 10,
+        "craft_consistency": 10,
+        "overall": 10
+      },
+      "verdict": "The design successfully avoids AI-generated tropes and executes the brutalist direction with precision, resulting in a highly credible, handcrafted feel across all devices and themes.",
+      "findings": 0,
+      "high": 0
+    }
+  },
+  "noVerdict": {
+    "complex": "the judge did not finish (status \"failed\")"
+  },
+  "complete": false
+}

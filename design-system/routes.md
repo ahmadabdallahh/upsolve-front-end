@@ -1,0 +1,86 @@
+# Routes & Screens — Upsolve
+
+Direction 07 supplies the visual contract for every route. Reuse its tokens, 12-column grid, type scale, hard borders, square controls, and dark/light theme. `kinetic.html` remains historical and does not define another app shell.
+
+## Route map
+
+| Route | Access | Required composition |
+|---|---|---|
+| `/` | Public | Direction 07 landing page with shared login/signup auth modal |
+| `/login` | Public deep link | Standalone login card using the modal's form and schema |
+| `/signup` | Public deep link | Standalone signup card using the modal's form and schema |
+| `/verify-email` | Registration flow; directly loadable | Email + six-digit code, confirm, resend, and login handoff |
+| `/dashboard` | Authenticated, verified | Codeforces handle form, inline SSE analysis, and owned history |
+| `/reports/[analysisId]` | Authenticated owner | Record status and one comprehensive report from `fullContent` |
+
+Protected views resolve `GET /users/me`; `401 AUTH_REQUIRED` returns to `/login`. Preserve the intended report URL through login when possible. Missing and non-owned analysis IDs both render the not-found state.
+
+## Shared frame
+
+- Keep the 64px landing header; use 58px below 800px. App pages use the same Upsolve brand, theme toggle, square controls, and `max-width:1280px` container.
+- Use one `<main>` and one `<h1>` per route. Keep Skip to content, visible focus, and the manual dark/light toggle on public and app pages.
+- Standalone auth screens center the existing `460px`-maximum auth card without the landing page's GSAP effects. Include a plain brand link back to `/` and a link to the other auth route.
+- Dashboard and report content stack full-width sections on narrow screens. Tables may scroll horizontally; the page itself must not gain horizontal overflow.
+
+## `/`, `/login`, and `/signup`
+
+On `/`, Sign In and Get Started open the existing accessible modal in the requested tab. Switching tabs preserves the landing URL. Dedicated routes render the same forms directly, work after reload, and do not require modal state or a query parameter.
+
+Use shared Zod schemas and the same field/error components in both presentations. The backend remains authoritative; client validation does not replace its error envelope.
+
+| Field | Contract |
+|---|---|
+| Login identifier | Required trimmed username **or** email, maximum 254 characters; `autocomplete="username"` |
+| Login password | Required, maximum 72 UTF-8 bytes; `autocomplete="current-password"` |
+| Signup username | 3–32 letters, digits, or underscores; trimmed and normalized to lowercase; `autocomplete="username"` |
+| Signup email | Valid email, maximum 254 characters; normalized to lowercase |
+| Signup password | 12–72 UTF-8 **bytes**, not JavaScript character count; `autocomplete="new-password"` |
+| Confirm password | Client-only equality check; never include it in the signup request or persisted account |
+
+Signup posts only `{username,email,password}`; login posts `{identifier,password}`. Production sequence is **signup → verify email → login → dashboard**. Signup success leads to verification, not an authenticated dashboard.
+
+Terms and Remember me are outside this MVP. Forgot password and reset routes are deferred UI even though the backend supports them; do not show a dead Forgot password button. The HTML prototype keeps local demo signup/login and explicitly notes that demo signup signs in immediately.
+
+## `/verify-email`
+
+- Heading: **Verify your email**. Explain that the six-digit code was sent to the signup email without revealing whether another address is registered.
+- Preserve and prefill the signup email when available. A direct visit still shows an editable email field; no prior signup state is required.
+- Use one code input: `inputmode="numeric"`, `autocomplete="one-time-code"`, exactly six decimal digits. A single input avoids six separate focus targets.
+- Primary action **Verify email** submits `{email,code}`. Success shows **Email verified. You can now log in.** and a prominent `/login` action.
+- Secondary action **Resend code** submits `{email}` and shows its own Loader2/action label, generic accepted message, and cooldown/rate-limit feedback. Keep the code and email values after a resend.
+- Invalid code, expired/already-used code, validation, network, and rate-limit errors appear inline beside the actions. Do not expose account existence through variant copy.
+
+## `/dashboard`
+
+Order the content so the current task never displaces history:
+
+1. **Page heading and account/session actions.** Upsolve brand, Dashboard heading, theme toggle, and Logout.
+2. **Analyze handle panel.** One Codeforces handle field and Analyze submit action. Accept 3–24 letters, digits, underscores, or hyphens. Omit the submitted handle only when a saved profile handle is available.
+3. **Inline analysis region.** Connection/status message, labeled progress bar, current pipeline stage, percentage, and validated section previews. This region appears below the form rather than in a modal or toast-only flow.
+4. **Analysis history.** Newest-first owned records with handle, created date, status, and report link. Initial page is 20 records; a cursor-backed **Load more** control appends subsequent pages.
+
+Creating an analysis disables duplicate submission and retains the entered handle. Save `meta.analysisId` immediately. Render `progress` and `section` events in place; `complete` links to `/reports/[analysisId]`. A terminal SSE error exposes Retry only when `retryable: true`.
+
+The detailed stages, disconnect-to-poll behavior, statuses, pagination, and feedback states are in `states.md`.
+
+## `/reports/[analysisId]`
+
+`GET /analyses/:analysisId` is the source of truth. Show handle, created/completed dates, analysis ID in mono metadata, and a Back to dashboard action.
+
+- **Pending / processing:** show the record state and current recovery explanation; poll rather than rendering a partial report.
+- **Failed / cancelled:** show the safe error/status message and available retry action. No report charts or fabricated zero values appear.
+- **Completed:** render the validated `fullContent` report. Only this status has a complete persisted report.
+- **Not found:** show a plain bordered empty/error panel with Back to dashboard. Do not reveal whether another user owns the ID.
+
+### Completed report order
+
+1. **Profile and analysis summary:** handle, rank/rating when present, analysis window, submissions fetched, and generated date. Nullable profile values render as `—`, not zero.
+2. **Deterministic metric cards:** submissions, accepted submissions, unique problems solved/attempted, acceptance/solve rates, active days, and contest count. Use the existing stat-grid treatment and tabular numerals.
+3. **Rating progression:** Recharts line chart with rating before/after and signed change, plus its data table.
+4. **Topics and difficulty:** flat Recharts bars for solve rates with attempted/solved counts, followed by accessible tables. Include strengths and weaknesses as evidence lists; insufficient samples produce no signal.
+5. **Consistency and languages:** active/observed days, longest streak, activity ratio, submission rhythm, and a language statistics table.
+6. **AI interpretations:** five bordered sections in fixed order — performance, topics, difficulty, consistency, recommendations. Recommendations show title, action, rationale, and priority.
+
+AI text explains deterministic data; it never replaces or restyles missing metrics as invented values. Empty arrays and null ratios are valid completed-report content. Use `states.md` for section-level empty treatment and chart fallbacks.
+
+Export, sharing, deletion, profile editing, Google OAuth, and password recovery remain deferred frontend UI; do not add their controls to this MVP contract.

@@ -1,0 +1,29 @@
+{
+  "roster": {
+    "complex": {
+      "implementer": "codex",
+      "model": "gpt-6-luna",
+      "effort": "high",
+      "source": "global"
+    },
+    "review-debate": {
+      "implementer": "pi",
+      "model": "auto",
+      "source": "global"
+    },
+    "review-main": {
+      "implementer": "opencode",
+      "model": "freellmapi/auto",
+      "source": "global"
+    }
+  },
+  "criteria": [
+    "brutalist_fidelity",
+    "craft_consistency",
+    "non_ai_look",
+    "readability_hierarchy"
+  ],
+  "briefs": {
+    "score": "e8855f2f5359dad0ffe9fb45d07ea749705608427a73de8a633204e32763cb52"
+  }
+}
