@@ -13,7 +13,7 @@ bun dev
 ```
 
 - Frontend: `http://localhost:3001`
-- API default: `http://localhost:3000/api/v1`
+- API default: `http://localhost:8000/api/v1`
 - Set the backend `FRONTEND_URL=http://localhost:3001` so CORS, credentials, and CSRF origins match.
 - The browser calls Express directly with the session cookie and CSRF token. No Next.js proxy is used.
 - Production cross-site deployments require backend cookie settings compatible with credentialed requests (`SameSite=None; Secure` when hosts differ).

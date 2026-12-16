@@ -34,7 +34,7 @@ describe("apiFetch", () => {
     expect(result).toEqual({ value: 3 });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe("http://localhost:3000/api/v1/thing");
+    expect(url).toBe("http://localhost:8000/api/v1/thing");
     expect(init.credentials).toBe("include");
     expect(requestHeaders(fetchMock.mock.calls[0]).has("X-CSRF-Token")).toBe(false);
   });
@@ -53,9 +53,9 @@ describe("apiFetch", () => {
 
     expect(result).toEqual({ value: 9 });
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:3000/api/v1/auth/csrf");
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8000/api/v1/auth/csrf");
     const [url, init] = fetchMock.mock.calls[1] as [string, RequestInit];
-    expect(url).toBe("http://localhost:3000/api/v1/thing");
+    expect(url).toBe("http://localhost:8000/api/v1/thing");
     expect(init.method).toBe("POST");
     expect(requestHeaders(fetchMock.mock.calls[1]).get("X-CSRF-Token")).toBe("token-1");
   });

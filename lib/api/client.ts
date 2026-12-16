@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { csrfResponseSchema } from "./contracts";
 
-const DEFAULT_API_BASE_URL = "http://localhost:3000/api/v1";
+const DEFAULT_API_BASE_URL = "http://localhost:8000/api/v1";
 const errorEnvelopeSchema = z.object({
   error: z.object({
     code: z.string(),

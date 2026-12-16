@@ -44,7 +44,7 @@ describe("analysis stream requests", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
 
     const [url, init] = fetchMock.mock.calls[1] as [string, RequestInit];
-    expect(url).toBe("http://localhost:3000/api/v1/analyses");
+    expect(url).toBe("http://localhost:8000/api/v1/analyses");
     expect(init.method).toBe("POST");
     expect(init.credentials).toBe("include");
     expect(init.body).toBe(JSON.stringify({ codeforcesUsername: "tourist" }));
@@ -88,7 +88,7 @@ describe("analysis stream requests", () => {
     await openRetryAnalysisStream(failedId, "tourist", { idempotencyKey: "retry-key" });
 
     const [url, init] = fetchMock.mock.calls[1] as [string, RequestInit];
-    expect(url).toBe(`http://localhost:3000/api/v1/analyses/${failedId}/retry`);
+    expect(url).toBe(`http://localhost:8000/api/v1/analyses/${failedId}/retry`);
     expect(init.method).toBe("POST");
     expect(init.body).toBe(JSON.stringify({ codeforcesUsername: "tourist" }));
     expect(init.headers).toMatchObject({

@@ -21,7 +21,7 @@ describe("analysis API", () => {
     const history = await getAnalysisHistory("opaque+/=");
 
     expect(history.nextCursor).toBeNull();
-    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:3000/api/v1/analyses?limit=20");
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8000/api/v1/analyses?limit=20");
     const cursorUrl = new URL(fetchMock.mock.calls[1][0] as string);
     expect(cursorUrl.pathname).toBe("/api/v1/analyses");
     expect(cursorUrl.searchParams.get("cursor")).toBe("opaque+/=");

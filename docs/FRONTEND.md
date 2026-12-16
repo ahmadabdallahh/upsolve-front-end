@@ -7,16 +7,16 @@ This document defines the Next.js frontend's pages, backend contracts, local set
 | Process | Local origin | Responsibility |
 |---|---|---|
 | Next.js | `http://localhost:3001` | Upsolve pages, forms, client-side streaming, and Recharts report rendering |
-| Express | `http://localhost:3000` | `/api/v1` API, sessions, CSRF, analysis, and persistence |
+| Express | `http://localhost:8000` | `/api/v1` API, sessions, CSRF, analysis, and persistence |
 
 The browser calls Express directly; no Next.js route-handler proxy is required. Configure the full API base in `NEXT_PUBLIC_API_BASE_URL`, including `/api/v1`. For local development:
 
 ```dotenv
 # upsolve-front-end
-NEXT_PUBLIC_API_BASE_URL=http://localhost:3000/api/v1
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api/v1
 
 # custom-code-force-backend
-PORT=3000
+PORT=8000
 FRONTEND_URL=http://localhost:3001
 ```
 
