@@ -1,0 +1,87 @@
+import { Lightbulb } from "@phosphor-icons/react";
+import type { AnalysisReport } from "@/lib/api/contracts";
+import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/ui/state-panel";
+import { ReportSection, Panel } from "./report-ui";
+
+type Recommendation = AnalysisReport["interpretations"]["recommendations"]["items"][number];
+
+const priorityStyles: Record<Recommendation["priority"], string> = {
+  high: "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]",
+  medium: "border-[var(--warn)] text-[var(--warn)]",
+  low: "border-[var(--line-2)] text-[var(--muted)]",
+};
+
+export function ReportRecommendations({ items }: { items: Recommendation[] }) {
+  return (
+    <ReportSection
+      id="recommendations"
+      index="02"
+      eyebrow="AI interpretations / Recommendations"
+      title="Prioritized actions"
+      description="Evidence-linked next steps generated from the deterministic metrics above. AI text does not change computed values."
+    >
+      {items.length === 0 ? (
+        <EmptyState
+          title="No recommendations generated"
+          description="The AI interpretation returned no prioritized recommendations for this analysis."
+        />
+      ) : (
+        <ol className="grid gap-4">
+          {items.map((item, index) => (
+            <li key={`${item.title}-${index}`}>
+              <Panel as="article" className="grid gap-4 p-5 sm:p-6">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex items-start gap-3">
+                    <span className="mono-number grid size-8 shrink-0 place-items-center border border-[var(--line-2)] bg-[var(--bg)] font-mono text-xs text-[var(--muted)]">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <h3 className="text-lg font-extrabold uppercase leading-tight tracking-[-0.02em]">
+                      {item.title}
+                    </h3>
+                  </div>
+                  <span
+                    className={cn(
+                      "inline-flex items-center border px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em]",
+                      priorityStyles[item.priority],
+                    )}
+                  >
+                    {item.priority} priority
+                  </span>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="grid gap-1">
+                    <h4 className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">Action</h4>
+                    <p className="text-sm leading-6">{item.action}</p>
+                  </div>
+                  <div className="grid gap-1">
+                    <h4 className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">
+                      Rationale
+                    </h4>
+                    <p className="text-sm leading-6 text-[var(--text-2)]">{item.rationale}</p>
+                  </div>
+                </div>
+                {item.evidenceMetricPaths.length > 0 ? (
+                  <div className="flex flex-wrap items-center gap-2 border-t border-[var(--line)] pt-3">
+                    <Lightbulb size={14} weight="light" className="text-[var(--accent)]" aria-hidden />
+                    <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">
+                      Evidence paths
+                    </span>
+                    {item.evidenceMetricPaths.map((path) => (
+                      <code
+                        key={path}
+                        className="border border-[var(--line)] bg-[var(--bg)] px-2 py-1 font-mono text-[10px] text-[var(--text-2)]"
+                      >
+                        {path}
+                      </code>
+                    ))}
+                  </div>
+                ) : null}
+              </Panel>
+            </li>
+          ))}
+        </ol>
+      )}
+    </ReportSection>
+  );
+}
