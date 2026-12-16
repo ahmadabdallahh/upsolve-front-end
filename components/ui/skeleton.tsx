@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse bg-[var(--surface-2)]", className)} aria-hidden />;
+  return <div className={cn("animate-pulse bg-[var(--elev)]", className)} aria-hidden />;
 }
 
 export function PageSkeleton({ label = "Loading page" }: { label?: string }) {
