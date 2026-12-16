@@ -1,0 +1,217 @@
+import {
+  ApiError,
+  apiErrorFromResponse,
+  apiUrl,
+  getCsrfToken,
+  resetCsrfToken,
+} from "@/lib/api/client";
+import type { AnalysisSectionName } from "@/lib/api/sse";
+
+export function createIdempotencyKey() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `analysis-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+export interface StreamRequestOptions {
+  idempotencyKey: string;
+  signal?: AbortSignal;
+}
+
+async function postAnalysisStream(
+  path: string,
+  body: Record<string, string>,
+  options: StreamRequestOptions,
+): Promise<Response> {
+  const csrfToken = await getCsrfToken();
+  const response = await fetch(apiUrl(path), {
+    method: "POST",
+    headers: {
+      Accept: "text/event-stream",
+      "Content-Type": "application/json",
+      "X-CSRF-Token": csrfToken,
+      "Idempotency-Key": options.idempotencyKey,
+    },
+    body: JSON.stringify(body),
+    credentials: "include",
+    signal: options.signal,
+  });
+
+  if (!response.ok) {
+    if (response.status === 403) resetCsrfToken();
+    throw await apiErrorFromResponse(response);
+  }
+  return response;
+}
+
+export function openAnalysisStream(handle: string, options: StreamRequestOptions) {
+  return postAnalysisStream("/analyses", { codeforcesUsername: handle }, options);
+}
+
+export function openRetryAnalysisStream(
+  analysisId: string,
+  handle: string,
+  options: StreamRequestOptions,
+) {
+  return postAnalysisStream(
+    `/analyses/${encodeURIComponent(analysisId)}/retry`,
+    { codeforcesUsername: handle },
+    options,
+  );
+}
+
+export type StreamPhase =
+  | "idle"
+  | "connecting"
+  | "streaming"
+  | "completed"
+  | "failed"
+  | "disconnected";
+
+export interface AnalysisSectionSummary {
+  section: AnalysisSectionName;
+  summary: string;
+}
+
+export interface AnalysisFailure {
+  code: string;
+  message: string;
+  retryable: boolean;
+  stage?: string;
+  section?: AnalysisSectionName;
+}
+
+export interface StreamState {
+  phase: StreamPhase;
+  handle: string;
+  analysisId: string | null;
+  retryOfId: string | null;
+  progress: number;
+  stage: string | null;
+  stageMessage: string | null;
+  sections: AnalysisSectionSummary[];
+  error: AnalysisFailure | null;
+}
+
+export const initialStreamState: StreamState = {
+  phase: "idle",
+  handle: "",
+  analysisId: null,
+  retryOfId: null,
+  progress: 0,
+  stage: null,
+  stageMessage: null,
+  sections: [],
+  error: null,
+};
+
+export type StreamAction =
+  | { type: "start"; handle: string; retryOfId?: string | null }
+  | { type: "meta"; analysisId: string }
+  | { type: "progress"; stage: string; progress: number; message: string }
+  | { type: "section"; section: AnalysisSectionName; summary: string }
+  | { type: "complete"; analysisId: string }
+  | { type: "error"; failure: AnalysisFailure }
+  | { type: "disconnected" }
+  | { type: "poll-failed"; failure: AnalysisFailure }
+  | { type: "reset" };
+
+function upsertSection(
+  sections: AnalysisSectionSummary[],
+  next: AnalysisSectionSummary,
+): AnalysisSectionSummary[] {
+  const index = sections.findIndex((item) => item.section === next.section);
+  if (index === -1) return [...sections, next];
+  const copy = [...sections];
+  copy[index] = next;
+  return copy;
+}
+
+export function streamReducer(state: StreamState, action: StreamAction): StreamState {
+  switch (action.type) {
+    case "start":
+      return {
+        ...initialStreamState,
+        phase: "connecting",
+        handle: action.handle,
+        retryOfId: action.retryOfId ?? null,
+      };
+    case "meta":
+      return {
+        ...state,
+        phase: "streaming",
+        analysisId: action.analysisId,
+        stageMessage: "Analysis started",
+        error: null,
+      };
+    case "progress":
+      return {
+        ...state,
+        phase: "streaming",
+        progress: Math.max(state.progress, Math.min(100, action.progress)),
+        stage: action.stage,
+        stageMessage: action.message,
+      };
+    case "section":
+      return {
+        ...state,
+        sections: upsertSection(state.sections, {
+          section: action.section,
+          summary: action.summary,
+        }),
+      };
+    case "complete":
+      return {
+        ...state,
+        phase: "completed",
+        analysisId: action.analysisId,
+        progress: 100,
+        stageMessage: "Analysis complete",
+        error: null,
+      };
+    case "error":
+      return {
+        ...state,
+        phase: "failed",
+        error: action.failure,
+        stageMessage: action.failure.message,
+      };
+    case "disconnected":
+      return {
+        ...state,
+        phase: "disconnected",
+        error: null,
+        stageMessage: "Connection lost — analysis continues",
+      };
+    case "poll-failed":
+      return {
+        ...state,
+        phase: "failed",
+        error: action.failure,
+        stageMessage: action.failure.message,
+      };
+    case "reset":
+      return { ...initialStreamState };
+  }
+}
+
+export function toStreamFailure(error: unknown): AnalysisFailure {
+  if (error instanceof ApiError) {
+    return { code: error.code, message: error.message, retryable: true };
+  }
+  return {
+    code: "NETWORK_ERROR",
+    message: "Could not connect to the analysis service. Check your connection and retry.",
+    retryable: true,
+  };
+}
+
+export function isAbortError(error: unknown) {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "name" in error &&
+    (error as { name?: unknown }).name === "AbortError"
+  );
+}

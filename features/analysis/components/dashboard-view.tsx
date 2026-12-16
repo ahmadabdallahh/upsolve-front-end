@@ -1,0 +1,58 @@
+"use client";
+
+import { useAnalysisStream } from "../use-analysis-stream";
+import { AnalysisHistory } from "./analysis-history";
+import { AnalysisProgress } from "./analysis-progress";
+import { HandleForm } from "./handle-form";
+
+export function DashboardView() {
+  const { state, start, retry, reset, pollError } = useAnalysisStream();
+  const isLocked = state.phase !== "idle";
+  const showSpinner =
+    state.phase === "connecting" || state.phase === "streaming" || state.phase === "disconnected";
+
+  return (
+    <main id="main-content" className="mx-auto grid w-full max-w-6xl gap-12 px-5 py-10 sm:px-8 sm:py-14">
+      <header className="grid gap-3">
+        <p className="eyebrow flex items-center gap-2.5">
+          <span className="size-2.5 bg-[var(--accent)]" aria-hidden />
+          Dashboard
+        </p>
+        <h1 className="display-title max-w-4xl">
+          Analyze your <span className="text-[var(--accent)]">Codeforces</span> edge.
+        </h1>
+        <p className="max-w-2xl text-sm leading-6 text-[var(--text-2)] sm:text-base">
+          Start a fresh performance analysis and watch validated sections stream in. Close the tab
+          and the run keeps going.
+        </p>
+      </header>
+
+      <section
+        aria-labelledby="new-analysis-heading"
+        className="panel-elevated grid gap-6 p-5 sm:p-7"
+      >
+        <div className="grid gap-2">
+          <p className="eyebrow">New analysis</p>
+          <h2 id="new-analysis-heading" className="text-xl font-extrabold uppercase tracking-[-0.02em] sm:text-2xl">
+            Codeforces handle
+          </h2>
+        </div>
+
+        <HandleForm
+          disabled={isLocked}
+          pending={showSpinner}
+          onStart={start}
+        />
+
+        <AnalysisProgress
+          state={state}
+          pollError={pollError}
+          onRetry={retry}
+          onReset={reset}
+        />
+      </section>
+
+      <AnalysisHistory />
+    </main>
+  );
+}

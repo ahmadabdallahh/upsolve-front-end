@@ -1,0 +1,45 @@
+import Link from "next/link";
+import type { AnalysisHistoryItem, AnalysisStatus } from "@/lib/api/contracts";
+import { cn, formatDate } from "@/lib/utils";
+
+const STATUS_BADGE: Record<AnalysisStatus, string> = {
+  pending: "border-[var(--line-2)] text-[var(--text-2)]",
+  processing: "border-[var(--accent)] text-[var(--accent)]",
+  completed: "border-[var(--ok)] text-[var(--ok)]",
+  failed: "border-[var(--danger)] text-[var(--danger)]",
+  cancelled: "border-[var(--warn)] text-[var(--warn)]",
+};
+
+export function AnalysisHistoryItem({ item }: { item: AnalysisHistoryItem }) {
+  const linkLabel = item.status === "completed" ? "View report" : "View status";
+
+  return (
+    <li className="flex flex-col gap-4 border border-[var(--line)] bg-[var(--surface)] p-4 transition-colors hover:border-[var(--line-2)] sm:flex-row sm:items-center sm:justify-between sm:p-5">
+      <div className="grid min-w-0 gap-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <h3 className="break-all text-lg font-bold leading-tight">{item.codeforcesUsername}</h3>
+          <span
+            className={cn(
+              "inline-flex border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em]",
+              STATUS_BADGE[item.status],
+            )}
+          >
+            {item.status}
+          </span>
+        </div>
+        <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--muted)]">
+          Created{" "}
+          <time dateTime={item.createdAt}>{formatDate(item.createdAt)}</time>
+        </p>
+      </div>
+
+      <Link
+        href={`/reports/${encodeURIComponent(item.id)}`}
+        aria-label={`${linkLabel} for ${item.codeforcesUsername}`}
+        className="inline-flex h-10 shrink-0 items-center justify-center border border-[var(--line-2)] bg-[var(--bg)] px-4 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--text)] transition hover:-translate-y-0.5 hover:bg-[var(--text)] hover:text-[var(--bg)]"
+      >
+        {linkLabel}
+      </Link>
+    </li>
+  );
+}
