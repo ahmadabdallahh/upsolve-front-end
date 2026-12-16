@@ -16,6 +16,62 @@ export const authResponseSchema = z.object({ user: userSchema });
 export const messageResponseSchema = z.object({ message: z.string() });
 export const csrfResponseSchema = z.object({ csrfToken: z.string().min(1) });
 
+export const aiProviderIdSchema = z.enum(["gemini", "xai", "deepseek", "opencode", "custom"]);
+export const aiReportProviderSchema = z.enum(["google-genai", "xai", "deepseek", "opencode", "custom"]);
+export const aiModelTierSchema = z.enum(["free", "paid"]);
+export const aiModelCapabilitySchema = z.enum(["fast", "reasoning", "coding"]);
+
+export const customAiModelSchema = z.object({
+  id: z.string(),
+  label: z.string().optional(),
+  tier: aiModelTierSchema.optional(),
+  capabilities: z.array(aiModelCapabilitySchema).optional(),
+});
+
+export const aiCatalogModelSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  tier: aiModelTierSchema,
+  capabilities: z.array(aiModelCapabilitySchema),
+});
+
+export const aiCatalogProviderSchema = z.object({
+  id: aiProviderIdSchema,
+  label: z.string(),
+  kind: z.enum(["gemini", "openai-compatible"]),
+  baseUrl: z.string().nullable(),
+  models: z.array(aiCatalogModelSchema),
+});
+
+export const aiCatalogSchema = z.object({
+  capabilities: z.array(aiModelCapabilitySchema),
+  tiers: z.array(aiModelTierSchema),
+  providers: z.array(aiCatalogProviderSchema),
+});
+
+export const aiCredentialSchema = z.object({
+  provider: aiProviderIdSchema,
+  keyLast4: z.string(),
+  status: z.enum(["valid", "invalid"]),
+  lastValidatedAt: z.string().nullable(),
+  baseUrl: z.string().nullable(),
+  customName: z.string().nullable(),
+  customModels: z.array(customAiModelSchema),
+});
+
+export const aiPreferenceSchema = z.object({
+  provider: aiProviderIdSchema,
+  model: z.string(),
+});
+
+export const aiSettingsSchema = z.object({
+  catalog: aiCatalogSchema,
+  credentials: z.array(aiCredentialSchema),
+  preference: aiPreferenceSchema.nullable(),
+});
+
+export const aiDeleteKeyResponseSchema = z.object({ provider: aiProviderIdSchema });
+
 export const analysisStatusSchema = z.enum([
   "pending",
   "processing",
@@ -67,7 +123,7 @@ export const analysisReportSchema = z.object({
     }),
     metricVersion: z.literal("1.0.0"),
     ai: z.object({
-      provider: z.literal("google-genai"),
+      provider: aiReportProviderSchema,
       model: z.string(),
       promptVersion: z.literal("1.0.0"),
     }),
@@ -210,6 +266,17 @@ export const analysisSchema = analysisHistoryItemSchema.extend({
 export const analysisResponseSchema = z.object({ analysis: analysisSchema });
 
 export type User = z.infer<typeof userSchema>;
+export type AiProviderId = z.infer<typeof aiProviderIdSchema>;
+export type AiReportProvider = z.infer<typeof aiReportProviderSchema>;
+export type AiModelTier = z.infer<typeof aiModelTierSchema>;
+export type AiModelCapability = z.infer<typeof aiModelCapabilitySchema>;
+export type CustomAiModel = z.infer<typeof customAiModelSchema>;
+export type AiCatalogModel = z.infer<typeof aiCatalogModelSchema>;
+export type AiCatalogProvider = z.infer<typeof aiCatalogProviderSchema>;
+export type AiCatalog = z.infer<typeof aiCatalogSchema>;
+export type AiCredential = z.infer<typeof aiCredentialSchema>;
+export type AiPreference = z.infer<typeof aiPreferenceSchema>;
+export type AiSettings = z.infer<typeof aiSettingsSchema>;
 export type AnalysisStatus = z.infer<typeof analysisStatusSchema>;
 export type AnalysisHistoryItem = z.infer<typeof analysisHistoryItemSchema>;
 export type AnalysisHistory = z.infer<typeof analysisHistorySchema>;
