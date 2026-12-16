@@ -31,11 +31,21 @@ export default function VerifyEmailPage({ searchParams }: { searchParams: Verify
       </div>
       <Suspense
         fallback={
-          <div className="ups-auth-form" role="status" aria-label="Loading verification form">
-            <Skeleton className="h-4 w-3/4" />
-            <Skeleton className="h-11 w-full" />
-            <Skeleton className="h-11 w-full" />
-            <Skeleton className="h-11 w-full" />
+          <div role="status" aria-live="polite" aria-label="Loading verification form">
+            <Skeleton className="mt-2 h-4 w-3/4" />
+            <div className="ups-auth-form" aria-hidden>
+              <div className="grid gap-2">
+                <Skeleton className="h-3 w-14" />
+                <Skeleton className="h-[46px] w-full" />
+              </div>
+              <div className="grid gap-2">
+                <Skeleton className="h-3 w-32" />
+                <Skeleton className="h-[46px] w-full" />
+                <Skeleton className="h-3 w-28" />
+              </div>
+              <Skeleton className="h-12 w-full" />
+              <Skeleton className="h-12 w-full" />
+            </div>
           </div>
         }
       >

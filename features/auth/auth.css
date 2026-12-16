@@ -250,11 +250,14 @@
 }
 
 .ups-auth-submit:hover {
-  transform: translate(-3px, -3px);
+  translate: -3px -3px !important;
+  transform: none;
   box-shadow: 4px 4px 0 var(--text);
 }
 
-.ups-auth-submit:active {
+.ups-auth-submit:active,
+.ups-auth-submit[disabled] {
+  translate: none !important;
   transform: none;
   box-shadow: none;
 }
@@ -263,8 +266,6 @@
   border-color: var(--line);
   background: var(--elev);
   color: var(--text-2);
-  box-shadow: none;
-  transform: none;
 }
 
 .ups-auth-link {
@@ -343,8 +344,9 @@
   border-color: var(--text);
   background: var(--text);
   color: var(--bg);
-  box-shadow: none;
+  translate: none !important;
   transform: none;
+  box-shadow: none;
 }
 
 .ups-otp-success {

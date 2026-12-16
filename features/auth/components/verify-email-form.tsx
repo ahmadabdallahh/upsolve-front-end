@@ -2,11 +2,12 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
+import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/utils";
 import { useResendVerificationMutation, useVerifyEmailMutation } from "../hooks";
 import {
@@ -25,6 +26,7 @@ export function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }
   const [resendKind, setResendKind] = useState<"success" | "error">("success");
   const [verified, setVerified] = useState(false);
   const [cooldown, setCooldown] = useState(0);
+  const loginRef = useRef<HTMLAnchorElement>(null);
   const {
     register,
     handleSubmit,
@@ -43,6 +45,10 @@ export function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }
   useEffect(() => {
     if (initialEmail) setValue("email", initialEmail);
   }, [initialEmail, setValue]);
+
+  useEffect(() => {
+    if (verified) loginRef.current?.focus();
+  }, [verified]);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -86,6 +92,8 @@ export function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }
       toast.success(message);
     } catch (error) {
       const message = errorMessage(error, "Could not resend the code. Try again.");
+      const retryAfter = error instanceof ApiError ? Number(error.retryAfter) : NaN;
+      if (Number.isFinite(retryAfter) && retryAfter > 0) setCooldown(Math.ceil(retryAfter));
       setResendKind("error");
       setResendMessage(message);
       toast.error(message);
@@ -99,8 +107,10 @@ export function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }
   if (verified) {
     return (
       <div className="ups-otp-success">
-        <p className="ups-auth-sub">Email verified. You can now log in.</p>
-        <Link href="/login" className="ups-auth-submit ups-auth-link">
+        <p className="ups-auth-sub" role="status" aria-live="polite">
+          Email verified. You can now log in.
+        </p>
+        <Link ref={loginRef} href="/login" className="ups-auth-submit ups-auth-link">
           Log in
         </Link>
       </div>
@@ -118,6 +128,7 @@ export function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }
           placeholder="you@example.com"
           autoComplete="email"
           maxLength={254}
+          required
           className="ups-otp-input"
           error={errors.email?.message}
           {...register("email")}
@@ -128,6 +139,7 @@ export function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }
           inputMode="numeric"
           autoComplete="one-time-code"
           pattern="[0-9]{6}"
+          required
           maxLength={6}
           placeholder="038451"
           description="Exactly six digits."
