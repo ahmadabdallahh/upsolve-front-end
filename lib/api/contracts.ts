@@ -125,7 +125,7 @@ export const analysisReportSchema = z.object({
     ai: z.object({
       provider: aiReportProviderSchema,
       model: z.string(),
-      promptVersion: z.literal("1.0.0"),
+      promptVersion: z.literal("1.1.0"),
     }),
   }),
   analysisWindow: z.object({

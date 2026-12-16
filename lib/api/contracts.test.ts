@@ -9,7 +9,7 @@ const report = {
     analysisWindow: { startAt: null, endAt: null },
     source: { provider: "codeforces" as const, handle: "tourist", submissionsFetched: 0, ratingChangesFetched: 0 },
     metricVersion: "1.0.0" as const,
-    ai: { provider: "google-genai" as const, model: "gemini-2.5-flash", promptVersion: "1.0.0" as const },
+    ai: { provider: "google-genai" as const, model: "gemini-2.5-flash", promptVersion: "1.1.0" as const },
   },
   analysisWindow: { startAt: null, endAt: null },
   profile: {
