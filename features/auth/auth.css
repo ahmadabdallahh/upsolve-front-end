@@ -230,6 +230,129 @@
   font-weight: 500;
 }
 
+.ups-auth-submit {
+  display: inline-flex;
+  width: 100%;
+  height: 48px;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+  border: 1px solid var(--accent);
+  border-radius: 0;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ups-auth-submit:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 4px 4px 0 var(--text);
+}
+
+.ups-auth-submit:active {
+  transform: none;
+  box-shadow: none;
+}
+
+.ups-auth-submit[disabled] {
+  border-color: var(--line);
+  background: var(--elev);
+  color: var(--text-2);
+  box-shadow: none;
+  transform: none;
+}
+
+.ups-auth-link {
+  margin-top: 0;
+  text-decoration: none;
+}
+
+.ups-auth-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.ups-otp-input {
+  height: 46px;
+  width: 100%;
+  border: 1px solid var(--line-2);
+  border-radius: 0;
+  background: var(--bg);
+  color: var(--text);
+  padding: 0 14px;
+  font: 400 14px/1 var(--font-bricolage), var(--font-body);
+  transition: border-color 0.15s linear, box-shadow 0.15s linear;
+}
+
+.ups-otp-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+  border-color: var(--accent);
+  box-shadow: none;
+}
+
+.ups-otp-input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.ups-otp-input[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 25%, transparent);
+}
+
+.ups-otp-code {
+  padding-left: calc(14px + 0.35em);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.35em;
+  text-align: center;
+}
+
+.ups-otp-code::placeholder {
+  color: var(--muted);
+  letter-spacing: 0.35em;
+  opacity: 1;
+}
+
+.ups-auth-err-banner {
+  margin: 0;
+  padding: 11px 13px;
+  border: 1px solid var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--danger);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.ups-auth-resend {
+  width: 100%;
+  min-height: 48px;
+  border-color: var(--line-2);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.ups-auth-resend:hover:not(:disabled) {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: none;
+  transform: none;
+}
+
+.ups-otp-success {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+
 @keyframes ups-auth-fade {
   from {
     opacity: 0;
