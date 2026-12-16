@@ -1,0 +1,56 @@
+# Upsolve
+
+Codeforces AI Performance Analyzer frontend. Upsolve turns a public Codeforces profile, submissions, and rating history into deterministic metrics, charts, and prioritized coaching.
+
+## Quick start
+
+Requirements: Bun and the sibling `custom-code-force-backend` Express/PostgreSQL API.
+
+```sh
+bun install
+cp .env.example .env.local
+bun dev
+```
+
+- Frontend: `http://localhost:3001`
+- API default: `http://localhost:3000/api/v1`
+- Set the backend `FRONTEND_URL=http://localhost:3001` so CORS, credentials, and CSRF origins match.
+- The browser calls Express directly with the session cookie and CSRF token. No Next.js proxy is used.
+- Production cross-site deployments require backend cookie settings compatible with credentialed requests (`SameSite=None; Secure` when hosts differ).
+
+## Commands
+
+```sh
+bun dev          # Next.js on port 3001
+bun run build
+bun start        # production server on port 3001
+bun run lint
+bun run typecheck
+bun run test     # focused Vitest suite
+```
+
+## Routes
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Public Direction 07 landing page and auth dialog |
+| `/login`, `/signup` | Dedicated auth pages using shared forms |
+| `/verify-email` | Six-digit email verification and resend |
+| `/dashboard` | Codeforces handle form, live analysis progress, cursor history |
+| `/reports/[analysisId]` | Complete report, Recharts visualizations, AI coaching |
+
+Signup requires email verification before login. The backend owns sessions and CSRF. An SSE disconnect does not cancel work: the client keeps the analysis ID and polls it until completion or failure.
+
+## Source of truth
+
+- `design-system/design-system.md` and `design-system/direction-07.html` — canonical Editorial Brutalist visual system.
+- `docs/FRONTEND.md` — frontend routes, API integration, and verification contract.
+- `docs/` — backend API, SSE, report data, and security contracts.
+- `AGENTS.md` — project instructions and subagent routing.
+- `.agents/skills/` + `skills-lock.json` — committed project-local agent skills.
+
+## Current MVP scope
+
+Included: email/password signup, verification, login, logout, session guards, analysis creation with inline SSE progress, manual retry and disconnect polling, cursor history, full report with charts, light/dark themes.
+
+Deferred: Google OAuth UI, password reset, profile editing, analysis deletion, sharing, export.
