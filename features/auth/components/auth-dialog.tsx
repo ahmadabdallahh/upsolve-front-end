@@ -1,0 +1,160 @@
+"use client";
+
+import { X } from "@phosphor-icons/react";
+import { useEffect, useRef, useState } from "react";
+import { Logo } from "@/components/logo";
+import { LoginForm } from "./login-form";
+import { SignupForm } from "./signup-form";
+
+export type AuthMode = "login" | "signup";
+
+export function AuthDialog({ initialMode, onClose }: { initialMode: AuthMode; onClose: () => void }) {
+  const [mode, setMode] = useState<AuthMode>(initialMode);
+  const modalRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      const previous = previousFocusRef.current;
+      if (previous?.isConnected) previous.focus();
+    };
+  }, [onClose]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      modalRef.current?.querySelector<HTMLInputElement>("input")?.focus();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [mode]);
+
+  function handleTabKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "Tab") return;
+    const focusables = Array.from(
+      modalRef.current?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ) ?? [],
+    ).filter((element) => !element.closest("[hidden]") && element.getAttribute("aria-hidden") !== "true");
+    if (focusables.length === 0) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  function handleTabsKeyDown(event: React.KeyboardEvent<HTMLButtonElement>) {
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    event.preventDefault();
+    const next = mode === "login" ? "signup" : "login";
+    setMode(next);
+    window.setTimeout(() => document.getElementById(`auth-tab-${next}`)?.focus(), 0);
+  }
+
+  const titleId = mode === "login" ? "auth-title-login" : "auth-title-signup";
+
+  return (
+    <div
+      className="ups-auth-backdrop"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div
+        ref={modalRef}
+        className="ups-auth-modal ups-auth-bar"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby="auth-note"
+        onKeyDown={handleTabKeyDown}
+      >
+        <div className="ups-auth-core">
+          <button type="button" className="ups-auth-close" onClick={onClose} aria-label="Close dialog">
+            <X size={18} weight="light" aria-hidden />
+          </button>
+          <span className="ups-auth-brand">
+            <Logo />
+          </span>
+          <div className="ups-auth-tabs" role="tablist" aria-label="Authentication">
+            <button
+              type="button"
+              role="tab"
+              id="auth-tab-login"
+              aria-selected={mode === "login"}
+              aria-controls="auth-panel-login"
+              tabIndex={mode === "login" ? 0 : -1}
+              className="ups-auth-tab"
+              onClick={() => setMode("login")}
+              onKeyDown={handleTabsKeyDown}
+            >
+              Log in
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="auth-tab-signup"
+              aria-selected={mode === "signup"}
+              aria-controls="auth-panel-signup"
+              tabIndex={mode === "signup" ? 0 : -1}
+              className="ups-auth-tab"
+              onClick={() => setMode("signup")}
+              onKeyDown={handleTabsKeyDown}
+            >
+              Sign up
+            </button>
+          </div>
+          <div
+            id={mode === "login" ? "auth-panel-login" : "auth-panel-signup"}
+            role="tabpanel"
+            aria-labelledby={mode === "login" ? "auth-tab-login" : "auth-tab-signup"}
+            className="ups-auth-panel"
+          >
+            <h2 id={titleId}>{mode === "login" ? "Welcome back" : "Create your account"}</h2>
+            <p className="ups-auth-sub">
+              {mode === "login"
+                ? "Log in to pick up your training loop."
+                : "Start tracking contests, topics, and streaks."}
+            </p>
+            {mode === "login" ? <LoginForm /> : <SignupForm />}
+            <p className="ups-auth-switch">
+              {mode === "login" ? (
+                <>
+                  New here?{" "}
+                  <button type="button" onClick={() => setMode("signup")}>
+                    Create an account
+                  </button>
+                </>
+              ) : (
+                <>
+                  Already have an account?{" "}
+                  <button type="button" onClick={() => setMode("login")}>
+                    Log in
+                  </button>
+                </>
+              )}
+            </p>
+          </div>
+          <p className="ups-auth-note" id="auth-note">
+            Accounts require email verification before login. Confirm password is never stored.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

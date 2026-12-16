@@ -1,0 +1,257 @@
+.ups-auth-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow-y: auto;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  animation: ups-auth-fade 0.25s linear;
+}
+
+.ups-auth-modal {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  box-shadow: 12px 12px 0 var(--shadow-color);
+  animation: ups-auth-rise 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.ups-auth-card {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  box-shadow: 12px 12px 0 var(--shadow-color);
+}
+
+.ups-auth-bar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 6px;
+  background: var(--accent);
+}
+
+.ups-auth-core {
+  position: relative;
+  padding: 30px;
+}
+
+.ups-auth-close {
+  position: absolute;
+  top: 16px;
+  right: 14px;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid var(--line);
+  color: var(--text-2);
+  transition: background-color 0.15s linear, color 0.15s linear, border-color 0.15s linear;
+}
+
+.ups-auth-close:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.ups-auth-brand {
+  display: inline-flex;
+  margin-bottom: 22px;
+}
+
+.ups-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--line-2);
+  background: var(--bg);
+}
+
+.ups-auth-tab {
+  height: 40px;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-2);
+  transition: background-color 0.15s linear, color 0.15s linear;
+}
+
+.ups-auth-tab:hover {
+  color: var(--text);
+}
+
+.ups-auth-tab[aria-selected="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.ups-auth-panel {
+  padding-top: 22px;
+}
+
+.ups-auth-panel h2 {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.ups-auth-sub {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+
+.ups-auth-note {
+  margin-top: 14px;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.ups-auth-status {
+  margin-top: 14px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+  background: var(--elev);
+}
+
+.ups-auth-status[data-kind="success"] {
+  border-color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 12%, transparent);
+  color: var(--ok);
+}
+
+.ups-auth-status[data-kind="error"] {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--danger);
+}
+
+.ups-auth-switch {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.ups-auth-switch a,
+.ups-auth-switch button {
+  color: var(--accent);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.ups-auth-switch a:hover,
+.ups-auth-switch button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ups-auth-page {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+}
+
+.ups-auth-page-main {
+  display: grid;
+  flex: 1;
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  align-items: center;
+  gap: clamp(32px, 6vw, 80px);
+  padding: clamp(40px, 7vw, 96px) clamp(20px, 4vw, 40px);
+}
+
+@media (min-width: 900px) {
+  .ups-auth-page-main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+  }
+}
+
+.ups-auth-page-aside {
+  max-width: 560px;
+}
+
+.ups-auth-page-aside h1 {
+  margin-top: 20px;
+  font-size: clamp(38px, 5vw, 68px);
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+
+.ups-auth-page-aside p {
+  margin-top: 20px;
+  max-width: 42ch;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.ups-auth-page-meta {
+  display: grid;
+  gap: 6px;
+  margin-top: 28px;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ups-auth-page-meta b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+@keyframes ups-auth-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ups-auth-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 480px) {
+  .ups-auth-core {
+    padding: 24px;
+  }
+}
