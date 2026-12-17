@@ -20,7 +20,6 @@ import {
 
 export function ReportView({ analysisId }: { analysisId: string }) {
   const t = useTranslations("Report.view");
-  const tCommon = useTranslations("Common");
   const query = useAnalysis(analysisId);
   const router = useRouter();
   const { refetch: refetchSession } = useSessionQuery();
@@ -58,7 +57,7 @@ export function ReportView({ analysisId }: { analysisId: string }) {
   }
 
   const analysis = query.data;
-  if (!analysis) return <PageSkeleton label={tCommon("loadingReport")} />;
+  if (!analysis) return <PageSkeleton label={t("loadingReport")} />;
 
   const state = resolveReportState(analysis);
   switch (state.kind) {

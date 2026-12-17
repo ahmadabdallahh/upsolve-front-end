@@ -104,21 +104,21 @@ export function RateBarChart({
           {t("details")}
         </summary>
         <div className="max-h-80 overflow-auto border-t border-[var(--line)]">
-          <table className="w-full border-collapse text-left text-sm">
-            <caption className="px-4 pt-3 pb-2 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">
+          <table className="w-full border-collapse text-start text-sm">
+            <caption className="px-4 pt-3 pb-2 text-start font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">
               {tableCaption}
             </caption>
             <thead>
               <tr className="border-b border-[var(--line-2)] font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">
                 <th scope="col" className="px-4 py-2 font-medium">{t("group")}</th>
-                <th scope="col" className="px-4 py-2 text-right font-medium">{t("solveRate")}</th>
+                <th scope="col" className="px-4 py-2 text-end font-medium">{t("solveRate")}</th>
               </tr>
             </thead>
             <tbody>
               {data.map((row, index) => (
                 <tr key={`${row.label}-${index}`} className="border-b border-[var(--line)] last:border-b-0">
                   <th scope="row" className="px-4 py-2 font-normal">{row.label}</th>
-                  <td className="mono-number px-4 py-2 text-right">{row.rateLabel}</td>
+                  <td className="mono-number px-4 py-2 text-end">{row.rateLabel}</td>
                 </tr>
               ))}
             </tbody>

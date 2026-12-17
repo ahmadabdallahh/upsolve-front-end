@@ -13,6 +13,12 @@ export interface DisplayModel {
   capabilities: AiModelCapability[];
 }
 
+export const CAPABILITY_KEYS: Record<AiModelCapability, "fast" | "reasoning" | "coding"> = {
+  fast: "fast",
+  reasoning: "reasoning",
+  coding: "coding",
+};
+
 export function credentialModels(
   catalogProvider: AiCatalogProvider,
   credential: AiCredential | undefined,

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,7 @@ const STATUS_KEYS: Record<AnalysisStatus, "statusPending" | "statusProcessing" |
 
 export function AnalysisHistoryItem({ item }: { item: AnalysisHistoryItem }) {
   const t = useTranslations("Analysis.historyItem");
+  const locale = useLocale();
   const linkLabel = item.status === "completed" ? t("viewReport") : t("viewStatus");
   const [confirming, setConfirming] = useState(false);
   const deleteMutation = useDeleteAnalysisMutation();
@@ -58,7 +59,7 @@ export function AnalysisHistoryItem({ item }: { item: AnalysisHistoryItem }) {
         </div>
         <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--muted)]">
           {t("created")}{" "}
-          <time dateTime={item.createdAt}>{formatDate(item.createdAt)}</time>
+          <time dir="ltr" dateTime={item.createdAt}>{formatDate(item.createdAt, undefined, locale)}</time>
         </p>
       </div>
 
@@ -96,7 +97,7 @@ export function AnalysisHistoryItem({ item }: { item: AnalysisHistoryItem }) {
         ) : null}
         <Link
           href={`/reports/${encodeURIComponent(item.id)}`}
-          aria-label={`${linkLabel} ${item.codeforcesUsername}`}
+          aria-label={t("linkAria", { label: linkLabel, handle: item.codeforcesUsername })}
           className="inline-flex h-10 shrink-0 items-center justify-center border border-[var(--line-2)] bg-[var(--bg)] px-4 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--text)] transition hover:-translate-y-0.5 hover:bg-[var(--text)] hover:text-[var(--bg)]"
         >
           {linkLabel}

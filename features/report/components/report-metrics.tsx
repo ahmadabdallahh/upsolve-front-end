@@ -18,7 +18,7 @@ function MetricList({ title, rows }: { title: string; rows: MetricRow[] }) {
         {rows.map((row) => (
           <div key={row.label} className="flex items-baseline justify-between gap-4 px-4 py-2.5 text-sm">
             <dt className="text-[var(--text-2)]">{row.label}</dt>
-            <dd className="mono-number text-right font-medium text-[var(--text)]">{row.value}</dd>
+            <dd className="mono-number text-end font-medium text-[var(--text)]">{row.value}</dd>
           </div>
         ))}
       </dl>
@@ -101,7 +101,7 @@ export function ReportMetrics({ report }: { report: AnalysisReport }) {
     { label: t("rowObservedDays"), value: formatNumber(consistencyMetrics.observedDays) },
     {
       label: t("rowLongestStreak"),
-      value: t("rowLongestStreakValue", { days: formatNumber(consistencyMetrics.longestActiveStreakDays) }),
+      value: t("rowLongestStreakValue", { days: consistencyMetrics.longestActiveStreakDays }),
     },
     { label: t("rowActiveDayRatio"), value: formatPercent(consistencyMetrics.activeDayRatio) },
     {
@@ -126,7 +126,7 @@ export function ReportMetrics({ report }: { report: AnalysisReport }) {
         {cards.map((card, index) => (
           <div
             key={card.label}
-            className="grid gap-1 border-b border-[var(--line)] p-5 sm:[&:nth-child(n+2)]:border-l sm:[&:nth-child(n+2)]:border-[var(--line)] lg:[&:nth-child(3n+1)]:border-l-0 lg:last:border-b-0"
+            className="grid gap-1 border-b border-[var(--line)] p-5 sm:[&:nth-child(n+2)]:border-s sm:[&:nth-child(n+2)]:border-[var(--line)] lg:[&:nth-child(3n+1)]:border-s-0 lg:last:border-b-0"
           >
             <dt className="flex items-baseline justify-between font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
               <span>{card.label}</span>

@@ -52,7 +52,7 @@ export function AccountSettingsView() {
                     aria-current={activeId === section.id ? "true" : undefined}
                     onClick={() => setActiveId(section.id)}
                     className={cn(
-                      "min-h-11 w-full border-l-2 px-3 py-2 text-left font-mono text-[11px] uppercase tracking-[0.08em] transition",
+                      "min-h-11 w-full border-s-2 px-3 py-2 text-start font-mono text-[11px] uppercase tracking-[0.08em] transition",
                       activeId === section.id
                         ? "border-[var(--accent)] bg-[var(--surface-2)] text-[var(--accent)]"
                         : "border-[var(--line)] text-[var(--text-2)] hover:border-[var(--line-2)] hover:text-[var(--text)]",

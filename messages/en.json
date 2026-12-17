@@ -27,6 +27,7 @@
     "switchTheme": "Switch color theme"
   },
   "AppHeader": {
+    "primaryNav": "Primary",
     "dashboard": "Dashboard",
     "settings": "Settings",
     "logout": "Log out",
@@ -299,6 +300,7 @@
     "historyItem": {
       "viewReport": "View report",
       "viewStatus": "View status",
+      "linkAria": "{label} for {handle}",
       "removed": "Analysis removed.",
       "removeError": "Could not remove that analysis.",
       "created": "Created",
@@ -375,7 +377,10 @@
       "liveStatus": "Live status",
       "pending": "Pending",
       "processing": "Processing",
-      "inProgressBody": "Analysis for {handle} is {status}. This page checks again every 3 seconds and updates automatically when the report is ready.",
+      "pendingLower": "pending",
+      "processingLower": "processing",
+      "inProgressBefore": "Analysis for",
+      "inProgressAfter": "is {status}. This page checks again every 3 seconds and updates automatically when the report is ready.",
       "requested": "Requested",
       "started": "Started",
       "analysisId": "Analysis ID",
@@ -428,10 +433,8 @@
       "rate": "{count} {scope} shown. Highest: {highLabel} at {highRate}. Lowest: {lowLabel} at {lowRate}.",
       "topicScope": "topic",
       "topicScopePlural": "topics",
-      "topicScopeArgs": "topics",
       "difficultyScope": "difficulty bucket",
-      "difficultyScopePlural": "difficulty buckets",
-      "difficultyScopeArgs": "difficulty buckets"
+      "difficultyScopePlural": "difficulty buckets"
     },
     "metrics": {
       "eyebrow": "Deterministic metrics",
@@ -468,7 +471,7 @@
       "rowAvgSolveDuration": "Avg. solve duration",
       "rowContestCount": "Contest count",
       "rowLongestStreak": "Longest active streak",
-      "rowLongestStreakValue": "{days} days",
+      "rowLongestStreakValue": "{days, plural, one {# day} other {# days}}",
       "rowActiveDayRatio": "Active day ratio",
       "rowAvgSubmissionsPerActiveDay": "Avg. submissions / active day",
       "rowMedianDaysBetweenActiveDays": "Median days between active days"
@@ -746,7 +749,7 @@
       "currentSignedOut": "This session was signed out.",
       "revoked": "Session revoked.",
       "revokeError": "Could not revoke that session.",
-      "signedOutOthers": "Signed out {count} other sessions.",
+      "signedOutOthers": "Signed out {count, plural, one {# other session} other {# other sessions}}.",
       "othersError": "Could not sign out other sessions.",
       "loading": "Loading sessions",
       "loadError": "Could not load sessions",
@@ -878,5 +881,32 @@
       "serverDefaultShort": "Server default",
       "addModels": "Add model IDs for this custom provider in Settings."
     }
+  },
+  "Validation": {
+    "usernameSize": "Username must be 3–32 letters, digits, or underscores.",
+    "usernameChars": "Username must use only letters, digits, or underscores.",
+    "emailInvalid": "Enter a valid email address.",
+    "emailMax": "Email must be 254 characters or fewer.",
+    "codeInvalid": "Enter the 6-digit verification code.",
+    "passwordBytes": "Password must be between 12 and 72 UTF-8 bytes.",
+    "passwordRequired": "Password is required.",
+    "passwordMax": "Password must not exceed 72 UTF-8 bytes.",
+    "confirmPassword": "Confirm your password.",
+    "passwordsMismatch": "Passwords do not match.",
+    "identifierRequired": "Enter your username or email.",
+    "identifierMax": "Username or email must be 254 characters or fewer.",
+    "httpUrl": "Link must be an http(s) URL.",
+    "timezoneInvalid": "Enter a valid IANA timezone.",
+    "handleMin": "Enter at least 3 characters.",
+    "handleMax": "Use at most 24 characters.",
+    "handleChars": "Use letters, numbers, underscores, or hyphens.",
+    "apiKeyRequired": "Enter an API key.",
+    "max512": "Use at most 512 characters.",
+    "max500": "Use at most 500 characters.",
+    "max80": "Use at most 80 characters.",
+    "missingModelId": "Missing model id in line: {line}",
+    "invalidTier": "Tier must be \"free\" or \"paid\": {line}",
+    "invalidCapabilities": "Capabilities must be fast, reasoning, or coding: {line}",
+    "invalidModelLine": "Invalid model line: {line}"
   }
 }

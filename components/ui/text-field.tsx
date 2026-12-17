@@ -1,6 +1,9 @@
+"use client";
+
 import { forwardRef, useId } from "react";
 import type { InputHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
+import { useValidationMessage } from "@/components/use-validation-message";
 
 interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
@@ -17,7 +20,9 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
   ...props
 }, ref) {
   const generatedId = useId();
+  const translate = useValidationMessage();
   const inputId = id ?? generatedId;
+  const message = translate(error);
   const descriptionId = `${inputId}-description`;
   const errorId = `${inputId}-error`;
   const describedBy = [description ? descriptionId : null, error ? errorId : null].filter(Boolean).join(" ") || undefined;
@@ -40,7 +45,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
         {...props}
       />
       {description ? <p id={descriptionId} className="text-xs leading-5 text-[var(--muted)]">{description}</p> : null}
-      {error ? <p id={errorId} role="alert" className="text-xs leading-5 text-[var(--danger)]">{error}</p> : null}
+      {message ? <p id={errorId} role="alert" className="text-xs leading-5 text-[var(--danger)]">{message}</p> : null}
     </div>
   );
 });

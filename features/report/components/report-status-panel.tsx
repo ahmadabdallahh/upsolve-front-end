@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
 import { WarningCircle } from "@phosphor-icons/react";
 import { buttonStyles } from "@/components/ui/button";
@@ -30,7 +30,9 @@ export function ReportLoadingPanel() {
 
 export function ReportInProgressPanel({ analysis }: { analysis: Analysis }) {
   const t = useTranslations("Report.statusPanel");
+  const locale = useLocale();
   const statusLabel = analysis.status === "pending" ? t("pending") : t("processing");
+  const statusLower = analysis.status === "pending" ? t("pendingLower") : t("processingLower");
   return (
     <main id="main-content" className={shell} role="status" aria-live="polite">
       <div className="grid justify-items-start gap-4 border border-[var(--line-2)] bg-[var(--surface)] p-8 shadow-[8px_8px_0_var(--shadow-color)]">
@@ -43,16 +45,17 @@ export function ReportInProgressPanel({ analysis }: { analysis: Analysis }) {
           {statusLabel}
         </h1>
         <p className="max-w-xl text-sm leading-6 text-[var(--text-2)]">
-          {t("inProgressBody", { handle: analysis.codeforcesUsername, status: statusLabel })}
+          {t("inProgressBefore")} <strong className="text-[var(--text)]">{analysis.codeforcesUsername}</strong>{" "}
+          {t("inProgressAfter", { status: statusLower })}
         </p>
         <dl className="grid w-full gap-3 border-t border-[var(--line)] pt-4 text-sm sm:grid-cols-3">
           <div className="grid gap-1">
             <dt className="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--muted)]">{t("requested")}</dt>
-            <dd>{formatDate(analysis.createdAt)}</dd>
+            <dd>{formatDate(analysis.createdAt, undefined, locale)}</dd>
           </div>
           <div className="grid gap-1">
             <dt className="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--muted)]">{t("started")}</dt>
-            <dd>{formatDate(analysis.startedAt)}</dd>
+            <dd>{formatDate(analysis.startedAt, undefined, locale)}</dd>
           </div>
           <div className="grid gap-1">
             <dt className="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--muted)]">{t("analysisId")}</dt>

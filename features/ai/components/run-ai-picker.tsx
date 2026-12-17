@@ -4,18 +4,12 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { AiModelCapability, AiSettings } from "@/lib/api/contracts";
-import { credentialModels, filterModels, modelOptionLabel, providerCatalog } from "../helpers";
+import { CAPABILITY_KEYS, credentialModels, filterModels, modelOptionLabel, providerCatalog } from "../helpers";
 
 export interface RunAiSelectionValue {
   provider: string;
   model: string;
 }
-
-const CAPABILITY_KEYS: Record<AiModelCapability, "fast" | "reasoning" | "coding"> = {
-  fast: "fast",
-  reasoning: "reasoning",
-  coding: "coding",
-};
 
 export function RunAiPicker({
   settings,

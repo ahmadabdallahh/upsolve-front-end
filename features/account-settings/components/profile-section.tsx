@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { TextField } from "@/components/ui/text-field";
+import { useValidationMessage } from "@/components/use-validation-message";
 import { usernameSchema } from "@/features/auth/schemas";
 import { useSessionQuery } from "@/features/auth/hooks";
 import type { User } from "@/lib/api/contracts";
@@ -18,7 +19,7 @@ import {
   useUploadAvatarMutation,
   useUsernameAvailabilityQuery,
 } from "../hooks";
-import { profileFormSchema, validateAvatarFile, type ProfileFormValues } from "../schemas";
+import { profileFormSchema, validateAvatarFileKey, type ProfileFormValues } from "../schemas";
 import { FormSection, TextAreaField } from "./fields";
 
 const LINK_KEYS: (keyof ProfileFormValues["links"])[] = ["website", "github", "linkedin", "twitter", "codeforces"];
@@ -39,6 +40,7 @@ export function ProfileSection() {
 
 function ProfileForm({ user }: { user: User }) {
   const t = useTranslations("Settings.profile");
+  const translate = useValidationMessage();
   const [form, setForm] = useState<ProfileFormValues>(() => profileFormFromUser(user));
   const [error, setError] = useState<string | null>(null);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
@@ -71,7 +73,7 @@ function ProfileForm({ user }: { user: User }) {
     setError(null);
     const parsed = profileFormSchema.safeParse(form);
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? t("checkFields"));
+      setError(translate(parsed.error.issues[0]?.message) ?? t("checkFields"));
       return;
     }
     const payload = buildProfileUpdate(parsed.data, user);
@@ -90,9 +92,9 @@ function ProfileForm({ user }: { user: User }) {
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0] ?? null;
-    const problem = file ? validateAvatarFile(file) : null;
+    const problem = file ? validateAvatarFileKey(file) : null;
     if (problem) {
-      toast.error(problem === "Choose a JPEG, PNG, or WebP image." ? t("fileType") : t("fileSize"));
+      toast.error(t(problem));
       setAvatarFile(null);
       event.target.value = "";
       return;
@@ -137,7 +139,7 @@ function ProfileForm({ user }: { user: User }) {
           <div className="grid size-16 place-items-center border border-dashed border-[var(--line-2)] font-mono text-[10px] text-[var(--muted)]">{t("noImage")}</div>
         )}
         <div className="grid min-w-0 gap-2">
-          <input type="file" accept="image/jpeg,image/png,image/webp" aria-label={t("avatarImageAria")} onChange={handleFileChange} className="w-full min-w-0 max-w-xs text-xs text-[var(--text-2)] file:mr-3 file:border file:border-[var(--line-2)] file:bg-[var(--surface-2)] file:px-3 file:py-2 file:font-mono file:text-[10px] file:uppercase" />
+          <input type="file" accept="image/jpeg,image/png,image/webp" aria-label={t("avatarImageAria")} onChange={handleFileChange} className="w-full min-w-0 max-w-xs text-xs text-[var(--text-2)] file:me-3 file:border file:border-[var(--line-2)] file:bg-[var(--surface-2)] file:px-3 file:py-2 file:font-mono file:text-[10px] file:uppercase" />
           <div className="flex flex-wrap gap-3">
             <Button compact disabled={!avatarFile} pending={upload.isPending} pendingLabel={t("uploading")} onClick={() => void handleUpload()}>{t("uploadAvatar")}</Button>
             {src ? <Button compact variant="secondary" pending={remove.isPending} pendingLabel={t("removing")} onClick={() => void handleRemove()}>{t("removeAvatar")}</Button> : null}
@@ -148,23 +150,23 @@ function ProfileForm({ user }: { user: User }) {
 
       <div className="grid items-start gap-x-5 gap-y-5 sm:grid-cols-2">
         <div className="grid content-start gap-2">
-          <TextField label={t("username")} value={form.username} onChange={(event) => setField("username", event.target.value)} description={t("usernameDescription")} />
+          <TextField label={t("username")} value={form.username} dir="ltr" onChange={(event) => setField("username", event.target.value)} description={t("usernameDescription")} />
           {checking ? <p className="text-xs leading-5 text-[var(--muted)]" role="status">{t("checking")}</p> : null}
           {status ? <p className={`text-xs leading-5 ${availability.data?.available ? "text-[var(--ok)]" : "text-[var(--danger)]"}`} role="status">{status}</p> : null}
         </div>
         <TextField label={t("displayName")} value={form.displayName} maxLength={80} onChange={(event) => setField("displayName", event.target.value)} />
-        <TextField label={t("codeforcesHandle")} value={form.codeforcesHandle} onChange={(event) => setField("codeforcesHandle", event.target.value)} description={t("codeforcesHandleDescription")} />
+        <TextField label={t("codeforcesHandle")} value={form.codeforcesHandle} dir="ltr" onChange={(event) => setField("codeforcesHandle", event.target.value)} description={t("codeforcesHandleDescription")} />
         <TextAreaField label={t("bio")} value={form.bio} maxLength={500} onChange={(value) => setField("bio", value)} description={t("bioDescription")} />
       </div>
 
       <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2">
         <p className="eyebrow sm:col-span-2">{t("links")}</p>
         {LINK_KEYS.map((key) => (
-          <TextField key={key} label={t(LINK_LABEL_KEYS[key])} type="url" value={form.links[key]} onChange={(event) => setLink(key, event.target.value)} placeholder="https://" />
+          <TextField key={key} label={t(LINK_LABEL_KEYS[key])} type="url" dir="ltr" value={form.links[key]} onChange={(event) => setLink(key, event.target.value)} placeholder="https://" />
         ))}
       </div>
 
-      {error ? <p role="alert" className="text-xs leading-5 text-[var(--danger)]">{error}</p> : null}
+      {error ? <p role="alert" className="text-xs leading-5 text-[var(--danger)]">{translate(error)}</p> : null}
     </FormSection>
   );
 }

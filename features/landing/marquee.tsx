@@ -24,6 +24,7 @@ export function Marquee() {
       <div className="mtrack" aria-hidden="true">
         <TickerGroup topics={topics} />
         <TickerGroup topics={topics} />
+        <TickerGroup topics={topics} />
       </div>
       <ul className="sr-only" aria-label={t("ariaLabel")}>
         {topics.map((topic) => (

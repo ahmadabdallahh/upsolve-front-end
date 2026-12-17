@@ -1,12 +1,13 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/state-panel";
 import { TextField } from "@/components/ui/text-field";
+import { useValidationMessage } from "@/components/use-validation-message";
 import { errorMessage } from "@/lib/utils";
 import {
   useChangePasswordMutation,
@@ -40,6 +41,7 @@ export function SecuritySection() {
 
 function ChangePasswordForm() {
   const t = useTranslations("Settings.security");
+  const translate = useValidationMessage();
   const [form, setForm] = useState({ currentPassword: "", newPassword: "", confirmPassword: "" });
   const [error, setError] = useState<string | null>(null);
   const mutation = useChangePasswordMutation();
@@ -48,7 +50,7 @@ function ChangePasswordForm() {
     setError(null);
     const parsed = changePasswordFormSchema.safeParse(form);
     if (!parsed.success) {
-      setError(validationMessage(parsed, t("validationFallback")));
+      setError(translate(validationMessage(parsed, t("validationFallback"))) ?? t("validationFallback"));
       return;
     }
     try {
@@ -66,11 +68,11 @@ function ChangePasswordForm() {
   return (
     <FormSection title={t("passwordTitle")} description={t("passwordDescription")}>
       <div className="grid gap-4 sm:grid-cols-3">
-        <TextField label={t("currentPassword")} type="password" autoComplete="current-password" value={form.currentPassword} onChange={(event) => setForm({ ...form, currentPassword: event.target.value })} />
-        <TextField label={t("newPassword")} type="password" autoComplete="new-password" value={form.newPassword} onChange={(event) => setForm({ ...form, newPassword: event.target.value })} />
-        <TextField label={t("confirmPassword")} type="password" autoComplete="new-password" value={form.confirmPassword} onChange={(event) => setForm({ ...form, confirmPassword: event.target.value })} />
+        <TextField label={t("currentPassword")} type="password" autoComplete="current-password" dir="ltr" value={form.currentPassword} onChange={(event) => setForm({ ...form, currentPassword: event.target.value })} />
+        <TextField label={t("newPassword")} type="password" autoComplete="new-password" dir="ltr" value={form.newPassword} onChange={(event) => setForm({ ...form, newPassword: event.target.value })} />
+        <TextField label={t("confirmPassword")} type="password" autoComplete="new-password" dir="ltr" value={form.confirmPassword} onChange={(event) => setForm({ ...form, confirmPassword: event.target.value })} />
       </div>
-      {error ? <p role="alert" className="text-xs text-[var(--danger)]">{error}</p> : null}
+      {error ? <p role="alert" className="text-xs text-[var(--danger)]">{translate(error)}</p> : null}
       <div><Button pending={mutation.isPending} pendingLabel={t("saving")} onClick={() => void handleSubmit()}>{t("changePassword")}</Button></div>
     </FormSection>
   );
@@ -78,6 +80,7 @@ function ChangePasswordForm() {
 
 function ChangeEmailForm() {
   const t = useTranslations("Settings.security");
+  const translate = useValidationMessage();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
@@ -89,7 +92,7 @@ function ChangeEmailForm() {
     setError(null);
     const parsed = emailChangeFormSchema.safeParse({ email, password: password || undefined });
     if (!parsed.success) {
-      setError(validationMessage(parsed, t("validationFallback")));
+      setError(translate(validationMessage(parsed, t("validationFallback"))) ?? t("validationFallback"));
       return;
     }
     try {
@@ -104,7 +107,7 @@ function ChangeEmailForm() {
     setError(null);
     const parsed = emailConfirmFormSchema.safeParse({ code, password: password || undefined });
     if (!parsed.success) {
-      setError(validationMessage(parsed, t("validationFallback")));
+      setError(translate(validationMessage(parsed, t("validationFallback"))) ?? t("validationFallback"));
       return;
     }
     try {
@@ -120,11 +123,11 @@ function ChangeEmailForm() {
   return (
     <FormSection title={t("emailTitle")} description={t("emailDescription")}>
       <div className="grid gap-4 sm:grid-cols-3">
-        <TextField label={t("newEmail")} type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
-        <TextField label={t("currentPassword")} type="password" value={password} onChange={(event) => setPassword(event.target.value)} />
-        <TextField label={t("confirmationCode")} inputMode="numeric" maxLength={6} value={code} onChange={(event) => setCode(event.target.value)} />
+        <TextField label={t("newEmail")} type="email" dir="ltr" value={email} onChange={(event) => setEmail(event.target.value)} />
+        <TextField label={t("currentPassword")} type="password" dir="ltr" value={password} onChange={(event) => setPassword(event.target.value)} />
+        <TextField label={t("confirmationCode")} inputMode="numeric" dir="ltr" maxLength={6} value={code} onChange={(event) => setCode(event.target.value)} />
       </div>
-      {error ? <p role="alert" className="text-xs text-[var(--danger)]">{error}</p> : null}
+      {error ? <p role="alert" className="text-xs text-[var(--danger)]">{translate(error)}</p> : null}
       <div className="flex flex-wrap gap-3">
         <Button variant="secondary" pending={request.isPending} pendingLabel={t("sending")} onClick={() => void handleRequest()}>{t("sendCode")}</Button>
         <Button pending={confirm.isPending} pendingLabel={t("confirming")} disabled={!code} onClick={() => void handleConfirm()}>{t("confirmEmail")}</Button>
@@ -136,6 +139,8 @@ function ChangeEmailForm() {
 function GoogleAccountsForm() {
   const t = useTranslations("Settings.security");
   const tCommon = useTranslations("Common");
+  const locale = useLocale();
+  const translate = useValidationMessage();
   const { data, isPending, isError, error, refetch, isFetching } = useGoogleAccountsQuery();
   const [password, setPassword] = useState("");
   const [showUnlink, setShowUnlink] = useState(false);
@@ -144,7 +149,7 @@ function GoogleAccountsForm() {
   async function handleUnlink() {
     const parsed = unlinkGoogleFormSchema.safeParse({ password });
     if (!parsed.success) {
-      toast.error(validationMessage(parsed, t("validationFallback")));
+      toast.error(translate(validationMessage(parsed, t("validationFallback"))) ?? t("validationFallback"));
       return;
     }
     try {
@@ -181,10 +186,10 @@ function GoogleAccountsForm() {
     <FormSection title={t("linkedTitle")} description={t("linkedDescription")}>
       {linked ? (
         <div className="grid gap-3 border border-[var(--line-2)] bg-[var(--surface-2)] p-3">
-          <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--text-2)]">{t("linkedAt", { time: formatTimestamp(linked.linkedAt) })}</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--text-2)]">{t("linkedAt", { time: formatTimestamp(linked.linkedAt, locale) })}</p>
           {showUnlink ? (
             <div className="flex flex-wrap items-end gap-3">
-              <div className="min-w-52 flex-1"><TextField label={t("password")} type="password" value={password} onChange={(event) => setPassword(event.target.value)} /></div>
+              <div className="min-w-52 flex-1"><TextField label={t("password")} type="password" dir="ltr" value={password} onChange={(event) => setPassword(event.target.value)} /></div>
               <Button variant="danger" pending={unlink.isPending} pendingLabel={t("unlinking")} onClick={() => void handleUnlink()}>{t("confirmUnlink")}</Button>
               <Button variant="ghost" onClick={() => { setShowUnlink(false); setPassword(""); }}>{t("cancel")}</Button>
             </div>

@@ -21,7 +21,7 @@ https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Bric
 
 - Arabic text uses `--font-arabic`; Latin glyphs fall through to Bricolage, and `code` / `[dir="ltr"]` keeps Geist Mono.
 - No `text-transform: uppercase` and no letter-spacing on Arabic — tracking breaks joined glyphs.
-- Balanced size increase: body `16px → 18px` / line-height `1.7`; labels `10–11px → 12–13px`; body copy `13px → 14px`; display headings `+8–10%` with line-height `1.15`; mobile clamps reduced to protect 390px layouts.
+- Balanced size increase: body `16px → 18px` / line-height `1.7`; labels `10–11px → 12–13px` via runtime `--ar-label-size: 12.5px`; body copy `13px → 14px`; display headings `+8–10%` with line-height `1.15`; mobile clamps reduced to protect 390px layouts.
 - Arabic headings use weight `700`, the family ceiling.
 
 ## Type scale (exact rules)

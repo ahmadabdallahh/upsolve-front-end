@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
+import { useValidationMessage } from "@/components/use-validation-message";
 import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/utils";
 import { useLoginMutation } from "../hooks";
@@ -15,6 +16,7 @@ import { PasswordField } from "./password-field";
 
 export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
   const t = useTranslations("Auth.loginForm");
+  const translate = useValidationMessage();
   const router = useRouter();
   const loginMutation = useLoginMutation();
   const {
@@ -56,6 +58,7 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
         id="login-identifier"
         label={t("identifierLabel")}
         placeholder={t("identifierPlaceholder")}
+        dir="ltr"
         autoComplete="username"
         autoCapitalize="none"
         spellCheck={false}
@@ -73,7 +76,7 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
       />
       {errors.root?.message ? (
         <p role="alert" className="border border-[var(--danger)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3 py-2 font-mono text-[11.5px] leading-5 text-[var(--danger)]">
-          {errors.root.message}
+          {translate(errors.root.message)}
         </p>
       ) : null}
       <Button

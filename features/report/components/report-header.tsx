@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { formatDate } from "@/lib/utils";
 import type { Analysis, AnalysisReport, AnalysisStatus } from "@/lib/api/contracts";
 import { formatNumber, formatSigned } from "../helpers";
@@ -13,9 +13,9 @@ const STATUS_KEYS: Record<AnalysisStatus, "pending" | "processing" | "completed"
   cancelled: "cancelled",
 };
 
-function HeadlineStat({ label, value }: { label: string; value: string }) {
+function HeadlineStat({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="grid gap-1 border-b border-r border-[var(--line)] p-4 last:border-r-0 sm:border-b-0">
+    <div className="grid gap-1 border-b border-e border-[var(--line)] p-4 last:border-e-0 sm:border-b-0">
       <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">{label}</dt>
       <dd className="mono-number text-xl font-extrabold tracking-[-0.03em]">{value}</dd>
     </div>
@@ -25,11 +25,12 @@ function HeadlineStat({ label, value }: { label: string; value: string }) {
 export function ReportHeader({ analysis, report }: { analysis: Analysis; report: AnalysisReport }) {
   const t = useTranslations("Report.header");
   const tStatus = useTranslations("Report.statuses");
+  const locale = useLocale();
   const { profile, metadata } = report;
   const registered =
     profile.registrationTimeSeconds === null
       ? "—"
-      : formatDate(new Date(profile.registrationTimeSeconds * 1000).toISOString(), { dateStyle: "medium" });
+      : formatDate(new Date(profile.registrationTimeSeconds * 1000).toISOString(), { dateStyle: "medium" }, locale);
 
   return (
     <header className="grid gap-0 border border-[var(--line-2)] bg-[var(--surface)] shadow-[8px_8px_0_var(--shadow-color)]">
@@ -61,22 +62,22 @@ export function ReportHeader({ analysis, report }: { analysis: Analysis; report:
                 dateStyle: "medium",
                 timeStyle: "short",
                 timeZone: "UTC",
-              })}{" "}
+              }, locale)}{" "}
               —{" "}
               {formatDate(metadata.analysisWindow.endAt, {
                 dateStyle: "medium",
                 timeStyle: "short",
                 timeZone: "UTC",
-              })}
+              }, locale)}
             </dd>
           </div>
           <div className="grid gap-1">
             <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">{t("generated")}</dt>
-            <dd>{formatDate(metadata.generatedAt)}</dd>
+            <dd>{formatDate(metadata.generatedAt, undefined, locale)}</dd>
           </div>
           <div className="grid gap-1">
             <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">{t("completed")}</dt>
-            <dd>{formatDate(analysis.completedAt)}</dd>
+            <dd>{formatDate(analysis.completedAt, undefined, locale)}</dd>
           </div>
           <div className="grid gap-1">
             <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">{t("registered")}</dt>
@@ -89,7 +90,7 @@ export function ReportHeader({ analysis, report }: { analysis: Analysis; report:
         <HeadlineStat label={t("maxRating")} value={formatNumber(profile.maxRating)} />
         <HeadlineStat label={t("contribution")} value={formatSigned(profile.contribution)} />
         <HeadlineStat label={t("friends")} value={formatNumber(profile.friendOfCount)} />
-        <HeadlineStat label={t("analysisId")} value={analysis.id.slice(0, 8)} />
+        <HeadlineStat label={t("analysisId")} value={<span dir="ltr">{analysis.id.slice(0, 8)}</span>} />
       </dl>
     </header>
   );

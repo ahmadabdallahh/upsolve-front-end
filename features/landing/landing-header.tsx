@@ -20,14 +20,18 @@ export function LandingHeader({ user, onOpenAuth }: { user?: User; onOpenAuth: O
     document.body.style.overflow = "hidden";
     document.body.classList.add("menu-open");
 
-    const background = Array.from(document.querySelectorAll<HTMLElement>("header, main, footer"));
+    const background = Array.from(
+      document.querySelectorAll<HTMLElement>("header .brand, header .links, header .navr, main, footer"),
+    );
     const previousInert = background.map((element) => element.inert);
     background.forEach((element) => {
       element.inert = true;
     });
 
-    const focusables = () =>
-      Array.from(menuRef.current?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])") ?? []);
+    const focusables = () => [
+      ...Array.from(menuRef.current?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])") ?? []),
+      ...Array.from(document.querySelectorAll<HTMLElement>(".nav-tools button:not([disabled]), #menu-btn")),
+    ];
     focusables()[0]?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {

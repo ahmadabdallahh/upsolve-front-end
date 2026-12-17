@@ -8,15 +8,9 @@ import { PageSkeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/state-panel";
 import type { AiCatalogProvider, AiCredential, AiModelCapability, AiProviderId, AiSettings } from "@/lib/api/contracts";
 import { errorMessage } from "@/lib/utils";
-import { credentialModels, filterModels, modelOptionLabel, providerCatalog } from "../helpers";
+import { CAPABILITY_KEYS, credentialModels, filterModels, modelOptionLabel, providerCatalog } from "../helpers";
 import { useAiSettingsQuery, useDeleteAiKeyMutation, useSetAiPreferenceMutation } from "../hooks";
 import { ProviderKeyForm } from "./provider-key-form";
-
-const CAPABILITY_KEYS: Record<AiModelCapability, "fast" | "reasoning" | "coding"> = {
-  fast: "fast",
-  reasoning: "reasoning",
-  coding: "coding",
-};
 
 export function SettingsView() {
   const t = useTranslations("Ai.settings");

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages, getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Bricolage_Grotesque, Geist_Mono, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { Providers } from "@/components/providers";
 import type { Language } from "@/lib/language";
@@ -36,13 +35,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const bootScript = `try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}try{var l=localStorage.getItem("language");if(l!=="ar"&&l!=="en"){var m=document.cookie.match(/(?:^|; )language=(en|ar)/);l=m?m[1]:"en";localStorage.setItem("language",l)}document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";document.cookie="language="+l+"; path=/; max-age=31536000; SameSite=Lax"}catch(e){document.documentElement.lang="en";document.documentElement.dir="ltr"}`;
+const bootScript = `try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}try{var m=document.cookie.match(/(?:^|; )language=(en|ar)/);var l=m?m[1]:(localStorage.getItem("language")==="ar"?"ar":"en");localStorage.setItem("language",l);document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";document.cookie="language="+l+"; path=/; max-age=31536000; SameSite=Lax"}catch(e){document.documentElement.lang="en";document.documentElement.dir="ltr"}`;
 
 export const instant = false;
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = (await getLocale()) as Language;
-  const messages = await getMessages();
   const t = await getTranslations("Common");
 
   return (
@@ -58,9 +56,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full bg-[var(--bg)] font-sans text-[var(--text)]">
         <a href="#main-content" className="skip-link">{t("skipToContent")}</a>
-        <NextIntlClientProvider locale={locale} messages={messages}>
-          <Providers initialLocale={locale}>{children}</Providers>
-        </NextIntlClientProvider>
+        <Providers initialLocale={locale}>{children}</Providers>
       </body>
     </html>
   );

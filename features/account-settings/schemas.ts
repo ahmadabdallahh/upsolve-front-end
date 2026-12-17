@@ -76,9 +76,18 @@ export const unlinkGoogleFormSchema = z.object({ password: z.string().min(1) });
 export const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
 const AVATAR_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
+export type AvatarFileError = "fileType" | "fileSize";
+
+export function validateAvatarFileKey(file: File): AvatarFileError | null {
+  if (!AVATAR_TYPES.has(file.type)) return "fileType";
+  if (file.size > AVATAR_MAX_BYTES) return "fileSize";
+  return null;
+}
+
 export function validateAvatarFile(file: File): string | null {
-  if (!AVATAR_TYPES.has(file.type)) return "Choose a JPEG, PNG, or WebP image.";
-  if (file.size > AVATAR_MAX_BYTES) return "Image must be 2 MB or smaller.";
+  const error = validateAvatarFileKey(file);
+  if (error === "fileType") return "Choose a JPEG, PNG, or WebP image.";
+  if (error === "fileSize") return "Image must be 2 MB or smaller.";
   return null;
 }
 

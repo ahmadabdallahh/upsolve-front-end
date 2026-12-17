@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { Analysis, AnalysisReport } from "@/lib/api/contracts";
 import { ReportHeader } from "./report-header";
 import { ReportMetrics } from "./report-metrics";
@@ -71,7 +71,8 @@ function rateSummary(
 export function ReportContent({ analysis, report }: { analysis: Analysis; report: AnalysisReport }) {
   const t = useTranslations("Report.sections");
   const tSummary = useTranslations("Report.summary");
-  const ratingData = mapRatingProgression(report.ratingProgression);
+  const locale = useLocale();
+  const ratingData = mapRatingProgression(report.ratingProgression, locale);
   const topicBars = mapTopicBars(report.topicStatistics);
   const difficultyBars = mapDifficultyBars(report.difficultyStatistics);
 

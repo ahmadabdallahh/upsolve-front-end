@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
+import { useValidationMessage } from "@/components/use-validation-message";
 import { errorMessage } from "@/lib/utils";
 import { useSignupMutation } from "../hooks";
 import { signupFormSchema, toSignupPayload, type SignupFormValues } from "../schemas";
@@ -15,6 +16,7 @@ import { PasswordField } from "./password-field";
 export function SignupForm({ onSuccess }: { onSuccess?: () => void }) {
   const t = useTranslations("Auth.signupForm");
   const tCommon = useTranslations("Common");
+  const translate = useValidationMessage();
   const router = useRouter();
   const signupMutation = useSignupMutation();
   const {
@@ -50,6 +52,7 @@ export function SignupForm({ onSuccess }: { onSuccess?: () => void }) {
         id="signup-username"
         label={t("usernameLabel")}
         placeholder={t("usernamePlaceholder")}
+        dir="ltr"
         autoComplete="username"
         autoCapitalize="none"
         spellCheck={false}
@@ -64,6 +67,7 @@ export function SignupForm({ onSuccess }: { onSuccess?: () => void }) {
         label={t("emailLabel")}
         type="email"
         placeholder={tCommon("emailPlaceholder")}
+        dir="ltr"
         autoComplete="email"
         maxLength={254}
         error={errors.email?.message}
@@ -88,7 +92,7 @@ export function SignupForm({ onSuccess }: { onSuccess?: () => void }) {
       />
       {errors.root?.message ? (
         <p role="alert" className="border border-[var(--danger)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3 py-2 font-mono text-[11.5px] leading-5 text-[var(--danger)]">
-          {errors.root.message}
+          {translate(errors.root.message)}
         </p>
       ) : null}
       <Button

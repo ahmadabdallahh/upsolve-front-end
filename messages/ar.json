@@ -27,6 +27,7 @@
     "switchTheme": "تبديل سمة الألوان"
   },
   "AppHeader": {
+    "primaryNav": "التنقل الرئيسي",
     "dashboard": "لوحة التحكم",
     "settings": "الإعدادات",
     "logout": "تسجيل الخروج",
@@ -299,6 +300,7 @@
     "historyItem": {
       "viewReport": "عرض التقرير",
       "viewStatus": "عرض الحالة",
+      "linkAria": "{label} لـ {handle}",
       "removed": "تم حذف التحليل.",
       "removeError": "تعذر حذف ذلك التحليل.",
       "created": "أُنشئ",
@@ -375,7 +377,10 @@
       "liveStatus": "الحالة المباشرة",
       "pending": "قيد الانتظار",
       "processing": "قيد المعالجة",
-      "inProgressBody": "تحليل {handle} {status}. تفحص هذه الصفحة مرة أخرى كل 3 ثوانٍ وتتحدث تلقائيًا عند جاهزية التقرير.",
+      "pendingLower": "قيد الانتظار",
+      "processingLower": "قيد المعالجة",
+      "inProgressBefore": "تحليل",
+      "inProgressAfter": "{status}. تفحص هذه الصفحة مرة أخرى كل 3 ثوانٍ وتتحدث تلقائيًا عند جاهزية التقرير.",
       "requested": "طُلب",
       "started": "بدأ",
       "analysisId": "معرّف التحليل",
@@ -428,10 +433,8 @@
       "rate": "{count} {scope} معروضة. الأعلى: {highLabel} بنسبة {highRate}. الأدنى: {lowLabel} بنسبة {lowRate}.",
       "topicScope": "مواضيع",
       "topicScopePlural": "مواضيع",
-      "topicScopeArgs": "مواضيع",
       "difficultyScope": "فئة صعوبة",
-      "difficultyScopePlural": "فئات صعوبة",
-      "difficultyScopeArgs": "فئات صعوبة"
+      "difficultyScopePlural": "فئات صعوبة"
     },
     "metrics": {
       "eyebrow": "مقاييس حتمية",
@@ -468,7 +471,7 @@
       "rowAvgSolveDuration": "متوسط مدة الحل",
       "rowContestCount": "عدد المسابقات",
       "rowLongestStreak": "أطول سلسلة نشاط",
-      "rowLongestStreakValue": "{days} يومًا",
+      "rowLongestStreakValue": "{days, plural, one {يوم واحد} two {يومان} few {# أيام} other {# يومًا}}",
       "rowActiveDayRatio": "نسبة أيام النشاط",
       "rowAvgSubmissionsPerActiveDay": "متوسط الإرسالات / يوم نشط",
       "rowMedianDaysBetweenActiveDays": "وسيط الأيام بين أيام النشاط"
@@ -746,7 +749,7 @@
       "currentSignedOut": "تم تسجيل الخروج من هذه الجلسة.",
       "revoked": "تم إلغاء الجلسة.",
       "revokeError": "تعذر إلغاء تلك الجلسة.",
-      "signedOutOthers": "تم تسجيل الخروج من {count} جلسات أخرى.",
+      "signedOutOthers": "تم تسجيل الخروج من {count, plural, one {جلسة أخرى واحدة} two {جلستين أخريين} few {# جلسات أخرى} many {# جلسة أخرى} other {# جلسة أخرى}}.",
       "othersError": "تعذر تسجيل الخروج من الجلسات الأخرى.",
       "loading": "جارٍ تحميل الجلسات",
       "loadError": "تعذر تحميل الجلسات",
@@ -878,5 +881,32 @@
       "serverDefaultShort": "افتراضي الخادم",
       "addModels": "أضف معرّفات نماذج لهذا المزوّد المخصص في الإعدادات."
     }
+  },
+  "Validation": {
+    "usernameSize": "يجب أن يكون اسم المستخدم من 3 إلى 32 حرفًا أو رقمًا أو شرطة سفلية.",
+    "usernameChars": "يجب أن يحتوي اسم المستخدم على أحرف وأرقام وشرطات سفلية فقط.",
+    "emailInvalid": "أدخل بريدًا إلكترونيًا صالحًا.",
+    "emailMax": "يجب ألا يتجاوز البريد الإلكتروني 254 حرفًا.",
+    "codeInvalid": "أدخل رمز التحقق المكون من 6 أرقام.",
+    "passwordBytes": "يجب أن تكون كلمة المرور بين 12 و72 بايت UTF-8.",
+    "passwordRequired": "كلمة المرور مطلوبة.",
+    "passwordMax": "يجب ألا تتجاوز كلمة المرور 72 بايت UTF-8.",
+    "confirmPassword": "أكّد كلمة المرور.",
+    "passwordsMismatch": "كلمتا المرور غير متطابقتين.",
+    "identifierRequired": "أدخل اسم المستخدم أو البريد الإلكتروني.",
+    "identifierMax": "يجب ألا يتجاوز اسم المستخدم أو البريد 254 حرفًا.",
+    "httpUrl": "يجب أن يكون الرابط عنوان URL بصيغة http(s).",
+    "timezoneInvalid": "أدخل منطقة زمنية IANA صالحة.",
+    "handleMin": "أدخل 3 أحرف على الأقل.",
+    "handleMax": "استخدم 24 حرفًا كحد أقصى.",
+    "handleChars": "استخدم أحرفًا أو أرقامًا أو شرطات سفلية أو شرطات.",
+    "apiKeyRequired": "أدخل مفتاح API.",
+    "max512": "استخدم 512 حرفًا كحد أقصى.",
+    "max500": "استخدم 500 حرف كحد أقصى.",
+    "max80": "استخدم 80 حرفًا كحد أقصى.",
+    "missingModelId": "معرّف نموذج مفقود في السطر: {line}",
+    "invalidTier": "يجب أن تكون الفئة \"free\" أو \"paid\": {line}",
+    "invalidCapabilities": "يجب أن تكون القدرات fast أو reasoning أو coding: {line}",
+    "invalidModelLine": "سطر نموذج غير صالح: {line}"
   }
 }

@@ -142,7 +142,7 @@ body.menu-open #v7 header {
 
 #v7 .menu-btn span {
   position: absolute;
-  left: 12px;
+  inset-inline-start: 12px;
   width: 16px;
   height: 2px;
   background: var(--text);
@@ -321,8 +321,9 @@ body.menu-open #v7 header {
 }
 
 #v7 .hero-copy {
-  padding: clamp(56px, 7vw, 104px) clamp(28px, 4vw, 56px) clamp(56px, 7vw, 104px) 0;
-  border-right: 1px solid var(--line);
+  padding: clamp(56px, 7vw, 104px) 0 clamp(56px, 7vw, 104px) clamp(28px, 4vw, 56px);
+  padding-inline: 0 clamp(28px, 4vw, 56px);
+  border-inline-end: 1px solid var(--line);
 }
 
 #v7 h1 {
@@ -342,8 +343,7 @@ body.menu-open #v7 header {
 #v7 h1 .u::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
+  inset-inline: 0;
   bottom: 0.04em;
   height: 8px;
   background: var(--accent);
@@ -655,7 +655,7 @@ body.menu-open #v7 header {
 }
 
 :where([lang="ar"]) #v7 .mtrack {
-  animation-direction: reverse;
+  animation-name: mq-rtl;
 }
 
 #v7 .mtrack:hover,
@@ -686,7 +686,13 @@ body.menu-open #v7 header {
 
 @keyframes mq {
   to {
-    transform: translateX(-50%);
+    transform: translateX(-33.3333%);
+  }
+}
+
+@keyframes mq-rtl {
+  to {
+    transform: translateX(33.3333%);
   }
 }
 
@@ -705,11 +711,11 @@ body.menu-open #v7 header {
 
 #v7 .stat {
   padding: 26px 24px;
-  border-left: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
 }
 
 #v7 .stat:first-child {
-  border-left: 0;
+  border-inline-start: 0;
 }
 
 #v7 .stat .sidx {
@@ -817,11 +823,11 @@ body.menu-open #v7 header {
 #v7 .fcard::after {
   content: "0" counter(card);
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   top: 0;
   padding: 8px 12px;
   background: var(--elev);
-  border-left: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   font-family: var(--font-mono);
   font-size: 11px;
@@ -1164,13 +1170,13 @@ body.menu-open #v7 header {
   }
 
   #v7 .hero-copy {
-    border-right: 0;
+    border-inline-end: 0;
     border-bottom: 1px solid var(--line);
-    padding-right: 0;
+    padding-inline-end: 0;
   }
 
   #v7 .hero-side {
-    padding-left: 0;
+    padding-inline-start: 0;
   }
 
   #v7 .rail {
@@ -1268,7 +1274,7 @@ body.menu-open #v7 header {
   }
 
   #v7 .stat {
-    border-left: 0;
+    border-inline-start: 0;
     border-top: 1px solid var(--line);
   }
 
@@ -1277,7 +1283,7 @@ body.menu-open #v7 header {
   }
 
   #v7 .stat:nth-child(even) {
-    border-left: 1px solid var(--line);
+    border-inline-start: 1px solid var(--line);
   }
 
   #v7 .rail {

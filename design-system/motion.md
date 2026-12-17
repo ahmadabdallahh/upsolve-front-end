@@ -19,13 +19,14 @@
 ## Keyframes
 
 ```css
-@keyframes mq{to{transform:translateX(-50%)}}
+@keyframes mq{to{transform:translateX(-33.3333%)}}
+@keyframes mq-rtl{to{transform:translateX(33.3333%)}}
 .mtrack{display:flex;width:max-content;animation:mq 30s linear infinite}
 .mtrack:hover,.mtrack:focus-within{animation-play-state:paused}
-:where([lang="ar"]) .mtrack{animation-direction:reverse}
+:where([lang="ar"]) .mtrack{animation-name:mq-rtl}
 ```
 
-The track contains two identical groups and `-50%` is one group width, so the loop is seamless. LTR travels left; RTL travels right without mirroring glyphs. Reduced motion disables the animation.
+The track contains three identical groups and `±33.3333%` is one group width, so the loop is seamless on any viewport. LTR travels left; RTL travels right without mirroring glyphs. Reduced motion disables the animation.
 
 ## GSAP effects (3.12.5 + ScrollTrigger)
 

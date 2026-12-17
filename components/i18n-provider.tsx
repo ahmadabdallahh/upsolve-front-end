@@ -18,7 +18,7 @@ export function I18nProvider({
   const locale = useSyncExternalStore<Language>(subscribeLanguage, currentLanguage, () => initialLocale);
 
   return (
-    <NextIntlClientProvider locale={locale} messages={messages[locale]}>
+    <NextIntlClientProvider locale={locale} messages={messages[locale]} timeZone="UTC">
       {children}
     </NextIntlClientProvider>
   );

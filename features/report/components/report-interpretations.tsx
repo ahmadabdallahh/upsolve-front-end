@@ -59,8 +59,8 @@ function ObservationPanel({
         ) : (
           <ul className="grid gap-3 border-t border-[var(--line)] pt-4">
             {observations.map((item, index) => (
-              <li key={`${item.metricPath}-${index}`} className="grid gap-1 border-l-2 border-[var(--accent)] pl-3">
-                <code className="break-all font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--muted)]">
+              <li key={`${item.metricPath}-${index}`} className="grid gap-1 border-s-2 border-[var(--accent)] ps-3">
+                <code dir="ltr" className="block text-start break-all font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--muted)]">
                   {item.metricPath}
                 </code>
                 <p className="text-sm leading-6 text-[var(--text-2)]">{item.observation}</p>

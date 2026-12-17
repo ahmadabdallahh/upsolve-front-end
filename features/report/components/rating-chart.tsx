@@ -25,11 +25,11 @@ function RatingTooltip({ active, payload }: Partial<TooltipContentProps<number, 
       <p className="mt-1 text-[var(--muted)]">{datum.dateLabel}</p>
       <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1">
         <dt className="text-[var(--muted)]">{t("before")}</dt>
-        <dd className="text-right">{datum.ratingBefore}</dd>
+        <dd className="text-end">{datum.ratingBefore}</dd>
         <dt className="text-[var(--muted)]">{t("after")}</dt>
-        <dd className="text-right">{datum.ratingAfter}</dd>
+        <dd className="text-end">{datum.ratingAfter}</dd>
         <dt className="text-[var(--muted)]">{t("change")}</dt>
-        <dd className="text-right">{formatSigned(datum.change)}</dd>
+        <dd className="text-end">{formatSigned(datum.change)}</dd>
       </dl>
     </div>
   );
@@ -101,17 +101,17 @@ export function RatingProgressionChart({
           {t("details")}
         </summary>
         <div className="overflow-x-auto border-t border-[var(--line)]">
-          <table className="w-full min-w-[640px] border-collapse text-left text-sm">
-            <caption className="px-4 pt-3 pb-2 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">
+          <table className="w-full min-w-[640px] border-collapse text-start text-sm">
+            <caption className="px-4 pt-3 pb-2 text-start font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">
               {t("caption", { count: data.length })}
             </caption>
             <thead>
               <tr className="border-b border-[var(--line-2)] font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">
                 <th scope="col" className="px-4 py-2 font-medium">{t("contest")}</th>
                 <th scope="col" className="px-4 py-2 font-medium">{t("date")}</th>
-                <th scope="col" className="px-4 py-2 text-right font-medium">{t("before")}</th>
-                <th scope="col" className="px-4 py-2 text-right font-medium">{t("after")}</th>
-                <th scope="col" className="px-4 py-2 text-right font-medium">{t("change")}</th>
+                <th scope="col" className="px-4 py-2 text-end font-medium">{t("before")}</th>
+                <th scope="col" className="px-4 py-2 text-end font-medium">{t("after")}</th>
+                <th scope="col" className="px-4 py-2 text-end font-medium">{t("change")}</th>
               </tr>
             </thead>
             <tbody className="mono-number">
@@ -122,9 +122,9 @@ export function RatingProgressionChart({
                     <span className="font-mono text-[10px] text-[var(--muted)]">#{row.contestId}</span>
                   </th>
                   <td className="px-4 py-2 text-[var(--text-2)]">{row.dateLabel}</td>
-                  <td className="px-4 py-2 text-right">{row.ratingBefore}</td>
-                  <td className="px-4 py-2 text-right">{row.ratingAfter}</td>
-                  <td className="px-4 py-2 text-right">{formatSigned(row.change)}</td>
+                  <td className="px-4 py-2 text-end">{row.ratingBefore}</td>
+                  <td className="px-4 py-2 text-end">{row.ratingAfter}</td>
+                  <td className="px-4 py-2 text-end">{formatSigned(row.change)}</td>
                 </tr>
               ))}
             </tbody>

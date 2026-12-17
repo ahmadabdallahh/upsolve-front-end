@@ -38,6 +38,28 @@ interface AnalysisProgressProps {
   onReset: () => void;
 }
 
+type ProgressKey =
+  | "analysisStarted"
+  | "analysisComplete"
+  | "connectionLostShort"
+  | "streamClosed"
+  | "networkError"
+  | "analysisCancelled"
+  | "analysisFailed";
+
+const STAGE_MESSAGE_KEYS: Record<string, ProgressKey> = {
+  "Analysis started": "analysisStarted",
+  "Analysis complete": "analysisComplete",
+  "Connection lost — analysis continues": "connectionLostShort",
+};
+
+const ERROR_MESSAGE_KEYS: Record<string, ProgressKey> = {
+  STREAM_CLOSED: "streamClosed",
+  NETWORK_ERROR: "networkError",
+  ANALYSIS_CANCELLED: "analysisCancelled",
+  ANALYSIS_FAILED: "analysisFailed",
+};
+
 export function AnalysisProgress({ state, pollError = false, onRetry, onReset }: AnalysisProgressProps) {
   const t = useTranslations("Analysis.progress");
   if (state.phase === "idle") return null;
@@ -45,29 +67,17 @@ export function AnalysisProgress({ state, pollError = false, onRetry, onReset }:
   const phase = state.phase;
   const showProgress = phase !== "failed";
   const rawStage = state.stageMessage;
-  const stageMessage = rawStage === "Analysis started"
-    ? t("analysisStarted")
-    : rawStage === "Analysis complete"
-      ? t("analysisComplete")
-      : rawStage === "Connection lost — analysis continues"
-        ? t("connectionLostShort")
-        : rawStage;
+  const stageKey = rawStage ? STAGE_MESSAGE_KEYS[rawStage] : undefined;
+  const stageMessage = stageKey ? t(stageKey) : rawStage;
   const statusMessage =
     phase === "connecting"
       ? t("connectingMessage")
       : phase === "completed"
         ? t("completeMessage")
         : (stageMessage ?? t("workingFallback"));
-  const errorCode = state.error?.code;
-  const errorText = errorCode === "STREAM_CLOSED"
-    ? t("streamClosed")
-    : errorCode === "NETWORK_ERROR"
-      ? t("networkError")
-      : errorCode === "ANALYSIS_CANCELLED"
-        ? t("analysisCancelled")
-        : errorCode === "ANALYSIS_FAILED"
-          ? t("analysisFailed")
-          : state.error?.message;
+  const errorCode = state.error?.code ?? "";
+  const errorKey = ERROR_MESSAGE_KEYS[errorCode];
+  const errorText = errorKey ? t(errorKey) : state.error?.message;
 
   return (
     <section

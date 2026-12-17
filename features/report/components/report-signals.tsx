@@ -41,7 +41,7 @@ function SignalList({
           aria-hidden
         />
         {title}
-        <span className="ml-auto text-[var(--muted)]">{signals.length}</span>
+        <span className="ms-auto text-[var(--muted)]">{signals.length}</span>
       </h3>
       {signals.length === 0 ? (
         <p className="px-4 py-5 text-sm leading-6 text-[var(--text-2)]">{emptyText}</p>

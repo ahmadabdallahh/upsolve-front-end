@@ -41,7 +41,7 @@ const idleQuery = { data: undefined, isPending: false, isError: false, error: nu
 
 vi.mock("@/features/auth/hooks", () => ({ useSessionQuery: () => ({ data: user }) }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.fn() }) }));
 vi.mock("../hooks", () => ({
   useUpdateProfileMutation: () => idleMutation,
   useUploadAvatarMutation: () => idleMutation,

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -7,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/state-panel";
 import { TextField } from "@/components/ui/text-field";
+import { useValidationMessage } from "@/components/use-validation-message";
 import { errorMessage } from "@/lib/utils";
 import { applyLanguage } from "@/lib/language";
 import type { Preferences } from "@/lib/api/contracts";
@@ -59,6 +61,8 @@ export function PreferencesSection() {
 
 function PreferencesForm({ saved }: { saved: Preferences }) {
   const t = useTranslations("Settings.preferences");
+  const router = useRouter();
+  const translate = useValidationMessage();
   const [form, setForm] = useState<PreferencesFormValues>(saved);
   const [error, setError] = useState<string | null>(null);
   const update = useUpdatePreferencesMutation();
@@ -76,7 +80,7 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
     setError(null);
     const parsed = preferencesFormSchema.safeParse(form);
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? t("checkFields"));
+      setError(translate(parsed.error.issues[0]?.message) ?? t("checkFields"));
       return;
     }
     try {
@@ -84,6 +88,7 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
       setForm(parsed.data);
       applyTheme(parsed.data.theme);
       applyLanguage(parsed.data.language);
+      router.refresh();
       toast.success(t("saved"));
     } catch (cause) {
       toast.error(errorMessage(cause, t("saveError")));
@@ -96,6 +101,7 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
       setForm(result.preferences);
       applyTheme(result.preferences.theme);
       applyLanguage(result.preferences.language);
+      router.refresh();
       toast.success(t("resetSuccess"));
     } catch (cause) {
       toast.error(errorMessage(cause, t("resetError")));
@@ -117,6 +123,7 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
           <TextField
             label={t("timezone")}
             list="account-timezones"
+            dir="ltr"
             value={form.timezone}
             onChange={(event) => setField("timezone", event.target.value)}
           />
@@ -138,7 +145,7 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
             { value: "all", label: t("all") }, { value: "completed", label: t("completed") }, { value: "failed", label: t("failed") }, { value: "cancelled", label: t("cancelled") },
           ]} />
         </div>
-        {error ? <p role="alert" className="text-xs text-[var(--danger)]">{error}</p> : null}
+        {error ? <p role="alert" className="text-xs text-[var(--danger)]">{translate(error)}</p> : null}
       </FormSection>
 
       <FormSection title={t("notificationsTitle")} description={t("notificationsDescription")} action={

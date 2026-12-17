@@ -31,8 +31,9 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(fu
         label={label}
         error={error}
         description={description}
+        dir="ltr"
         type={visible ? "text" : "password"}
-        className="pr-16"
+        className="pe-16"
         {...props}
       />
       <button
@@ -41,7 +42,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(fu
         aria-label={visible ? t("hideLabel") : t("showLabel")}
         aria-pressed={visible}
         aria-controls={id}
-        className="absolute top-8 right-2 flex h-8 items-center gap-1 border border-[var(--line)] px-2 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-2)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        className="absolute top-8 end-2 flex h-8 items-center gap-1 border border-[var(--line)] px-2 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-2)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
       >
         {visible ? <EyeSlash size={14} weight="light" aria-hidden /> : <Eye size={14} weight="light" aria-hidden />}
         {visible ? t("hide") : t("show")}

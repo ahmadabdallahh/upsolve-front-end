@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
+import { useValidationMessage } from "@/components/use-validation-message";
 import { errorMessage } from "@/lib/utils";
 import { exportAccountData } from "../api";
 import { useDeactivateMutation, useReactivateMutation } from "../hooks";
@@ -56,6 +57,7 @@ function ExportForm() {
 
 function DeactivateForm() {
   const t = useTranslations("Settings.data");
+  const translate = useValidationMessage();
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [confirmed, setConfirmed] = useState(false);
@@ -66,7 +68,7 @@ function DeactivateForm() {
     setError(null);
     const parsed = deactivateFormSchema.safeParse({ password: password || undefined });
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? t("checkPassword"));
+      setError(translate(parsed.error.issues[0]?.message) ?? t("checkPassword"));
       return;
     }
     if (!confirmed) {
@@ -85,12 +87,12 @@ function DeactivateForm() {
   return (
     <FormSection title={t("deactivateTitle")} description={t("deactivateDescription")}>
       <div className="grid max-w-md gap-4">
-        <TextField label={t("password")} type="password" value={password} onChange={(event) => setPassword(event.target.value)}  />
+        <TextField label={t("password")} type="password" dir="ltr" value={password} onChange={(event) => setPassword(event.target.value)}  />
         <label className="flex items-start gap-3 text-sm text-[var(--text-2)]">
           <input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} className="mt-0.5 size-4 accent-[var(--accent)]" />
           {t("understand")}
         </label>
-        {error ? <p role="alert" className="text-xs text-[var(--danger)]">{error}</p> : null}
+        {error ? <p role="alert" className="text-xs text-[var(--danger)]">{translate(error)}</p> : null}
         <div><Button variant="danger" pending={deactivate.isPending} pendingLabel={t("deactivating")} onClick={() => void handleDeactivate()}>{t("deactivate")}</Button></div>
       </div>
     </FormSection>
@@ -99,6 +101,7 @@ function DeactivateForm() {
 
 function ReactivateForm() {
   const t = useTranslations("Settings.data");
+  const translate = useValidationMessage();
   const router = useRouter();
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState<string | null>(null);
@@ -108,7 +111,7 @@ function ReactivateForm() {
     setError(null);
     const parsed = reactivateFormSchema.safeParse(form);
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? t("checkCredentials"));
+      setError(translate(parsed.error.issues[0]?.message) ?? t("checkCredentials"));
       return;
     }
     try {
@@ -123,10 +126,10 @@ function ReactivateForm() {
   return (
     <FormSection title={t("reactivateTitle")} description={t("reactivateDescription")}>
       <div className="grid max-w-md gap-4 sm:grid-cols-2">
-        <TextField label={t("email")} type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
-        <TextField label={t("password")} type="password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
+        <TextField label={t("email")} type="email" dir="ltr" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
+        <TextField label={t("password")} type="password" dir="ltr" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
       </div>
-      {error ? <p role="alert" className="text-xs text-[var(--danger)]">{error}</p> : null}
+      {error ? <p role="alert" className="text-xs text-[var(--danger)]">{translate(error)}</p> : null}
       <div><Button variant="secondary" pending={reactivate.isPending} pendingLabel={t("reactivating")} onClick={() => void handleReactivate()}>{t("reactivate")}</Button></div>
     </FormSection>
   );

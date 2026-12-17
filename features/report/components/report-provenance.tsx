@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { Analysis, AnalysisReport } from "@/lib/api/contracts";
 import { formatDate } from "@/lib/utils";
 import { ReportSection, Panel } from "./report-ui";
@@ -16,7 +16,7 @@ function ProvenanceGroup({ title, rows }: { title: string; rows: [string, string
         {rows.map(([label, value]) => (
           <div key={label} className="grid gap-1 px-4 py-2.5 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] sm:gap-4">
             <dt className="text-[var(--text-2)]">{label}</dt>
-            <dd className="break-words font-mono text-xs text-[var(--text)] sm:text-right">{value}</dd>
+            <dd dir="ltr" className="break-words font-mono text-xs text-[var(--text)] sm:text-end">{value}</dd>
           </div>
         ))}
       </dl>
@@ -26,8 +26,9 @@ function ProvenanceGroup({ title, rows }: { title: string; rows: [string, string
 
 export function ReportProvenance({ analysis, report }: { analysis: Analysis; report: AnalysisReport }) {
   const t = useTranslations("Report.provenance");
+  const locale = useLocale();
   const { metadata, analysisWindow } = report;
-  const windowRange = `${formatDate(analysisWindow.startAt)} — ${formatDate(analysisWindow.endAt)}`;
+  const windowRange = `${formatDate(analysisWindow.startAt, undefined, locale)} — ${formatDate(analysisWindow.endAt, undefined, locale)}`;
   const sameWindow =
     metadata.analysisWindow.startAt === analysisWindow.startAt &&
     metadata.analysisWindow.endAt === analysisWindow.endAt;
@@ -36,7 +37,7 @@ export function ReportProvenance({ analysis, report }: { analysis: Analysis; rep
     : [
         [
           t("metadataWindow"),
-          `${formatDate(metadata.analysisWindow.startAt)} — ${formatDate(metadata.analysisWindow.endAt)}`,
+          `${formatDate(metadata.analysisWindow.startAt, undefined, locale)} — ${formatDate(metadata.analysisWindow.endAt, undefined, locale)}`,
         ],
         [t("reportWindow"), windowRange],
       ];
@@ -54,9 +55,9 @@ export function ReportProvenance({ analysis, report }: { analysis: Analysis; rep
           rows={[
             [t("analysisId"), metadata.analysisId],
             [t("codeforcesUsername"), analysis.codeforcesUsername],
-            [t("requestedAt"), formatDate(analysis.createdAt)],
-            [t("startedAt"), formatDate(analysis.startedAt)],
-            [t("generatedAt"), formatDate(metadata.generatedAt)],
+            [t("requestedAt"), formatDate(analysis.createdAt, undefined, locale)],
+            [t("startedAt"), formatDate(analysis.startedAt, undefined, locale)],
+            [t("generatedAt"), formatDate(metadata.generatedAt, undefined, locale)],
             ...windowRows,
             [t("sourceProvider"), metadata.source.provider],
             [t("sourceHandle"), metadata.source.handle],

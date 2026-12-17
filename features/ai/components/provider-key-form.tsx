@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import type { AiCatalogProvider, AiCredential } from "@/lib/api/contracts";
+import { useValidationMessage } from "@/components/use-validation-message";
 import { errorMessage } from "@/lib/utils";
 import { useSaveAiKeyMutation } from "../hooks";
 import { parseCustomModelsText, providerKeyFormSchema, type ProviderKeyFormValues } from "../schemas";
@@ -26,6 +27,7 @@ export function ProviderKeyForm({
   credential?: AiCredential;
 }) {
   const t = useTranslations("Ai.keyForm");
+  const translate = useValidationMessage();
   const saveMutation = useSaveAiKeyMutation();
   const isCustom = provider.id === "custom";
   const {
@@ -102,6 +104,7 @@ export function ProviderKeyForm({
         id={`ai-key-${provider.id}`}
         label={credential ? t("replaceApiKey") : t("apiKey")}
         type="password"
+        dir="ltr"
         placeholder={t("apiKeyPlaceholder")}
         autoComplete="off"
         spellCheck={false}
@@ -115,6 +118,7 @@ export function ProviderKeyForm({
             id="ai-custom-base-url"
             label={t("baseUrl")}
             placeholder={t("baseUrlPlaceholder")}
+            dir="ltr"
             autoComplete="off"
             spellCheck={false}
             description={t("baseUrlDescription")}
@@ -137,6 +141,7 @@ export function ProviderKeyForm({
             <textarea
               id="ai-custom-models"
               rows={4}
+              dir="ltr"
               spellCheck={false}
               placeholder={t("modelsPlaceholder")}
               className="w-full border border-[var(--line-2)] bg-[var(--surface)] px-3 py-2 font-mono text-xs text-[var(--text)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]"
@@ -149,7 +154,7 @@ export function ProviderKeyForm({
       ) : null}
       {errors.root?.message ? (
         <p role="alert" className="border border-[var(--danger)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3 py-2 font-mono text-[11.5px] leading-5 text-[var(--danger)]">
-          {errors.root.message}
+          {translate(errors.root.message)}
         </p>
       ) : null}
       <div>

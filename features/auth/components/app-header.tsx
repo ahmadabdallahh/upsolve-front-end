@@ -31,7 +31,7 @@ export function AppHeader() {
     <header className="sticky top-0 z-40 border-b border-[var(--line-2)] bg-[var(--bg)]">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-4 px-5 sm:px-8">
         <Logo />
-        <nav aria-label="Primary" className="ms-4 flex items-center gap-4">
+        <nav aria-label={t("primaryNav")} className="ms-4 flex items-center gap-4">
           <Link
             href="/dashboard"
             className="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--text-2)] transition hover:text-[var(--accent)]"

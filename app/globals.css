@@ -284,6 +284,17 @@ p {
   text-transform: none !important;
 }
 
+[lang="ar"] #v7 :is(h1, h2, h3, h4),
+[lang="ar"] #v7 .mobile-menu a,
+[lang="ar"] .ups-auth-page-aside h1,
+[lang="ar"] .ups-auth-panel h2,
+[lang="ar"] .display-title {
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
 [lang="ar"] .display-title {
   font-size: clamp(40px, 5.5vw, 74px);
 }
@@ -358,14 +369,16 @@ p {
   line-height: 1.4;
 }
 
-[lang="ar"] body p,
-[lang="ar"] body dd,
-[lang="ar"] .lead,
 [lang="ar"] #v7 .fcard p,
 [lang="ar"] #v7 .slide p,
 [lang="ar"] #v7 .fdesc,
 [lang="ar"] .ups-auth-sub {
   font-size: 14px;
+  line-height: 1.7;
+}
+
+[lang="ar"] #v7 .lead {
+  font-size: 18px;
   line-height: 1.7;
 }
 

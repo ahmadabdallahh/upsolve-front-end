@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -26,6 +26,7 @@ export function SessionsSection() {
 function SessionsPanel() {
   const t = useTranslations("Settings.sessions");
   const tCommon = useTranslations("Common");
+  const locale = useLocale();
   const router = useRouter();
   const queryClient = useQueryClient();
   const { data, isPending, isError, error, refetch, isFetching } = useSessionsQuery();
@@ -77,7 +78,7 @@ function SessionsPanel() {
                 <p className="break-words text-xs text-[var(--muted)]">
                   {session.ip ?? t("unknownIp")} · {session.userAgent ?? t("unknownDevice")}
                 </p>
-                <p className="text-xs text-[var(--muted)]">{t("lastSeen", { time: formatTimestamp(session.lastSeenAt) })}</p>
+                <p className="text-xs text-[var(--muted)]">{t("lastSeen", { time: formatTimestamp(session.lastSeenAt, locale) })}</p>
               </div>
               <Button
                 compact
@@ -99,6 +100,7 @@ function SessionsPanel() {
 function ActivityPanel() {
   const t = useTranslations("Settings.sessions");
   const tCommon = useTranslations("Common");
+  const locale = useLocale();
   const { data, isPending, isError, error, refetch, isFetching, fetchNextPage, hasNextPage, isFetchingNextPage } = useActivityQuery();
   const events = data?.pages.flatMap((page) => page.events) ?? [];
 
@@ -116,7 +118,7 @@ function ActivityPanel() {
           {events.map((event) => (
             <li key={event.id} className="grid min-w-0 gap-0.5 border-b border-[var(--line)] pb-2 last:border-0">
               <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--text-2)]">{event.event.replace(/_/g, " ")}</p>
-              <p className="break-words text-xs text-[var(--muted)]">{formatTimestamp(event.createdAt)} · {event.ip ?? t("unknownIp")} · {event.userAgent ?? t("unknownDevice")}</p>
+              <p className="break-words text-xs text-[var(--muted)]"><span dir="ltr">{formatTimestamp(event.createdAt, locale)}</span> · <span dir="ltr">{event.ip ?? t("unknownIp")}</span> · {event.userAgent ?? t("unknownDevice")}</p>
             </li>
           ))}
         </ul>

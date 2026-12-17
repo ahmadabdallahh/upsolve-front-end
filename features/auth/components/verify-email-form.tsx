@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
+import { useValidationMessage } from "@/components/use-validation-message";
 import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/utils";
 import { useResendVerificationMutation, useVerifyEmailMutation } from "../hooks";
@@ -23,6 +24,7 @@ const RESEND_COOLDOWN_SECONDS = 60;
 export function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }) {
   const t = useTranslations("Auth.verifyForm");
   const tCommon = useTranslations("Common");
+  const translate = useValidationMessage();
   const verifyMutation = useVerifyEmailMutation();
   const resendMutation = useResendVerificationMutation();
   const [resendMessage, setResendMessage] = useState<string | null>(null);
@@ -83,7 +85,7 @@ export function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }
     if (!valid) return;
     const parsed = resendVerificationSchema.safeParse({ email: getValues("email") });
     if (!parsed.success) {
-      setError("email", { message: parsed.error.issues[0]?.message ?? t("invalidEmail") });
+      setError("email", { message: translate(parsed.error.issues[0]?.message) ?? t("invalidEmail") });
       return;
     }
     try {
@@ -129,6 +131,7 @@ export function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }
           label={t("emailLabel")}
           type="email"
           placeholder={tCommon("emailPlaceholder")}
+          dir="ltr"
           autoComplete="email"
           maxLength={254}
           required
@@ -140,6 +143,7 @@ export function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }
           id="verify-code"
           label={t("codeLabel")}
           inputMode="numeric"
+          dir="ltr"
           autoComplete="one-time-code"
           pattern="[0-9]{6}"
           required
@@ -152,7 +156,7 @@ export function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }
         />
         {errors.root?.message ? (
           <p role="alert" className="ups-auth-err-banner">
-            {errors.root.message}
+            {translate(errors.root.message)}
           </p>
         ) : null}
         <Button

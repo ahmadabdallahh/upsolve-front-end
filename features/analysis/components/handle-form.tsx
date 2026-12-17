@@ -36,6 +36,7 @@ export function HandleForm({ disabled, pending, onStart }: HandleFormProps) {
           label={t("label")}
           placeholder={t("placeholder")}
           description={t("description")}
+          dir="ltr"
           autoComplete="off"
           autoCapitalize="none"
           spellCheck={false}
