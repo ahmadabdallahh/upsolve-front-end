@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -11,16 +12,24 @@ import { credentialModels, filterModels, modelOptionLabel, providerCatalog } fro
 import { useAiSettingsQuery, useDeleteAiKeyMutation, useSetAiPreferenceMutation } from "../hooks";
 import { ProviderKeyForm } from "./provider-key-form";
 
+const CAPABILITY_KEYS: Record<AiModelCapability, "fast" | "reasoning" | "coding"> = {
+  fast: "fast",
+  reasoning: "reasoning",
+  coding: "coding",
+};
+
 export function SettingsView() {
+  const t = useTranslations("Ai.settings");
+  const tCommon = useTranslations("Common");
   const { data, isPending, isError, error, refetch, isFetching } = useAiSettingsQuery();
 
-  if (isPending) return <PageSkeleton label="Loading AI settings" />;
+  if (isPending) return <PageSkeleton label={t("loading")} />;
   if (isError) {
     return (
       <main id="main-content" className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-8">
         <ErrorState
-          title="Could not load AI settings"
-          description={error instanceof Error ? error.message : "Please try again."}
+          title={t("loadError")}
+          description={error instanceof Error ? error.message : tCommon("pleaseTryAgain")}
           onRetry={() => void refetch()}
           pending={isFetching}
         />
@@ -33,22 +42,21 @@ export function SettingsView() {
       <header className="grid gap-3">
         <p className="eyebrow flex items-center gap-2.5">
           <span className="size-2.5 bg-[var(--accent)]" aria-hidden />
-          Settings
+          {t("eyebrow")}
         </p>
         <h1 className="display-title max-w-4xl">
-          Bring your <span className="text-[var(--accent)]">own AI</span>.
+          {t("titleBefore")}<span className="text-[var(--accent)]">{t("titleAccent")}</span>{t("titleAfter")}
         </h1>
         <p className="max-w-2xl text-sm leading-6 text-[var(--text-2)] sm:text-base">
-          Keys are encrypted in the backend and never shown again. Analyses use your saved default;
-          if no key works, they fall back to the server Gemini key.
+          {t("description")}
         </p>
       </header>
 
       <section aria-labelledby="provider-keys-heading" className="grid gap-5">
         <div className="grid gap-2">
-          <p className="eyebrow">Provider keys</p>
+          <p className="eyebrow">{t("providerKeysEyebrow")}</p>
           <h2 id="provider-keys-heading" className="text-xl font-extrabold uppercase tracking-[-0.02em] sm:text-2xl">
-            Connect providers
+            {t("connectProviders")}
           </h2>
         </div>
         <div className="grid gap-5 lg:grid-cols-2">
@@ -68,14 +76,15 @@ export function SettingsView() {
 }
 
 function ProviderCard({ provider, credential }: { provider: AiCatalogProvider; credential?: AiCredential }) {
+  const t = useTranslations("Ai.settings");
   const deleteMutation = useDeleteAiKeyMutation();
 
   async function handleDelete() {
     try {
       await deleteMutation.mutateAsync(provider.id);
-      toast.success(`${provider.label} key deleted.`);
+      toast.success(t("keyDeleted", { provider: provider.label }));
     } catch (error) {
-      toast.error(errorMessage(error, "Could not delete that key."));
+      toast.error(errorMessage(error, t("deleteKeyError")));
     }
   }
 
@@ -84,19 +93,19 @@ function ProviderCard({ provider, credential }: { provider: AiCatalogProvider; c
       <header className="grid gap-1">
         <h3 className="text-lg font-extrabold uppercase tracking-[-0.01em]">{provider.label}</h3>
         <p className="break-all font-mono text-[10.5px] text-[var(--muted)]">
-          {provider.kind === "gemini" ? "Native Gemini SDK" : provider.baseUrl ?? "Custom OpenAI-compatible base URL"}
+          {provider.kind === "gemini" ? t("nativeGemini") : provider.baseUrl ?? t("customBaseUrl")}
         </p>
       </header>
 
       {credential ? (
         <div className="grid gap-3 border border-[var(--line-2)] bg-[var(--surface-2)] p-3">
           <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--text-2)]">
-            Saved key ••••{credential.keyLast4} · {credential.status}
+            {t("savedKey", { last4: credential.keyLast4, status: credential.status })}
           </p>
           {credential.baseUrl ? <p className="break-all text-xs text-[var(--muted)]">{credential.baseUrl}</p> : null}
           {credential.provider === "custom" && credential.customModels.length > 0 ? (
             <p className="text-xs text-[var(--muted)]">
-              Models: {credential.customModels.map((model) => model.label ?? model.id).join(", ")}
+              {t("models", { models: credential.customModels.map((model) => model.label ?? model.id).join(", ") })}
             </p>
           ) : null}
           <div>
@@ -104,10 +113,10 @@ function ProviderCard({ provider, credential }: { provider: AiCatalogProvider; c
               variant="danger"
               className="min-h-10 px-3 text-[11px]"
               pending={deleteMutation.isPending}
-              pendingLabel="Deleting"
+              pendingLabel={t("deleting")}
               onClick={() => void handleDelete()}
             >
-              Delete key
+              {t("deleteKey")}
             </Button>
           </div>
         </div>
@@ -119,6 +128,8 @@ function ProviderCard({ provider, credential }: { provider: AiCatalogProvider; c
 }
 
 function DefaultModelSection({ settings }: { settings: AiSettings }) {
+  const t = useTranslations("Ai.defaultModel");
+  const tCap = useTranslations("Ai.capabilities");
   const savedProviders = settings.catalog.providers.filter((provider) =>
     settings.credentials.some((credential) => credential.provider === provider.id),
   );
@@ -163,33 +174,33 @@ function DefaultModelSection({ settings }: { settings: AiSettings }) {
     if (!activeProvider || !visibleModelId) return;
     try {
       await preferenceMutation.mutateAsync({ provider: activeProvider.id, model: visibleModelId });
-      toast.success("Default model saved.");
+      toast.success(t("saved"));
     } catch (error) {
-      toast.error(errorMessage(error, "Could not save the default model."));
+      toast.error(errorMessage(error, t("saveError")));
     }
   }
 
   return (
     <section aria-labelledby="default-model-heading" className="grid gap-5">
       <div className="grid gap-2">
-        <p className="eyebrow">Default model</p>
+        <p className="eyebrow">{t("eyebrow")}</p>
         <h2 id="default-model-heading" className="text-xl font-extrabold uppercase tracking-[-0.02em] sm:text-2xl">
-          Choose your saved default
+          {t("title")}
         </h2>
       </div>
 
       {savedProviders.length === 0 ? (
         <EmptyState
-          title="No provider keys yet"
-          description="Save at least one provider key above to choose a default. Until then, analyses use the server Gemini key."
+          title={t("noKeysTitle")}
+          description={t("noKeysDescription")}
         />
       ) : (
         <div className="panel-elevated grid gap-4 p-5">
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="grid gap-1.5">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">Provider</span>
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">{t("provider")}</span>
               <select
-                aria-label="Default provider"
+                aria-label={t("providerAria")}
                 value={effectiveProviderId}
                 onChange={(event) => changeProvider(event.target.value)}
                 className="h-11 w-full border border-[var(--line-2)] bg-[var(--surface)] px-2 text-sm text-[var(--text)] outline-none focus:border-[var(--accent)]"
@@ -205,24 +216,24 @@ function DefaultModelSection({ settings }: { settings: AiSettings }) {
               </select>
             </label>
             <label className="grid gap-1.5">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">Category</span>
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">{t("category")}</span>
               <select
-                aria-label="Filter default models by category"
+                aria-label={t("categoryAria")}
                 value={category}
                 disabled={models.length === 0}
                 onChange={(event) => setCategory(event.target.value as AiModelCapability | "all")}
                 className="h-11 w-full border border-[var(--line-2)] bg-[var(--surface)] px-2 text-sm text-[var(--text)] outline-none focus:border-[var(--accent)]"
               >
-                <option value="all">All categories</option>
+                <option value="all">{t("allCategories")}</option>
                 {settings.catalog.capabilities.map((capability) => (
-                  <option key={capability} value={capability}>{capability}</option>
+                  <option key={capability} value={capability}>{tCap(CAPABILITY_KEYS[capability])}</option>
                 ))}
               </select>
             </label>
             <label className="grid gap-1.5">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">Model</span>
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">{t("model")}</span>
               <select
-                aria-label="Default model"
+                aria-label={t("modelAria")}
                 value={visibleModelId}
                 disabled={filtered.length === 0}
                 onChange={(event) => setModelId(event.target.value)}
@@ -236,23 +247,25 @@ function DefaultModelSection({ settings }: { settings: AiSettings }) {
           </div>
           {activeProvider && models.length === 0 ? (
             <p className="text-xs text-[var(--danger)]">
-              This custom provider has no model IDs. Replace its key above and add model lines.
+              {t("noModels")}
             </p>
           ) : null}
           <div className="flex flex-wrap items-center gap-3">
             <Button
               className="min-h-11 px-4 text-[11px]"
               pending={preferenceMutation.isPending}
-              pendingLabel="Saving"
+              pendingLabel={t("saving")}
               disabled={!activeProvider || !visibleModelId || filtered.length === 0}
               onClick={() => void savePreference()}
             >
-              Save default
+              {t("save")}
             </Button>
             <p className="text-xs text-[var(--muted)]">
-              Saved default: {settings.preference
-                ? `${providerCatalog(settings.catalog, settings.preference.provider)?.label ?? settings.preference.provider} / ${settings.preference.model}`
-                : "Server Gemini fallback"}
+              {t("savedDefault", {
+                value: settings.preference
+                  ? `${providerCatalog(settings.catalog, settings.preference.provider)?.label ?? settings.preference.provider} / ${settings.preference.model}`
+                  : t("serverFallback"),
+              })}
             </p>
           </div>
         </div>
