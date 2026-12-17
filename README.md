@@ -2,6 +2,12 @@
 
 Codeforces AI Performance Analyzer frontend. Upsolve turns a public Codeforces profile, submissions, and rating history into deterministic metrics, charts, and prioritized coaching.
 
+## Demo
+
+- Frontend: <https://upsolve-front-end.vercel.app>
+- Backend API: <https://upsolve-backend.vercel.app>
+- Both Vercel projects are linked to their GitHub repositories (`main` auto-deploys).
+
 ## Quick start
 
 Requirements: Bun and the sibling `custom-code-force-backend` Express/PostgreSQL API.
@@ -22,7 +28,7 @@ bun dev
 
 ```sh
 bun dev          # Next.js on port 3001
-bun run build
+bun run build    # release / requested checks only
 bun start        # production server on port 3001
 bun run lint
 bun run typecheck
@@ -36,10 +42,17 @@ bun run test     # focused Vitest suite
 | `/` | Public Direction 07 landing page and auth dialog |
 | `/login`, `/signup` | Dedicated auth pages using shared forms |
 | `/verify-email` | Six-digit email verification and resend |
-| `/dashboard` | Codeforces handle form, live analysis progress, cursor history |
+| `/dashboard` | Codeforces handle form, AI provider/model per-run picker, live analysis progress, cursor history with inline remove |
+| `/settings` | Account tab (profile, preferences, security, sessions, data) and AI providers tab (encrypted BYOK keys, default model) |
 | `/reports/[analysisId]` | Complete report, Recharts visualizations, AI coaching |
 
 Signup requires email verification before login. The backend owns sessions and CSRF. An SSE disconnect does not cancel work: the client keeps the analysis ID and polls it until completion or failure.
+
+## Architecture
+
+Interactive diagram: [Upsolve system architecture](.archify/architecture-upsolve-overview-20261217-171540/upsolve-architecture.html).
+
+Key pieces: Next.js App Router shell with `RequireAuth`, TanStack Query hooks, a credentialed CSRF/Zod API client, SSE streaming with disconnect polling, Express API, PostgreSQL, and BYOK AI providers with server Gemini fallback.
 
 ## Source of truth
 
@@ -51,9 +64,9 @@ Signup requires email verification before login. The backend owns sessions and C
 
 ## Current MVP scope
 
-Included: email/password signup, verification, login, logout, session guards, analysis creation with inline SSE progress, manual retry and disconnect polling, cursor history, full report with charts, light/dark themes.
+Included: email/password signup, verification, login, logout, session guards, analysis creation with inline SSE progress, manual retry and disconnect polling, cursor history, inline analysis deletion, full report with charts, account settings (profile, preferences, sessions, security, export, deactivate/reactivate), BYOK AI providers with per-run override, English/Arabic with RTL, and light/dark themes.
 
-Deferred: Google OAuth UI, password reset, profile editing, analysis deletion, sharing, export.
+Deferred: Google OAuth login/signup UI, password reset request UI, analysis sharing.
 
 ## BYOK AI providers
 
