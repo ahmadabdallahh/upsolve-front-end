@@ -1,3 +1,6 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import { Lightbulb } from "@phosphor-icons/react";
 import type { AnalysisReport } from "@/lib/api/contracts";
 import { cn } from "@/lib/utils";
@@ -12,19 +15,26 @@ const priorityStyles: Record<Recommendation["priority"], string> = {
   low: "border-[var(--line-2)] text-[var(--muted)]",
 };
 
+const PRIORITY_KEYS: Record<Recommendation["priority"], "priorityHigh" | "priorityMedium" | "priorityLow"> = {
+  high: "priorityHigh",
+  medium: "priorityMedium",
+  low: "priorityLow",
+};
+
 export function ReportRecommendations({ items }: { items: Recommendation[] }) {
+  const t = useTranslations("Report.recommendations");
   return (
     <ReportSection
       id="recommendations"
       index="02"
-      eyebrow="AI interpretations / Recommendations"
-      title="Prioritized actions"
-      description="Evidence-linked next steps generated from the deterministic metrics above. AI text does not change computed values."
+      eyebrow={t("eyebrow")}
+      title={t("title")}
+      description={t("description")}
     >
       {items.length === 0 ? (
         <EmptyState
-          title="No recommendations generated"
-          description="The AI interpretation returned no prioritized recommendations for this analysis."
+          title={t("emptyTitle")}
+          description={t("emptyDescription")}
         />
       ) : (
         <ol className="grid gap-4">
@@ -46,17 +56,17 @@ export function ReportRecommendations({ items }: { items: Recommendation[] }) {
                       priorityStyles[item.priority],
                     )}
                   >
-                    {item.priority} priority
+                    {t("priorityLabel", { priority: t(PRIORITY_KEYS[item.priority]) })}
                   </span>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="grid gap-1">
-                    <h4 className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">Action</h4>
+                    <h4 className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">{t("action")}</h4>
                     <p className="text-sm leading-6">{item.action}</p>
                   </div>
                   <div className="grid gap-1">
                     <h4 className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">
-                      Rationale
+                      {t("rationale")}
                     </h4>
                     <p className="text-sm leading-6 text-[var(--text-2)]">{item.rationale}</p>
                   </div>
@@ -65,7 +75,7 @@ export function ReportRecommendations({ items }: { items: Recommendation[] }) {
                   <div className="flex flex-wrap items-center gap-2 border-t border-[var(--line)] pt-3">
                     <Lightbulb size={14} weight="light" className="text-[var(--accent)]" aria-hidden />
                     <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">
-                      Evidence paths
+                      {t("evidencePaths")}
                     </span>
                     {item.evidenceMetricPaths.map((path, index) => (
                       <code

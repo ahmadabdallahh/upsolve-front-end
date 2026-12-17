@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   Bar,
   BarChart,
@@ -15,16 +16,17 @@ import { EmptyState } from "@/components/ui/state-panel";
 import type { RateBarDatum } from "../helpers";
 
 function RateTooltip({ active, payload }: Partial<TooltipContentProps<number, string>>) {
+  const t = useTranslations("Report.rateChart");
   if (!active || !payload?.length) return null;
   const datum = payload[0].payload as RateBarDatum;
   return (
     <div className="border border-[var(--line-2)] bg-[var(--surface)] p-3 font-mono text-xs text-[var(--text)] shadow-[4px_4px_0_var(--shadow-color)]">
       <p className="font-semibold uppercase tracking-[0.06em]">{datum.label}</p>
       <p className="mt-1 text-[var(--text-2)]">
-        Solve rate: <span className="text-[var(--text)]">{datum.rateLabel}</span>
+        {t("solveRateLabel", { rate: datum.rateLabel })}
       </p>
       {datum.rawRate === null ? (
-        <p className="mt-1 text-[var(--muted)]">No attempted problems for this group.</p>
+        <p className="mt-1 text-[var(--muted)]">{t("noAttempted")}</p>
       ) : null}
     </div>
   );
@@ -43,6 +45,7 @@ export function RateBarChart({
   emptyTitle: string;
   emptyDescription: string;
 }) {
+  const t = useTranslations("Report.rateChart");
   if (data.length === 0) {
     return <EmptyState title={emptyTitle} description={emptyDescription} />;
   }
@@ -84,7 +87,7 @@ export function RateBarChart({
               cursor={{ fill: "var(--surface-2)" }}
               contentStyle={{ background: "transparent", border: "none", padding: 0, boxShadow: "none" }}
             />
-            <Bar dataKey="ratePercent" name="Solve rate" isAnimationActive={false}>
+            <Bar dataKey="ratePercent" name={t("solveRate")} isAnimationActive={false}>
               {data.map((datum, index) => (
                 <Cell
                   key={`${datum.label}-${index}`}
@@ -98,7 +101,7 @@ export function RateBarChart({
       <figcaption className="text-sm leading-6 text-[var(--text-2)]">{summary}</figcaption>
       <details className="border border-[var(--line)] bg-[var(--surface)]">
         <summary className="cursor-pointer px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)] hover:text-[var(--accent)]">
-          View solve-rate data table
+          {t("details")}
         </summary>
         <div className="max-h-80 overflow-auto border-t border-[var(--line)]">
           <table className="w-full border-collapse text-left text-sm">
@@ -107,8 +110,8 @@ export function RateBarChart({
             </caption>
             <thead>
               <tr className="border-b border-[var(--line-2)] font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">
-                <th scope="col" className="px-4 py-2 font-medium">Group</th>
-                <th scope="col" className="px-4 py-2 text-right font-medium">Solve rate</th>
+                <th scope="col" className="px-4 py-2 font-medium">{t("group")}</th>
+                <th scope="col" className="px-4 py-2 text-right font-medium">{t("solveRate")}</th>
               </tr>
             </thead>
             <tbody>

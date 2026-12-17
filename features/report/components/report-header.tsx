@@ -1,6 +1,17 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import { formatDate } from "@/lib/utils";
-import type { Analysis, AnalysisReport } from "@/lib/api/contracts";
+import type { Analysis, AnalysisReport, AnalysisStatus } from "@/lib/api/contracts";
 import { formatNumber, formatSigned } from "../helpers";
+
+const STATUS_KEYS: Record<AnalysisStatus, "pending" | "processing" | "completed" | "failed" | "cancelled"> = {
+  pending: "pending",
+  processing: "processing",
+  completed: "completed",
+  failed: "failed",
+  cancelled: "cancelled",
+};
 
 function HeadlineStat({ label, value }: { label: string; value: string }) {
   return (
@@ -12,6 +23,8 @@ function HeadlineStat({ label, value }: { label: string; value: string }) {
 }
 
 export function ReportHeader({ analysis, report }: { analysis: Analysis; report: AnalysisReport }) {
+  const t = useTranslations("Report.header");
+  const tStatus = useTranslations("Report.statuses");
   const { profile, metadata } = report;
   const registered =
     profile.registrationTimeSeconds === null
@@ -24,10 +37,10 @@ export function ReportHeader({ analysis, report }: { analysis: Analysis; report:
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="eyebrow flex items-center gap-2">
             <span className="inline-block size-2.5 bg-[var(--accent)]" aria-hidden />
-            Codeforces report / {metadata.source.provider}
+            {t("eyebrow", { provider: metadata.source.provider })}
           </p>
           <p className="border border-[var(--line-2)] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--ok)]">
-            {analysis.status}
+            {tStatus(STATUS_KEYS[analysis.status])}
           </p>
         </div>
         <div className="grid gap-2">
@@ -35,14 +48,14 @@ export function ReportHeader({ analysis, report }: { analysis: Analysis; report:
             {profile.handle}
           </h1>
           <p className="font-mono text-xs uppercase tracking-[0.08em] text-[var(--text-2)]">
-            Rank: <span className="text-[var(--text)]">{profile.rank ?? "—"}</span>
+            {t("rank")} <span className="text-[var(--text)]">{profile.rank ?? "—"}</span>
             {" / "}
-            Max rank: <span className="text-[var(--text)]">{profile.maxRank ?? "—"}</span>
+            {t("maxRank")} <span className="text-[var(--text)]">{profile.maxRank ?? "—"}</span>
           </p>
         </div>
         <dl className="grid gap-4 border-t border-[var(--line)] pt-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
           <div className="grid gap-1">
-            <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">Analysis window</dt>
+            <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">{t("analysisWindow")}</dt>
             <dd>
               {formatDate(metadata.analysisWindow.startAt, {
                 dateStyle: "medium",
@@ -58,25 +71,25 @@ export function ReportHeader({ analysis, report }: { analysis: Analysis; report:
             </dd>
           </div>
           <div className="grid gap-1">
-            <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">Generated</dt>
+            <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">{t("generated")}</dt>
             <dd>{formatDate(metadata.generatedAt)}</dd>
           </div>
           <div className="grid gap-1">
-            <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">Completed</dt>
+            <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">{t("completed")}</dt>
             <dd>{formatDate(analysis.completedAt)}</dd>
           </div>
           <div className="grid gap-1">
-            <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">Registered</dt>
+            <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">{t("registered")}</dt>
             <dd>{registered}</dd>
           </div>
         </dl>
       </div>
       <dl className="grid grid-cols-2 gap-0 bg-[var(--surface)] sm:grid-cols-3 lg:grid-cols-5">
-        <HeadlineStat label="Rating" value={formatNumber(profile.rating)} />
-        <HeadlineStat label="Max rating" value={formatNumber(profile.maxRating)} />
-        <HeadlineStat label="Contribution" value={formatSigned(profile.contribution)} />
-        <HeadlineStat label="Friends" value={formatNumber(profile.friendOfCount)} />
-        <HeadlineStat label="Analysis ID" value={analysis.id.slice(0, 8)} />
+        <HeadlineStat label={t("rating")} value={formatNumber(profile.rating)} />
+        <HeadlineStat label={t("maxRating")} value={formatNumber(profile.maxRating)} />
+        <HeadlineStat label={t("contribution")} value={formatSigned(profile.contribution)} />
+        <HeadlineStat label={t("friends")} value={formatNumber(profile.friendOfCount)} />
+        <HeadlineStat label={t("analysisId")} value={analysis.id.slice(0, 8)} />
       </dl>
     </header>
   );

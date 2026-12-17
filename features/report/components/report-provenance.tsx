@@ -1,3 +1,6 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import type { Analysis, AnalysisReport } from "@/lib/api/contracts";
 import { formatDate } from "@/lib/utils";
 import { ReportSection, Panel } from "./report-ui";
@@ -22,52 +25,53 @@ function ProvenanceGroup({ title, rows }: { title: string; rows: [string, string
 }
 
 export function ReportProvenance({ analysis, report }: { analysis: Analysis; report: AnalysisReport }) {
+  const t = useTranslations("Report.provenance");
   const { metadata, analysisWindow } = report;
   const windowRange = `${formatDate(analysisWindow.startAt)} — ${formatDate(analysisWindow.endAt)}`;
   const sameWindow =
     metadata.analysisWindow.startAt === analysisWindow.startAt &&
     metadata.analysisWindow.endAt === analysisWindow.endAt;
   const windowRows: [string, string][] = sameWindow
-    ? [["Analysis window", windowRange]]
+    ? [[t("analysisWindow"), windowRange]]
     : [
         [
-          "Metadata analysis window",
+          t("metadataWindow"),
           `${formatDate(metadata.analysisWindow.startAt)} — ${formatDate(metadata.analysisWindow.endAt)}`,
         ],
-        ["Report analysis window", windowRange],
+        [t("reportWindow"), windowRange],
       ];
   return (
     <ReportSection
       id="provenance"
       index="09"
-      eyebrow="Report metadata"
-      title="Provenance & versions"
-      description="Source counts, schema versions, and AI model metadata captured with this report."
+      eyebrow={t("eyebrow")}
+      title={t("title")}
+      description={t("description")}
     >
       <div className="grid gap-4 lg:grid-cols-2">
         <ProvenanceGroup
-          title="Source & window"
+          title={t("sourceWindow")}
           rows={[
-            ["Analysis ID", metadata.analysisId],
-            ["Codeforces username", analysis.codeforcesUsername],
-            ["Requested at", formatDate(analysis.createdAt)],
-            ["Started at", formatDate(analysis.startedAt)],
-            ["Generated at", formatDate(metadata.generatedAt)],
+            [t("analysisId"), metadata.analysisId],
+            [t("codeforcesUsername"), analysis.codeforcesUsername],
+            [t("requestedAt"), formatDate(analysis.createdAt)],
+            [t("startedAt"), formatDate(analysis.startedAt)],
+            [t("generatedAt"), formatDate(metadata.generatedAt)],
             ...windowRows,
-            ["Source provider", metadata.source.provider],
-            ["Source handle", metadata.source.handle],
-            ["Submissions fetched", formatNumber(metadata.source.submissionsFetched)],
-            ["Rating changes fetched", formatNumber(metadata.source.ratingChangesFetched)],
+            [t("sourceProvider"), metadata.source.provider],
+            [t("sourceHandle"), metadata.source.handle],
+            [t("submissionsFetched"), formatNumber(metadata.source.submissionsFetched)],
+            [t("ratingChangesFetched"), formatNumber(metadata.source.ratingChangesFetched)],
           ]}
         />
         <ProvenanceGroup
-          title="Versions & AI"
+          title={t("versionsAi")}
           rows={[
-            ["Schema version", report.schemaVersion],
-            ["Metric version", metadata.metricVersion],
-            ["AI provider", metadata.ai.provider],
-            ["AI model", metadata.ai.model],
-            ["Prompt version", metadata.ai.promptVersion],
+            [t("schemaVersion"), report.schemaVersion],
+            [t("metricVersion"), metadata.metricVersion],
+            [t("aiProvider"), metadata.ai.provider],
+            [t("aiModel"), metadata.ai.model],
+            [t("promptVersion"), metadata.ai.promptVersion],
           ]}
         />
       </div>

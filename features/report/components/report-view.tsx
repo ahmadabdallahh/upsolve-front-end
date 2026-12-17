@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { useSessionQuery } from "@/features/auth/hooks";
 import { useAnalysis } from "@/features/analysis/hooks";
@@ -18,6 +19,8 @@ import {
 } from "./report-status-panel";
 
 export function ReportView({ analysisId }: { analysisId: string }) {
+  const t = useTranslations("Report.view");
+  const tCommon = useTranslations("Common");
   const query = useAnalysis(analysisId);
   const router = useRouter();
   const { refetch: refetchSession } = useSessionQuery();
@@ -34,19 +37,19 @@ export function ReportView({ analysisId }: { analysisId: string }) {
   }, [refetchSession, router, sessionExpired]);
 
   if (query.isPending) {
-    return <PageSkeleton label="Loading report" />;
+    return <PageSkeleton label={t("loadingReport")} />;
   }
 
   if (query.isError) {
-    if (status === 401) return <PageSkeleton label="Redirecting to login" />;
+    if (status === 401) return <PageSkeleton label={t("redirectingLogin")} />;
     if (status === 404) return <ReportLinkError status="not-found" />;
     if (status === 422) return <ReportLinkError status="invalid" />;
     return (
       <main id="main-content" className="mx-auto grid w-full max-w-3xl gap-6 px-5 py-12 sm:px-8">
-        <h1 className="sr-only">Report</h1>
+        <h1 className="sr-only">{t("reportSr")}</h1>
         <ErrorState
-          title="Could not load report"
-          description={errorMessage(query.error, "Could not load this report. Try again.")}
+          title={t("couldNotLoad")}
+          description={errorMessage(query.error, t("loadDescription"))}
           onRetry={retry}
           pending={query.isFetching}
         />
@@ -55,12 +58,12 @@ export function ReportView({ analysisId }: { analysisId: string }) {
   }
 
   const analysis = query.data;
-  if (!analysis) return <PageSkeleton label="Loading report" />;
+  if (!analysis) return <PageSkeleton label={tCommon("loadingReport")} />;
 
   const state = resolveReportState(analysis);
   switch (state.kind) {
     case "loading":
-      return <PageSkeleton label="Loading report" />;
+      return <PageSkeleton label={t("loadingReport")} />;
     case "in-progress":
       return <ReportInProgressPanel analysis={analysis} />;
     case "terminated":

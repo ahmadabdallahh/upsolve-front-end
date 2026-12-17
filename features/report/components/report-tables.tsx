@@ -1,3 +1,6 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import type { AnalysisReport } from "@/lib/api/contracts";
 import { formatPercent } from "@/lib/utils";
 import { EmptyState } from "@/components/ui/state-panel";
@@ -29,6 +32,8 @@ function TablePanel({
 }
 
 export function ReportTables({ report }: { report: AnalysisReport }) {
+  const t = useTranslations("Report.tables");
+  const tCommon = useTranslations("Common");
   const { topicStatistics, difficultyStatistics, languageStatistics } = report;
   const allEmpty =
     topicStatistics.length === 0 && difficultyStatistics.length === 0 && languageStatistics.length === 0;
@@ -37,31 +42,31 @@ export function ReportTables({ report }: { report: AnalysisReport }) {
     <ReportSection
       id="statistics"
       index="07"
-      eyebrow="Detailed tables"
-      title="Topics, difficulty & languages"
-      description="Stable, deterministic statistics for every tag, rating bucket, and submission language in this analysis."
+      eyebrow={t("eyebrow")}
+      title={t("title")}
+      description={t("description")}
     >
       {allEmpty ? (
         <EmptyState
-          title="No statistics available"
-          description="No topic, difficulty, or language rows were produced for this analysis window."
+          title={t("emptyTitle")}
+          description={t("emptyDescription")}
         />
       ) : (
         <div className="grid gap-8">
-          <TablePanel title="Topic statistics" count={topicStatistics.length}>
+          <TablePanel title={t("topicTitle")} count={topicStatistics.length}>
             {topicStatistics.length === 0 ? (
-              <p className="px-4 py-5 text-sm text-[var(--text-2)]">No topic statistics were produced.</p>
+              <p className="px-4 py-5 text-sm text-[var(--text-2)]">{t("topicEmpty")}</p>
             ) : (
               <table className="w-full min-w-[720px] border-collapse text-left">
-                <caption className="sr-only">Topic statistics by tag</caption>
+                <caption className="sr-only">{t("topicCaption")}</caption>
                 <thead>
                   <tr className="border-b border-[var(--line-2)]">
-                    <th scope="col" className={thClass}>Tag</th>
-                    <th scope="col" className={`${thClass} text-right`}>Submissions</th>
-                    <th scope="col" className={`${thClass} text-right`}>Accepted</th>
-                    <th scope="col" className={`${thClass} text-right`}>Unique attempted</th>
-                    <th scope="col" className={`${thClass} text-right`}>Unique solved</th>
-                    <th scope="col" className={`${thClass} text-right`}>Solve rate</th>
+                    <th scope="col" className={thClass}>{t("tag")}</th>
+                    <th scope="col" className={`${thClass} text-right`}>{t("submissions")}</th>
+                    <th scope="col" className={`${thClass} text-right`}>{t("accepted")}</th>
+                    <th scope="col" className={`${thClass} text-right`}>{t("uniqueAttempted")}</th>
+                    <th scope="col" className={`${thClass} text-right`}>{t("uniqueSolved")}</th>
+                    <th scope="col" className={`${thClass} text-right`}>{t("solveRate")}</th>
                   </tr>
                 </thead>
                 <tbody className="mono-number">
@@ -80,21 +85,21 @@ export function ReportTables({ report }: { report: AnalysisReport }) {
             )}
           </TablePanel>
 
-          <TablePanel title="Difficulty statistics" count={difficultyStatistics.length}>
+          <TablePanel title={t("difficultyTitle")} count={difficultyStatistics.length}>
             {difficultyStatistics.length === 0 ? (
-              <p className="px-4 py-5 text-sm text-[var(--text-2)]">No difficulty statistics were produced.</p>
+              <p className="px-4 py-5 text-sm text-[var(--text-2)]">{t("difficultyEmpty")}</p>
             ) : (
               <table className="w-full min-w-[820px] border-collapse text-left">
-                <caption className="sr-only">Difficulty statistics by rating bucket</caption>
+                <caption className="sr-only">{t("difficultyCaption")}</caption>
                 <thead>
                   <tr className="border-b border-[var(--line-2)]">
-                    <th scope="col" className={thClass}>Bucket</th>
-                    <th scope="col" className={`${thClass} text-right`}>Min rating</th>
-                    <th scope="col" className={`${thClass} text-right`}>Max (excl.)</th>
-                    <th scope="col" className={thClass}>Unrated</th>
-                    <th scope="col" className={`${thClass} text-right`}>Attempted problems</th>
-                    <th scope="col" className={`${thClass} text-right`}>Solved problems</th>
-                    <th scope="col" className={`${thClass} text-right`}>Solve rate</th>
+                    <th scope="col" className={thClass}>{t("bucket")}</th>
+                    <th scope="col" className={`${thClass} text-right`}>{t("minRating")}</th>
+                    <th scope="col" className={`${thClass} text-right`}>{t("maxExcl")}</th>
+                    <th scope="col" className={thClass}>{t("unrated")}</th>
+                    <th scope="col" className={`${thClass} text-right`}>{t("attemptedProblems")}</th>
+                    <th scope="col" className={`${thClass} text-right`}>{t("solvedProblems")}</th>
+                    <th scope="col" className={`${thClass} text-right`}>{t("solveRate")}</th>
                   </tr>
                 </thead>
                 <tbody className="mono-number">
@@ -103,7 +108,7 @@ export function ReportTables({ report }: { report: AnalysisReport }) {
                       <th scope="row" className={rowHeadClass}>{row.label}</th>
                       <td className={`${tdClass} text-right`}>{formatNumber(row.minRating)}</td>
                       <td className={`${tdClass} text-right`}>{formatNumber(row.maxRatingExclusive)}</td>
-                      <td className={tdClass}>{row.isUnrated ? "Yes" : "No"}</td>
+                      <td className={tdClass}>{row.isUnrated ? tCommon("yes") : tCommon("no")}</td>
                       <td className={`${tdClass} text-right`}>{formatNumber(row.attemptedProblems)}</td>
                       <td className={`${tdClass} text-right`}>{formatNumber(row.solvedProblems)}</td>
                       <td className={`${tdClass} text-right`}>{formatPercent(row.solveRate)}</td>
@@ -114,19 +119,19 @@ export function ReportTables({ report }: { report: AnalysisReport }) {
             )}
           </TablePanel>
 
-          <TablePanel title="Language statistics" count={languageStatistics.length}>
+          <TablePanel title={t("languageTitle")} count={languageStatistics.length}>
             {languageStatistics.length === 0 ? (
-              <p className="px-4 py-5 text-sm text-[var(--text-2)]">No language statistics were produced.</p>
+              <p className="px-4 py-5 text-sm text-[var(--text-2)]">{t("languageEmpty")}</p>
             ) : (
               <table className="w-full min-w-[640px] border-collapse text-left">
-                <caption className="sr-only">Submission language statistics</caption>
+                <caption className="sr-only">{t("languageCaption")}</caption>
                 <thead>
                   <tr className="border-b border-[var(--line-2)]">
-                    <th scope="col" className={thClass}>Language</th>
-                    <th scope="col" className={`${thClass} text-right`}>Submissions</th>
-                    <th scope="col" className={`${thClass} text-right`}>Accepted</th>
-                    <th scope="col" className={`${thClass} text-right`}>Unique problems solved</th>
-                    <th scope="col" className={`${thClass} text-right`}>Acceptance rate</th>
+                    <th scope="col" className={thClass}>{t("language")}</th>
+                    <th scope="col" className={`${thClass} text-right`}>{t("submissions")}</th>
+                    <th scope="col" className={`${thClass} text-right`}>{t("accepted")}</th>
+                    <th scope="col" className={`${thClass} text-right`}>{t("uniqueProblemsSolved")}</th>
+                    <th scope="col" className={`${thClass} text-right`}>{t("acceptanceRate")}</th>
                   </tr>
                 </thead>
                 <tbody className="mono-number">
