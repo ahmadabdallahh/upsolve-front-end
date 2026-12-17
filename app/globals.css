@@ -209,6 +209,191 @@ p {
   scrollbar-color: var(--line-2) transparent;
 }
 
+/* Arabic runtime exception: Plex Arabic, larger type, no uppercase or tracking. */
+:root {
+  --ar-label-size: 12.5px;
+}
+
+[lang="ar"] {
+  font-family: var(--font-arabic), var(--font-bricolage), sans-serif;
+}
+
+[lang="ar"] body {
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+[lang="ar"] :is(body, button, input, select, textarea, a, div, span, p, h1, h2, h3, h4, dt, dd, li, label, summary, code, strong, em, b, small, i, th, td, caption, figcaption, time, option) {
+  font-family: var(--font-arabic), var(--font-bricolage), sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[lang="ar"] :is(
+  #v7 h1,
+  #v7 h2,
+  #v7 h3,
+  #v7 .brand,
+  #v7 .btn,
+  #v7 .links a,
+  #v7 .signin,
+  #v7 .kicker,
+  #v7 .hero-meta,
+  #v7 .khead,
+  #v7 .tk,
+  #v7 .bars b,
+  #v7 .donut b,
+  #v7 .kgoal strong,
+  #v7 .trow,
+  #v7 .mtrack > span,
+  #v7 .stat .sidx,
+  #v7 .stat span,
+  #v7 .snote,
+  #v7 .shead p,
+  #v7 .panhead-sub,
+  #v7 .hint,
+  #v7 .slab,
+  #v7 .fh,
+  #v7 .fbot,
+  .ups-auth-page-aside h1,
+  .ups-auth-tab,
+  .ups-auth-page-meta,
+  .ups-auth-submit,
+  .ups-auth-switch a,
+  .ups-auth-switch button,
+  .ups-auth-note,
+  .ups-auth-status,
+  .ups-auth-err-banner,
+  .display-title,
+  .eyebrow,
+  .skip-link
+) {
+  font-family: var(--font-arabic), var(--font-bricolage), sans-serif;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+[lang="ar"] :is(code, kbd, samp, [dir="ltr"]) {
+  font-family: var(--font-geist-mono), monospace;
+}
+
+[lang="ar"] :is(h1, h2, h3, h4, .display-title) {
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+[lang="ar"] .display-title {
+  font-size: clamp(40px, 5.5vw, 74px);
+}
+
+[lang="ar"] #v7 h1 {
+  font-size: clamp(50px, 7.2vw, 100px);
+}
+
+[lang="ar"] #v7 h2 {
+  font-size: clamp(35px, 4.8vw, 61px);
+}
+
+[lang="ar"] #v7 .cta h2 {
+  font-size: clamp(37px, 6.1vw, 79px);
+}
+
+[lang="ar"] #v7 .panhead h2 {
+  font-size: clamp(31px, 3.9vw, 48px);
+}
+
+[lang="ar"] #v7 .slide h3 {
+  font-size: clamp(26px, 2.8vw, 35px);
+}
+
+[lang="ar"] #v7 .fcard h3 {
+  font-size: 21px;
+}
+
+[lang="ar"] .ups-auth-page-aside h1 {
+  font-size: clamp(42px, 5.5vw, 75px);
+}
+
+[lang="ar"] .ups-auth-panel h2 {
+  font-size: 28px;
+}
+
+[lang="ar"] :is(
+  .eyebrow,
+  .kicker,
+  .skip-link,
+  #v7 .links a,
+  #v7 .signin,
+  #v7 .hero-meta,
+  #v7 .khead,
+  #v7 .tk,
+  #v7 .bars b,
+  #v7 .donut b,
+  #v7 .kgoal span,
+  #v7 .trow,
+  #v7 .mtrack > span,
+  #v7 .stat .sidx,
+  #v7 .stat span,
+  #v7 .snote,
+  #v7 .shead p,
+  #v7 .panhead-sub,
+  #v7 .hint,
+  #v7 .slab,
+  #v7 .btn,
+  #v7 .btn-s,
+  #v7 .fh,
+  #v7 .fbot,
+  .ups-auth-tab,
+  .ups-auth-note,
+  .ups-auth-status,
+  .ups-auth-switch a,
+  .ups-auth-switch button,
+  .ups-auth-page-meta,
+  .ups-auth-submit,
+  .ups-auth-err-banner
+) {
+  font-size: var(--ar-label-size);
+  line-height: 1.4;
+}
+
+[lang="ar"] body p,
+[lang="ar"] body dd,
+[lang="ar"] .lead,
+[lang="ar"] #v7 .fcard p,
+[lang="ar"] #v7 .slide p,
+[lang="ar"] #v7 .fdesc,
+[lang="ar"] .ups-auth-sub {
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+[lang="ar"] [class*="text-[10px]"],
+[lang="ar"] [class*="text-[10.5px]"],
+[lang="ar"] [class*="text-[11px]"],
+[lang="ar"] [class*="text-[11.5px]"] {
+  font-size: var(--ar-label-size);
+}
+
+@media (max-width: 560px) {
+  [lang="ar"] #v7 h1 {
+    font-size: clamp(42px, 9vw, 52px);
+  }
+
+  [lang="ar"] #v7 .cta h2 {
+    font-size: clamp(30px, 8vw, 40px);
+  }
+
+  [lang="ar"] #v7 .mobile-menu a {
+    font-size: clamp(31px, 8.5vw, 48px);
+  }
+
+  [lang="ar"] .display-title {
+    font-size: clamp(38px, 9vw, 50px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -7,12 +7,22 @@
 | `--font-body` | `'Bricolage Grotesque',system-ui,sans-serif` | 400, 500, 600, 700, 800 | Headings, body, buttons, forms |
 | `--font-mono` | `'Geist Mono',monospace` | 400, 500, 600 | Kicker, meta, labels, stats, ticker, nav links, footer headings |
 | `--font-icon` | `'Phosphor-Light'` | 300 | All icons via `.ph` |
+| `--font-arabic` (runtime) | `'IBM Plex Sans Arabic',sans-serif` | 400, 500, 600, 700 | All Arabic text when `<html lang="ar">`; Latin falls through to Bricolage |
 
 Google Fonts URL copied from the HTML:
 
 ```
 https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap
 ```
+
+## Arabic runtime exception (app only)
+
+`direction-07.html` stays Latin-only. The app loads IBM Plex Sans Arabic via `next/font/google` with `subsets: ['arabic']` and exposes `--font-arabic`. Under `[lang="ar"]`:
+
+- Arabic text uses `--font-arabic`; Latin glyphs fall through to Bricolage, and `code` / `[dir="ltr"]` keeps Geist Mono.
+- No `text-transform: uppercase` and no letter-spacing on Arabic — tracking breaks joined glyphs.
+- Balanced size increase: body `16px → 18px` / line-height `1.7`; labels `10–11px → 12–13px`; body copy `13px → 14px`; display headings `+8–10%` with line-height `1.15`; mobile clamps reduced to protect 390px layouts.
+- Arabic headings use weight `700`, the family ceiling.
 
 ## Type scale (exact rules)
 
