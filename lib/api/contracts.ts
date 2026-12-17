@@ -3,6 +3,8 @@ import { z } from "zod";
 const nullableRatio = z.number().finite().min(0).max(1).nullable();
 const count = z.number().int().nonnegative();
 
+export const profileLinksSchema = z.record(z.string(), z.string().nullable());
+
 export const userSchema = z.object({
   id: z.string().uuid(),
   username: z.string(),
@@ -10,6 +12,11 @@ export const userSchema = z.object({
   codeforcesHandle: z.string().nullable().optional(),
   isVerified: z.boolean(),
   createdAt: z.string(),
+  displayName: z.string().nullable().optional(),
+  bio: z.string().nullable().optional(),
+  links: profileLinksSchema.optional(),
+  avatarUrl: z.string().nullable().optional(),
+  deactivatedAt: z.string().nullable().optional(),
 });
 
 export const authResponseSchema = z.object({ user: userSchema });
@@ -265,7 +272,69 @@ export const analysisSchema = analysisHistoryItemSchema.extend({
 
 export const analysisResponseSchema = z.object({ analysis: analysisSchema });
 
+export const usernameAvailabilitySchema = z.object({
+  username: z.string(),
+  available: z.boolean(),
+});
+
+export const preferenceSchema = z.object({
+  theme: z.enum(["system", "light", "dark"]),
+  language: z.enum(["en", "ar"]),
+  timezone: z.string(),
+  dateFormat: z.enum(["mdy", "dmy", "ymd"]),
+  defaultLandingPage: z.enum(["dashboard", "settings"]),
+  tableDensity: z.enum(["compact", "comfortable"]),
+  defaultAnalysisStatus: z.enum(["all", "completed", "failed", "cancelled"]),
+  notifications: z.object({
+    securityAlerts: z.boolean(),
+    analysisEmails: z.boolean(),
+    weeklySummary: z.boolean(),
+    productUpdates: z.boolean(),
+    mentions: z.boolean(),
+  }),
+});
+
+export const preferencesResponseSchema = z.object({ preferences: preferenceSchema });
+
+export const sessionSchema = z.object({
+  id: z.string(),
+  current: z.boolean(),
+  ip: z.string().nullable(),
+  userAgent: z.string().nullable(),
+  createdAt: z.string(),
+  lastSeenAt: z.string(),
+});
+
+export const sessionsResponseSchema = z.object({ sessions: z.array(sessionSchema) });
+export const revokedResponseSchema = z.object({ revoked: z.number().int().nonnegative() });
+
+export const activityEventSchema = z.object({
+  id: z.string(),
+  event: z.string(),
+  ip: z.string().nullable(),
+  userAgent: z.string().nullable(),
+  createdAt: z.string(),
+});
+
+export const activityResponseSchema = z.object({
+  events: z.array(activityEventSchema),
+  nextCursor: z.string().nullable(),
+});
+
+export const googleAccountSchema = z.object({
+  provider: z.literal("google"),
+  linkedAt: z.string(),
+});
+
+export const googleAccountsResponseSchema = z.object({ accounts: z.array(googleAccountSchema) });
+export const reactivateResponseSchema = z.object({ user: userSchema, message: z.string() });
+
 export type User = z.infer<typeof userSchema>;
+export type ProfileLinks = z.infer<typeof profileLinksSchema>;
+export type Preferences = z.infer<typeof preferenceSchema>;
+export type UserSession = z.infer<typeof sessionSchema>;
+export type ActivityEvent = z.infer<typeof activityEventSchema>;
+export type GoogleAccount = z.infer<typeof googleAccountSchema>;
 export type AiProviderId = z.infer<typeof aiProviderIdSchema>;
 export type AiReportProvider = z.infer<typeof aiReportProviderSchema>;
 export type AiModelTier = z.infer<typeof aiModelTierSchema>;
