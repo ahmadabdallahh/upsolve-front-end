@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import { AuthDialog, type AuthMode } from "@/features/auth/components/auth-dialog";
 import { useSessionQuery } from "@/features/auth/hooks";
+import { LanguageToggle } from "@/components/language-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CtaSection } from "./cta-section";
 import { FeaturesSection } from "./features-section";
@@ -45,6 +46,7 @@ export function LandingPage() {
       </div>
       {authMode ? <AuthDialog initialMode={authMode} onClose={closeAuth} /> : null}
       <div className="d7-theme">
+        <LanguageToggle />
         <ThemeToggle />
       </div>
     </>

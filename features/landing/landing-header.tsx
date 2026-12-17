@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/logo";
 import type { User } from "@/lib/api/contracts";
 import type { OpenAuth } from "./types";
 
 export function LandingHeader({ user, onOpenAuth }: { user?: User; onOpenAuth: OpenAuth }) {
+  const t = useTranslations("LandingHeader");
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -66,24 +68,24 @@ export function LandingHeader({ user, onOpenAuth }: { user?: User; onOpenAuth: O
       <header>
         <div className="wrap navbar">
           <Logo className="brand" />
-          <nav className="links" aria-label="Primary">
-            <a href="#v7">Home</a>
-            <a href="#v7-features">Features</a>
-            <a href="#v7-how">How It Works</a>
-            <a href="#v7-about">About</a>
+          <nav className="links" aria-label={t("primaryNav")}>
+            <a href="#v7">{t("home")}</a>
+            <a href="#v7-features">{t("features")}</a>
+            <a href="#v7-how">{t("howItWorks")}</a>
+            <a href="#v7-about">{t("about")}</a>
           </nav>
           <div className="navr">
             {user ? (
               <Link className="btn btn-p btn-s" href="/dashboard">
-                Open dashboard
+                {t("openDashboard")}
               </Link>
             ) : (
               <>
                 <Link className="signin" href="/login" onClick={(event) => handleAuthClick("login", event)}>
-                  Log in
+                  {t("login")}
                 </Link>
                 <Link className="btn btn-p btn-s" href="/signup" onClick={(event) => handleAuthClick("signup", event)}>
-                  Sign up
+                  {t("signup")}
                 </Link>
               </>
             )}
@@ -92,7 +94,7 @@ export function LandingHeader({ user, onOpenAuth }: { user?: User; onOpenAuth: O
             className="menu-btn"
             id="menu-btn"
             type="button"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-label={menuOpen ? t("closeMenu") : t("openMenu")}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             onClick={() => setMenuOpen((open) => !open)}
@@ -108,32 +110,32 @@ export function LandingHeader({ user, onOpenAuth }: { user?: User; onOpenAuth: O
         id="mobile-menu"
         role="dialog"
         aria-modal="true"
-        aria-label="Mobile menu"
+        aria-label={t("mobileMenu")}
       >
-        <nav aria-label="Mobile primary">
+        <nav aria-label={t("mobilePrimaryNav")}>
           <a href="#v7" onClick={() => setMenuOpen(false)}>
-            Home
+            {t("home")}
           </a>
           <a href="#v7-features" onClick={() => setMenuOpen(false)}>
-            Features
+            {t("features")}
           </a>
           <a href="#v7-how" onClick={() => setMenuOpen(false)}>
-            How It Works
+            {t("howItWorks")}
           </a>
           <a href="#v7-about" onClick={() => setMenuOpen(false)}>
-            About
+            {t("about")}
           </a>
           {user ? (
             <Link className="small" href="/dashboard" onClick={() => setMenuOpen(false)}>
-              Open dashboard
+              {t("openDashboard")}
             </Link>
           ) : (
             <>
               <Link className="small" href="/login" onClick={(event) => handleAuthClick("login", event)}>
-                Log in
+                {t("login")}
               </Link>
               <Link className="small" href="/signup" onClick={(event) => handleAuthClick("signup", event)}>
-                Sign up
+                {t("signup")}
               </Link>
             </>
           )}

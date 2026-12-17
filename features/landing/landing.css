@@ -116,7 +116,7 @@ body.menu-open #v7 header {
 }
 
 #v7 .navr {
-  margin-left: auto;
+  margin-inline-start: auto;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -1287,7 +1287,9 @@ body.menu-open #v7 header {
 
 .d7-theme {
   position: fixed;
-  right: 20px;
+  inset-inline-end: 20px;
   bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   z-index: 500;
+  display: flex;
+  gap: 8px;
 }

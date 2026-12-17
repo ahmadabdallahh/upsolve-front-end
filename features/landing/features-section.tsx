@@ -1,47 +1,36 @@
+"use client";
+
 import { Brain, Lightbulb, ListChecks, Pulse } from "@phosphor-icons/react";
+import { useTranslations } from "next-intl";
 
 const features = [
-  {
-    icon: Pulse,
-    title: "Performance Analytics",
-    body: "Understand your solving patterns and track rating progress over time.",
-  },
-  {
-    icon: ListChecks,
-    title: "Smart Problem Tracking",
-    body: "Organize problems, monitor your activity, and stay consistent.",
-  },
-  {
-    icon: Brain,
-    title: "Skill Intelligence",
-    body: "Discover your strengths and identify topics that need improvement.",
-  },
-  {
-    icon: Lightbulb,
-    title: "Training Insights",
-    body: "Turn your practice history into actionable next moves.",
-  },
-];
+  { key: "analytics", icon: Pulse },
+  { key: "tracking", icon: ListChecks },
+  { key: "intelligence", icon: Brain },
+  { key: "insights", icon: Lightbulb },
+] as const;
 
 export function FeaturesSection() {
+  const t = useTranslations("Landing.features");
+
   return (
     <section className="sect" id="v7-features">
       <div className="wrap">
         <div className="shead">
-          <h2>Everything you need to improve</h2>
-          <p>Four tools, one loop. Hover any card to see what it is for.</p>
+          <h2>{t("title")}</h2>
+          <p>{t("subtitle")}</p>
         </div>
         <div className="rail">
           {features.map((feature) => {
             const Icon = feature.icon;
             return (
-              <article className="fcard rv" key={feature.title}>
+              <article className="fcard rv" key={feature.key}>
                 <div className="fcard-core">
                   <div className="fic">
                     <Icon size={22} weight="light" aria-hidden />
                   </div>
-                  <h3>{feature.title}</h3>
-                  <p>{feature.body}</p>
+                  <h3>{t(`${feature.key}Title`)}</h3>
+                  <p>{t(`${feature.key}Body`)}</p>
                 </div>
               </article>
             );
