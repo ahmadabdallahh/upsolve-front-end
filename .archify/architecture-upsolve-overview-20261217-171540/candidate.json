@@ -10,7 +10,7 @@
       "url": "https://github.com/ahmadabdallahh/upsolve-front-end.git",
       "provider": "github",
       "link_mode": "web",
-      "revision": "c0d2cc1a89d48431353d2bdb180e3d27cfdb0860"
+      "revision": "e9fe3703addf56f3f72514a5ffdc4f88fb9a171a"
     }
   },
   "components": [
@@ -109,8 +109,8 @@
       "pos": [1380, 90],
       "size": [150, 68],
       "sources": [
-        { "path": "README.md", "line": 7, "end_line": 7, "label": "Express/PostgreSQL backend requirement" },
-        { "path": "README.md", "line": 58, "end_line": 60, "label": "encrypted BYOK keys stored by backend" },
+        { "path": "README.md", "line": 13, "end_line": 13, "label": "Express/PostgreSQL backend requirement" },
+        { "path": "README.md", "line": 71, "end_line": 73, "label": "encrypted BYOK keys stored by backend" },
         { "path": "docs/FRONTEND.md", "line": 25, "end_line": 25, "label": "HttpOnly session cookie backing" }
       ]
     },
@@ -122,7 +122,7 @@
       "pos": [1150, 265],
       "size": [165, 66],
       "sources": [
-        { "path": "README.md", "line": 58, "end_line": 60, "label": "provider catalog + key handling" },
+        { "path": "README.md", "line": 71, "end_line": 73, "label": "provider catalog + key handling" },
         { "path": "features/ai/api.ts", "line": 27, "end_line": 40, "label": "AI settings endpoints" },
         { "path": "docs/FRONTEND.md", "line": 36, "end_line": 36, "label": "settings AI tab contracts" }
       ]
@@ -136,6 +136,30 @@
       "size": [175, 66],
       "sources": [
         { "path": "README.md", "line": 3, "end_line": 3, "label": "Codeforces profile, submissions, rating history" }
+      ]
+    },
+    {
+      "id": "github",
+      "type": "external",
+      "label": "GitHub repositories",
+      "sublabel": "main branch",
+      "pos": [40, 430],
+      "size": [160, 58],
+      "sources": [
+        { "path": "README.md", "line": 9, "end_line": 9, "label": "GitHub main auto-deploy link" }
+      ]
+    },
+    {
+      "id": "vercel",
+      "type": "cloud",
+      "label": "Vercel",
+      "sublabel": "frontend + API hosting",
+      "tag": "auto-deploy",
+      "pos": [280, 430],
+      "size": [190, 58],
+      "sources": [
+        { "path": "README.md", "line": 7, "end_line": 9, "label": "production demo URLs + auto-deploy" },
+        { "path": "README.md", "line": 24, "end_line": 25, "label": "direct browser/API topology + cookies" }
       ]
     }
   ],
@@ -164,7 +188,10 @@
     { "id": "stream-data", "from": "stream", "to": "data", "label": "poll on drop", "variant": "dashed" },
     { "id": "stream-express", "from": "stream", "to": "express", "label": "SSE stream" },
     { "id": "express-ai", "from": "express", "to": "ai", "label": "AI calls" },
-    { "id": "express-codeforces", "from": "express", "to": "codeforces", "label": "fetch data" }
+    { "id": "express-codeforces", "from": "express", "to": "codeforces", "label": "fetch data" },
+    { "id": "github-vercel", "from": "github", "to": "vercel", "label": "push main", "variant": "dashed" },
+    { "id": "vercel-web", "from": "vercel", "to": "web", "label": "hosts frontend" },
+    { "id": "vercel-express", "from": "vercel", "to": "express", "label": "hosts API", "fromSide": "right", "toSide": "left", "via": [[1125, 459], [1125, 124]] }
   ],
   "cards": [
     {
@@ -192,6 +219,15 @@
         "Settings has Account and AI tabs under one protected /settings route.",
         "BYOK keys are write-only in the UI: masked tail + validation status; custom OpenAI-compatible endpoints are supported.",
         "Saved default provider/model is used per analysis; the dashboard picker overrides one run and reports record the actual provider/model."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Production deployment",
+      "items": [
+        "Frontend and API are live on Vercel at upsolve-front-end.vercel.app and upsolve-backend.vercel.app.",
+        "Both Vercel projects are linked to GitHub repositories on main for auto-deploy.",
+        "The browser calls Express directly across origins; production cookies use SameSite=None; Secure."
       ]
     }
   ]
