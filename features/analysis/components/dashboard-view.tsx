@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { RunAiPicker } from "@/features/ai/components/run-ai-picker";
 import { useAiSettingsQuery } from "@/features/ai/hooks";
@@ -16,6 +17,7 @@ export function DashboardView() {
 }
 
 function DashboardContent({ aiSettings }: { aiSettings: AiSettings | undefined }) {
+  const t = useTranslations("Analysis.dashboard");
   const { state, start, retry, reset, pollError } = useAnalysisStream();
   const [aiSelection, setAiSelection] = useState<AnalysisAiSelection | null>(
     aiSettings?.preference ?? null,
@@ -29,14 +31,13 @@ function DashboardContent({ aiSettings }: { aiSettings: AiSettings | undefined }
       <header className="grid gap-3">
         <p className="eyebrow flex items-center gap-2.5">
           <span className="size-2.5 bg-[var(--accent)]" aria-hidden />
-          Dashboard
+          {t("eyebrow")}
         </p>
         <h1 className="display-title max-w-4xl">
-          Analyze your <span className="text-[var(--accent)]">Codeforces</span> edge.
+          {t("titleBefore")}<span className="text-[var(--accent)]">{t("titleAccent")}</span>{t("titleAfter")}
         </h1>
         <p className="max-w-2xl text-sm leading-6 text-[var(--text-2)] sm:text-base">
-          Start a fresh performance analysis and watch validated sections stream in. Close the tab
-          and the run keeps going.
+          {t("description")}
         </p>
       </header>
 
@@ -45,9 +46,9 @@ function DashboardContent({ aiSettings }: { aiSettings: AiSettings | undefined }
         className="panel-elevated grid gap-6 p-5 sm:p-7"
       >
         <div className="grid gap-2">
-          <p className="eyebrow">New analysis</p>
+          <p className="eyebrow">{t("newAnalysis")}</p>
           <h2 id="new-analysis-heading" className="text-xl font-extrabold uppercase tracking-[-0.02em] sm:text-2xl">
-            Codeforces handle
+            {t("handleHeading")}
           </h2>
         </div>
 

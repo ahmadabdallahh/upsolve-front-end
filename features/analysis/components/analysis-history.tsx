@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/state-panel";
@@ -8,6 +9,8 @@ import { useAnalysisHistory } from "../hooks";
 import { AnalysisHistoryItem } from "./history-item";
 
 export function AnalysisHistory() {
+  const t = useTranslations("Analysis.history");
+  const tCommon = useTranslations("Common");
   const {
     data,
     error,
@@ -31,35 +34,35 @@ export function AnalysisHistory() {
     <section aria-labelledby="history-heading" className="grid gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--line-2)] pb-4">
         <div className="grid gap-2">
-          <p className="eyebrow">Archive</p>
+          <p className="eyebrow">{t("eyebrow")}</p>
           <h2 id="history-heading" className="text-2xl font-extrabold uppercase leading-none tracking-[-0.03em] sm:text-3xl">
-            Analysis history
+            {t("title")}
           </h2>
         </div>
         <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--muted)]">
-          Newest first
+          {t("newestFirst")}
         </p>
       </div>
 
       {isLoading ? (
-        <div className="grid gap-3" role="status" aria-label="Loading analysis history">
-          <span className="sr-only">Loading analysis history</span>
+        <div className="grid gap-3" role="status" aria-label={t("loading")}>
+          <span className="sr-only">{t("loading")}</span>
           <Skeleton className="h-[86px]" />
           <Skeleton className="h-[86px]" />
           <Skeleton className="h-[86px]" />
         </div>
       ) : isError ? (
         <ErrorState
-          title="Could not load analysis history"
-          description={errorMessage(error)}
+          title={t("loadError")}
+          description={errorMessage(error, tCommon("somethingWentWrong"))}
           onRetry={() => void refetch()}
           pending={isFetching}
-          retryLabel="Retry"
+          retryLabel={t("retry")}
         />
       ) : items.length === 0 ? (
         <EmptyState
-          title="No analyses yet"
-          description="Enter a Codeforces handle above to start your first streamed analysis."
+          title={t("emptyTitle")}
+          description={t("emptyDescription")}
         />
       ) : (
         <>
@@ -72,7 +75,7 @@ export function AnalysisHistory() {
           <div className="grid justify-items-start gap-3">
             {isFetchNextPageError ? (
               <p role="alert" className="text-sm text-[var(--danger)]">
-                Could not load more analyses.
+                {t("loadMoreError")}
               </p>
             ) : null}
             {hasNextPage ? (
@@ -80,13 +83,13 @@ export function AnalysisHistory() {
                 variant="secondary"
                 onClick={() => void fetchNextPage()}
                 pending={isFetchingNextPage}
-                pendingLabel="Loading more"
+                pendingLabel={t("loadingMore")}
               >
-                Load more
+                {t("loadMore")}
               </Button>
             ) : (
               <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--muted)]">
-                No more analyses.
+                {t("noMore")}
               </p>
             )}
           </div>

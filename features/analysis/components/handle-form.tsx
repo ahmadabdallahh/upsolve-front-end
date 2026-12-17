@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
@@ -13,6 +14,7 @@ interface HandleFormProps {
 }
 
 export function HandleForm({ disabled, pending, onStart }: HandleFormProps) {
+  const t = useTranslations("Analysis.handleForm");
   const {
     register,
     handleSubmit,
@@ -31,9 +33,9 @@ export function HandleForm({ disabled, pending, onStart }: HandleFormProps) {
     >
       <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
         <TextField
-          label="Codeforces handle"
-          placeholder="tourist"
-          description="3–24 letters, numbers, underscores, or hyphens."
+          label={t("label")}
+          placeholder={t("placeholder")}
+          description={t("description")}
           autoComplete="off"
           autoCapitalize="none"
           spellCheck={false}
@@ -45,11 +47,11 @@ export function HandleForm({ disabled, pending, onStart }: HandleFormProps) {
           <Button
             type="submit"
             pending={pending}
-            pendingLabel="Analyzing"
+            pendingLabel={t("analyzing")}
             disabled={disabled}
             className="w-full sm:w-auto sm:min-w-40"
           >
-            Run analysis
+            {t("run")}
           </Button>
         </div>
       </div>
