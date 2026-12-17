@@ -1,0 +1,92 @@
+import { z } from "zod";
+import { preferenceSchema } from "@/lib/api/contracts";
+import { emailSchema, loginPasswordSchema, usernameSchema, utf8ByteLength, verificationCodeSchema } from "@/features/auth/schemas";
+
+const httpUrl = z.url().refine((value) => {
+  try {
+    return ["http:", "https:"].includes(new URL(value).protocol);
+  } catch {
+    return false;
+  }
+}, "Link must be an http(s) URL.");
+
+const optionalUrl = httpUrl.or(z.literal(""));
+const codeforcesHandle = z.string().trim().min(3).max(24).regex(/^[A-Za-z0-9_-]+$/).or(z.literal(""));
+
+export const profileLinksFormSchema = z.object({
+  website: optionalUrl,
+  github: optionalUrl,
+  linkedin: optionalUrl,
+  twitter: optionalUrl,
+  codeforces: optionalUrl,
+});
+
+export const profileFormSchema = z.object({
+  username: usernameSchema,
+  codeforcesHandle,
+  displayName: z.string().trim().max(80),
+  bio: z.string().trim().max(500),
+  links: profileLinksFormSchema,
+});
+
+function isValidTimeZone(value: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: value }).format();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export const preferencesFormSchema = preferenceSchema.extend({
+  timezone: z.string().trim().min(1).max(64).refine(isValidTimeZone, "Enter a valid IANA timezone."),
+});
+
+export const changePasswordFormSchema = z
+  .object({
+    currentPassword: z.string().min(1).or(z.literal("")).optional(),
+    newPassword: z.string().superRefine((password, context) => {
+      const bytes = utf8ByteLength(password);
+      if (bytes < 12 || bytes > 72) {
+        context.addIssue({ code: "custom", message: "Password must be between 12 and 72 UTF-8 bytes." });
+      }
+    }),
+    confirmPassword: z.string().min(1, "Confirm your password."),
+  })
+  .superRefine((values, context) => {
+    if (values.newPassword !== values.confirmPassword) {
+      context.addIssue({ code: "custom", path: ["confirmPassword"], message: "Passwords do not match." });
+    }
+  });
+
+export const emailChangeFormSchema = z.object({
+  email: emailSchema,
+  password: z.string().min(1).optional(),
+});
+
+export const emailConfirmFormSchema = z.object({
+  code: verificationCodeSchema,
+  password: z.string().min(1).optional(),
+});
+
+export const deactivateFormSchema = z.object({ password: z.string().min(1).optional() });
+export const reactivateFormSchema = z.object({ email: emailSchema, password: loginPasswordSchema });
+export const unlinkGoogleFormSchema = z.object({ password: z.string().min(1) });
+
+export const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
+const AVATAR_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+export function validateAvatarFile(file: File): string | null {
+  if (!AVATAR_TYPES.has(file.type)) return "Choose a JPEG, PNG, or WebP image.";
+  if (file.size > AVATAR_MAX_BYTES) return "Image must be 2 MB or smaller.";
+  return null;
+}
+
+export type ProfileFormValues = z.infer<typeof profileFormSchema>;
+export type PreferencesFormValues = z.infer<typeof preferencesFormSchema>;
+export type ChangePasswordValues = z.infer<typeof changePasswordFormSchema>;
+export type EmailChangeValues = z.infer<typeof emailChangeFormSchema>;
+export type EmailConfirmValues = z.infer<typeof emailConfirmFormSchema>;
+export type DeactivateValues = z.infer<typeof deactivateFormSchema>;
+export type ReactivateValues = z.infer<typeof reactivateFormSchema>;
+export type UnlinkGoogleValues = z.infer<typeof unlinkGoogleFormSchema>;
