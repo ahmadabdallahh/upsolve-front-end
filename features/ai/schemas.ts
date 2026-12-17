@@ -53,5 +53,3 @@ export function parseCustomModelsText(text: string | undefined): { models: Custo
   return { models };
 }
 
-export const customModelsHelp =
-  "One model per line: model-id | label | free or paid | fast,reasoning,coding. Only model-id is required.";

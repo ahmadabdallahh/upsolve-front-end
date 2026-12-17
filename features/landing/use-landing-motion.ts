@@ -5,7 +5,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { RefObject } from "react";
 
-export function useLandingMotion(rootRef: RefObject<HTMLDivElement | null>) {
+export function useLandingMotion(rootRef: RefObject<HTMLDivElement | null>, locale: string) {
   useGSAP(
     () => {
       gsap.registerPlugin(ScrollTrigger);
@@ -16,7 +16,8 @@ export function useLandingMotion(rootRef: RefObject<HTMLDivElement | null>) {
       root.querySelectorAll<HTMLElement>("[data-count]").forEach((element) => {
         const target = Number(element.dataset.count) || 0;
         const plain = element.dataset.plain === "1";
-        const finalLabel = element.textContent?.trim() ?? String(target);
+        const finalLabel = element.dataset.finalLabel ?? element.textContent?.trim() ?? String(target);
+        element.dataset.finalLabel = finalLabel;
         const proxy = { value: 0 };
         element.setAttribute("aria-label", finalLabel);
         element.textContent = "0";
@@ -92,8 +93,9 @@ export function useLandingMotion(rootRef: RefObject<HTMLDivElement | null>) {
         const distance = () => Math.max(0, track.scrollWidth - stage.clientWidth);
         if (!distance()) return;
         stage.classList.add("is-pinned");
+        const direction = () => (document.documentElement.dir === "rtl" ? 1 : -1);
         gsap.to(track, {
-          x: () => -distance(),
+          x: () => direction() * distance(),
           ease: "none",
           scrollTrigger: {
             trigger: stage,
@@ -122,6 +124,6 @@ export function useLandingMotion(rootRef: RefObject<HTMLDivElement | null>) {
         media.revert();
       };
     },
-    { scope: rootRef },
+    { scope: rootRef, dependencies: [locale], revertOnUpdate: true },
   );
 }

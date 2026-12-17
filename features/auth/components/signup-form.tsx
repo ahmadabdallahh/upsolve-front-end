@@ -2,16 +2,21 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
+import { useValidationMessage } from "@/components/use-validation-message";
 import { errorMessage } from "@/lib/utils";
 import { useSignupMutation } from "../hooks";
 import { signupFormSchema, toSignupPayload, type SignupFormValues } from "../schemas";
 import { PasswordField } from "./password-field";
 
 export function SignupForm({ onSuccess }: { onSuccess?: () => void }) {
+  const t = useTranslations("Auth.signupForm");
+  const tCommon = useTranslations("Common");
+  const translate = useValidationMessage();
   const router = useRouter();
   const signupMutation = useSignupMutation();
   const {
@@ -31,11 +36,11 @@ export function SignupForm({ onSuccess }: { onSuccess?: () => void }) {
     try {
       const payload = toSignupPayload(values);
       const response = await signupMutation.mutateAsync(payload);
-      toast.success(response.message || "If registration can proceed, verification instructions will be sent.");
+      toast.success(response.message || t("success"));
       onSuccess?.();
       router.push(`/verify-email?email=${encodeURIComponent(payload.email)}`);
     } catch (error) {
-      const message = errorMessage(error, "Could not create your account. Try again.");
+      const message = errorMessage(error, t("couldNotCreate"));
       setError("root", { message });
       toast.error(message);
     }
@@ -45,22 +50,24 @@ export function SignupForm({ onSuccess }: { onSuccess?: () => void }) {
     <form onSubmit={onSubmit} className="mt-5 grid gap-4" noValidate>
       <TextField
         id="signup-username"
-        label="Username"
-        placeholder="coder_17"
+        label={t("usernameLabel")}
+        placeholder={t("usernamePlaceholder")}
+        dir="ltr"
         autoComplete="username"
         autoCapitalize="none"
         spellCheck={false}
         minLength={3}
         maxLength={32}
-        description="3–32 letters, digits, or underscores."
+        description={t("usernameDescription")}
         error={errors.username?.message}
         {...register("username")}
       />
       <TextField
         id="signup-email"
-        label="Email"
+        label={t("emailLabel")}
         type="email"
-        placeholder="you@example.com"
+        placeholder={tCommon("emailPlaceholder")}
+        dir="ltr"
         autoComplete="email"
         maxLength={254}
         error={errors.email?.message}
@@ -68,33 +75,33 @@ export function SignupForm({ onSuccess }: { onSuccess?: () => void }) {
       />
       <PasswordField
         id="signup-password"
-        label="Password"
-        placeholder="12–72 UTF-8 bytes"
+        label={t("passwordLabel")}
+        placeholder={t("passwordPlaceholder")}
         autoComplete="new-password"
-        description="12–72 UTF-8 bytes."
+        description={t("passwordDescription")}
         error={errors.password?.message}
         {...register("password")}
       />
       <PasswordField
         id="signup-confirm-password"
-        label="Confirm password"
-        placeholder="Repeat password"
+        label={t("confirmLabel")}
+        placeholder={t("confirmPlaceholder")}
         autoComplete="new-password"
         error={errors.confirmPassword?.message}
         {...register("confirmPassword")}
       />
       {errors.root?.message ? (
         <p role="alert" className="border border-[var(--danger)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3 py-2 font-mono text-[11.5px] leading-5 text-[var(--danger)]">
-          {errors.root.message}
+          {translate(errors.root.message)}
         </p>
       ) : null}
       <Button
         type="submit"
         className="mt-1 w-full"
         pending={isSubmitting || signupMutation.isPending}
-        pendingLabel="Creating account"
+        pendingLabel={t("creating")}
       >
-        Create account
+        {t("submit")}
       </Button>
     </form>
   );

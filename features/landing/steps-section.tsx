@@ -1,50 +1,40 @@
+"use client";
+
 import { ChartLine, Link as LinkIcon, TrendUp } from "@phosphor-icons/react";
+import { useTranslations } from "next-intl";
 
 const steps = [
-  {
-    label: "Connect",
-    icon: LinkIcon,
-    title: "Connect Your Profile",
-    body: "Add your Codeforces handle to start your training loop.",
-  },
-  {
-    label: "Analyze",
-    icon: ChartLine,
-    title: "Analyze Your Progress",
-    body: "Review activity, topic strengths, and difficulty patterns from real submissions.",
-  },
-  {
-    label: "Improve",
-    icon: TrendUp,
-    title: "Improve Consistently",
-    body: "Follow evidence-backed insights and make better training decisions.",
-  },
-];
+  { key: "connect", icon: LinkIcon },
+  { key: "analyze", icon: ChartLine },
+  { key: "improve", icon: TrendUp },
+] as const;
 
 export function StepsSection() {
+  const t = useTranslations("Landing.steps");
+
   return (
     <section className="pinsec" id="v7-how">
       <div className="panwrap" role="region" aria-labelledby="v7-how-title" tabIndex={0}>
         <div className="panhead wrap">
           <div>
-            <h2 id="v7-how-title">How it works</h2>
-            <p className="panhead-sub">Three moves, repeated</p>
+            <h2 id="v7-how-title">{t("title")}</h2>
+            <p className="panhead-sub">{t("subtitle")}</p>
           </div>
-          <span className="hint">scroll to advance</span>
+          <span className="hint">{t("scrollHint")}</span>
         </div>
         <div className="pantrack">
           {steps.map((step) => {
             const Icon = step.icon;
             return (
-              <article className="slide" key={step.label}>
+              <article className="slide" key={step.key}>
                 <div className="slide-core">
                   <div className="slab">
-                    <span>{step.label}</span>
+                    <span>{t(`${step.key}Label`)}</span>
                     <Icon size={20} weight="light" aria-hidden />
                   </div>
                   <div>
-                    <h3>{step.title}</h3>
-                    <p>{step.body}</p>
+                    <h3>{t(`${step.key}Title`)}</h3>
+                    <p>{t(`${step.key}Body`)}</p>
                     <div className="sline" />
                   </div>
                 </div>

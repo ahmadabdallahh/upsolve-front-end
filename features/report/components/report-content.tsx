@@ -1,3 +1,6 @@
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
 import type { Analysis, AnalysisReport } from "@/lib/api/contracts";
 import { ReportHeader } from "./report-header";
 import { ReportMetrics } from "./report-metrics";
@@ -10,15 +13,66 @@ import { ReportSection } from "./report-ui";
 import { RatingProgressionChart } from "./rating-chart";
 import { RateBarChart } from "./rate-bar-chart";
 import {
-  buildRateSummary,
-  buildRatingSummary,
+  formatSigned,
   mapDifficultyBars,
   mapRatingProgression,
   mapTopicBars,
+  type RateBarDatum,
+  type RatingChartDatum,
 } from "../helpers";
 
+function ratingSummary(rows: RatingChartDatum[], t: ReturnType<typeof useTranslations<"Report.summary">>) {
+  if (rows.length === 0) return t("ratingEmpty");
+  const first = rows[0];
+  const last = rows[rows.length - 1];
+  const peak = Math.max(...rows.map((row) => row.ratingAfter));
+  const net = formatSigned(last.ratingAfter - first.ratingBefore);
+  if (rows.length === 1) {
+    return t("ratingOne", { first: first.dateLabel, peak, latest: last.ratingAfter, net });
+  }
+  return t("rating", {
+    count: rows.length,
+    first: first.dateLabel,
+    last: last.dateLabel,
+    peak,
+    latest: last.ratingAfter,
+    net,
+  });
+}
+
+function rateSummary(
+  rows: RateBarDatum[],
+  scopeKey: "topic" | "difficulty",
+  t: ReturnType<typeof useTranslations<"Report.summary">>,
+) {
+  const one = rows.length === 1;
+  const scopePlural = t(`${scopeKey}ScopePlural`);
+  const scopeSingle = t(`${scopeKey}Scope`);
+  if (rows.length === 0) return t("rateEmpty", { scope: scopeSingle });
+  const rated = rows.filter((row) => row.rawRate !== null);
+  if (rated.length === 0) {
+    return t("rateUnavailable", { count: rows.length, scope: scopePlural });
+  }
+  const highest = rated[0];
+  const lowest = rated[rated.length - 1];
+  if (rated.length === 1) {
+    return t("rateOne", { count: rows.length, scope: one ? scopeSingle : scopePlural, label: highest.label, rate: highest.rateLabel });
+  }
+  return t("rate", {
+    count: rows.length,
+    scope: one ? scopeSingle : scopePlural,
+    highLabel: highest.label,
+    highRate: highest.rateLabel,
+    lowLabel: lowest.label,
+    lowRate: lowest.rateLabel,
+  });
+}
+
 export function ReportContent({ analysis, report }: { analysis: Analysis; report: AnalysisReport }) {
-  const ratingData = mapRatingProgression(report.ratingProgression);
+  const t = useTranslations("Report.sections");
+  const tSummary = useTranslations("Report.summary");
+  const locale = useLocale();
+  const ratingData = mapRatingProgression(report.ratingProgression, locale);
   const topicBars = mapTopicBars(report.topicStatistics);
   const difficultyBars = mapDifficultyBars(report.difficultyStatistics);
 
@@ -32,42 +86,42 @@ export function ReportContent({ analysis, report }: { analysis: Analysis; report
       <ReportSection
         id="rating-progression"
         index="04"
-        eyebrow="Rating progression"
-        title="Contest rating over time"
-        description="Rating after each rated contest, ordered by contest start time. Open the data table below the chart for exact before, after, and change values."
+        eyebrow={t("ratingEyebrow")}
+        title={t("ratingTitle")}
+        description={t("ratingDescription")}
       >
-        <RatingProgressionChart data={ratingData} summary={buildRatingSummary(ratingData)} />
+        <RatingProgressionChart data={ratingData} summary={ratingSummary(ratingData, tSummary)} />
       </ReportSection>
 
       <ReportSection
         id="topic-rates"
         index="05"
-        eyebrow="Solve rates / Topics"
-        title="Topic solve rates"
-        description="Unique-problem solve rate per tag, sorted from highest to lowest. Groups with no attempted problems show an em dash and zero-length bar."
+        eyebrow={t("topicEyebrow")}
+        title={t("topicTitle")}
+        description={t("topicDescription")}
       >
         <RateBarChart
           data={topicBars}
-          summary={buildRateSummary("topic", topicBars)}
-          tableCaption={`Topic solve rates (${topicBars.length})`}
-          emptyTitle="No topic data"
-          emptyDescription="No topic solve-rate rows were produced for this analysis."
+          summary={rateSummary(topicBars, "topic", tSummary)}
+          tableCaption={t("topicCaption", { count: topicBars.length })}
+          emptyTitle={t("topicEmptyTitle")}
+          emptyDescription={t("topicEmptyDescription")}
         />
       </ReportSection>
 
       <ReportSection
         id="difficulty-rates"
         index="06"
-        eyebrow="Solve rates / Difficulty"
-        title="Difficulty solve rates"
-        description="Unique-problem solve rate per difficulty bucket, sorted from highest to lowest. Groups with no attempted problems show an em dash and zero-length bar."
+        eyebrow={t("difficultyEyebrow")}
+        title={t("difficultyTitle")}
+        description={t("difficultyDescription")}
       >
         <RateBarChart
           data={difficultyBars}
-          summary={buildRateSummary("difficulty bucket", difficultyBars)}
-          tableCaption={`Difficulty solve rates (${difficultyBars.length})`}
-          emptyTitle="No difficulty data"
-          emptyDescription="No difficulty solve-rate rows were produced for this analysis."
+          summary={rateSummary(difficultyBars, "difficulty", tSummary)}
+          tableCaption={t("difficultyCaption", { count: difficultyBars.length })}
+          emptyTitle={t("difficultyEmptyTitle")}
+          emptyDescription={t("difficultyEmptyDescription")}
         />
       </ReportSection>
 

@@ -1,3 +1,6 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import { TrendDown, TrendUp } from "@phosphor-icons/react";
 import type { AnalysisReport } from "@/lib/api/contracts";
 import { formatPercent } from "@/lib/utils";
@@ -6,6 +9,14 @@ import { ReportSection } from "./report-ui";
 import { formatNumber, formatPercentagePointDifference } from "../helpers";
 
 type Signal = AnalysisReport["strengths"][number] | AnalysisReport["weaknesses"][number];
+type SignalClassification =
+  | AnalysisReport["strengths"][number]["classification"]
+  | AnalysisReport["weaknesses"][number]["classification"];
+
+const CLASSIFICATION_KEYS: Record<SignalClassification, "classificationStrength" | "classificationGrowth"> = {
+  relative_strength: "classificationStrength",
+  growth_area: "classificationGrowth",
+};
 
 function SignalList({
   title,
@@ -18,6 +29,7 @@ function SignalList({
   tone: "strength" | "weakness";
   emptyText: string;
 }) {
+  const t = useTranslations("Report.signals");
   const Icon = tone === "strength" ? TrendUp : TrendDown;
   return (
     <div className="grid content-start border border-[var(--line)] bg-[var(--surface)]">
@@ -29,7 +41,7 @@ function SignalList({
           aria-hidden
         />
         {title}
-        <span className="ml-auto text-[var(--muted)]">{signals.length}</span>
+        <span className="ms-auto text-[var(--muted)]">{signals.length}</span>
       </h3>
       {signals.length === 0 ? (
         <p className="px-4 py-5 text-sm leading-6 text-[var(--text-2)]">{emptyText}</p>
@@ -40,27 +52,27 @@ function SignalList({
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h4 className="font-semibold">{signal.tag}</h4>
                 <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">
-                  {signal.classification.replaceAll("_", " ")}
+                  {t(CLASSIFICATION_KEYS[signal.classification])}
                 </span>
               </div>
               <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs sm:grid-cols-4">
                 <div className="grid gap-0.5">
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">Attempted</dt>
+                  <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">{t("attempted")}</dt>
                   <dd className="mono-number text-sm">{formatNumber(signal.evidence.attemptedProblems)}</dd>
                 </div>
                 <div className="grid gap-0.5">
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">Topic rate</dt>
+                  <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">{t("topicRate")}</dt>
                   <dd className="mono-number text-sm">{formatPercent(signal.evidence.topicSolveRate)}</dd>
                 </div>
                 <div className="grid gap-0.5">
                   <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">
-                    Overall rate
+                    {t("overallRate")}
                   </dt>
                   <dd className="mono-number text-sm">{formatPercent(signal.evidence.overallSolveRate)}</dd>
                 </div>
                 <div className="grid gap-0.5">
                   <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">
-                    Difference
+                    {t("difference")}
                   </dt>
                   <dd className="mono-number text-sm">
                     {formatPercentagePointDifference(signal.evidence.differenceFromOverall)}
@@ -82,33 +94,34 @@ export function ReportSignals({
   strengths: AnalysisReport["strengths"];
   weaknesses: AnalysisReport["weaknesses"];
 }) {
+  const t = useTranslations("Report.signals");
   const allEmpty = strengths.length === 0 && weaknesses.length === 0;
   return (
     <ReportSection
       id="signals"
       index="03"
-      eyebrow="Evidence signals"
-      title="Strengths & growth areas"
-      description="Relative topic signals based on unique-problem solve rates with at least five attempted problems. These are descriptive flags, not population rankings."
+      eyebrow={t("eyebrow")}
+      title={t("title")}
+      description={t("description")}
     >
       {allEmpty ? (
         <EmptyState
-          title="No relative signals"
-          description="No topic met the sample and threshold requirements for a strength or growth-area signal in this analysis."
+          title={t("emptyTitle")}
+          description={t("emptyDescription")}
         />
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           <SignalList
-            title="Strengths"
+            title={t("strengths")}
             signals={strengths}
             tone="strength"
-            emptyText="No relative strength signal met the sample and threshold requirements."
+            emptyText={t("emptyStrengths")}
           />
           <SignalList
-            title="Growth areas"
+            title={t("growthAreas")}
             signals={weaknesses}
             tone="weakness"
-            emptyText="No growth-area signal met the sample and threshold requirements."
+            emptyText={t("emptyGrowth")}
           />
         </div>
       )}

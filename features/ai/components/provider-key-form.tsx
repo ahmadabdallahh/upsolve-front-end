@@ -1,14 +1,16 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import type { AiCatalogProvider, AiCredential } from "@/lib/api/contracts";
+import { useValidationMessage } from "@/components/use-validation-message";
 import { errorMessage } from "@/lib/utils";
 import { useSaveAiKeyMutation } from "../hooks";
-import { customModelsHelp, parseCustomModelsText, providerKeyFormSchema, type ProviderKeyFormValues } from "../schemas";
+import { parseCustomModelsText, providerKeyFormSchema, type ProviderKeyFormValues } from "../schemas";
 
 function customModelsText(credential?: AiCredential): string {
   if (!credential) return "";
@@ -24,6 +26,8 @@ export function ProviderKeyForm({
   provider: AiCatalogProvider;
   credential?: AiCredential;
 }) {
+  const t = useTranslations("Ai.keyForm");
+  const translate = useValidationMessage();
   const saveMutation = useSaveAiKeyMutation();
   const isCustom = provider.id === "custom";
   const {
@@ -46,14 +50,14 @@ export function ProviderKeyForm({
   const onSubmit = handleSubmit(async (values) => {
     if (isCustom) {
       if (!values.baseUrl) {
-        setError("root", { message: "Enter the base URL for the custom provider." });
+        setError("root", { message: t("baseUrlRequired") });
         return;
       }
       try {
         const url = new URL(values.baseUrl);
         if (!["http:", "https:"].includes(url.protocol)) throw new Error("bad protocol");
       } catch {
-        setError("root", { message: "Base URL must start with http:// or https://." });
+        setError("root", { message: t("baseUrlProtocol") });
         return;
       }
       const parsed = parseCustomModelsText(values.customModelsText);
@@ -62,7 +66,7 @@ export function ProviderKeyForm({
         return;
       }
       if (parsed.models.length === 0) {
-        setError("root", { message: "Add at least one model line for the custom provider." });
+        setError("root", { message: t("modelsRequired") });
         return;
       }
     }
@@ -80,7 +84,7 @@ export function ProviderKeyForm({
             : {}),
         },
       });
-      toast.success(`${provider.label} key saved.`);
+      toast.success(t("keySaved", { provider: provider.label }));
       reset({
         apiKey: "",
         baseUrl: values.baseUrl ?? "",
@@ -88,7 +92,7 @@ export function ProviderKeyForm({
         customModelsText: values.customModelsText ?? "",
       });
     } catch (error) {
-      const message = errorMessage(error, "Could not save that API key.");
+      const message = errorMessage(error, t("saveError"));
       setError("root", { message });
       toast.error(message);
     }
@@ -98,9 +102,10 @@ export function ProviderKeyForm({
     <form onSubmit={onSubmit} className="grid gap-4" noValidate>
       <TextField
         id={`ai-key-${provider.id}`}
-        label={credential ? "Replace API key" : "API key"}
+        label={credential ? t("replaceApiKey") : t("apiKey")}
         type="password"
-        placeholder="Paste your API key"
+        dir="ltr"
+        placeholder={t("apiKeyPlaceholder")}
         autoComplete="off"
         spellCheck={false}
         maxLength={512}
@@ -111,18 +116,19 @@ export function ProviderKeyForm({
         <>
           <TextField
             id="ai-custom-base-url"
-            label="Base URL"
-            placeholder="https://api.example.com/v1"
+            label={t("baseUrl")}
+            placeholder={t("baseUrlPlaceholder")}
+            dir="ltr"
             autoComplete="off"
             spellCheck={false}
-            description="OpenAI-compatible endpoint base URL. Production requires public HTTPS."
+            description={t("baseUrlDescription")}
             error={errors.baseUrl?.message}
             {...register("baseUrl")}
           />
           <TextField
             id="ai-custom-name"
-            label="Display name"
-            placeholder="My endpoint"
+            label={t("displayName")}
+            placeholder={t("displayNamePlaceholder")}
             autoComplete="off"
             maxLength={80}
             error={errors.customName?.message}
@@ -130,24 +136,25 @@ export function ProviderKeyForm({
           />
           <div className="grid gap-2">
             <label htmlFor="ai-custom-models" className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">
-              Models
+              {t("models")}
             </label>
             <textarea
               id="ai-custom-models"
               rows={4}
+              dir="ltr"
               spellCheck={false}
-              placeholder={"my-model | My Model | paid | fast,coding"}
+              placeholder={t("modelsPlaceholder")}
               className="w-full border border-[var(--line-2)] bg-[var(--surface)] px-3 py-2 font-mono text-xs text-[var(--text)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]"
               aria-describedby="ai-custom-models-help"
               {...register("customModelsText")}
             />
-            <p id="ai-custom-models-help" className="text-xs leading-5 text-[var(--muted)]">{customModelsHelp}</p>
+            <p id="ai-custom-models-help" className="text-xs leading-5 text-[var(--muted)]">{t("modelsHelp")}</p>
           </div>
         </>
       ) : null}
       {errors.root?.message ? (
         <p role="alert" className="border border-[var(--danger)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3 py-2 font-mono text-[11.5px] leading-5 text-[var(--danger)]">
-          {errors.root.message}
+          {translate(errors.root.message)}
         </p>
       ) : null}
       <div>
@@ -155,9 +162,9 @@ export function ProviderKeyForm({
           type="submit"
           className="min-h-11 px-4 text-[11px]"
           pending={saveMutation.isPending}
-          pendingLabel="Validating"
+          pendingLabel={t("validating")}
         >
-          {credential ? "Replace key" : "Save key"}
+          {credential ? t("replaceKey") : t("saveKey")}
         </Button>
       </div>
     </form>

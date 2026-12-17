@@ -6,9 +6,14 @@ export function errorMessage(error: unknown, fallback = "Something went wrong. T
   return error instanceof Error && error.message ? error.message : fallback;
 }
 
-export function formatDate(value: string | null, options?: Intl.DateTimeFormatOptions) {
+export function formattingLocale(locale?: string) {
+  const resolved = locale ?? (typeof document !== "undefined" ? document.documentElement.lang : "en");
+  return resolved === "ar" ? "ar-u-nu-latn" : "en";
+}
+
+export function formatDate(value: string | null, options?: Intl.DateTimeFormatOptions, locale?: string) {
   if (!value) return "—";
-  return new Intl.DateTimeFormat("en", options ?? {
+  return new Intl.DateTimeFormat(formattingLocale(locale), options ?? {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(value));

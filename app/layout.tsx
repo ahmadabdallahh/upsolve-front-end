@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Geist_Mono } from "next/font/google";
+import { getLocale, getTranslations } from "next-intl/server";
+import { Bricolage_Grotesque, Geist_Mono, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { Providers } from "@/components/providers";
+import type { Language } from "@/lib/language";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -15,30 +17,46 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "Upsolve — Codeforces AI Performance Analyzer",
-    template: "%s — Upsolve",
-  },
-  description: "Turn your Codeforces submissions and contest history into clear, evidence-backed coaching.",
-};
+const arabic = IBM_Plex_Sans_Arabic({
+  weight: ["400", "500", "600", "700"],
+  subsets: ["arabic"],
+  variable: "--font-arabic",
+  display: "swap",
+});
 
-const themeScript = `try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}`;
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Landing");
+  return {
+    title: {
+      default: t("metaTitle"),
+      template: "%s — Upsolve",
+    },
+    description: t("metaDescription"),
+  };
+}
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+const bootScript = `try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}try{var m=document.cookie.match(/(?:^|; )language=(en|ar)/);var l=m?m[1]:(localStorage.getItem("language")==="ar"?"ar":"en");localStorage.setItem("language",l);document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";document.cookie="language="+l+"; path=/; max-age=31536000; SameSite=Lax"}catch(e){document.documentElement.lang="en";document.documentElement.dir="ltr"}`;
+
+export const instant = false;
+
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const locale = (await getLocale()) as Language;
+  const t = await getTranslations("Common");
+
   return (
     <html
-      lang="en"
+      lang={locale}
+      dir={locale === "ar" ? "rtl" : "ltr"}
       data-theme="dark"
       suppressHydrationWarning
-      className={`${bricolage.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${bricolage.variable} ${geistMono.variable} ${arabic.variable} h-full antialiased`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
       <body className="min-h-full bg-[var(--bg)] font-sans text-[var(--text)]">
-        <a href="#main-content" className="skip-link">Skip to main content</a>
-        <Providers>{children}</Providers>
+        <a href="#main-content" className="skip-link">{t("skipToContent")}</a>
+        <Providers initialLocale={locale}>{children}</Providers>
       </body>
     </html>
   );

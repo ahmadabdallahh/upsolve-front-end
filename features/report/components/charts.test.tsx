@@ -1,9 +1,15 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
+import type { ReactElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
+import { I18nProvider } from "@/components/i18n-provider";
 import type { RatingChartDatum } from "../helpers";
 import { toRateBarDatum } from "../helpers";
 import { RateBarChart } from "./rate-bar-chart";
 import { RatingProgressionChart } from "./rating-chart";
+
+function renderIntl(ui: ReactElement) {
+  return render(<I18nProvider initialLocale="en">{ui}</I18nProvider>);
+}
 
 const ratingDatum: RatingChartDatum = {
   contestId: 1,
@@ -20,12 +26,12 @@ describe("report charts", () => {
   afterEach(cleanup);
 
   it("shows an empty state when rating data is empty", () => {
-    render(<RatingProgressionChart data={[]} summary="No rated contests in this analysis window." />);
+    renderIntl(<RatingProgressionChart data={[]} summary="No rated contests in this analysis window." />);
     expect(screen.getByRole("status")).toHaveTextContent("No rating progression");
   });
 
   it("keeps the rating data table as the accessible fallback", () => {
-    render(<RatingProgressionChart data={[ratingDatum]} summary="1 rated contest." />);
+    renderIntl(<RatingProgressionChart data={[ratingDatum]} summary="1 rated contest." />);
     const table = screen.getByRole("table");
     expect(within(table).getByText("Early Contest")).toBeInTheDocument();
     expect(within(table).getByText("Jan 1, 26")).toBeInTheDocument();
@@ -33,7 +39,7 @@ describe("report charts", () => {
   });
 
   it("shows an empty state when rate data is empty", () => {
-    render(
+    renderIntl(
       <RateBarChart
         data={[]}
         summary="No topic data."
@@ -46,7 +52,7 @@ describe("report charts", () => {
   });
 
   it("keeps the rate data table as the accessible fallback", () => {
-    render(
+    renderIntl(
       <RateBarChart
         data={[toRateBarDatum("graphs", 0.5)]}
         summary="1 topic shown."

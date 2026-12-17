@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -16,18 +17,28 @@ const STATUS_BADGE: Record<AnalysisStatus, string> = {
   cancelled: "border-[var(--warn)] text-[var(--warn)]",
 };
 
+const STATUS_KEYS: Record<AnalysisStatus, "statusPending" | "statusProcessing" | "statusCompleted" | "statusFailed" | "statusCancelled"> = {
+  pending: "statusPending",
+  processing: "statusProcessing",
+  completed: "statusCompleted",
+  failed: "statusFailed",
+  cancelled: "statusCancelled",
+};
+
 export function AnalysisHistoryItem({ item }: { item: AnalysisHistoryItem }) {
-  const linkLabel = item.status === "completed" ? "View report" : "View status";
+  const t = useTranslations("Analysis.historyItem");
+  const locale = useLocale();
+  const linkLabel = item.status === "completed" ? t("viewReport") : t("viewStatus");
   const [confirming, setConfirming] = useState(false);
   const deleteMutation = useDeleteAnalysisMutation();
 
   async function handleDelete() {
     try {
       await deleteMutation.mutateAsync(item.id);
-      toast.success("Analysis removed.");
+      toast.success(t("removed"));
       setConfirming(false);
     } catch (error) {
-      toast.error(errorMessage(error, "Could not remove that analysis."));
+      toast.error(errorMessage(error, t("removeError")));
       setConfirming(false);
     }
   }
@@ -43,12 +54,12 @@ export function AnalysisHistoryItem({ item }: { item: AnalysisHistoryItem }) {
               STATUS_BADGE[item.status],
             )}
           >
-            {item.status}
+            {t(STATUS_KEYS[item.status])}
           </span>
         </div>
         <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--muted)]">
-          Created{" "}
-          <time dateTime={item.createdAt}>{formatDate(item.createdAt)}</time>
+          {t("created")}{" "}
+          <time dir="ltr" dateTime={item.createdAt}>{formatDate(item.createdAt, undefined, locale)}</time>
         </p>
       </div>
 
@@ -58,9 +69,9 @@ export function AnalysisHistoryItem({ item }: { item: AnalysisHistoryItem }) {
             variant="danger"
             compact
             onClick={() => setConfirming(true)}
-            aria-label={`Remove analysis for ${item.codeforcesUsername}`}
+            aria-label={t("removeAria", { handle: item.codeforcesUsername })}
           >
-            Remove
+            {t("remove")}
           </Button>
         ) : null}
         {confirming ? (
@@ -69,10 +80,10 @@ export function AnalysisHistoryItem({ item }: { item: AnalysisHistoryItem }) {
               variant="danger"
               compact
               pending={deleteMutation.isPending}
-              pendingLabel="Removing"
+              pendingLabel={t("removing")}
               onClick={() => void handleDelete()}
             >
-              Confirm delete
+              {t("confirmDelete")}
             </Button>
             <Button
               variant="secondary"
@@ -80,13 +91,13 @@ export function AnalysisHistoryItem({ item }: { item: AnalysisHistoryItem }) {
               disabled={deleteMutation.isPending}
               onClick={() => setConfirming(false)}
             >
-              Cancel
+              {t("cancel")}
             </Button>
           </>
         ) : null}
         <Link
           href={`/reports/${encodeURIComponent(item.id)}`}
-          aria-label={`${linkLabel} for ${item.codeforcesUsername}`}
+          aria-label={t("linkAria", { label: linkLabel, handle: item.codeforcesUsername })}
           className="inline-flex h-10 shrink-0 items-center justify-center border border-[var(--line-2)] bg-[var(--bg)] px-4 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--text)] transition hover:-translate-y-0.5 hover:bg-[var(--text)] hover:text-[var(--bg)]"
         >
           {linkLabel}

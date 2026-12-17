@@ -1,5 +1,9 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import { PageSkeleton } from "@/components/ui/skeleton";
 
 export default function DashboardLoading() {
-  return <PageSkeleton label="Loading dashboard" />;
+  const t = useTranslations("Common");
+  return <PageSkeleton label={t("loadingDashboard")} />;
 }

@@ -1,4 +1,5 @@
 import { apiUrl } from "@/lib/api/client";
+import { formattingLocale } from "@/lib/utils";
 import type { User } from "@/lib/api/contracts";
 import type { ProfileUpdate } from "./api";
 import type { ProfileFormValues } from "./schemas";
@@ -39,9 +40,9 @@ export function avatarSrc(avatarUrl?: string | null): string | null {
   return avatarUrl.startsWith(prefix) ? apiUrl(avatarUrl.slice(prefix.length)) : avatarUrl;
 }
 
-export function formatTimestamp(value: string | null): string {
+export function formatTimestamp(value: string | null, locale?: string): string {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString();
+  return date.toLocaleString(formattingLocale(locale));
 }

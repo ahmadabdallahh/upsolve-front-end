@@ -1,17 +1,9 @@
+"use client";
+
 import { Fragment } from "react";
+import { useTranslations } from "next-intl";
 
-const topics = [
-  "Dynamic programming",
-  "Graphs",
-  "Greedy",
-  "Geometry",
-  "Strings",
-  "Number theory",
-  "Flows",
-  "Segment trees",
-];
-
-function TickerGroup() {
+function TickerGroup({ topics }: { topics: string[] }) {
   return (
     <span>
       {topics.map((topic) => (
@@ -24,13 +16,17 @@ function TickerGroup() {
 }
 
 export function Marquee() {
+  const t = useTranslations("Landing.marquee");
+  const topics = t.raw("topics") as string[];
+
   return (
     <div className="marq">
       <div className="mtrack" aria-hidden="true">
-        <TickerGroup />
-        <TickerGroup />
+        <TickerGroup topics={topics} />
+        <TickerGroup topics={topics} />
+        <TickerGroup topics={topics} />
       </div>
-      <ul className="sr-only" aria-label="Tracked topics">
+      <ul className="sr-only" aria-label={t("ariaLabel")}>
         {topics.map((topic) => (
           <li key={topic}>{topic}</li>
         ))}

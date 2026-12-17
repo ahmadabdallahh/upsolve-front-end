@@ -1,5 +1,5 @@
 import type { Analysis, AnalysisReport } from "@/lib/api/contracts";
-import { formatPercent } from "@/lib/utils";
+import { formatPercent, formattingLocale } from "@/lib/utils";
 
 export type ReportViewState =
   | { kind: "loading" }
@@ -63,13 +63,13 @@ export type RatingChartDatum = {
   change: number;
 };
 
-export function mapRatingProgression(rows: AnalysisReport["ratingProgression"]): RatingChartDatum[] {
+export function mapRatingProgression(rows: AnalysisReport["ratingProgression"], locale?: string): RatingChartDatum[] {
   return [...rows]
     .sort((a, b) => Date.parse(a.date) - Date.parse(b.date) || a.contestId - b.contestId)
     .map((row) => ({
       ...row,
       timestamp: Date.parse(row.date),
-      dateLabel: new Date(row.date).toLocaleDateString("en-US", {
+      dateLabel: new Date(row.date).toLocaleDateString(formattingLocale(locale), {
         month: "short",
         day: "numeric",
         year: "2-digit",

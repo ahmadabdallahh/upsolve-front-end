@@ -12,6 +12,7 @@ Every value below is copied from that file. Do not invent new tokens here — up
 - Visible 12-column grid overlay on the body.
 - Offset "hard" shadows, never soft blur.
 - Uppercase mono for labels/meta; tight, heavy display type for headings.
+- Arabic runtime exception: Arabic text uses IBM Plex Sans Arabic without uppercase or tracking, and types are scaled up; see `typography.md`. The Latin-only `direction-07.html` prototype is unchanged.
 
 ## Token groups
 

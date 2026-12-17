@@ -1,28 +1,33 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { AuthPageShell } from "@/features/auth/components/auth-page-shell";
 import { SignupForm } from "@/features/auth/components/signup-form";
 import "@/features/auth/auth.css";
 
-export const metadata: Metadata = {
-  title: "Sign up",
-  description: "Create an Upsolve account and start turning Codeforces history into coaching.",
-};
+export const instant = false;
 
-export default function SignupPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("AuthPages.signup");
+  return { title: t("metaTitle"), description: t("metaDescription") };
+}
+
+export default async function SignupPage() {
+  const t = await getTranslations("AuthPages.signup");
+
   return (
     <AuthPageShell
-      eyebrow="New account"
-      title="Start with your next contest."
-      description="Create an account, verify your email, and connect your Codeforces profile to build a sharper practice loop."
+      eyebrow={t("eyebrow")}
+      title={t("title")}
+      description={t("description")}
     >
       <div className="ups-auth-panel">
-        <h2>Create your account</h2>
-        <p className="ups-auth-sub">Start tracking contests, topics, and streaks.</p>
+        <h2>{t("panelTitle")}</h2>
+        <p className="ups-auth-sub">{t("panelSub")}</p>
       </div>
       <SignupForm />
       <p className="ups-auth-switch">
-        Already have an account? <Link href="/login">Log in</Link>
+        {t("switchText")} <Link href="/login">{t("switchLink")}</Link>
       </p>
     </AuthPageShell>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -23,6 +24,9 @@ export function SessionsSection() {
 }
 
 function SessionsPanel() {
+  const t = useTranslations("Settings.sessions");
+  const tCommon = useTranslations("Common");
+  const locale = useLocale();
   const router = useRouter();
   const queryClient = useQueryClient();
   const { data, isPending, isError, error, refetch, isFetching } = useSessionsQuery();
@@ -32,58 +36,58 @@ function SessionsPanel() {
   async function handleRevoke(id: string, current: boolean) {
     try {
       await revokeOne.mutateAsync(id);
-      toast.success(current ? "This session was signed out." : "Session revoked.");
+      toast.success(current ? t("currentSignedOut") : t("revoked"));
       if (current) {
         resetCsrfToken();
         queryClient.removeQueries({ queryKey: queryKeys.session });
         router.replace("/");
       }
     } catch (cause) {
-      toast.error(errorMessage(cause, "Could not revoke that session."));
+      toast.error(errorMessage(cause, t("revokeError")));
     }
   }
 
   async function handleRevokeOthers() {
     try {
       const result = await revokeOthers.mutateAsync();
-      toast.success(`Signed out ${result.revoked} other session${result.revoked === 1 ? "" : "s"}.`);
+      toast.success(t("signedOutOthers", { count: result.revoked }));
     } catch (cause) {
-      toast.error(errorMessage(cause, "Could not sign out other sessions."));
+      toast.error(errorMessage(cause, t("othersError")));
     }
   }
 
-  if (isPending) return <div role="status" aria-label="Loading sessions"><Skeleton className="h-48 w-full" /></div>;
+  if (isPending) return <div role="status" aria-label={t("loading")}><Skeleton className="h-48 w-full" /></div>;
   if (isError || !data) {
-    return <ErrorState title="Could not load sessions" description={error instanceof Error ? error.message : "Please try again."} onRetry={() => void refetch()} pending={isFetching} />;
+    return <ErrorState title={t("loadError")} description={error instanceof Error ? error.message : tCommon("pleaseTryAgain")} onRetry={() => void refetch()} pending={isFetching} />;
   }
 
   return (
-    <FormSection title="Active sessions" description="Devices with a valid session for this account." action={
-      <Button variant="secondary" compact pending={revokeOthers.isPending} pendingLabel="Signing out" onClick={() => void handleRevokeOthers()}>Sign out other sessions</Button>
+    <FormSection title={t("activeTitle")} description={t("activeDescription")} action={
+      <Button variant="secondary" compact pending={revokeOthers.isPending} pendingLabel={t("signingOut")} onClick={() => void handleRevokeOthers()}>{t("signOutOthers")}</Button>
     }>
       {data.sessions.length === 0 ? (
-        <p className="text-sm text-[var(--muted)]" role="status">No active sessions.</p>
+        <p className="text-sm text-[var(--muted)]" role="status">{t("noSessions")}</p>
       ) : (
         <ul className="grid gap-2" role="list">
           {data.sessions.map((session) => (
             <li key={session.id} className="flex flex-wrap items-center justify-between gap-3 border border-[var(--line)] bg-[var(--surface-2)] p-3">
               <div className="grid min-w-0 gap-0.5">
                 <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--text-2)]">
-                  {session.current ? "This device" : session.id.slice(0, 8)}
+                  {session.current ? t("thisDevice") : session.id.slice(0, 8)}
                 </p>
                 <p className="break-words text-xs text-[var(--muted)]">
-                  {session.ip ?? "Unknown IP"} · {session.userAgent ?? "Unknown device"}
+                  {session.ip ?? t("unknownIp")} · {session.userAgent ?? t("unknownDevice")}
                 </p>
-                <p className="text-xs text-[var(--muted)]">Last seen {formatTimestamp(session.lastSeenAt)}</p>
+                <p className="text-xs text-[var(--muted)]">{t("lastSeen", { time: formatTimestamp(session.lastSeenAt, locale) })}</p>
               </div>
               <Button
                 compact
                 variant={session.current ? "secondary" : "danger"}
                 pending={revokeOne.isPending}
-                pendingLabel="Revoking"
+                pendingLabel={t("revoking")}
                 onClick={() => void handleRevoke(session.id, session.current)}
               >
-                {session.current ? "Sign out here" : "Revoke"}
+                {session.current ? t("signOutHere") : t("revoke")}
               </Button>
             </li>
           ))}
@@ -94,31 +98,34 @@ function SessionsPanel() {
 }
 
 function ActivityPanel() {
+  const t = useTranslations("Settings.sessions");
+  const tCommon = useTranslations("Common");
+  const locale = useLocale();
   const { data, isPending, isError, error, refetch, isFetching, fetchNextPage, hasNextPage, isFetchingNextPage } = useActivityQuery();
   const events = data?.pages.flatMap((page) => page.events) ?? [];
 
-  if (isPending) return <div role="status" aria-label="Loading activity"><Skeleton className="h-48 w-full" /></div>;
+  if (isPending) return <div role="status" aria-label={t("loadingActivity")}><Skeleton className="h-48 w-full" /></div>;
   if (isError && events.length === 0) {
-    return <ErrorState title="Could not load activity" description={error instanceof Error ? error.message : "Please try again."} onRetry={() => void refetch()} pending={isFetching} />;
+    return <ErrorState title={t("loadActivityError")} description={error instanceof Error ? error.message : tCommon("pleaseTryAgain")} onRetry={() => void refetch()} pending={isFetching} />;
   }
 
   return (
-    <FormSection title="Security activity" description="Recent sign-ins and account changes, newest first.">
+    <FormSection title={t("activityTitle")} description={t("activityDescription")}>
       {events.length === 0 ? (
-        <p className="text-sm text-[var(--muted)]" role="status">No security events yet.</p>
+        <p className="text-sm text-[var(--muted)]" role="status">{t("noEvents")}</p>
       ) : (
         <ul className="grid gap-2" role="list">
           {events.map((event) => (
             <li key={event.id} className="grid min-w-0 gap-0.5 border-b border-[var(--line)] pb-2 last:border-0">
               <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--text-2)]">{event.event.replace(/_/g, " ")}</p>
-              <p className="break-words text-xs text-[var(--muted)]">{formatTimestamp(event.createdAt)} · {event.ip ?? "Unknown IP"} · {event.userAgent ?? "Unknown device"}</p>
+              <p className="break-words text-xs text-[var(--muted)]"><span dir="ltr">{formatTimestamp(event.createdAt, locale)}</span> · <span dir="ltr">{event.ip ?? t("unknownIp")}</span> · {event.userAgent ?? t("unknownDevice")}</p>
             </li>
           ))}
         </ul>
       )}
-      {isError ? <p role="alert" className="text-xs text-[var(--danger)]">{error instanceof Error ? error.message : "Could not load more activity."}</p> : null}
+      {isError ? <p role="alert" className="text-xs text-[var(--danger)]">{error instanceof Error ? error.message : t("loadMoreError")}</p> : null}
       {hasNextPage ? (
-        <div><Button variant="secondary" compact pending={isFetchingNextPage} pendingLabel="Loading" disabled={isFetching} onClick={() => void fetchNextPage()}>Load more</Button></div>
+        <div><Button variant="secondary" compact pending={isFetchingNextPage} pendingLabel={t("loadingMore")} disabled={isFetching} onClick={() => void fetchNextPage()}>{t("loadMore")}</Button></div>
       ) : null}
     </FormSection>
   );

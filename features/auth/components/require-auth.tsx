@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, type ReactNode } from "react";
 import { ErrorState } from "@/components/ui/state-panel";
 import { PageSkeleton } from "@/components/ui/skeleton";
@@ -8,6 +9,7 @@ import { ApiError } from "@/lib/api/client";
 import { useSessionQuery } from "../hooks";
 
 export function RequireAuth({ children }: { children: ReactNode }) {
+  const t = useTranslations("Auth.requireAuth");
   const router = useRouter();
   const { data: user, isPending, isError, error, refetch, isFetching } = useSessionQuery();
 
@@ -24,13 +26,13 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   if (isPending) return <PageSkeleton />;
   if (isError) {
     if (error instanceof ApiError && error.status === 401) {
-      return <PageSkeleton label="Redirecting to login" />;
+      return <PageSkeleton label={t("redirectingLogin")} />;
     }
     return (
       <main id="main-content" className="mx-auto w-full max-w-7xl px-5 py-12 sm:px-8">
         <ErrorState
-          title="Could not verify your session"
-          description={error instanceof Error ? error.message : "Please try again."}
+          title={t("couldNotVerify")}
+          description={error instanceof Error ? error.message : t("pleaseTryAgain")}
           onRetry={() => void refetch()}
           pending={isFetching}
         />
@@ -38,6 +40,6 @@ export function RequireAuth({ children }: { children: ReactNode }) {
     );
   }
   if (!user) return <PageSkeleton />;
-  if (!user.isVerified) return <PageSkeleton label="Redirecting to email verification" />;
+  if (!user.isVerified) return <PageSkeleton label={t("redirectingVerify")} />;
   return <>{children}</>;
 }

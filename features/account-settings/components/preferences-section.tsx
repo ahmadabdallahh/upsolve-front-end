@@ -1,23 +1,27 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/state-panel";
 import { TextField } from "@/components/ui/text-field";
+import { useValidationMessage } from "@/components/use-validation-message";
 import { errorMessage } from "@/lib/utils";
+import { applyLanguage } from "@/lib/language";
 import type { Preferences } from "@/lib/api/contracts";
 import { usePreferencesQuery, useResetPreferencesMutation, useUpdatePreferencesMutation } from "../hooks";
 import { preferencesFormSchema, type PreferencesFormValues } from "../schemas";
 import { FormSection, SelectField, ToggleField } from "./fields";
 
-const NOTIFICATIONS: { key: keyof Preferences["notifications"]; label: string; description: string }[] = [
-  { key: "securityAlerts", label: "Security alerts", description: "Important sign-in and account changes." },
-  { key: "analysisEmails", label: "Analysis emails", description: "Results when an analysis finishes or fails." },
-  { key: "weeklySummary", label: "Weekly summary", description: "Saved for future weekly digests." },
-  { key: "productUpdates", label: "Product updates", description: "Saved for future release news." },
-  { key: "mentions", label: "Mentions", description: "Saved for future mention notifications." },
+const NOTIFICATION_KEYS: (keyof Preferences["notifications"])[] = [
+  "securityAlerts",
+  "analysisEmails",
+  "weeklySummary",
+  "productUpdates",
+  "mentions",
 ];
 
 function applyTheme(theme: Preferences["theme"]) {
@@ -35,15 +39,17 @@ function applyTheme(theme: Preferences["theme"]) {
 }
 
 export function PreferencesSection() {
+  const t = useTranslations("Settings.preferences");
+  const tCommon = useTranslations("Common");
   const { data, isPending, isError, error, refetch, isFetching } = usePreferencesQuery();
   if (isPending) {
-    return <div role="status" aria-label="Loading preferences"><Skeleton className="h-96 w-full" /></div>;
+    return <div role="status" aria-label={t("loading")}><Skeleton className="h-96 w-full" /></div>;
   }
   if (isError || !data) {
     return (
       <ErrorState
-        title="Could not load preferences"
-        description={error instanceof Error ? error.message : "Please try again."}
+        title={t("loadError")}
+        description={error instanceof Error ? error.message : tCommon("pleaseTryAgain")}
         onRetry={() => void refetch()}
         pending={isFetching}
       />
@@ -54,6 +60,9 @@ export function PreferencesSection() {
 }
 
 function PreferencesForm({ saved }: { saved: Preferences }) {
+  const t = useTranslations("Settings.preferences");
+  const router = useRouter();
+  const translate = useValidationMessage();
   const [form, setForm] = useState<PreferencesFormValues>(saved);
   const [error, setError] = useState<string | null>(null);
   const update = useUpdatePreferencesMutation();
@@ -71,16 +80,18 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
     setError(null);
     const parsed = preferencesFormSchema.safeParse(form);
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Check your preferences.");
+      setError(translate(parsed.error.issues[0]?.message) ?? t("checkFields"));
       return;
     }
     try {
       await update.mutateAsync(parsed.data);
       setForm(parsed.data);
       applyTheme(parsed.data.theme);
-      toast.success("Preferences saved.");
+      applyLanguage(parsed.data.language);
+      router.refresh();
+      toast.success(t("saved"));
     } catch (cause) {
-      toast.error(errorMessage(cause, "Could not save preferences."));
+      toast.error(errorMessage(cause, t("saveError")));
     }
   }
 
@@ -89,27 +100,30 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
       const result = await reset.mutateAsync();
       setForm(result.preferences);
       applyTheme(result.preferences.theme);
-      toast.success("Preferences reset to defaults.");
+      applyLanguage(result.preferences.language);
+      router.refresh();
+      toast.success(t("resetSuccess"));
     } catch (cause) {
-      toast.error(errorMessage(cause, "Could not reset preferences."));
+      toast.error(errorMessage(cause, t("resetError")));
     }
   }
 
   return (
     <div className="grid gap-5">
-      <FormSection title="Appearance & defaults" description="Saved to your account and applied on this device." action={
-        <Button pending={update.isPending} pendingLabel="Saving" onClick={() => void handleSave()}>Save preferences</Button>
+      <FormSection title={t("appearanceTitle")} description={t("appearanceDescription")} action={
+        <Button pending={update.isPending} pendingLabel={t("saving")} onClick={() => void handleSave()}>{t("save")}</Button>
       }>
         <div className="grid gap-4 sm:grid-cols-2">
-          <SelectField label="Theme" value={form.theme} onChange={(value) => setField("theme", value as Preferences["theme"])} options={[
-            { value: "system", label: "System" }, { value: "light", label: "Light" }, { value: "dark", label: "Dark" },
+          <SelectField label={t("theme")} value={form.theme} onChange={(value) => setField("theme", value as Preferences["theme"])} options={[
+            { value: "system", label: t("system") }, { value: "light", label: t("light") }, { value: "dark", label: t("dark") },
           ]} />
-          <SelectField label="Language" value={form.language} onChange={(value) => setField("language", value as Preferences["language"])} options={[
-            { value: "en", label: "English" }, { value: "ar", label: "العربية" },
+          <SelectField label={t("language")} value={form.language} onChange={(value) => setField("language", value as Preferences["language"])} options={[
+            { value: "en", label: t("english") }, { value: "ar", label: t("arabic") },
           ]} />
           <TextField
-            label="Timezone"
+            label={t("timezone")}
             list="account-timezones"
+            dir="ltr"
             value={form.timezone}
             onChange={(event) => setField("timezone", event.target.value)}
           />
@@ -118,28 +132,34 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
               <option key={zone} value={zone} />
             ))}
           </datalist>
-          <SelectField label="Date format" value={form.dateFormat} onChange={(value) => setField("dateFormat", value as Preferences["dateFormat"])} options={[
+          <SelectField label={t("dateFormat")} value={form.dateFormat} onChange={(value) => setField("dateFormat", value as Preferences["dateFormat"])} options={[
             { value: "mdy", label: "MM/DD/YYYY" }, { value: "dmy", label: "DD/MM/YYYY" }, { value: "ymd", label: "YYYY-MM-DD" },
           ]} />
-          <SelectField label="Landing page" value={form.defaultLandingPage} onChange={(value) => setField("defaultLandingPage", value as Preferences["defaultLandingPage"])} options={[
-            { value: "dashboard", label: "Dashboard" }, { value: "settings", label: "Settings" },
+          <SelectField label={t("landingPage")} value={form.defaultLandingPage} onChange={(value) => setField("defaultLandingPage", value as Preferences["defaultLandingPage"])} options={[
+            { value: "dashboard", label: t("dashboard") }, { value: "settings", label: t("settings") },
           ]} />
-          <SelectField label="Table density" value={form.tableDensity} onChange={(value) => setField("tableDensity", value as Preferences["tableDensity"])} options={[
-            { value: "comfortable", label: "Comfortable" }, { value: "compact", label: "Compact" },
+          <SelectField label={t("tableDensity")} value={form.tableDensity} onChange={(value) => setField("tableDensity", value as Preferences["tableDensity"])} options={[
+            { value: "comfortable", label: t("comfortable") }, { value: "compact", label: t("compact") },
           ]} />
-          <SelectField label="Default analysis status" value={form.defaultAnalysisStatus} onChange={(value) => setField("defaultAnalysisStatus", value as Preferences["defaultAnalysisStatus"])} options={[
-            { value: "all", label: "All" }, { value: "completed", label: "Completed" }, { value: "failed", label: "Failed" }, { value: "cancelled", label: "Cancelled" },
+          <SelectField label={t("defaultStatus")} value={form.defaultAnalysisStatus} onChange={(value) => setField("defaultAnalysisStatus", value as Preferences["defaultAnalysisStatus"])} options={[
+            { value: "all", label: t("all") }, { value: "completed", label: t("completed") }, { value: "failed", label: t("failed") }, { value: "cancelled", label: t("cancelled") },
           ]} />
         </div>
-        {error ? <p role="alert" className="text-xs text-[var(--danger)]">{error}</p> : null}
+        {error ? <p role="alert" className="text-xs text-[var(--danger)]">{translate(error)}</p> : null}
       </FormSection>
 
-      <FormSection title="Notifications" description="Analysis emails follow these settings; other digests are stored for future delivery." action={
-        <Button variant="secondary" pending={reset.isPending} pendingLabel="Resetting" onClick={() => void handleReset()}>Reset to defaults</Button>
+      <FormSection title={t("notificationsTitle")} description={t("notificationsDescription")} action={
+        <Button variant="secondary" pending={reset.isPending} pendingLabel={t("resetting")} onClick={() => void handleReset()}>{t("resetDefaults")}</Button>
       }>
         <div className="grid gap-3 sm:grid-cols-2">
-          {NOTIFICATIONS.map((item) => (
-            <ToggleField key={item.key} label={item.label} description={item.description} checked={form.notifications[item.key]} onChange={(value) => setNotification(item.key, value)} />
+          {NOTIFICATION_KEYS.map((key) => (
+            <ToggleField
+              key={key}
+              label={t(key)}
+              description={t(`${key}Desc`)}
+              checked={form.notifications[key]}
+              onChange={(value) => setNotification(key, value)}
+            />
           ))}
         </div>
       </FormSection>

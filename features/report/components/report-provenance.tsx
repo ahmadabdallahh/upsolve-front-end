@@ -1,3 +1,6 @@
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
 import type { Analysis, AnalysisReport } from "@/lib/api/contracts";
 import { formatDate } from "@/lib/utils";
 import { ReportSection, Panel } from "./report-ui";
@@ -13,7 +16,7 @@ function ProvenanceGroup({ title, rows }: { title: string; rows: [string, string
         {rows.map(([label, value]) => (
           <div key={label} className="grid gap-1 px-4 py-2.5 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] sm:gap-4">
             <dt className="text-[var(--text-2)]">{label}</dt>
-            <dd className="break-words font-mono text-xs text-[var(--text)] sm:text-right">{value}</dd>
+            <dd dir="ltr" className="break-words font-mono text-xs text-[var(--text)] sm:text-end">{value}</dd>
           </div>
         ))}
       </dl>
@@ -22,52 +25,54 @@ function ProvenanceGroup({ title, rows }: { title: string; rows: [string, string
 }
 
 export function ReportProvenance({ analysis, report }: { analysis: Analysis; report: AnalysisReport }) {
+  const t = useTranslations("Report.provenance");
+  const locale = useLocale();
   const { metadata, analysisWindow } = report;
-  const windowRange = `${formatDate(analysisWindow.startAt)} — ${formatDate(analysisWindow.endAt)}`;
+  const windowRange = `${formatDate(analysisWindow.startAt, undefined, locale)} — ${formatDate(analysisWindow.endAt, undefined, locale)}`;
   const sameWindow =
     metadata.analysisWindow.startAt === analysisWindow.startAt &&
     metadata.analysisWindow.endAt === analysisWindow.endAt;
   const windowRows: [string, string][] = sameWindow
-    ? [["Analysis window", windowRange]]
+    ? [[t("analysisWindow"), windowRange]]
     : [
         [
-          "Metadata analysis window",
-          `${formatDate(metadata.analysisWindow.startAt)} — ${formatDate(metadata.analysisWindow.endAt)}`,
+          t("metadataWindow"),
+          `${formatDate(metadata.analysisWindow.startAt, undefined, locale)} — ${formatDate(metadata.analysisWindow.endAt, undefined, locale)}`,
         ],
-        ["Report analysis window", windowRange],
+        [t("reportWindow"), windowRange],
       ];
   return (
     <ReportSection
       id="provenance"
       index="09"
-      eyebrow="Report metadata"
-      title="Provenance & versions"
-      description="Source counts, schema versions, and AI model metadata captured with this report."
+      eyebrow={t("eyebrow")}
+      title={t("title")}
+      description={t("description")}
     >
       <div className="grid gap-4 lg:grid-cols-2">
         <ProvenanceGroup
-          title="Source & window"
+          title={t("sourceWindow")}
           rows={[
-            ["Analysis ID", metadata.analysisId],
-            ["Codeforces username", analysis.codeforcesUsername],
-            ["Requested at", formatDate(analysis.createdAt)],
-            ["Started at", formatDate(analysis.startedAt)],
-            ["Generated at", formatDate(metadata.generatedAt)],
+            [t("analysisId"), metadata.analysisId],
+            [t("codeforcesUsername"), analysis.codeforcesUsername],
+            [t("requestedAt"), formatDate(analysis.createdAt, undefined, locale)],
+            [t("startedAt"), formatDate(analysis.startedAt, undefined, locale)],
+            [t("generatedAt"), formatDate(metadata.generatedAt, undefined, locale)],
             ...windowRows,
-            ["Source provider", metadata.source.provider],
-            ["Source handle", metadata.source.handle],
-            ["Submissions fetched", formatNumber(metadata.source.submissionsFetched)],
-            ["Rating changes fetched", formatNumber(metadata.source.ratingChangesFetched)],
+            [t("sourceProvider"), metadata.source.provider],
+            [t("sourceHandle"), metadata.source.handle],
+            [t("submissionsFetched"), formatNumber(metadata.source.submissionsFetched)],
+            [t("ratingChangesFetched"), formatNumber(metadata.source.ratingChangesFetched)],
           ]}
         />
         <ProvenanceGroup
-          title="Versions & AI"
+          title={t("versionsAi")}
           rows={[
-            ["Schema version", report.schemaVersion],
-            ["Metric version", metadata.metricVersion],
-            ["AI provider", metadata.ai.provider],
-            ["AI model", metadata.ai.model],
-            ["Prompt version", metadata.ai.promptVersion],
+            [t("schemaVersion"), report.schemaVersion],
+            [t("metricVersion"), metadata.metricVersion],
+            [t("aiProvider"), metadata.ai.provider],
+            [t("aiModel"), metadata.ai.model],
+            [t("promptVersion"), metadata.ai.promptVersion],
           ]}
         />
       </div>

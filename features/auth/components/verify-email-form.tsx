@@ -2,11 +2,13 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
+import { useValidationMessage } from "@/components/use-validation-message";
 import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/utils";
 import { useResendVerificationMutation, useVerifyEmailMutation } from "../hooks";
@@ -20,6 +22,9 @@ import {
 const RESEND_COOLDOWN_SECONDS = 60;
 
 export function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }) {
+  const t = useTranslations("Auth.verifyForm");
+  const tCommon = useTranslations("Common");
+  const translate = useValidationMessage();
   const verifyMutation = useVerifyEmailMutation();
   const resendMutation = useResendVerificationMutation();
   const [resendMessage, setResendMessage] = useState<string | null>(null);
@@ -64,9 +69,9 @@ export function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }
     try {
       const response = await verifyMutation.mutateAsync(toVerifyEmailPayload(values));
       setVerified(true);
-      toast.success(response.message || "Email verified. You can now log in.");
+      toast.success(response.message || t("verifiedToast"));
     } catch (error) {
-      const message = errorMessage(error, "Could not verify that code. Try again.");
+      const message = errorMessage(error, t("verifyError"));
       setError("root", { message });
       toast.error(message);
     }
@@ -80,18 +85,18 @@ export function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }
     if (!valid) return;
     const parsed = resendVerificationSchema.safeParse({ email: getValues("email") });
     if (!parsed.success) {
-      setError("email", { message: parsed.error.issues[0]?.message ?? "Enter a valid email address." });
+      setError("email", { message: translate(parsed.error.issues[0]?.message) ?? t("invalidEmail") });
       return;
     }
     try {
       const response = await resendMutation.mutateAsync(parsed.data);
-      const message = response.message || "If the account needs verification, instructions will be sent.";
+      const message = response.message || t("resendFallback");
       setResendKind("success");
       setResendMessage(message);
       setCooldown(RESEND_COOLDOWN_SECONDS);
       toast.success(message);
     } catch (error) {
-      const message = errorMessage(error, "Could not resend the code. Try again.");
+      const message = errorMessage(error, t("resendError"));
       const retryAfter = error instanceof ApiError ? Number(error.retryAfter) : NaN;
       if (Number.isFinite(retryAfter) && retryAfter > 0) setCooldown(Math.ceil(retryAfter));
       setResendKind("error");
@@ -101,17 +106,17 @@ export function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }
   }
 
   const emailHint = initialEmail
-    ? `If registration can proceed, verification instructions will be sent to ${initialEmail}.`
-    : "Enter the email you signed up with and the 6-digit code we sent.";
+    ? t("emailHintKnown", { email: initialEmail })
+    : t("emailHintUnknown");
 
   if (verified) {
     return (
       <div className="ups-otp-success">
         <p className="ups-auth-sub" role="status" aria-live="polite">
-          Email verified. You can now log in.
+          {t("verifiedNotice")}
         </p>
         <Link ref={loginRef} href="/login" className="ups-auth-submit ups-auth-link">
-          Log in
+          {t("loginLink")}
         </Link>
       </div>
     );
@@ -123,9 +128,10 @@ export function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }
       <form onSubmit={onSubmit} className="ups-auth-form" noValidate>
         <TextField
           id="verify-email"
-          label="Email"
+          label={t("emailLabel")}
           type="email"
-          placeholder="you@example.com"
+          placeholder={tCommon("emailPlaceholder")}
+          dir="ltr"
           autoComplete="email"
           maxLength={254}
           required
@@ -135,30 +141,31 @@ export function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }
         />
         <TextField
           id="verify-code"
-          label="Verification code"
+          label={t("codeLabel")}
           inputMode="numeric"
+          dir="ltr"
           autoComplete="one-time-code"
           pattern="[0-9]{6}"
           required
           maxLength={6}
-          placeholder="038451"
-          description="Exactly six digits."
+          placeholder={t("codePlaceholder")}
+          description={t("codeDescription")}
           className="ups-otp-input ups-otp-code"
           error={errors.code?.message}
           {...register("code")}
         />
         {errors.root?.message ? (
           <p role="alert" className="ups-auth-err-banner">
-            {errors.root.message}
+            {translate(errors.root.message)}
           </p>
         ) : null}
         <Button
           type="submit"
           className="ups-auth-submit"
           pending={isSubmitting || verifyMutation.isPending}
-          pendingLabel="Verifying"
+          pendingLabel={t("verifying")}
         >
-          Verify email
+          {t("verifySubmit")}
         </Button>
         <Button
           type="button"
@@ -167,9 +174,9 @@ export function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }
           onClick={handleResend}
           disabled={cooldown > 0}
           pending={resendMutation.isPending}
-          pendingLabel="Sending"
+          pendingLabel={t("sending")}
         >
-          {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend code"}
+          {cooldown > 0 ? t("resendIn", { seconds: cooldown }) : t("resendCode")}
         </Button>
       </form>
       {resendMessage ? (

@@ -1,23 +1,25 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { AccountSettingsView } from "@/features/account-settings/components/account-settings-view";
 import { SettingsView } from "@/features/ai/components/settings-view";
 import { cn } from "@/lib/utils";
 
 const TABS = [
-  { id: "account", label: "Account & security" },
-  { id: "ai", label: "AI providers" },
+  { id: "account", key: "account" },
+  { id: "ai", key: "ai" },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
 
 export function SettingsScreen() {
+  const t = useTranslations("Settings.tabs");
   const [tab, setTab] = useState<TabId>("account");
 
   return (
     <>
-      <nav aria-label="Settings categories" className="border-b border-[var(--line-2)] bg-[var(--bg)]">
+      <nav aria-label={t("navLabel")} className="border-b border-[var(--line-2)] bg-[var(--bg)]">
         <ul className="mx-auto flex w-full max-w-6xl gap-1 px-5 sm:px-8" role="list">
           {TABS.map((item) => (
             <li key={item.id}>
@@ -32,7 +34,7 @@ export function SettingsScreen() {
                     : "border-transparent text-[var(--text-2)] hover:text-[var(--text)]",
                 )}
               >
-                {item.label}
+                {t(item.key)}
               </button>
             </li>
           ))}

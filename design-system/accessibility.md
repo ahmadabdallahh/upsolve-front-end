@@ -25,6 +25,7 @@ Inputs use `outline:2px solid var(--accent); outline-offset:0` plus `border-colo
 - Password Show/Hide buttons expose `aria-controls` and `aria-pressed`; visible text and `aria-label` change together.
 - Status regions: `role="status"`, `aria-live="polite"`.
 - Theme toggle and menu button update `aria-label`/`aria-expanded`/`aria-controls`/`title`.
+- Landing theme and language toggles are persistent header controls (46px targets) on desktop and mobile, not a floating badge; focus outline stays visible.
 - Dashboard progress uses a labeled `<progress>` plus one polite status region; disconnected uses `role="alert"`. Do not announce every streamed section.
 - Report charts have headings and equivalent tables. Tables use scoped headers, and responsive horizontal-scroll wrappers are labeled and keyboard-focusable.
 
@@ -36,6 +37,7 @@ Inputs use `outline:2px solid var(--accent); outline-offset:0` plus `border-colo
 - Focus is moved to the first input when a panel opens.
 - Mobile menu closes on backdrop click or any link click; body scroll is locked while open.
 - The steps scroller is a labeled `tabindex="0"` region. Without GSAP pinning, desktop and mobile users can reach every slide through native horizontal scrolling and arrow keys.
+- RTL motion keeps DOM and tab order unchanged; only the ticker direction and pinned tween sign flip. The marquee copy is `aria-hidden`, so screen readers hear topics once.
 - Skip to content moves focus to the main region without adding permanent layout chrome.
 
 ## Reduced motion

@@ -1,3 +1,6 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import type { AnalysisReport } from "@/lib/api/contracts";
 import { cn } from "@/lib/utils";
 import { ReportSection, Panel } from "./report-ui";
@@ -12,7 +15,15 @@ const classificationTone: Record<Classification, string> = {
   insufficient_data: "border-[var(--line-2)] text-[var(--muted)]",
 };
 
+const CLASSIFICATION_KEYS: Record<Classification, "classificationStrength" | "classificationGrowth" | "classificationMixed" | "classificationInsufficient"> = {
+  strength: "classificationStrength",
+  growth_area: "classificationGrowth",
+  mixed: "classificationMixed",
+  insufficient_data: "classificationInsufficient",
+};
+
 function ClassificationBadge({ value }: { value: Classification }) {
+  const t = useTranslations("Report.signals");
   return (
     <span
       className={cn(
@@ -20,7 +31,7 @@ function ClassificationBadge({ value }: { value: Classification }) {
         classificationTone[value],
       )}
     >
-      {value.replaceAll("_", " ")}
+      {t(CLASSIFICATION_KEYS[value])}
     </span>
   );
 }
@@ -48,8 +59,8 @@ function ObservationPanel({
         ) : (
           <ul className="grid gap-3 border-t border-[var(--line)] pt-4">
             {observations.map((item, index) => (
-              <li key={`${item.metricPath}-${index}`} className="grid gap-1 border-l-2 border-[var(--accent)] pl-3">
-                <code className="break-all font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--muted)]">
+              <li key={`${item.metricPath}-${index}`} className="grid gap-1 border-s-2 border-[var(--accent)] ps-3">
+                <code dir="ltr" className="block text-start break-all font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--muted)]">
                   {item.metricPath}
                 </code>
                 <p className="text-sm leading-6 text-[var(--text-2)]">{item.observation}</p>
@@ -103,40 +114,41 @@ function InsightPanel({
 }
 
 export function ReportInterpretations({ interpretations }: { interpretations: Interpretations }) {
+  const t = useTranslations("Report.interpretations");
   return (
     <ReportSection
       id="interpretations"
       index="08"
-      eyebrow="AI interpretations"
-      title="Coaching observations"
-      description="Validated AI commentary for performance, topics, difficulty, and consistency. Deterministic metrics above remain the source of numeric truth."
+      eyebrow={t("eyebrow")}
+      title={t("title")}
+      description={t("description")}
     >
       <div className="grid gap-4 lg:grid-cols-2">
         <ObservationPanel
-          title="Performance observations"
+          title={t("performanceTitle")}
           summary={interpretations.performance.summary}
           observations={interpretations.performance.observations}
-          emptyText="No performance observations were generated."
+          emptyText={t("performanceEmpty")}
         />
         <ObservationPanel
-          title="Consistency observations"
+          title={t("consistencyTitle")}
           summary={interpretations.consistency.summary}
           observations={interpretations.consistency.observations}
-          emptyText="No consistency observations were generated."
+          emptyText={t("consistencyEmpty")}
         />
         <InsightPanel
-          title="Topic insights"
+          title={t("topicsTitle")}
           summary={interpretations.topics.summary}
           insights={interpretations.topics.insights}
-          emptyText="No topic insights were generated."
-          getLabel={(insight) => insight.tag ?? "Topic"}
+          emptyText={t("topicsEmpty")}
+          getLabel={(insight) => insight.tag ?? t("topicsFallback")}
         />
         <InsightPanel
-          title="Difficulty insights"
+          title={t("difficultyTitle")}
           summary={interpretations.difficulty.summary}
           insights={interpretations.difficulty.insights}
-          emptyText="No difficulty insights were generated."
-          getLabel={(insight) => insight.bucket ?? "Bucket"}
+          emptyText={t("difficultyEmpty")}
+          getLabel={(insight) => insight.bucket ?? t("difficultyFallback")}
         />
       </div>
     </ReportSection>

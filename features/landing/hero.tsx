@@ -2,43 +2,45 @@
 
 import { ArrowRight } from "@phosphor-icons/react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { SnapshotCard } from "./snapshot-card";
 import type { OpenAuth } from "./types";
 
 export function Hero({ onOpenAuth }: { onOpenAuth: OpenAuth }) {
+  const t = useTranslations("Landing.hero");
+
   return (
     <div className="hero">
       <div className="wrap hero-in">
         <div className="hero-copy">
-          <p className="kicker">Built for competitive programmers</p>
+          <p className="kicker">{t("kicker")}</p>
           <h1>
-            Train <span className="u">Smarter</span>.
+            {t("titleBefore")}<span className="u">{t("titleAccent")}</span>{t("titleAfter")}
             <br />
-            Compete Better.
+            {t("titleSecondLine")}
           </h1>
           <p className="lead">
-            Understand your Codeforces performance, discover your weaknesses, and make every practice
-            session count.
+            {t("lead")}
           </p>
           <div className="cta-row">
             <Link className="btn btn-p" href="/signup" onClick={(event) => onOpenAuth("signup", event)}>
-              Get Started
+              {t("getStarted")}
               <span className="btn-ico">
                 <ArrowRight size={16} weight="light" aria-hidden />
               </span>
             </Link>
             <a className="btn btn-g" href="#v7-features">
-              Explore Features
+              {t("exploreFeatures")}
             </a>
           </div>
         </div>
         <div className="hero-side">
           <div className="hero-meta" aria-hidden="true">
             <span>
-              Season 04 — <b>Week 12</b>
+              {t("metaSeason")}<b>{t("metaWeek")}</b>
             </span>
             <span>
-              Status — <b>Active</b>
+              {t("metaStatus")}<b>{t("metaActive")}</b>
             </span>
           </div>
           <SnapshotCard />

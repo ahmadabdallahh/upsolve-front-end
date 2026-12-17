@@ -1,17 +1,23 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+
 const bars = [40, 68, 30, 90, 54, 22, 36];
 const days = ["M", "T", "W", "T", "F", "S", "S"];
 
 export function SnapshotCard() {
+  const t = useTranslations("Landing.snapshot");
+
   return (
     <div
       className="kcard"
       role="img"
-      aria-label="Season snapshot with rating 1842, up 124, weekly activity, weekly goal, and topic proficiency"
+      aria-label={t("ariaLabel")}
     >
       <div className="kcard-core">
         <div className="khead">
-          <span>season_snapshot</span>
-          <b>sample</b>
+          <span>{t("seasonSnapshot")}</span>
+          <b>{t("sample")}</b>
         </div>
         <div className="krate">
           <strong>1,842</strong>
@@ -40,7 +46,7 @@ export function SnapshotCard() {
         </div>
         <div className="kgrid">
           <div>
-            <span className="tk">Activity</span>
+            <span className="tk">{t("activity")}</span>
             <div className="bars" aria-hidden="true">
               {bars.map((height, index) => (
                 <span key={`${days[index]}-${index}`}>
@@ -71,18 +77,18 @@ export function SnapshotCard() {
               </div>
               <div>
                 <strong>34 / 50</strong>
-                <span>weekly goal</span>
+                <span>{t("weeklyGoal")}</span>
               </div>
             </div>
             <div className="trow">
-              <span>DP</span>
+              <span>{t("dp")}</span>
               <em>82%</em>
             </div>
             <div className="tline">
               <i style={{ width: "82%" }} />
             </div>
             <div className="trow">
-              <span>Graphs</span>
+              <span>{t("graphs")}</span>
               <em>64%</em>
             </div>
             <div className="tline">

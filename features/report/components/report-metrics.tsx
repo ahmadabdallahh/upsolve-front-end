@@ -1,3 +1,6 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import { formatDuration, formatPercent } from "@/lib/utils";
 import type { AnalysisReport } from "@/lib/api/contracts";
 import { ReportSection, Panel } from "./report-ui";
@@ -15,7 +18,7 @@ function MetricList({ title, rows }: { title: string; rows: MetricRow[] }) {
         {rows.map((row) => (
           <div key={row.label} className="flex items-baseline justify-between gap-4 px-4 py-2.5 text-sm">
             <dt className="text-[var(--text-2)]">{row.label}</dt>
-            <dd className="mono-number text-right font-medium text-[var(--text)]">{row.value}</dd>
+            <dd className="mono-number text-end font-medium text-[var(--text)]">{row.value}</dd>
           </div>
         ))}
       </dl>
@@ -24,85 +27,89 @@ function MetricList({ title, rows }: { title: string; rows: MetricRow[] }) {
 }
 
 export function ReportMetrics({ report }: { report: AnalysisReport }) {
+  const t = useTranslations("Report.metrics");
   const { activityMetrics, performanceMetrics, consistencyMetrics } = report;
   const cards = [
     {
-      label: "Submissions",
+      label: t("submissions"),
       value: formatNumber(activityMetrics.submissionCount),
-      note: `${formatNumber(activityMetrics.acceptedSubmissionCount)} accepted`,
+      note: t("submissionsNote", { accepted: formatNumber(activityMetrics.acceptedSubmissionCount) }),
     },
     {
-      label: "Acceptance rate",
+      label: t("acceptanceRate"),
       value: formatPercent(activityMetrics.submissionAcceptanceRate),
-      note: "accepted / submissions",
+      note: t("acceptanceRateNote"),
     },
     {
-      label: "Problems solved",
+      label: t("problemsSolved"),
       value: formatNumber(activityMetrics.uniqueProblemsSolved),
-      note: `of ${formatNumber(activityMetrics.uniqueProblemsAttempted)} attempted`,
+      note: t("problemsSolvedNote", { attempted: formatNumber(activityMetrics.uniqueProblemsAttempted) }),
     },
     {
-      label: "Solve rate",
+      label: t("solveRate"),
       value: formatPercent(activityMetrics.uniqueProblemSolveRate),
-      note: "unique problems solved",
+      note: t("solveRateNote"),
     },
     {
-      label: "Active days",
+      label: t("activeDays"),
       value: formatNumber(activityMetrics.activeDays),
-      note: `of ${formatNumber(activityMetrics.observedDays)} observed`,
+      note: t("activeDaysNote", { observed: formatNumber(activityMetrics.observedDays) }),
     },
     {
-      label: "Contests",
+      label: t("contests"),
       value: formatNumber(performanceMetrics.contestCount),
-      note: "rated contests",
+      note: t("contestsNote"),
     },
   ];
 
   const activityRows: MetricRow[] = [
-    { label: "Submissions", value: formatNumber(activityMetrics.submissionCount) },
-    { label: "Accepted submissions", value: formatNumber(activityMetrics.acceptedSubmissionCount) },
-    { label: "Failed submissions", value: formatNumber(activityMetrics.failedSubmissionCount) },
-    { label: "Unjudged submissions", value: formatNumber(activityMetrics.unjudgedSubmissionCount) },
-    { label: "Non-accepted submissions", value: formatNumber(activityMetrics.nonAcceptedSubmissionCount) },
-    { label: "Unique problems attempted", value: formatNumber(activityMetrics.uniqueProblemsAttempted) },
-    { label: "Unique problems solved", value: formatNumber(activityMetrics.uniqueProblemsSolved) },
-    { label: "Active days", value: formatNumber(activityMetrics.activeDays) },
-    { label: "Observed days", value: formatNumber(activityMetrics.observedDays) },
-    { label: "Submission acceptance rate", value: formatPercent(activityMetrics.submissionAcceptanceRate) },
-    { label: "Unique problem solve rate", value: formatPercent(activityMetrics.uniqueProblemSolveRate) },
+    { label: t("rowSubmissions"), value: formatNumber(activityMetrics.submissionCount) },
+    { label: t("rowAcceptedSubmissions"), value: formatNumber(activityMetrics.acceptedSubmissionCount) },
+    { label: t("rowFailedSubmissions"), value: formatNumber(activityMetrics.failedSubmissionCount) },
+    { label: t("rowUnjudgedSubmissions"), value: formatNumber(activityMetrics.unjudgedSubmissionCount) },
+    { label: t("rowNonAcceptedSubmissions"), value: formatNumber(activityMetrics.nonAcceptedSubmissionCount) },
+    { label: t("rowUniqueAttempted"), value: formatNumber(activityMetrics.uniqueProblemsAttempted) },
+    { label: t("rowUniqueSolved"), value: formatNumber(activityMetrics.uniqueProblemsSolved) },
+    { label: t("rowActiveDays"), value: formatNumber(activityMetrics.activeDays) },
+    { label: t("rowObservedDays"), value: formatNumber(activityMetrics.observedDays) },
+    { label: t("rowSubmissionAcceptanceRate"), value: formatPercent(activityMetrics.submissionAcceptanceRate) },
+    { label: t("rowUniqueProblemSolveRate"), value: formatPercent(activityMetrics.uniqueProblemSolveRate) },
   ];
 
   const performanceRows: MetricRow[] = [
     {
-      label: "Avg. accepted attempts / solved problem",
+      label: t("rowAvgAcceptedAttempts"),
       value: formatNumber(performanceMetrics.averageAcceptedAttemptsPerSolvedProblem, {
         maximumFractionDigits: 2,
       }),
     },
     {
-      label: "Median accepted attempts / solved problem",
+      label: t("rowMedianAcceptedAttempts"),
       value: formatNumber(performanceMetrics.medianAcceptedAttemptsPerSolvedProblem, {
         maximumFractionDigits: 2,
       }),
     },
     {
-      label: "Avg. solve duration",
+      label: t("rowAvgSolveDuration"),
       value: formatDuration(performanceMetrics.averageSolveDurationSeconds),
     },
-    { label: "Contest count", value: formatNumber(performanceMetrics.contestCount) },
+    { label: t("rowContestCount"), value: formatNumber(performanceMetrics.contestCount) },
   ];
 
   const consistencyRows: MetricRow[] = [
-    { label: "Active days", value: formatNumber(consistencyMetrics.activeDays) },
-    { label: "Observed days", value: formatNumber(consistencyMetrics.observedDays) },
-    { label: "Longest active streak", value: `${formatNumber(consistencyMetrics.longestActiveStreakDays)} days` },
-    { label: "Active day ratio", value: formatPercent(consistencyMetrics.activeDayRatio) },
+    { label: t("rowActiveDays"), value: formatNumber(consistencyMetrics.activeDays) },
+    { label: t("rowObservedDays"), value: formatNumber(consistencyMetrics.observedDays) },
     {
-      label: "Avg. submissions / active day",
+      label: t("rowLongestStreak"),
+      value: t("rowLongestStreakValue", { days: consistencyMetrics.longestActiveStreakDays }),
+    },
+    { label: t("rowActiveDayRatio"), value: formatPercent(consistencyMetrics.activeDayRatio) },
+    {
+      label: t("rowAvgSubmissionsPerActiveDay"),
       value: formatNumber(consistencyMetrics.averageSubmissionsPerActiveDay, { maximumFractionDigits: 2 }),
     },
     {
-      label: "Median days between active days",
+      label: t("rowMedianDaysBetweenActiveDays"),
       value: formatNumber(consistencyMetrics.medianDaysBetweenActiveDays, { maximumFractionDigits: 2 }),
     },
   ];
@@ -111,15 +118,15 @@ export function ReportMetrics({ report }: { report: AnalysisReport }) {
     <ReportSection
       id="metrics"
       index="01"
-      eyebrow="Deterministic metrics"
-      title="Performance snapshot"
-      description="Key activity, solve-rate, and consistency metrics computed from validated Codeforces submissions."
+      eyebrow={t("eyebrow")}
+      title={t("title")}
+      description={t("description")}
     >
       <dl className="grid gap-0 border border-[var(--line-2)] bg-[var(--surface)] sm:grid-cols-2 lg:grid-cols-3">
         {cards.map((card, index) => (
           <div
             key={card.label}
-            className="grid gap-1 border-b border-[var(--line)] p-5 sm:[&:nth-child(n+2)]:border-l sm:[&:nth-child(n+2)]:border-[var(--line)] lg:[&:nth-child(3n+1)]:border-l-0 lg:last:border-b-0"
+            className="grid gap-1 border-b border-[var(--line)] p-5 sm:[&:nth-child(n+2)]:border-s sm:[&:nth-child(n+2)]:border-[var(--line)] lg:[&:nth-child(3n+1)]:border-s-0 lg:last:border-b-0"
           >
             <dt className="flex items-baseline justify-between font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
               <span>{card.label}</span>
@@ -133,9 +140,9 @@ export function ReportMetrics({ report }: { report: AnalysisReport }) {
         ))}
       </dl>
       <div className="grid gap-4 lg:grid-cols-3">
-        <MetricList title="Activity metrics" rows={activityRows} />
-        <MetricList title="Performance metrics" rows={performanceRows} />
-        <MetricList title="Consistency metrics" rows={consistencyRows} />
+        <MetricList title={t("activityTitle")} rows={activityRows} />
+        <MetricList title={t("performanceTitle")} rows={performanceRows} />
+        <MetricList title={t("consistencyTitle")} rows={consistencyRows} />
       </div>
     </ReportSection>
   );

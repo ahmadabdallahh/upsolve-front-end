@@ -2,10 +2,12 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
+import { useValidationMessage } from "@/components/use-validation-message";
 import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/utils";
 import { useLoginMutation } from "../hooks";
@@ -13,6 +15,8 @@ import { emailFromIdentifier, loginFormSchema, toLoginPayload, type LoginFormVal
 import { PasswordField } from "./password-field";
 
 export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
+  const t = useTranslations("Auth.loginForm");
+  const translate = useValidationMessage();
   const router = useRouter();
   const loginMutation = useLoginMutation();
   const {
@@ -31,18 +35,18 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
     clearErrors("root");
     try {
       const user = await loginMutation.mutateAsync(toLoginPayload(values));
-      toast.success(`Welcome back, ${user.username}.`);
+      toast.success(t("welcomeBack", { username: user.username }));
       onSuccess?.();
       router.push("/dashboard");
     } catch (error) {
       if (error instanceof ApiError && error.code === "EMAIL_VERIFICATION_REQUIRED") {
-        const message = error.message || "Verify your email before logging in.";
+        const message = error.message || t("verifyFirst");
         const email = emailFromIdentifier(values.identifier);
         toast.error(message);
         router.push(email ? `/verify-email?email=${encodeURIComponent(email)}` : "/verify-email");
         return;
       }
-      const message = errorMessage(error, "Could not log in. Try again.");
+      const message = errorMessage(error, t("couldNotLogin"));
       setError("root", { message });
       toast.error(message);
     }
@@ -52,8 +56,9 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
     <form onSubmit={onSubmit} className="mt-5 grid gap-4" noValidate>
       <TextField
         id="login-identifier"
-        label="Username or email"
-        placeholder="coder_17 or you@example.com"
+        label={t("identifierLabel")}
+        placeholder={t("identifierPlaceholder")}
+        dir="ltr"
         autoComplete="username"
         autoCapitalize="none"
         spellCheck={false}
@@ -63,24 +68,24 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
       />
       <PasswordField
         id="login-password"
-        label="Password"
-        placeholder="Your password"
+        label={t("passwordLabel")}
+        placeholder={t("passwordPlaceholder")}
         autoComplete="current-password"
         error={errors.password?.message}
         {...register("password")}
       />
       {errors.root?.message ? (
         <p role="alert" className="border border-[var(--danger)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3 py-2 font-mono text-[11.5px] leading-5 text-[var(--danger)]">
-          {errors.root.message}
+          {translate(errors.root.message)}
         </p>
       ) : null}
       <Button
         type="submit"
         className="mt-1 w-full"
         pending={isSubmitting || loginMutation.isPending}
-        pendingLabel="Logging in"
+        pendingLabel={t("loggingIn")}
       >
-        Log in
+        {t("submit")}
       </Button>
     </form>
   );

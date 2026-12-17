@@ -1,17 +1,22 @@
+"use client";
+
 import { ArrowRight } from "@phosphor-icons/react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import type { OpenAuth } from "./types";
 
 export function CtaSection({ onOpenAuth }: { onOpenAuth: OpenAuth }) {
+  const t = useTranslations("Landing.cta");
+
   return (
     <section className="cta" id="v7-cta">
       <div className="cta-shell">
         <div className="wrap cta-core">
-          <p className="kicker rv">Final step</p>
-          <h2 className="rv">Your next contest starts with better preparation.</h2>
-          <p className="rv">Take control of your competitive programming journey.</p>
+          <p className="kicker rv">{t("kicker")}</p>
+          <h2 className="rv">{t("title")}</h2>
+          <p className="rv">{t("body")}</p>
           <Link className="btn rv" href="/signup" onClick={(event) => onOpenAuth("signup", event)}>
-            Start Improving
+            {t("button")}
             <span className="btn-ico">
               <ArrowRight size={16} weight="light" aria-hidden />
             </span>

@@ -1,8 +1,13 @@
+"use client";
+
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Logo } from "@/components/logo";
 import type { OpenAuth } from "./types";
 
 export function LandingFooter({ onOpenAuth }: { onOpenAuth: OpenAuth }) {
+  const t = useTranslations("Landing.footer");
+
   return (
     <footer id="v7-about">
       <div className="wrap">
@@ -10,42 +15,42 @@ export function LandingFooter({ onOpenAuth }: { onOpenAuth: OpenAuth }) {
           <div>
             <Logo className="brand" />
             <p className="fdesc">
-              A training loop for competitive programmers. Connect once, then practice with direction.
+              {t("description")}
             </p>
           </div>
           <div>
-            <p className="fh">Product</p>
+            <p className="fh">{t("product")}</p>
             <ul>
               <li>
-                <a href="#v7-features">Features</a>
+                <a href="#v7-features">{t("features")}</a>
               </li>
               <li>
-                <a href="#v7-how">How It Works</a>
+                <a href="#v7-how">{t("howItWorks")}</a>
               </li>
               <li>
                 <Link href="/signup" onClick={(event) => onOpenAuth("signup", event)}>
-                  Get Started
+                  {t("getStarted")}
                 </Link>
               </li>
             </ul>
           </div>
           <div>
-            <p className="fh">Company</p>
+            <p className="fh">{t("company")}</p>
             <ul>
               <li>
-                <a href="#v7-about">About</a>
+                <a href="#v7-about">{t("about")}</a>
               </li>
               <li>
                 <Link href="/login" onClick={(event) => onOpenAuth("login", event)}>
-                  Log in
+                  {t("login")}
                 </Link>
               </li>
             </ul>
           </div>
         </div>
         <div className="fbot">
-          <span>&copy; 2026 Upsolve. All rights reserved.</span>
-          <span>Design direction 07, Editorial Brutalist.</span>
+          <span>{t("copyright")}</span>
+          <span>{t("designDirection")}</span>
         </div>
       </div>
     </footer>

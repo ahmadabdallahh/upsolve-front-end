@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { I18nProvider } from "@/components/i18n-provider";
 import { AccountSettingsView } from "./account-settings-view";
 
 const user = {
@@ -40,7 +41,7 @@ const idleQuery = { data: undefined, isPending: false, isError: false, error: nu
 
 vi.mock("@/features/auth/hooks", () => ({ useSessionQuery: () => ({ data: user }) }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.fn() }) }));
 vi.mock("../hooks", () => ({
   useUpdateProfileMutation: () => idleMutation,
   useUploadAvatarMutation: () => idleMutation,
@@ -66,7 +67,9 @@ function renderView() {
   const queryClient = new QueryClient();
   return render(
     <QueryClientProvider client={queryClient}>
-      <AccountSettingsView />
+      <I18nProvider initialLocale="en">
+        <AccountSettingsView />
+      </I18nProvider>
     </QueryClientProvider>,
   );
 }
