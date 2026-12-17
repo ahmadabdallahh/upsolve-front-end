@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -22,6 +23,7 @@ export function DataSection() {
 }
 
 function ExportForm() {
+  const t = useTranslations("Settings.data");
   const [pending, setPending] = useState<"json" | "csv" | null>(null);
 
   async function handleExport(format: "json" | "csv") {
@@ -34,25 +36,26 @@ function ExportForm() {
       anchor.download = `upsolve-export.${format}`;
       anchor.click();
       URL.revokeObjectURL(url);
-      toast.success("Export downloaded.");
+      toast.success(t("exportDownloaded"));
     } catch (cause) {
-      toast.error(errorMessage(cause, "Could not export your data."));
+      toast.error(errorMessage(cause, t("exportError")));
     } finally {
       setPending(null);
     }
   }
 
   return (
-    <FormSection title="Export your data" description="Download your profile, preferences, and analyses with full report content.">
+    <FormSection title={t("exportTitle")} description={t("exportDescription")}>
       <div className="flex flex-wrap gap-3">
-        <Button variant="secondary" compact pending={pending === "json"} pendingLabel="Preparing" onClick={() => void handleExport("json")}>Download JSON</Button>
-        <Button variant="secondary" compact pending={pending === "csv"} pendingLabel="Preparing" onClick={() => void handleExport("csv")}>Download CSV</Button>
+        <Button variant="secondary" compact pending={pending === "json"} pendingLabel={t("preparing")} onClick={() => void handleExport("json")}>{t("downloadJson")}</Button>
+        <Button variant="secondary" compact pending={pending === "csv"} pendingLabel={t("preparing")} onClick={() => void handleExport("csv")}>{t("downloadCsv")}</Button>
       </div>
     </FormSection>
   );
 }
 
 function DeactivateForm() {
+  const t = useTranslations("Settings.data");
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [confirmed, setConfirmed] = useState(false);
@@ -63,38 +66,39 @@ function DeactivateForm() {
     setError(null);
     const parsed = deactivateFormSchema.safeParse({ password: password || undefined });
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Check your password.");
+      setError(parsed.error.issues[0]?.message ?? t("checkPassword"));
       return;
     }
     if (!confirmed) {
-      setError("Confirm that you want to deactivate your account.");
+      setError(t("confirmDeactivate"));
       return;
     }
     try {
       await deactivate.mutateAsync(parsed.data);
-      toast.success("Account deactivated. Sign in to reactivate it.");
+      toast.success(t("deactivated"));
       router.replace("/");
     } catch (cause) {
-      toast.error(errorMessage(cause, "Could not deactivate your account."));
+      toast.error(errorMessage(cause, t("deactivateError")));
     }
   }
 
   return (
-    <FormSection title="Deactivate account" description="Hides your account and signs out every session. You can reactivate it by signing in again.">
+    <FormSection title={t("deactivateTitle")} description={t("deactivateDescription")}>
       <div className="grid max-w-md gap-4">
-        <TextField label="Password" type="password" value={password} onChange={(event) => setPassword(event.target.value)}  />
+        <TextField label={t("password")} type="password" value={password} onChange={(event) => setPassword(event.target.value)}  />
         <label className="flex items-start gap-3 text-sm text-[var(--text-2)]">
           <input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} className="mt-0.5 size-4 accent-[var(--accent)]" />
-          I understand my sessions will be signed out.
+          {t("understand")}
         </label>
         {error ? <p role="alert" className="text-xs text-[var(--danger)]">{error}</p> : null}
-        <div><Button variant="danger" pending={deactivate.isPending} pendingLabel="Deactivating" onClick={() => void handleDeactivate()}>Deactivate account</Button></div>
+        <div><Button variant="danger" pending={deactivate.isPending} pendingLabel={t("deactivating")} onClick={() => void handleDeactivate()}>{t("deactivate")}</Button></div>
       </div>
     </FormSection>
   );
 }
 
 function ReactivateForm() {
+  const t = useTranslations("Settings.data");
   const router = useRouter();
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState<string | null>(null);
@@ -104,7 +108,7 @@ function ReactivateForm() {
     setError(null);
     const parsed = reactivateFormSchema.safeParse(form);
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Check your credentials.");
+      setError(parsed.error.issues[0]?.message ?? t("checkCredentials"));
       return;
     }
     try {
@@ -112,18 +116,18 @@ function ReactivateForm() {
       toast.success(result.message);
       router.push("/login");
     } catch (cause) {
-      toast.error(errorMessage(cause, "Could not reactivate your account."));
+      toast.error(errorMessage(cause, t("reactivateError")));
     }
   }
 
   return (
-    <FormSection title="Reactivate an account" description="For a deactivated local account, confirm its email and password to restore it.">
+    <FormSection title={t("reactivateTitle")} description={t("reactivateDescription")}>
       <div className="grid max-w-md gap-4 sm:grid-cols-2">
-        <TextField label="Email" type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
-        <TextField label="Password" type="password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
+        <TextField label={t("email")} type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
+        <TextField label={t("password")} type="password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
       </div>
       {error ? <p role="alert" className="text-xs text-[var(--danger)]">{error}</p> : null}
-      <div><Button variant="secondary" pending={reactivate.isPending} pendingLabel="Reactivating" onClick={() => void handleReactivate()}>Reactivate account</Button></div>
+      <div><Button variant="secondary" pending={reactivate.isPending} pendingLabel={t("reactivating")} onClick={() => void handleReactivate()}>{t("reactivate")}</Button></div>
     </FormSection>
   );
 }

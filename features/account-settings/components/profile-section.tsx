@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useState, type ChangeEvent } from "react";
 import Image from "next/image";
 import { toast } from "sonner";
@@ -21,14 +22,23 @@ import { profileFormSchema, validateAvatarFile, type ProfileFormValues } from ".
 import { FormSection, TextAreaField } from "./fields";
 
 const LINK_KEYS: (keyof ProfileFormValues["links"])[] = ["website", "github", "linkedin", "twitter", "codeforces"];
+const LINK_LABEL_KEYS: Record<keyof ProfileFormValues["links"], "linkWebsite" | "linkGithub" | "linkLinkedin" | "linkTwitter" | "linkCodeforces"> = {
+  website: "linkWebsite",
+  github: "linkGithub",
+  linkedin: "linkLinkedin",
+  twitter: "linkTwitter",
+  codeforces: "linkCodeforces",
+};
 
 export function ProfileSection() {
+  const t = useTranslations("Settings.profile");
   const { data: user } = useSessionQuery();
-  if (!user) return <PageSkeleton label="Loading profile" />;
+  if (!user) return <PageSkeleton label={t("loading")} />;
   return <ProfileForm user={user} />;
 }
 
 function ProfileForm({ user }: { user: User }) {
+  const t = useTranslations("Settings.profile");
   const [form, setForm] = useState<ProfileFormValues>(() => profileFormFromUser(user));
   const [error, setError] = useState<string | null>(null);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
@@ -61,20 +71,20 @@ function ProfileForm({ user }: { user: User }) {
     setError(null);
     const parsed = profileFormSchema.safeParse(form);
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Check your profile fields.");
+      setError(parsed.error.issues[0]?.message ?? t("checkFields"));
       return;
     }
     const payload = buildProfileUpdate(parsed.data, user);
     if (Object.keys(payload).length === 0) {
-      toast.info("No profile changes to save.");
+      toast.info(t("noChanges"));
       return;
     }
     try {
       const result = await update.mutateAsync(payload);
       setForm(profileFormFromUser(result.user));
-      toast.success("Profile saved.");
+      toast.success(t("saved"));
     } catch (cause) {
-      toast.error(errorMessage(cause, "Could not save your profile."));
+      toast.error(errorMessage(cause, t("saveError")));
     }
   }
 
@@ -82,7 +92,7 @@ function ProfileForm({ user }: { user: User }) {
     const file = event.target.files?.[0] ?? null;
     const problem = file ? validateAvatarFile(file) : null;
     if (problem) {
-      toast.error(problem);
+      toast.error(problem === "Choose a JPEG, PNG, or WebP image." ? t("fileType") : t("fileSize"));
       setAvatarFile(null);
       event.target.value = "";
       return;
@@ -94,63 +104,63 @@ function ProfileForm({ user }: { user: User }) {
     if (!avatarFile) return;
     try {
       await upload.mutateAsync(avatarFile);
-      toast.success("Avatar updated.");
+      toast.success(t("avatarUpdated"));
       setAvatarFile(null);
     } catch (cause) {
-      toast.error(errorMessage(cause, "Could not upload that image."));
+      toast.error(errorMessage(cause, t("uploadError")));
     }
   }
 
   async function handleRemove() {
     try {
       await remove.mutateAsync();
-      toast.success("Avatar removed.");
+      toast.success(t("avatarRemoved"));
     } catch (cause) {
-      toast.error(errorMessage(cause, "Could not remove your avatar."));
+      toast.error(errorMessage(cause, t("removeError")));
     }
   }
 
   const src = avatarSrc(user.avatarUrl);
   const checking = canCheck && debouncedUsername === form.username && availability.isFetching;
   const status = canCheck && debouncedUsername === form.username && availability.data
-    ? availability.data.available ? "Username available" : "Username already taken"
+    ? availability.data.available ? t("available") : t("taken")
     : null;
 
   return (
-    <FormSection title="Profile" description="Your public identity on Upsolve." action={
-      <Button pending={update.isPending} pendingLabel="Saving" onClick={() => void handleSave()}>Save profile</Button>
+    <FormSection title={t("title")} description={t("description")} action={
+      <Button pending={update.isPending} pendingLabel={t("saving")} onClick={() => void handleSave()}>{t("save")}</Button>
     }>
       <div className="flex flex-wrap items-center gap-4 border-b border-[var(--line)] pb-5">
         {src ? (
-          <Image src={src} alt="Your avatar" width={64} height={64} unoptimized className="size-16 border border-[var(--line-2)] object-cover" />
+          <Image src={src} alt={t("avatarAlt")} width={64} height={64} unoptimized className="size-16 border border-[var(--line-2)] object-cover" />
         ) : (
-          <div className="grid size-16 place-items-center border border-dashed border-[var(--line-2)] font-mono text-[10px] text-[var(--muted)]">NO IMAGE</div>
+          <div className="grid size-16 place-items-center border border-dashed border-[var(--line-2)] font-mono text-[10px] text-[var(--muted)]">{t("noImage")}</div>
         )}
         <div className="grid min-w-0 gap-2">
-          <input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Avatar image" onChange={handleFileChange} className="w-full min-w-0 max-w-xs text-xs text-[var(--text-2)] file:mr-3 file:border file:border-[var(--line-2)] file:bg-[var(--surface-2)] file:px-3 file:py-2 file:font-mono file:text-[10px] file:uppercase" />
+          <input type="file" accept="image/jpeg,image/png,image/webp" aria-label={t("avatarImageAria")} onChange={handleFileChange} className="w-full min-w-0 max-w-xs text-xs text-[var(--text-2)] file:mr-3 file:border file:border-[var(--line-2)] file:bg-[var(--surface-2)] file:px-3 file:py-2 file:font-mono file:text-[10px] file:uppercase" />
           <div className="flex flex-wrap gap-3">
-            <Button compact disabled={!avatarFile} pending={upload.isPending} pendingLabel="Uploading" onClick={() => void handleUpload()}>Upload avatar</Button>
-            {src ? <Button compact variant="secondary" pending={remove.isPending} pendingLabel="Removing" onClick={() => void handleRemove()}>Remove avatar</Button> : null}
+            <Button compact disabled={!avatarFile} pending={upload.isPending} pendingLabel={t("uploading")} onClick={() => void handleUpload()}>{t("uploadAvatar")}</Button>
+            {src ? <Button compact variant="secondary" pending={remove.isPending} pendingLabel={t("removing")} onClick={() => void handleRemove()}>{t("removeAvatar")}</Button> : null}
           </div>
-          <p className="text-xs text-[var(--muted)]">JPEG, PNG, or WebP. Max 2 MB.</p>
+          <p className="text-xs text-[var(--muted)]">{t("avatarHint")}</p>
         </div>
       </div>
 
       <div className="grid items-start gap-x-5 gap-y-5 sm:grid-cols-2">
         <div className="grid content-start gap-2">
-          <TextField label="Username" value={form.username} onChange={(event) => setField("username", event.target.value)} description="3–32 letters, digits, or underscores." />
-          {checking ? <p className="text-xs leading-5 text-[var(--muted)]" role="status">Checking availability…</p> : null}
+          <TextField label={t("username")} value={form.username} onChange={(event) => setField("username", event.target.value)} description={t("usernameDescription")} />
+          {checking ? <p className="text-xs leading-5 text-[var(--muted)]" role="status">{t("checking")}</p> : null}
           {status ? <p className={`text-xs leading-5 ${availability.data?.available ? "text-[var(--ok)]" : "text-[var(--danger)]"}`} role="status">{status}</p> : null}
         </div>
-        <TextField label="Display name" value={form.displayName} maxLength={80} onChange={(event) => setField("displayName", event.target.value)} />
-        <TextField label="Codeforces handle" value={form.codeforcesHandle} onChange={(event) => setField("codeforcesHandle", event.target.value)} description="Used as your default handle for new analyses." />
-        <TextAreaField label="Bio" value={form.bio} maxLength={500} onChange={(value) => setField("bio", value)} description="Up to 500 characters." />
+        <TextField label={t("displayName")} value={form.displayName} maxLength={80} onChange={(event) => setField("displayName", event.target.value)} />
+        <TextField label={t("codeforcesHandle")} value={form.codeforcesHandle} onChange={(event) => setField("codeforcesHandle", event.target.value)} description={t("codeforcesHandleDescription")} />
+        <TextAreaField label={t("bio")} value={form.bio} maxLength={500} onChange={(value) => setField("bio", value)} description={t("bioDescription")} />
       </div>
 
       <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2">
-        <p className="eyebrow sm:col-span-2">Links</p>
+        <p className="eyebrow sm:col-span-2">{t("links")}</p>
         {LINK_KEYS.map((key) => (
-          <TextField key={key} label={key} type="url" value={form.links[key]} onChange={(event) => setLink(key, event.target.value)} placeholder="https://" />
+          <TextField key={key} label={t(LINK_LABEL_KEYS[key])} type="url" value={form.links[key]} onChange={(event) => setLink(key, event.target.value)} placeholder="https://" />
         ))}
       </div>
 
