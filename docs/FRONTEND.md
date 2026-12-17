@@ -32,7 +32,7 @@ Every API request uses `credentials: "include"`. CORS must allow credentials and
 | `/login` | Public deep link | Standalone login page using the same form and Zod schema as the modal. Submits `POST /auth/login` with `{identifier,password}`. |
 | `/signup` | Public deep link | Standalone signup page using the same form and Zod schema as the modal. Submits `POST /auth/signup` with `{username,email,password}`. |
 | `/verify-email` | Registration flow; directly loadable | Confirms `{email,code}` through `POST /auth/email-verifications/confirm` and offers resend through `POST /auth/email-verifications/resend`. Preserve the signup email when available; a direct visit must still allow email entry. |
-| `/dashboard` | Authenticated | Combines the Codeforces handle form, inline analysis progress, and owned history. Creates analyses, consumes SSE, polls after disconnect, and uses cursor-based **Load more**. |
+| `/dashboard` | Authenticated | Combines the Codeforces handle form, inline analysis progress, and owned history. Creates analyses, consumes SSE, polls after disconnect, and uses cursor-based **Load more**. Non-processing history rows support inline **Confirm delete** / **Cancel** removal through `DELETE /analyses/:analysisId`. |
 | `/settings` | Authenticated | Manages BYOK AI provider API keys (encrypted, masked after save), default provider/model, and one-off analysis AI selection through `GET /ai/settings`, `PUT/DELETE /ai/keys/:provider`, and `PUT /ai/preference`. |
 | `/reports/[analysisId]` | Authenticated owner | Loads `GET /analyses/:analysisId` and presents one comprehensive report from `fullContent`, including deterministic metrics, AI interpretations, and Recharts visualizations. |
 

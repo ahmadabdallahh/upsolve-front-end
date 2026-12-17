@@ -1,6 +1,12 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import type { AnalysisHistoryItem, AnalysisStatus } from "@/lib/api/contracts";
-import { cn, formatDate } from "@/lib/utils";
+import { cn, errorMessage, formatDate } from "@/lib/utils";
+import { useDeleteAnalysisMutation } from "../hooks";
 
 const STATUS_BADGE: Record<AnalysisStatus, string> = {
   pending: "border-[var(--line-2)] text-[var(--text-2)]",
@@ -12,6 +18,19 @@ const STATUS_BADGE: Record<AnalysisStatus, string> = {
 
 export function AnalysisHistoryItem({ item }: { item: AnalysisHistoryItem }) {
   const linkLabel = item.status === "completed" ? "View report" : "View status";
+  const [confirming, setConfirming] = useState(false);
+  const deleteMutation = useDeleteAnalysisMutation();
+
+  async function handleDelete() {
+    try {
+      await deleteMutation.mutateAsync(item.id);
+      toast.success("Analysis removed.");
+      setConfirming(false);
+    } catch (error) {
+      toast.error(errorMessage(error, "Could not remove that analysis."));
+      setConfirming(false);
+    }
+  }
 
   return (
     <li className="flex flex-col gap-4 border border-[var(--line)] bg-[var(--surface)] p-4 transition-colors hover:border-[var(--line-2)] sm:flex-row sm:items-center sm:justify-between sm:p-5">
@@ -33,13 +52,46 @@ export function AnalysisHistoryItem({ item }: { item: AnalysisHistoryItem }) {
         </p>
       </div>
 
-      <Link
-        href={`/reports/${encodeURIComponent(item.id)}`}
-        aria-label={`${linkLabel} for ${item.codeforcesUsername}`}
-        className="inline-flex h-10 shrink-0 items-center justify-center border border-[var(--line-2)] bg-[var(--bg)] px-4 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--text)] transition hover:-translate-y-0.5 hover:bg-[var(--text)] hover:text-[var(--bg)]"
-      >
-        {linkLabel}
-      </Link>
+      <div className="flex flex-wrap items-center gap-2">
+        {item.status !== "processing" && !confirming ? (
+          <Button
+            variant="danger"
+            compact
+            onClick={() => setConfirming(true)}
+            aria-label={`Remove analysis for ${item.codeforcesUsername}`}
+          >
+            Remove
+          </Button>
+        ) : null}
+        {confirming ? (
+          <>
+            <Button
+              variant="danger"
+              compact
+              pending={deleteMutation.isPending}
+              pendingLabel="Removing"
+              onClick={() => void handleDelete()}
+            >
+              Confirm delete
+            </Button>
+            <Button
+              variant="secondary"
+              compact
+              disabled={deleteMutation.isPending}
+              onClick={() => setConfirming(false)}
+            >
+              Cancel
+            </Button>
+          </>
+        ) : null}
+        <Link
+          href={`/reports/${encodeURIComponent(item.id)}`}
+          aria-label={`${linkLabel} for ${item.codeforcesUsername}`}
+          className="inline-flex h-10 shrink-0 items-center justify-center border border-[var(--line-2)] bg-[var(--bg)] px-4 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--text)] transition hover:-translate-y-0.5 hover:bg-[var(--text)] hover:text-[var(--bg)]"
+        >
+          {linkLabel}
+        </Link>
+      </div>
     </li>
   );
 }
