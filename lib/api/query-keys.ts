@@ -1,3 +1,9 @@
+import type {
+  AdminAnalysesQuery,
+  AdminAuditQuery,
+  AdminUsersQuery,
+} from "@/features/rbac/api";
+
 export const queryKeys = {
   session: ["auth", "me"] as const,
   aiSettings: ["ai", "settings"] as const,
@@ -7,4 +13,18 @@ export const queryKeys = {
   sessions: ["account", "sessions"] as const,
   activity: (cursor?: string) => ["account", "activity", cursor ?? "first"] as const,
   googleAccounts: ["account", "google-accounts"] as const,
+  myCoaches: ["users", "me", "coaches"] as const,
+  adminUsers: (filters: AdminUsersQuery & { options?: boolean }) => ["admin", "users", filters] as const,
+  adminUser: (userId: string) => ["admin", "users", userId] as const,
+  adminCoachLinks: (coachId: string, cursor?: string) =>
+    ["admin", "coaches", coachId, "students", cursor ?? "first"] as const,
+  adminAnalyses: (filters: AdminAnalysesQuery) => ["admin", "analyses", filters] as const,
+  adminAnalysis: (analysisId: string) => ["admin", "analyses", analysisId] as const,
+  adminAuditEvents: (filters: AdminAuditQuery) => ["admin", "audit-events", filters] as const,
+  coachStudents: ["coach", "students"] as const,
+  coachStudent: (studentId: string) => ["coach", "students", studentId] as const,
+  coachStudentAnalyses: (studentId: string) => ["coach", "students", studentId, "analyses"] as const,
+  coachStudentAnalysis: (studentId: string, analysisId: string) =>
+    ["coach", "students", studentId, "analyses", analysisId] as const,
+  coachContests: (handle: string | null | undefined) => ["coach", "contests", handle ?? ""] as const,
 };

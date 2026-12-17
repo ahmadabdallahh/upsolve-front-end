@@ -10,6 +10,7 @@ import { TextField } from "@/components/ui/text-field";
 import { useValidationMessage } from "@/components/use-validation-message";
 import { usernameSchema } from "@/features/auth/schemas";
 import { useSessionQuery } from "@/features/auth/hooks";
+import { roleLabelKey } from "@/features/rbac/helpers";
 import type { User } from "@/lib/api/contracts";
 import { errorMessage } from "@/lib/utils";
 import { avatarSrc, buildProfileUpdate, profileFormFromUser } from "../helpers";
@@ -40,6 +41,8 @@ export function ProfileSection() {
 
 function ProfileForm({ user }: { user: User }) {
   const t = useTranslations("Settings.profile");
+  const tRbac = useTranslations("Rbac");
+  const tRole = tRbac(roleLabelKey(user.role));
   const translate = useValidationMessage();
   const [form, setForm] = useState<ProfileFormValues>(() => profileFormFromUser(user));
   const [error, setError] = useState<string | null>(null);
@@ -139,6 +142,12 @@ function ProfileForm({ user }: { user: User }) {
           <div className="grid size-16 place-items-center border border-dashed border-[var(--line-2)] font-mono text-[10px] text-[var(--muted)]">{t("noImage")}</div>
         )}
         <div className="grid min-w-0 gap-2">
+          <p className="grid gap-1">
+            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">{t("role")}</span>
+            <span className="w-fit border border-[var(--line-2)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--accent)]">
+              {tRole}
+            </span>
+          </p>
           <input type="file" accept="image/jpeg,image/png,image/webp" aria-label={t("avatarImageAria")} onChange={handleFileChange} className="w-full min-w-0 max-w-xs text-xs text-[var(--text-2)] file:me-3 file:border file:border-[var(--line-2)] file:bg-[var(--surface-2)] file:px-3 file:py-2 file:font-mono file:text-[10px] file:uppercase" />
           <div className="flex flex-wrap gap-3">
             <Button compact disabled={!avatarFile} pending={upload.isPending} pendingLabel={t("uploading")} onClick={() => void handleUpload()}>{t("uploadAvatar")}</Button>

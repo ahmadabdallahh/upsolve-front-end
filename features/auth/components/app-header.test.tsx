@@ -1,0 +1,37 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { render, screen, cleanup } from "@testing-library/react";
+import { I18nProvider } from "@/components/i18n-provider";
+import { AppHeader } from "./app-header";
+
+const session = vi.hoisted(() => ({
+  user: { id: "fc2ca7ec-42b7-4e31-b71d-76df5f5272ac", username: "coder", email: "coder@example.com", role: "user" as "user" | "admin" | "coach", isVerified: true, createdAt: "2026-01-03T10:15:00.000Z" },
+}));
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock("../hooks", () => ({
+  useSessionQuery: () => ({ data: session.user }),
+  useLogoutMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}));
+
+describe("AppHeader role navigation", () => {
+  afterEach(cleanup);
+
+  it("shows only role-specific links for users, coaches, and admins", () => {
+    session.user.role = "user";
+    const { rerender } = render(
+      <I18nProvider initialLocale="en"><AppHeader /></I18nProvider>,
+    );
+    expect(screen.getByRole("link", { name: "Dashboard" })).toHaveAttribute("href", "/dashboard");
+    expect(screen.queryByRole("link", { name: "Admin" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Coach" })).not.toBeInTheDocument();
+
+    session.user.role = "admin";
+    rerender(<I18nProvider initialLocale="en"><AppHeader /></I18nProvider>);
+    expect(screen.getByRole("link", { name: "Admin" })).toHaveAttribute("href", "/admin");
+
+    session.user.role = "coach";
+    rerender(<I18nProvider initialLocale="en"><AppHeader /></I18nProvider>);
+    expect(screen.getByRole("link", { name: "Coach" })).toHaveAttribute("href", "/coach");
+  });
+});

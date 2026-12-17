@@ -22,6 +22,8 @@ const STATIC_KEYS: Record<string, string> = {
   "Use at most 512 characters.": "max512",
   "Use at most 500 characters.": "max500",
   "Use at most 80 characters.": "max80",
+  "Enter a valid UUID.": "uuidInvalid",
+  "Use at most 100 characters.": "max100",
 };
 
 const PREFIX_KEYS: [string, string][] = [

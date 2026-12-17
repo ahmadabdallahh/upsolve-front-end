@@ -35,6 +35,13 @@ Every API request uses `credentials: "include"`. CORS must allow credentials and
 | `/dashboard` | Authenticated | Combines the Codeforces handle form, inline analysis progress, and owned history. Creates analyses, consumes SSE, polls after disconnect, and uses cursor-based **Load more**. Non-processing history rows support inline **Confirm delete** / **Cancel** removal through `DELETE /analyses/:analysisId`. |
 | `/settings` | Authenticated | Account & security tab: profile fields, username availability, avatar upload/remove, preferences, sessions, security activity, password/email changes, linked Google accounts, export, deactivation/reactivation through `GET/PATCH /users/me`, `/users/username-available`, `/users/me/avatar`, `/users/me/preferences`, `/users/me/sessions`, `/users/me/activity`, `/users/me/export`, `/users/me/{password,email,deactivate,oauth-accounts}`, and `/auth/reactivate`. AI providers tab keeps BYOK keys via `GET /ai/settings`, `PUT/DELETE /ai/keys/:provider`, and `PUT /ai/preference`. |
 | `/reports/[analysisId]` | Authenticated owner | Loads `GET /analyses/:analysisId` and presents one comprehensive report from `fullContent`, including deterministic metrics, AI interpretations, and Recharts visualizations. |
+| `/admin` | Admin role | Read-only/management console: `GET/PATCH /admin/users*`, `POST .../deactivate|reactivate`, `DELETE .../sessions`, coach-link `PUT/DELETE`, `GET /admin/analyses*`, `GET /admin/audit-events`. |
+| `/admin/analyses/[analysisId]` | Admin role | Scoped read-only report from `GET /admin/analyses/:analysisId` plus Markdown/CSV export. |
+| `/coach` | Coach role | Assigned active students from `GET /coach/students` with cursor pagination. |
+| `/coach/students/[studentId]` | Coach role | Scoped student profile from `GET /coach/students/:studentId` (email hidden), `GET .../analyses`, and read-only `GET /contests?handle=`. |
+| `/coach/students/[studentId]/analyses/[analysisId]` | Coach role | Scoped read-only report and Markdown/CSV export. |
+
+`/settings` also shows the account role and a **Coaches** section for `user` accounts backed by `GET /users/me/coaches`. Header navigation is role-aware; wrong-role direct visits render a `403` forbidden panel linking to the account home.
 
 Paths in the API column are relative to `/api/v1`. An analysis ID is a UUID. The backend returns not found for both missing and non-owned reports.
 
@@ -87,7 +94,7 @@ Recharts renders chart data in the browser from this report. The backend `/visua
 
 Backend priorities describe available capabilities, not a requirement to ship every backend feature as a frontend page. This MVP includes local signup, verification and resend, login/logout, session-aware dashboard/history, analysis creation/recovery/retry, and the full report.
 
-Deferred frontend UI: **Google OAuth, password reset, profile editing, account/analysis deletion, sharing, and export**. Their documented backend routes remain supported. In particular, backend P0 password-request/reset stories do not add forgot/reset pages to this MVP, and OAuth may later use the backend's `/auth/callback` redirect contract.
+Deferred frontend UI: **Google OAuth, password reset, profile editing, account/analysis deletion, and sharing**. Their documented backend routes remain supported. In particular, backend P0 password-request/reset stories do not add forgot/reset pages to this MVP, and OAuth may later use the backend's `/auth/callback` redirect contract.
 
 ## Verification approach
 
