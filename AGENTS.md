@@ -44,4 +44,5 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 - Use `frontend-ui-engineering` and `vercel-react-best-practices` for components/data hooks. Keep data hooks separate from presentational UI and handle loading, error, empty, and pending states.
 - Use `code-review`, `test-guard`, and `web-design-guidelines` before shipping UI changes. Use `design-hillclimb` only when independent visual scoring is requested.
 - Use `agent-browser` or `playwright-cli` for browser smoke checks. Use `handoff` for agent-to-agent handoff.
-- Delegate independent file lanes to subagents; do not let lanes edit shared files concurrently. Run `bun run typecheck`, `bun run test`, `bun run lint`, and `bun run build` before completion.
+- Delegate independent file lanes to subagents; do not let lanes edit shared files concurrently. Run `bun run typecheck`, `bun run test`, and `bun run lint` before completion.
+- Do NOT run `bun run build` after routine or small changes. Run it only when explicitly requested, on release, or when the build itself is the change under test.
