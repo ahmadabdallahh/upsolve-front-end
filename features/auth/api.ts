@@ -2,6 +2,7 @@ import { z } from "zod";
 import { apiFetch } from "@/lib/api/client";
 import {
   authResponseSchema,
+  meResponseSchema,
   messageResponseSchema,
   type User,
 } from "@/lib/api/contracts";
@@ -21,8 +22,8 @@ function jsonPost(body?: unknown): RequestInit {
 }
 
 export async function getSessionUser(): Promise<User> {
-  const response = await apiFetch("/users/me", authResponseSchema, { csrf: false });
-  return response.user;
+  const response = await apiFetch("/users/me", meResponseSchema, { csrf: false });
+  return { ...response.user, coachIds: response.coachIds };
 }
 
 export function signup(payload: SignupPayload) {

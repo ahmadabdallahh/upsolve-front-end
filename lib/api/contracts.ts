@@ -5,10 +5,14 @@ const count = z.number().int().nonnegative();
 
 export const profileLinksSchema = z.record(z.string(), z.string().nullable());
 
+export const roleSchema = z.enum(["user", "admin", "coach"]);
+
 export const userSchema = z.object({
   id: z.string().uuid(),
   username: z.string(),
   email: z.string().email(),
+  role: roleSchema.default("user"),
+  coachIds: z.array(z.string().uuid()).optional(),
   codeforcesHandle: z.string().nullable().optional(),
   isVerified: z.boolean(),
   createdAt: z.string(),
@@ -19,7 +23,25 @@ export const userSchema = z.object({
   deactivatedAt: z.string().nullable().optional(),
 });
 
+export const publicProfileSchema = z.object({
+  id: z.string().uuid(),
+  username: z.string(),
+  role: roleSchema,
+  codeforcesHandle: z.string().nullable().optional(),
+  isVerified: z.boolean(),
+  createdAt: z.string(),
+  displayName: z.string().nullable().optional(),
+  bio: z.string().nullable().optional(),
+  links: profileLinksSchema.optional(),
+  avatarUrl: z.string().nullable().optional(),
+});
+
 export const authResponseSchema = z.object({ user: userSchema });
+export const meResponseSchema = z.object({
+  user: userSchema,
+  coachIds: z.array(z.string().uuid()).default([]),
+});
+export const coachesResponseSchema = z.object({ coaches: z.array(publicProfileSchema) });
 export const messageResponseSchema = z.object({ message: z.string() });
 export const csrfResponseSchema = z.object({ csrfToken: z.string().min(1) });
 
@@ -272,6 +294,157 @@ export const analysisSchema = analysisHistoryItemSchema.extend({
 
 export const analysisResponseSchema = z.object({ analysis: analysisSchema });
 
+export const adminUserSchema = userSchema;
+export const adminUserDetailSchema = adminUserSchema.extend({
+  coachLinks: z.object({
+    students: z.array(adminUserSchema),
+    coaches: z.array(adminUserSchema),
+  }),
+});
+export const adminUsersResponseSchema = z.object({
+  users: z.array(adminUserSchema),
+  nextCursor: z.string().nullable(),
+});
+export const adminUserResponseSchema = z.object({ user: adminUserSchema });
+export const adminUserDetailResponseSchema = z.object({ user: adminUserDetailSchema });
+export const revokeUserSessionsResponseSchema = z.object({
+  userId: z.string().uuid(),
+  revokedSessions: z.number().int().nonnegative(),
+});
+export const coachStudentLinkSchema = z.object({
+  coachId: z.string().uuid(),
+  studentId: z.string().uuid(),
+  createdBy: z.string().uuid().nullable(),
+  createdAt: z.string(),
+});
+export const adminCoachLinkStudentsResponseSchema = z.object({
+  coachId: z.string().uuid(),
+  students: z.array(z.object({
+    student: adminUserSchema,
+    eligible: z.boolean(),
+    createdAt: z.string(),
+    createdBy: z.string().uuid().nullable(),
+  })),
+  nextCursor: z.string().nullable(),
+});
+export const coachLinkResponseSchema = z.object({ link: coachStudentLinkSchema });
+
+export const adminAnalysisSummarySchema = z.object({
+  id: z.string().uuid(),
+  userId: z.string().uuid(),
+  owner: z.object({
+    id: z.string().uuid(),
+    username: z.string(),
+    email: z.string().email(),
+  }),
+  codeforcesUsername: z.string(),
+  status: analysisStatusSchema,
+  startedAt: z.string().nullable(),
+  completedAt: z.string().nullable(),
+  createdAt: z.string(),
+});
+export const adminAnalysesResponseSchema = z.object({
+  analyses: z.array(adminAnalysisSummarySchema),
+  nextCursor: z.string().nullable(),
+});
+export const adminAnalysisSchema = analysisSchema.extend({ userId: z.string().uuid() });
+export const adminAnalysisResponseSchema = z.object({ analysis: adminAnalysisSchema });
+
+export const analysisStatusViewSchema = z.object({
+  id: z.string().uuid(),
+  codeforcesUsername: z.string(),
+  status: analysisStatusSchema,
+  errorCode: z.string().nullable(),
+  startedAt: z.string().nullable(),
+  completedAt: z.string().nullable(),
+  createdAt: z.string(),
+});
+export const analysisStatusResponseSchema = z.object({ analysis: analysisStatusViewSchema });
+
+export const analysisVisualizationsSchema = z.object({
+  analysisId: z.string().uuid(),
+  ratingProgression: z.array(z.object({
+    contestId: count,
+    contestName: z.string(),
+    date: z.string(),
+    ratingBefore: count,
+    ratingAfter: count,
+    change: z.number().int(),
+  })),
+  topicSolveRates: z.array(z.object({
+    tag: z.string(),
+    attemptedProblems: count,
+    solvedProblems: count,
+    solveRate: nullableRatio,
+  })),
+  difficultySolveRates: z.array(z.object({
+    label: z.string(),
+    attemptedProblems: count,
+    solvedProblems: count,
+    solveRate: nullableRatio,
+  })),
+});
+
+export const auditActionSchema = z.enum([
+  "admin_bootstrapped",
+  "role_changed",
+  "user_deactivated",
+  "user_reactivated",
+  "user_sessions_revoked",
+  "coach_link_assigned",
+  "coach_link_unassigned",
+]);
+export const auditEventSchema = z.object({
+  id: z.string().uuid(),
+  actorUserId: z.string().uuid().nullable(),
+  targetUserId: z.string().uuid().nullable(),
+  action: auditActionSchema,
+  metadata: z.record(z.string(), z.unknown()),
+  ip: z.string().nullable(),
+  userAgent: z.string().nullable(),
+  createdAt: z.string(),
+});
+export const auditEventsResponseSchema = z.object({
+  events: z.array(auditEventSchema),
+  nextCursor: z.string().nullable(),
+});
+
+export const coachStudentsResponseSchema = z.object({
+  students: z.array(publicProfileSchema),
+  nextCursor: z.string().nullable(),
+});
+export const coachStudentResponseSchema = z.object({ student: publicProfileSchema });
+export const coachStudentAnalysesResponseSchema = z.object({
+  analyses: z.array(analysisHistoryItemSchema),
+  nextCursor: z.string().nullable(),
+});
+export const coachStudentAnalysisResponseSchema = z.object({ analysis: analysisSchema });
+
+export const contestSummarySchema = z.object({
+  contestId: count,
+  contestName: z.string(),
+  date: z.string(),
+  ratingBefore: z.number().int(),
+  ratingAfter: z.number().int(),
+  ratingChange: z.number().int(),
+  rank: z.number().int().nullable(),
+  windowSource: z.string(),
+  attemptedProblems: count,
+  solvedProblems: count,
+  upsolvedProblems: count,
+  stillUnsolvedProblems: count,
+  missedOpportunityCount: count,
+  highPriorityMissedCount: count,
+  mediumPriorityMissedCount: count,
+  submissionCount: count,
+  failedSubmissionCount: count,
+});
+export const contestsResponseSchema = z.object({
+  handle: z.string(),
+  contests: z.array(contestSummarySchema),
+  nextCursor: z.string().nullable(),
+});
+
 export const usernameAvailabilitySchema = z.object({
   username: z.string(),
   available: z.boolean(),
@@ -351,3 +524,16 @@ export type AnalysisHistoryItem = z.infer<typeof analysisHistoryItemSchema>;
 export type AnalysisHistory = z.infer<typeof analysisHistorySchema>;
 export type AnalysisReport = z.infer<typeof analysisReportSchema>;
 export type Analysis = z.infer<typeof analysisSchema>;
+export type UserRole = z.infer<typeof roleSchema>;
+export type PublicProfile = z.infer<typeof publicProfileSchema>;
+export type AdminUser = z.infer<typeof adminUserSchema>;
+export type AdminUserDetail = z.infer<typeof adminUserDetailSchema>;
+export type AdminAnalysisSummary = z.infer<typeof adminAnalysisSummarySchema>;
+export type AdminAnalysis = z.infer<typeof adminAnalysisSchema>;
+export type AnalysisStatusView = z.infer<typeof analysisStatusViewSchema>;
+export type AnalysisVisualizations = z.infer<typeof analysisVisualizationsSchema>;
+export type AuditAction = z.infer<typeof auditActionSchema>;
+export type AuditEvent = z.infer<typeof auditEventSchema>;
+export type CoachStudentLink = z.infer<typeof coachStudentLinkSchema>;
+export type CoachLinkStudent = z.infer<typeof adminCoachLinkStudentsResponseSchema>["students"][number];
+export type ContestSummary = z.infer<typeof contestSummarySchema>;

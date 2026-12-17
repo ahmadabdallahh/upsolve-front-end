@@ -1,0 +1,93 @@
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { I18nProvider } from "@/components/i18n-provider";
+import { UsersTab } from "./users-tab";
+
+const adminId = "2f8c7a2e-9d6f-4b3a-b2d1-9d5e6f1a2b3c";
+const targetId = "1f8c7a2e-9d6f-4b3a-b2d1-9d5e6f1a2b3c";
+const target = {
+  id: targetId,
+  username: "student_1",
+  email: "student@example.com",
+  role: "user" as const,
+  codeforcesHandle: null,
+  isVerified: true,
+  createdAt: "2026-01-03T10:15:00.000Z",
+  displayName: "Student One",
+  bio: null,
+  links: {},
+  avatarUrl: null,
+  deactivatedAt: null,
+};
+const mutateRole = vi.fn().mockResolvedValue({ user: target });
+
+vi.mock("@/features/auth/hooks", () => ({
+  useSessionQuery: () => ({ data: { id: adminId, username: "admin", email: "admin@example.com", role: "admin", isVerified: true, createdAt: "2026-01-03T10:15:00.000Z" } }),
+}));
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
+vi.mock("@/features/rbac/hooks", () => ({
+  useAdminUsersInfiniteQuery: () => ({
+    data: { pages: [{ users: [target], nextCursor: null }] },
+    isPending: false,
+    isError: false,
+    error: null,
+    refetch: vi.fn(),
+    isFetching: false,
+    hasNextPage: false,
+    fetchNextPage: vi.fn(),
+    isFetchingNextPage: false,
+    isFetchNextPageError: false,
+  }),
+  useAdminUserQuery: () => ({
+    data: { user: { ...target, coachLinks: { students: [], coaches: [] } } },
+    isPending: false,
+    isError: false,
+    error: null,
+    refetch: vi.fn(),
+    isFetching: false,
+  }),
+  useUpdateRoleMutation: () => ({ mutateAsync: mutateRole, isPending: false }),
+  useDeactivateUserMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useReactivateUserMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useRevokeUserSessionsMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}));
+
+function renderTab() {
+  return render(
+    <I18nProvider initialLocale="en">
+      <UsersTab />
+    </I18nProvider>,
+  );
+}
+
+describe("UsersTab", () => {
+  afterEach(() => {
+    cleanup();
+    mutateRole.mockClear();
+  });
+
+  it("lists users and applies a role change from the detail panel", async () => {
+    const user = userEvent.setup();
+    renderTab();
+
+    expect(screen.getByText("Student One")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "View detail" }));
+    expect(screen.getByRole("heading", { name: "Student One" })).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByRole("combobox", { name: "Change role" }), "coach");
+    await user.click(screen.getByRole("button", { name: "Apply role" }));
+
+    await waitFor(() => expect(mutateRole).toHaveBeenCalledWith("coach"));
+  });
+
+  it("submits search filters through the users query", async () => {
+    const user = userEvent.setup();
+    renderTab();
+
+    await user.type(screen.getByPlaceholderText("Username, email, handle, or display name"), "ali");
+    await user.click(screen.getByRole("button", { name: "Search" }));
+
+    expect(screen.getByText("Student One")).toBeInTheDocument();
+  });
+});

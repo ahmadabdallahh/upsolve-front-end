@@ -38,6 +38,22 @@ export function AppHeader() {
           >
             {t("dashboard")}
           </Link>
+          {user?.role === "admin" ? (
+            <Link
+              href="/admin"
+              className="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--text-2)] transition hover:text-[var(--accent)]"
+            >
+              {t("admin")}
+            </Link>
+          ) : null}
+          {user?.role === "coach" ? (
+            <Link
+              href="/coach"
+              className="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--text-2)] transition hover:text-[var(--accent)]"
+            >
+              {t("coach")}
+            </Link>
+          ) : null}
           <Link
             href="/settings"
             className="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--text-2)] transition hover:text-[var(--accent)]"
@@ -49,6 +65,11 @@ export function AppHeader() {
           {user ? (
             <span className="hidden font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-2)] sm:inline" title={user.email}>
               {user.username}
+            </span>
+          ) : null}
+          {user?.role ? (
+            <span className="hidden border border-[var(--line-2)] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--accent)] md:inline">
+              {t(`role_${user.role}`)}
             </span>
           ) : null}
           <Button

@@ -2,6 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { useSessionQuery } from "@/features/auth/hooks";
+import { CoachesSection } from "@/features/rbac/components/coaches-section";
 import { cn } from "@/lib/utils";
 import { DataSection } from "./data-section";
 import { PreferencesSection } from "./preferences-section";
@@ -11,6 +13,7 @@ import { SessionsSection } from "./sessions-section";
 
 const SECTIONS = [
   { id: "profile", Component: ProfileSection },
+  { id: "coaches", Component: CoachesSection },
   { id: "preferences", Component: PreferencesSection },
   { id: "security", Component: SecuritySection },
   { id: "sessions", Component: SessionsSection },
@@ -21,8 +24,11 @@ type SectionId = (typeof SECTIONS)[number]["id"];
 
 export function AccountSettingsView() {
   const t = useTranslations("Settings.account");
+  const { data: user } = useSessionQuery();
+  const role = user?.role ?? "user";
+  const sections = SECTIONS.filter((section) => section.id !== "coaches" || role === "user");
   const [activeId, setActiveId] = useState<SectionId>("profile");
-  const active = SECTIONS.find((section) => section.id === activeId) ?? SECTIONS[0];
+  const active = sections.find((section) => section.id === activeId) ?? sections[0];
   const Active = active.Component;
   const activeLabel = t(active.id);
   const activeDescription = t(`${active.id}Desc`);
@@ -43,7 +49,7 @@ export function AccountSettingsView() {
       <div className="grid gap-8 lg:grid-cols-[minmax(150px,200px)_minmax(0,1fr)]">
         <nav aria-label={t("navLabel")}>
           <ul className="grid gap-1 lg:sticky lg:top-24" role="list">
-            {SECTIONS.map((section) => {
+            {sections.map((section) => {
               const label = t(section.id);
               return (
                 <li key={section.id}>
