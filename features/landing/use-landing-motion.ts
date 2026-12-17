@@ -16,7 +16,8 @@ export function useLandingMotion(rootRef: RefObject<HTMLDivElement | null>, loca
       root.querySelectorAll<HTMLElement>("[data-count]").forEach((element) => {
         const target = Number(element.dataset.count) || 0;
         const plain = element.dataset.plain === "1";
-        const finalLabel = element.textContent?.trim() ?? String(target);
+        const finalLabel = element.dataset.finalLabel ?? element.textContent?.trim() ?? String(target);
+        element.dataset.finalLabel = finalLabel;
         const proxy = { value: 0 };
         element.setAttribute("aria-label", finalLabel);
         element.textContent = "0";
