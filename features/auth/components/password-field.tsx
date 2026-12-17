@@ -2,6 +2,7 @@
 
 import { forwardRef, useState } from "react";
 import { Eye, EyeSlash } from "@phosphor-icons/react";
+import { useTranslations } from "next-intl";
 import { TextField } from "@/components/ui/text-field";
 
 interface PasswordFieldProps {
@@ -20,6 +21,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(fu
   { id, label, error, description, ...props },
   ref,
 ) {
+  const t = useTranslations("Auth.passwordField");
   const [visible, setVisible] = useState(false);
   return (
     <div className="relative">
@@ -36,13 +38,13 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(fu
       <button
         type="button"
         onClick={() => setVisible((value) => !value)}
-        aria-label={visible ? "Hide password" : "Show password"}
+        aria-label={visible ? t("hideLabel") : t("showLabel")}
         aria-pressed={visible}
         aria-controls={id}
         className="absolute top-8 right-2 flex h-8 items-center gap-1 border border-[var(--line)] px-2 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-2)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
       >
         {visible ? <EyeSlash size={14} weight="light" aria-hidden /> : <Eye size={14} weight="light" aria-hidden />}
-        {visible ? "Hide" : "Show"}
+        {visible ? t("hide") : t("show")}
       </button>
     </div>
   );

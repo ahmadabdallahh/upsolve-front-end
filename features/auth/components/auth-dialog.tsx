@@ -1,6 +1,7 @@
 "use client";
 
 import { X } from "@phosphor-icons/react";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/logo";
 import { LoginForm } from "./login-form";
@@ -9,6 +10,7 @@ import { SignupForm } from "./signup-form";
 export type AuthMode = "login" | "signup";
 
 export function AuthDialog({ initialMode, onClose }: { initialMode: AuthMode; onClose: () => void }) {
+  const t = useTranslations("Auth.dialog");
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const modalRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -91,13 +93,13 @@ export function AuthDialog({ initialMode, onClose }: { initialMode: AuthMode; on
         onKeyDown={handleTabKeyDown}
       >
         <div className="ups-auth-core">
-          <button type="button" className="ups-auth-close" onClick={onClose} aria-label="Close dialog">
+          <button type="button" className="ups-auth-close" onClick={onClose} aria-label={t("closeLabel")}>
             <X size={18} weight="light" aria-hidden />
           </button>
           <span className="ups-auth-brand">
             <Logo />
           </span>
-          <div className="ups-auth-tabs" role="tablist" aria-label="Authentication">
+          <div className="ups-auth-tabs" role="tablist" aria-label={t("tabsLabel")}>
             <button
               type="button"
               role="tab"
@@ -109,7 +111,7 @@ export function AuthDialog({ initialMode, onClose }: { initialMode: AuthMode; on
               onClick={() => setMode("login")}
               onKeyDown={handleTabsKeyDown}
             >
-              Log in
+              {t("loginTab")}
             </button>
             <button
               type="button"
@@ -122,7 +124,7 @@ export function AuthDialog({ initialMode, onClose }: { initialMode: AuthMode; on
               onClick={() => setMode("signup")}
               onKeyDown={handleTabsKeyDown}
             >
-              Sign up
+              {t("signupTab")}
             </button>
           </div>
           <div
@@ -131,33 +133,31 @@ export function AuthDialog({ initialMode, onClose }: { initialMode: AuthMode; on
             aria-labelledby={mode === "login" ? "auth-tab-login" : "auth-tab-signup"}
             className="ups-auth-panel"
           >
-            <h2 id={titleId}>{mode === "login" ? "Welcome back" : "Create your account"}</h2>
+            <h2 id={titleId}>{mode === "login" ? t("loginTitle") : t("signupTitle")}</h2>
             <p className="ups-auth-sub">
-              {mode === "login"
-                ? "Log in to pick up your training loop."
-                : "Start tracking contests, topics, and streaks."}
+              {mode === "login" ? t("loginSub") : t("signupSub")}
             </p>
             {mode === "login" ? <LoginForm /> : <SignupForm />}
             <p className="ups-auth-switch">
               {mode === "login" ? (
                 <>
-                  New here?{" "}
+                  {t("newHere")}{" "}
                   <button type="button" onClick={() => setMode("signup")}>
-                    Create an account
+                    {t("createAccount")}
                   </button>
                 </>
               ) : (
                 <>
-                  Already have an account?{" "}
+                  {t("alreadyHave")}{" "}
                   <button type="button" onClick={() => setMode("login")}>
-                    Log in
+                    {t("loginTab")}
                   </button>
                 </>
               )}
             </p>
           </div>
           <p className="ups-auth-note" id="auth-note">
-            Accounts require email verification before login. Confirm password is never stored.
+            {t("note")}
           </p>
         </div>
       </div>
