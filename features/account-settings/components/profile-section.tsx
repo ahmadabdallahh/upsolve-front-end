@@ -136,25 +136,25 @@ function ProfileForm({ user }: { user: User }) {
         </div>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div className="grid gap-1.5">
+      <div className="grid items-start gap-x-5 gap-y-5 sm:grid-cols-2">
+        <div className="grid content-start gap-2">
           <TextField label="Username" value={form.username} onChange={(event) => setField("username", event.target.value)} description="3–32 letters, digits, or underscores." />
-          {checking ? <p className="text-xs text-[var(--muted)]" role="status">Checking availability…</p> : null}
-          {status ? <p className={`text-xs ${availability.data?.available ? "text-[var(--ok)]" : "text-[var(--danger)]"}`} role="status">{status}</p> : null}
+          {checking ? <p className="text-xs leading-5 text-[var(--muted)]" role="status">Checking availability…</p> : null}
+          {status ? <p className={`text-xs leading-5 ${availability.data?.available ? "text-[var(--ok)]" : "text-[var(--danger)]"}`} role="status">{status}</p> : null}
         </div>
         <TextField label="Display name" value={form.displayName} maxLength={80} onChange={(event) => setField("displayName", event.target.value)} />
         <TextField label="Codeforces handle" value={form.codeforcesHandle} onChange={(event) => setField("codeforcesHandle", event.target.value)} description="Used as your default handle for new analyses." />
         <TextAreaField label="Bio" value={form.bio} maxLength={500} onChange={(value) => setField("bio", value)} description="Up to 500 characters." />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2">
         <p className="eyebrow sm:col-span-2">Links</p>
         {LINK_KEYS.map((key) => (
           <TextField key={key} label={key} type="url" value={form.links[key]} onChange={(event) => setLink(key, event.target.value)} placeholder="https://" />
         ))}
       </div>
 
-      {error ? <p role="alert" className="text-xs text-[var(--danger)]">{error}</p> : null}
+      {error ? <p role="alert" className="text-xs leading-5 text-[var(--danger)]">{error}</p> : null}
     </FormSection>
   );
 }

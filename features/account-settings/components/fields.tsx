@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-const inputClass = "w-full border border-[var(--line-2)] bg-[var(--surface)] px-3 text-sm text-[var(--text)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)] focus-visible:outline-2 focus-visible:outline-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-55";
+const inputClass = "w-full border border-[var(--line-2)] bg-[var(--surface)] px-3 text-sm leading-5 text-[var(--text)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)] focus-visible:outline-2 focus-visible:outline-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-55";
 
 export function SelectField({
   label,
@@ -16,8 +16,8 @@ export function SelectField({
   disabled?: boolean;
 }) {
   return (
-    <label className="grid gap-2">
-      <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">{label}</span>
+    <label className="grid content-start gap-2">
+      <span className="font-mono text-[11px] font-semibold uppercase leading-5 tracking-[0.1em] text-[var(--text-2)]">{label}</span>
       <select
         aria-label={label}
         value={value}
@@ -47,8 +47,8 @@ export function TextAreaField({
   description?: string;
 }) {
   return (
-    <label className="grid gap-2">
-      <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">{label}</span>
+    <label className="grid content-start gap-2">
+      <span className="font-mono text-[11px] font-semibold uppercase leading-5 tracking-[0.1em] text-[var(--text-2)]">{label}</span>
       <textarea
         aria-label={label}
         value={value}
@@ -57,7 +57,7 @@ export function TextAreaField({
         onChange={(event) => onChange(event.target.value)}
         className={`${inputClass} min-h-24 resize-y py-2`}
       />
-      {description ? <span className="text-xs text-[var(--muted)]">{description}</span> : null}
+      {description ? <span className="text-xs leading-5 text-[var(--muted)]">{description}</span> : null}
     </label>
   );
 }
