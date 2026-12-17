@@ -52,7 +52,7 @@ Signup requires email verification before login. The backend owns sessions and C
 
 Interactive diagram: [Upsolve system architecture](.archify/architecture-upsolve-overview-20261217-171540/upsolve-architecture.html).
 
-Key pieces: Next.js App Router shell with `RequireAuth`, TanStack Query hooks, a credentialed CSRF/Zod API client, SSE streaming with disconnect polling, Express API, PostgreSQL, and BYOK AI providers with server Gemini fallback.
+Key pieces: Next.js App Router shell with `RequireAuth`, TanStack Query hooks, a credentialed CSRF/Zod API client, SSE streaming with disconnect polling, Express API, PostgreSQL, BYOK AI providers with server Gemini fallback, and Vercel hosting with GitHub auto-deploy.
 
 ## Source of truth
 
