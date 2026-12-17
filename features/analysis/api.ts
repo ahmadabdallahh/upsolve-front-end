@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { apiFetch } from "@/lib/api/client";
 import {
   analysisHistorySchema,
@@ -15,4 +16,8 @@ export async function getAnalysisHistory(cursor?: string): Promise<AnalysisHisto
 export async function getAnalysis(analysisId: string): Promise<Analysis> {
   const response = await apiFetch(`/analyses/${encodeURIComponent(analysisId)}`, analysisResponseSchema);
   return response.analysis;
+}
+
+export function deleteAnalysis(analysisId: string): Promise<void> {
+  return apiFetch(`/analyses/${encodeURIComponent(analysisId)}`, z.void(), { method: "DELETE" });
 }
