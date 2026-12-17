@@ -1,10 +1,9 @@
 "use client";
 
+import { useLocale } from "next-intl";
 import { useCallback, useRef, useState } from "react";
 import { AuthDialog, type AuthMode } from "@/features/auth/components/auth-dialog";
 import { useSessionQuery } from "@/features/auth/hooks";
-import { LanguageToggle } from "@/components/language-toggle";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { CtaSection } from "./cta-section";
 import { FeaturesSection } from "./features-section";
 import { Hero } from "./hero";
@@ -20,7 +19,8 @@ export function LandingPage() {
   const rootRef = useRef<HTMLDivElement>(null);
   const [authMode, setAuthMode] = useState<AuthMode | null>(null);
   const { data: user } = useSessionQuery();
-  useLandingMotion(rootRef);
+  const locale = useLocale();
+  useLandingMotion(rootRef, locale);
 
   const closeAuth = useCallback(() => setAuthMode(null), []);
 
@@ -45,10 +45,6 @@ export function LandingPage() {
         <LandingFooter onOpenAuth={openAuth} />
       </div>
       {authMode ? <AuthDialog initialMode={authMode} onClose={closeAuth} /> : null}
-      <div className="d7-theme">
-        <LanguageToggle />
-        <ThemeToggle />
-      </div>
     </>
   );
 }

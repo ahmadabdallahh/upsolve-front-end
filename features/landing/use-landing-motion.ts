@@ -5,7 +5,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { RefObject } from "react";
 
-export function useLandingMotion(rootRef: RefObject<HTMLDivElement | null>) {
+export function useLandingMotion(rootRef: RefObject<HTMLDivElement | null>, locale: string) {
   useGSAP(
     () => {
       gsap.registerPlugin(ScrollTrigger);
@@ -92,8 +92,9 @@ export function useLandingMotion(rootRef: RefObject<HTMLDivElement | null>) {
         const distance = () => Math.max(0, track.scrollWidth - stage.clientWidth);
         if (!distance()) return;
         stage.classList.add("is-pinned");
+        const direction = () => (document.documentElement.dir === "rtl" ? 1 : -1);
         gsap.to(track, {
-          x: () => -distance(),
+          x: () => direction() * distance(),
           ease: "none",
           scrollTrigger: {
             trigger: stage,
@@ -122,6 +123,6 @@ export function useLandingMotion(rootRef: RefObject<HTMLDivElement | null>) {
         media.revert();
       };
     },
-    { scope: rootRef },
+    { scope: rootRef, dependencies: [locale], revertOnUpdate: true },
   );
 }

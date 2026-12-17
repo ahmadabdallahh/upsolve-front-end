@@ -142,7 +142,11 @@
         "Strings",
         "Number theory",
         "Flows",
-        "Segment trees"
+        "Segment trees",
+        "Matrices",
+        "Bitmasking",
+        "Data structures",
+        "Game theory"
       ]
     }
   },

@@ -122,6 +122,13 @@ body.menu-open #v7 header {
   gap: 14px;
 }
 
+#v7 .nav-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
 #v7 .menu-btn {
   display: none;
   position: relative;
@@ -624,22 +631,35 @@ body.menu-open #v7 header {
 }
 
 #v7 .marq::before {
-  left: 0;
+  inset-inline-start: 0;
   background: linear-gradient(90deg, var(--surface), transparent);
 }
 
 #v7 .marq::after {
-  right: 0;
+  inset-inline-end: 0;
   background: linear-gradient(270deg, var(--surface), transparent);
+}
+
+:where([lang="ar"]) #v7 .marq::before {
+  background: linear-gradient(270deg, var(--surface), transparent);
+}
+
+:where([lang="ar"]) #v7 .marq::after {
+  background: linear-gradient(90deg, var(--surface), transparent);
 }
 
 #v7 .mtrack {
   display: flex;
   width: max-content;
-  animation: mq 44s linear infinite alternate;
+  animation: mq 30s linear infinite;
 }
 
-#v7 .mtrack:hover {
+:where([lang="ar"]) #v7 .mtrack {
+  animation-direction: reverse;
+}
+
+#v7 .mtrack:hover,
+#v7 .mtrack:focus-within {
   animation-play-state: paused;
 }
 
@@ -647,7 +667,7 @@ body.menu-open #v7 header {
   display: inline-flex;
   align-items: center;
   gap: 24px;
-  padding-right: 24px;
+  padding-inline-end: 24px;
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 500;
@@ -917,7 +937,7 @@ body.menu-open #v7 header {
 #v7 .slide::before {
   content: "0" counter(slide);
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   top: 0;
   padding: 8px 12px;
   background: var(--accent);
@@ -947,7 +967,7 @@ body.menu-open #v7 header {
   text-transform: uppercase;
   letter-spacing: 0.14em;
   color: var(--accent);
-  padding-right: 52px;
+  padding-inline-end: 52px;
 }
 
 #v7 .slide h3 {
@@ -978,7 +998,7 @@ body.menu-open #v7 header {
 #v7 .sline::after {
   content: "";
   position: absolute;
-  left: 0;
+  inset-inline-start: 0;
   top: 0;
   height: 3px;
   width: 38%;
@@ -1283,13 +1303,4 @@ body.menu-open #v7 header {
     opacity: 1;
     transform: none;
   }
-}
-
-.d7-theme {
-  position: fixed;
-  inset-inline-end: 20px;
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-  z-index: 500;
-  display: flex;
-  gap: 8px;
 }

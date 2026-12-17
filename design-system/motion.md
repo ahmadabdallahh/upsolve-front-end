@@ -20,9 +20,12 @@
 
 ```css
 @keyframes mq{to{transform:translateX(-50%)}}
-.mtrack{display:flex;width:max-content;animation:mq 44s linear infinite alternate}
-.mtrack:hover{animation-play-state:paused}
+.mtrack{display:flex;width:max-content;animation:mq 30s linear infinite}
+.mtrack:hover,.mtrack:focus-within{animation-play-state:paused}
+:where([lang="ar"]) .mtrack{animation-direction:reverse}
 ```
+
+The track contains two identical groups and `-50%` is one group width, so the loop is seamless. LTR travels left; RTL travels right without mirroring glyphs. Reduced motion disables the animation.
 
 ## GSAP effects (3.12.5 + ScrollTrigger)
 
@@ -35,14 +38,15 @@ Registered only when both globals exist. Each uses `scrollTrigger:{start:'top 92
 | Bars grow | `.bars i` | `scaleY:0`, `0.7s power3.out`, stagger `.045s` |
 | Rings draw | `.pring` | `strokeDashoffset` from full length → original offset, `1.2s power3.out` |
 | Sparkline draw | `.pline` | `getTotalLength()` → dasharray, offset → 0, `1.3s power3.out` |
-| Horizontal pin | `.pantrack` | `gsap.matchMedia` `(min-width:981px)`, pin `.panwrap`, `start:'top 64px'`, `end:'+='+dist()`, `scrub:0.6`, `anticipatePin:1`, `invalidateOnRefresh:true` |
+| Horizontal pin | `.pantrack` | `gsap.matchMedia` `(min-width:981px)`, pin `.panwrap`, `start:'top 64px'`, `end:'+='+dist()`, `scrub:0.6`, `anticipatePin:1`, `invalidateOnRefresh:true`; tween `x` is `-dist()` in LTR and `+dist()` in RTL, read from `document.documentElement.dir` at refresh time |
 
-Re-measure on `window.load` and `document.fonts.ready` via `ScrollTrigger.refresh()`.
+Re-measure on `window.load` and `document.fonts.ready` via `ScrollTrigger.refresh()`. The hook also re-runs and reverts on locale change so the tween sign follows the new direction.
 
 The steps scroller is natively horizontal by default. GSAP adds `.is-pinned` only for its desktop enhancement; reduced motion, missing GSAP, and match-media cleanup remove that mode so every slide remains reachable without animation.
 
 ## Application motion
 
+- Landmark motion is direction-aware: CSS uses logical `inset-inline` / `padding-inline`, and GSAP flips only the horizontal tween sign under `dir="rtl"`. Never mirror text with `scaleX(-1)`.
 - Use GSAP/ScrollTrigger on the landing page only. Dashboard, auth, verification, and report screens use CSS transitions for theme, hover, focus, disclosure, and inline status changes.
 - Do not introduce route-exit choreography or scroll pinning into app screens. Streamed stages update in place without moving the handle form or history.
 - Lucide `Loader2` rotates only for pending actions. Skeletons use opacity pulses rather than a shimmer gradient.

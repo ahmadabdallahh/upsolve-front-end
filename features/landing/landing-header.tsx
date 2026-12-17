@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { LanguageToggle } from "@/components/language-toggle";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Logo } from "@/components/logo";
 import type { User } from "@/lib/api/contracts";
 import type { OpenAuth } from "./types";
@@ -89,6 +91,10 @@ export function LandingHeader({ user, onOpenAuth }: { user?: User; onOpenAuth: O
                 </Link>
               </>
             )}
+          </div>
+          <div className="nav-tools">
+            <LanguageToggle />
+            <ThemeToggle />
           </div>
           <button
             className="menu-btn"
