@@ -9,10 +9,12 @@ import { LanguageToggle } from "@/components/language-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/utils";
+import { roleLabelKey } from "@/features/rbac/helpers";
 import { useLogoutMutation, useSessionQuery } from "../hooks";
 
 export function AppHeader() {
   const t = useTranslations("AppHeader");
+  const tRbac = useTranslations("Rbac");
   const router = useRouter();
   const { data: user } = useSessionQuery();
   const logoutMutation = useLogoutMutation();
@@ -69,7 +71,7 @@ export function AppHeader() {
           ) : null}
           {user?.role ? (
             <span className="hidden border border-[var(--line-2)] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--accent)] md:inline">
-              {t(`role_${user.role}`)}
+              {tRbac(roleLabelKey(user.role))}
             </span>
           ) : null}
           <Button

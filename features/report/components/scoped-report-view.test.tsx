@@ -6,6 +6,9 @@ import { ScopedReportView } from "./scoped-report-view";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }) }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock("@/features/auth/hooks", () => ({
+  useSessionQuery: () => ({ refetch: vi.fn() }),
+}));
 
 const baseProps = {
   analysis: undefined,

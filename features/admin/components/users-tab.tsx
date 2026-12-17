@@ -6,17 +6,23 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/state-panel";
+import { useValidationMessage } from "@/components/use-validation-message";
 import { SelectField } from "@/features/account-settings/components/fields";
 import { useSessionQuery } from "@/features/auth/hooks";
+import { LoadMore } from "@/features/rbac/components/load-more";
+import { ForbiddenPanel } from "@/features/rbac/components/role-gate";
 import type { AdminUser, AdminUserDetail, UserRole } from "@/lib/api/contracts";
+import { ApiError } from "@/lib/api/client";
 import { cn, errorMessage, formatDate } from "@/lib/utils";
 import { uniqueById } from "@/features/rbac/helpers";
+import { adminUserSearchSchema } from "@/features/rbac/schemas";
 import {
   useAdminUserQuery,
   useAdminUsersInfiniteQuery,
   useDeactivateUserMutation,
   useReactivateUserMutation,
   useRevokeUserSessionsMutation,
+  useSessionExpiredRedirect,
   useUpdateRoleMutation,
 } from "@/features/rbac/hooks";
 
@@ -37,7 +43,9 @@ export function UsersTab() {
   const tRbac = useTranslations("Rbac");
   const [draft, setDraft] = useState<UserFilters>({ query: "", role: "", status: "" });
   const [filters, setFilters] = useState<UserFilters>({ query: "", role: "", status: "" });
+  const [queryError, setQueryError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState("");
+  const translate = useValidationMessage();
   const {
     data,
     isPending,
@@ -54,17 +62,29 @@ export function UsersTab() {
     role: filters.role || undefined,
     status: filters.status || undefined,
   });
-
+  const sessionExpired = useSessionExpiredRedirect(isError ? error : null);
   const users = uniqueById((data?.pages ?? []).flatMap((page) => page.users));
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    setFilters({ ...draft, query: draft.query.trim() });
+    const parsed = adminUserSearchSchema.safeParse(draft.query);
+    if (!parsed.success) {
+      setQueryError(translate(parsed.error.issues[0]?.message) ?? t("searchError"));
+      return;
+    }
+    setQueryError(null);
+    setFilters({ ...draft, query: parsed.data });
   }
 
   function reset() {
+    setQueryError(null);
     setDraft({ query: "", role: "", status: "" });
     setFilters({ query: "", role: "", status: "" });
+  }
+
+  if (sessionExpired) return <PageSkeleton label={t("loading")} embedded />;
+  if (isError && error instanceof ApiError && error.status === 403) {
+    return <ForbiddenPanel role="admin" homeHref="/dashboard" embedded />;
   }
 
   return (
@@ -81,8 +101,11 @@ export function UsersTab() {
             value={draft.query}
             onChange={(event) => setDraft((current) => ({ ...current, query: event.target.value }))}
             placeholder={t("searchPlaceholder")}
+            aria-invalid={queryError ? true : undefined}
+            aria-describedby={queryError ? "admin-users-query-error" : undefined}
             className="h-12 w-full border border-[var(--line-2)] bg-[var(--surface)] px-3 text-sm outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]"
           />
+          {queryError ? <p id="admin-users-query-error" role="alert" className="text-xs text-[var(--danger)]">{queryError}</p> : null}
         </label>
         <SelectField
           label={t("roleLabel")}
@@ -112,10 +135,7 @@ export function UsersTab() {
       </form>
 
       {isPending ? (
-        <div className="grid gap-3" role="status" aria-label={t("loading")}>
-          <span className="sr-only">{t("loading")}</span>
-          <PageSkeleton label={t("loading")} />
-        </div>
+        <PageSkeleton label={t("loading")} embedded />
       ) : isError ? (
         <ErrorState
           title={t("loadError")}
@@ -127,16 +147,16 @@ export function UsersTab() {
         <EmptyState title={t("emptyTitle")} description={t("emptyDescription")} />
       ) : (
         <>
-          <div className="overflow-x-auto border border-[var(--line)]">
+          <div role="region" tabIndex={0} aria-label={t("tableLabel")} className="overflow-x-auto border border-[var(--line)]">
             <table className="w-full min-w-[640px] border-collapse text-left text-sm">
               <thead className="bg-[var(--surface-2)] font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--text-2)]">
                 <tr>
-                  <th className="px-3 py-3">{t("colUser")}</th>
-                  <th className="px-3 py-3">{t("colEmail")}</th>
-                  <th className="px-3 py-3">{t("colRole")}</th>
-                  <th className="px-3 py-3">{t("colStatus")}</th>
-                  <th className="px-3 py-3">{t("colCreated")}</th>
-                  <th className="px-3 py-3" />
+                  <th scope="col" className="px-3 py-3">{t("colUser")}</th>
+                  <th scope="col" className="px-3 py-3">{t("colEmail")}</th>
+                  <th scope="col" className="px-3 py-3">{t("colRole")}</th>
+                  <th scope="col" className="px-3 py-3">{t("colStatus")}</th>
+                  <th scope="col" className="px-3 py-3">{t("colCreated")}</th>
+                  <th scope="col" className="px-3 py-3"><span className="sr-only">{t("colActions")}</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -165,16 +185,12 @@ export function UsersTab() {
             </table>
           </div>
 
-          <div className="grid justify-items-start gap-3">
-            {isFetchNextPageError ? <p role="alert" className="text-sm text-[var(--danger)]">{t("loadMoreError")}</p> : null}
-            {hasNextPage ? (
-              <Button variant="secondary" onClick={() => void fetchNextPage()} pending={isFetchingNextPage} pendingLabel={t("loadingMore")}>
-                {t("loadMore")}
-              </Button>
-            ) : (
-              <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--muted)]">{t("noMore")}</p>
-            )}
-          </div>
+          <LoadMore
+            hasNextPage={hasNextPage}
+            isFetchingNextPage={isFetchingNextPage}
+            isFetchNextPageError={isFetchNextPageError}
+            fetchNextPage={fetchNextPage}
+          />
         </>
       )}
 
@@ -186,8 +202,13 @@ export function UsersTab() {
 function UserDetailPanel({ userId }: { userId: string }) {
   const t = useTranslations("Admin.users");
   const { data, isPending, isError, error, refetch, isFetching } = useAdminUserQuery(userId);
+  const sessionExpired = useSessionExpiredRedirect(error);
 
-  if (isPending) return <PageSkeleton label={t("loadingDetail")} />;
+  if (isPending) return <PageSkeleton label={t("loadingDetail")} embedded />;
+  if (isError && sessionExpired) return <PageSkeleton label={t("loadingDetail")} embedded />;
+  if (isError && error instanceof ApiError && error.status === 403) {
+    return <ForbiddenPanel role="admin" homeHref="/dashboard" embedded />;
+  }
   if (isError || !data) {
     return (
       <ErrorState
@@ -206,6 +227,7 @@ function UserDetailContent({ user }: { user: AdminUserDetail }) {
   const tRbac = useTranslations("Rbac");
   const { data: session } = useSessionQuery();
   const [role, setRole] = useState<UserRole>(user.role);
+  const [feedback, setFeedback] = useState<string | null>(null);
   const updateRole = useUpdateRoleMutation(user.id);
   const deactivate = useDeactivateUserMutation(user.id);
   const reactivate = useReactivateUserMutation(user.id);
@@ -213,38 +235,55 @@ function UserDetailContent({ user }: { user: AdminUserDetail }) {
   const isSelf = session?.id === user.id;
 
   async function handleRoleChange() {
+    setFeedback(null);
     try {
       await updateRole.mutateAsync(role);
+      setFeedback(t("roleUpdated"));
       toast.success(t("roleUpdated"));
     } catch (cause) {
-      toast.error(errorMessage(cause, t("actionError")));
+      const message = errorMessage(cause, t("actionError"));
+      setFeedback(message);
+      toast.error(message);
     }
   }
 
   async function handleDeactivate() {
+    setFeedback(null);
     try {
       await deactivate.mutateAsync();
+      setFeedback(t("userDeactivated"));
       toast.success(t("userDeactivated"));
     } catch (cause) {
-      toast.error(errorMessage(cause, t("actionError")));
+      const message = errorMessage(cause, t("actionError"));
+      setFeedback(message);
+      toast.error(message);
     }
   }
 
   async function handleReactivate() {
+    setFeedback(null);
     try {
       await reactivate.mutateAsync();
+      setFeedback(t("userReactivated"));
       toast.success(t("userReactivated"));
     } catch (cause) {
-      toast.error(errorMessage(cause, t("actionError")));
+      const message = errorMessage(cause, t("actionError"));
+      setFeedback(message);
+      toast.error(message);
     }
   }
 
   async function handleRevokeSessions() {
+    setFeedback(null);
     try {
       const result = await revokeSessions.mutateAsync();
-      toast.success(t("sessionsRevoked", { count: result.revokedSessions }));
+      const message = t("sessionsRevoked", { count: result.revokedSessions });
+      setFeedback(message);
+      toast.success(message);
     } catch (cause) {
-      toast.error(errorMessage(cause, t("actionError")));
+      const message = errorMessage(cause, t("actionError"));
+      setFeedback(message);
+      toast.error(message);
     }
   }
 
@@ -308,6 +347,7 @@ function UserDetailContent({ user }: { user: AdminUserDetail }) {
           {t("applyRole")}
         </Button>
         {isSelf ? <p className="text-xs leading-5 text-[var(--muted)] sm:col-span-2">{t("selfHint")}</p> : null}
+        {feedback ? <p role="status" className="text-xs text-[var(--text-2)] sm:col-span-2">{feedback}</p> : null}
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">

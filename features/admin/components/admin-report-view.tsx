@@ -1,13 +1,23 @@
 "use client";
 
+import { useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { ScopedReportView } from "@/features/report/components/scoped-report-view";
-import { useAdminAnalysisQuery } from "@/features/rbac/hooks";
+import { useAdminAnalysisQuery, useAdminAnalysisStatusQuery } from "@/features/rbac/hooks";
 import { fetchAdminAnalysisExport } from "@/features/rbac/api";
 
 export function AdminReportView({ analysisId }: { analysisId: string }) {
   const t = useTranslations("Rbac");
   const query = useAdminAnalysisQuery(analysisId);
+  const status = query.data?.analysis.status;
+  const inProgress = status === "pending" || status === "processing";
+  const statusQuery = useAdminAnalysisStatusQuery(analysisId, inProgress);
+  const polledStatus = statusQuery.data?.analysis.status;
+  const refetchAnalysis = query.refetch;
+
+  useEffect(() => {
+    if (polledStatus && polledStatus !== status) void refetchAnalysis();
+  }, [polledStatus, refetchAnalysis, status]);
 
   return (
     <ScopedReportView
@@ -15,7 +25,7 @@ export function AdminReportView({ analysisId }: { analysisId: string }) {
       isPending={query.isPending}
       isError={query.isError}
       error={query.error}
-      refetch={() => void query.refetch()}
+      refetch={() => void refetchAnalysis()}
       isFetching={query.isFetching}
       backHref="/admin"
       backLabel={t("backToAdmin")}

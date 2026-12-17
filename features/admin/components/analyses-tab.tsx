@@ -6,25 +6,24 @@ import { FormEvent, useState } from "react";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/state-panel";
+import { useValidationMessage } from "@/components/use-validation-message";
 import { SelectField } from "@/features/account-settings/components/fields";
+import { LoadMore } from "@/features/rbac/components/load-more";
+import { ForbiddenPanel } from "@/features/rbac/components/role-gate";
+import { ANALYSIS_STATUS_BADGE, uniqueById } from "@/features/rbac/helpers";
+import { parseOptionalUuid } from "@/features/rbac/schemas";
+import { useAdminAnalysesQuery, useSessionExpiredRedirect } from "@/features/rbac/hooks";
+import { ApiError } from "@/lib/api/client";
 import type { AnalysisStatus } from "@/lib/api/contracts";
 import { cn, errorMessage, formatDate } from "@/lib/utils";
-import { uniqueById } from "@/features/rbac/helpers";
-import { useAdminAnalysesQuery } from "@/features/rbac/hooks";
-
-const STATUS_BADGE: Record<AnalysisStatus, string> = {
-  pending: "border-[var(--line-2)] text-[var(--text-2)]",
-  processing: "border-[var(--accent)] text-[var(--accent)]",
-  completed: "border-[var(--ok)] text-[var(--ok)]",
-  failed: "border-[var(--danger)] text-[var(--danger)]",
-  cancelled: "border-[var(--warn)] text-[var(--warn)]",
-};
 
 export function AnalysesTab() {
   const t = useTranslations("Admin.analyses");
   const tStatus = useTranslations("Report.statuses");
+  const translate = useValidationMessage();
   const [draft, setDraft] = useState<{ userId: string; status: AnalysisStatus | "" }>({ userId: "", status: "" });
   const [filters, setFilters] = useState<{ userId: string; status: AnalysisStatus | "" }>({ userId: "", status: "" });
+  const [userIdError, setUserIdError] = useState<string | null>(null);
   const {
     data,
     isPending,
@@ -40,11 +39,23 @@ export function AnalysesTab() {
     userId: filters.userId || undefined,
     status: filters.status || undefined,
   });
+  const sessionExpired = useSessionExpiredRedirect(error);
   const analyses = uniqueById((data?.pages ?? []).flatMap((page) => page.analyses));
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    setFilters({ userId: draft.userId.trim(), status: draft.status });
+    const parsed = parseOptionalUuid(draft.userId);
+    if (!parsed.ok) {
+      setUserIdError(translate(parsed.error) ?? parsed.error);
+      return;
+    }
+    setUserIdError(null);
+    setFilters({ userId: parsed.value, status: draft.status });
+  }
+
+  if (sessionExpired) return <PageSkeleton label={t("loading")} embedded />;
+  if (isError && error instanceof ApiError && error.status === 403) {
+    return <ForbiddenPanel role="admin" homeHref="/dashboard" embedded />;
   }
 
   return (
@@ -62,8 +73,11 @@ export function AnalysesTab() {
             onChange={(event) => setDraft((current) => ({ ...current, userId: event.target.value }))}
             placeholder={t("userPlaceholder")}
             dir="ltr"
+            aria-invalid={userIdError ? true : undefined}
+            aria-describedby={userIdError ? "admin-analyses-user-error" : undefined}
             className="h-12 w-full border border-[var(--line-2)] bg-[var(--surface)] px-3 font-mono text-xs outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]"
           />
+          {userIdError ? <p id="admin-analyses-user-error" role="alert" className="text-xs text-[var(--danger)]">{userIdError}</p> : null}
         </label>
         <SelectField
           label={t("statusLabel")}
@@ -85,6 +99,7 @@ export function AnalysesTab() {
             variant="secondary"
             compact
             onClick={() => {
+              setUserIdError(null);
               setDraft({ userId: "", status: "" });
               setFilters({ userId: "", status: "" });
             }}
@@ -95,7 +110,7 @@ export function AnalysesTab() {
       </form>
 
       {isPending ? (
-        <PageSkeleton label={t("loading")} />
+        <PageSkeleton label={t("loading")} embedded />
       ) : isError ? (
         <ErrorState
           title={t("loadError")}
@@ -107,15 +122,15 @@ export function AnalysesTab() {
         <EmptyState title={t("emptyTitle")} description={t("emptyDescription")} />
       ) : (
         <>
-          <div className="overflow-x-auto border border-[var(--line)]">
+          <div role="region" tabIndex={0} aria-label={t("tableLabel")} className="overflow-x-auto border border-[var(--line)]">
             <table className="w-full min-w-[760px] border-collapse text-left text-sm">
               <thead className="bg-[var(--surface-2)] font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--text-2)]">
                 <tr>
-                  <th className="px-3 py-3">{t("colHandle")}</th>
-                  <th className="px-3 py-3">{t("colOwner")}</th>
-                  <th className="px-3 py-3">{t("colStatus")}</th>
-                  <th className="px-3 py-3">{t("colCreated")}</th>
-                  <th className="px-3 py-3" />
+                  <th scope="col" className="px-3 py-3">{t("colHandle")}</th>
+                  <th scope="col" className="px-3 py-3">{t("colOwner")}</th>
+                  <th scope="col" className="px-3 py-3">{t("colStatus")}</th>
+                  <th scope="col" className="px-3 py-3">{t("colCreated")}</th>
+                  <th scope="col" className="px-3 py-3"><span className="sr-only">{t("colActions")}</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -127,7 +142,7 @@ export function AnalysesTab() {
                       <p className="break-all font-mono text-[11px] text-[var(--muted)]" dir="ltr">{analysis.owner.email}</p>
                     </td>
                     <td className="px-3 py-3">
-                      <span className={cn("inline-flex border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em]", STATUS_BADGE[analysis.status])}>
+                      <span className={cn("inline-flex border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em]", ANALYSIS_STATUS_BADGE[analysis.status])}>
                         {tStatus(analysis.status)}
                       </span>
                     </td>
@@ -142,16 +157,12 @@ export function AnalysesTab() {
               </tbody>
             </table>
           </div>
-          <div className="grid justify-items-start gap-3">
-            {isFetchNextPageError ? <p role="alert" className="text-sm text-[var(--danger)]">{t("loadMoreError")}</p> : null}
-            {hasNextPage ? (
-              <Button variant="secondary" onClick={() => void fetchNextPage()} pending={isFetchingNextPage} pendingLabel={t("loadingMore")}>
-                {t("loadMore")}
-              </Button>
-            ) : (
-              <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--muted)]">{t("noMore")}</p>
-            )}
-          </div>
+          <LoadMore
+            hasNextPage={hasNextPage}
+            isFetchingNextPage={isFetchingNextPage}
+            isFetchNextPageError={isFetchNextPageError}
+            fetchNextPage={fetchNextPage}
+          />
         </>
       )}
     </div>

@@ -10,6 +10,7 @@ import { TextField } from "@/components/ui/text-field";
 import { useValidationMessage } from "@/components/use-validation-message";
 import { usernameSchema } from "@/features/auth/schemas";
 import { useSessionQuery } from "@/features/auth/hooks";
+import { roleLabelKey } from "@/features/rbac/helpers";
 import type { User } from "@/lib/api/contracts";
 import { errorMessage } from "@/lib/utils";
 import { avatarSrc, buildProfileUpdate, profileFormFromUser } from "../helpers";
@@ -33,14 +34,15 @@ const LINK_LABEL_KEYS: Record<keyof ProfileFormValues["links"], "linkWebsite" | 
 
 export function ProfileSection() {
   const t = useTranslations("Settings.profile");
-  const tRbac = useTranslations("Rbac");
   const { data: user } = useSessionQuery();
   if (!user) return <PageSkeleton label={t("loading")} />;
-  return <ProfileForm user={user} tRole={tRbac(user.role === "admin" ? "roleAdmin" : user.role === "coach" ? "roleCoach" : "roleUser")} />;
+  return <ProfileForm user={user} />;
 }
 
-function ProfileForm({ user, tRole }: { user: User; tRole: string }) {
+function ProfileForm({ user }: { user: User }) {
   const t = useTranslations("Settings.profile");
+  const tRbac = useTranslations("Rbac");
+  const tRole = tRbac(roleLabelKey(user.role));
   const translate = useValidationMessage();
   const [form, setForm] = useState<ProfileFormValues>(() => profileFormFromUser(user));
   const [error, setError] = useState<string | null>(null);

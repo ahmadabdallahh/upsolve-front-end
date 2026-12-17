@@ -21,24 +21,29 @@ const target = {
   deactivatedAt: null,
 };
 const mutateRole = vi.fn().mockResolvedValue({ user: target });
+const capturedFilters = vi.hoisted(() => ({ current: undefined as undefined | { query?: string; role?: string; status?: string } }));
 
 vi.mock("@/features/auth/hooks", () => ({
   useSessionQuery: () => ({ data: { id: adminId, username: "admin", email: "admin@example.com", role: "admin", isVerified: true, createdAt: "2026-01-03T10:15:00.000Z" } }),
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 vi.mock("@/features/rbac/hooks", () => ({
-  useAdminUsersInfiniteQuery: () => ({
-    data: { pages: [{ users: [target], nextCursor: null }] },
-    isPending: false,
-    isError: false,
-    error: null,
-    refetch: vi.fn(),
-    isFetching: false,
-    hasNextPage: false,
-    fetchNextPage: vi.fn(),
-    isFetchingNextPage: false,
-    isFetchNextPageError: false,
-  }),
+  useSessionExpiredRedirect: () => false,
+  useAdminUsersInfiniteQuery: (filters: { query?: string; role?: string; status?: string }) => {
+    capturedFilters.current = filters;
+    return {
+      data: { pages: [{ users: [target], nextCursor: null }] },
+      isPending: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+      isFetching: false,
+      hasNextPage: false,
+      fetchNextPage: vi.fn(),
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+    };
+  },
   useAdminUserQuery: () => ({
     data: { user: { ...target, coachLinks: { students: [], coaches: [] } } },
     isPending: false,
@@ -65,6 +70,7 @@ describe("UsersTab", () => {
   afterEach(() => {
     cleanup();
     mutateRole.mockClear();
+    capturedFilters.current = undefined;
   });
 
   it("lists users and applies a role change from the detail panel", async () => {
@@ -88,6 +94,18 @@ describe("UsersTab", () => {
     await user.type(screen.getByPlaceholderText("Username, email, handle, or display name"), "ali");
     await user.click(screen.getByRole("button", { name: "Search" }));
 
+    expect(capturedFilters.current?.query).toBe("ali");
     expect(screen.getByText("Student One")).toBeInTheDocument();
+  });
+
+  it("rejects search queries longer than 100 characters", async () => {
+    const user = userEvent.setup();
+    renderTab();
+
+    await user.type(screen.getByPlaceholderText("Username, email, handle, or display name"), "a".repeat(101));
+    await user.click(screen.getByRole("button", { name: "Search" }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Use at most 100 characters.");
+    expect(capturedFilters.current?.query).toBeUndefined();
   });
 });

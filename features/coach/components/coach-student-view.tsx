@@ -3,35 +3,51 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useId, useState, type KeyboardEvent } from "react";
 import { WarningCircle } from "@phosphor-icons/react";
-import { Button, buttonStyles } from "@/components/ui/button";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/state-panel";
-import { ApiError } from "@/lib/api/client";
-import type { AnalysisStatus, PublicProfile } from "@/lib/api/contracts";
-import { cn, errorMessage, formatDate } from "@/lib/utils";
-import { formatSigned } from "@/features/report/helpers";
+import { avatarSrc } from "@/features/account-settings/helpers";
+import { buttonStyles } from "@/components/ui/button";
+import { LoadMore } from "@/features/rbac/components/load-more";
 import { ForbiddenPanel } from "@/features/rbac/components/role-gate";
-import { useCoachContestsQuery, useCoachStudentAnalysesQuery, useCoachStudentQuery } from "@/features/rbac/hooks";
+import {
+  ANALYSIS_STATUS_BADGE,
+  uniqueBy,
+} from "@/features/rbac/helpers";
+import {
+  useCoachContestsQuery,
+  useCoachStudentAnalysesQuery,
+  useCoachStudentQuery,
+  useSessionExpiredRedirect,
+} from "@/features/rbac/hooks";
+import { ApiError } from "@/lib/api/client";
+import type { PublicProfile } from "@/lib/api/contracts";
+import { formatSigned } from "@/features/report/helpers";
+import { cn, errorMessage, formatDate } from "@/lib/utils";
 
-const STATUS_BADGE: Record<AnalysisStatus, string> = {
-  pending: "border-[var(--line-2)] text-[var(--text-2)]",
-  processing: "border-[var(--accent)] text-[var(--accent)]",
-  completed: "border-[var(--ok)] text-[var(--ok)]",
-  failed: "border-[var(--danger)] text-[var(--danger)]",
-  cancelled: "border-[var(--warn)] text-[var(--warn)]",
+const LINK_LABEL_KEYS: Record<string, "linkWebsite" | "linkGithub" | "linkLinkedin" | "linkTwitter" | "linkCodeforces"> = {
+  website: "linkWebsite",
+  github: "linkGithub",
+  linkedin: "linkLinkedin",
+  twitter: "linkTwitter",
+  codeforces: "linkCodeforces",
 };
+
+type StudentTab = "analyses" | "contests";
 
 export function CoachStudentView({ studentId }: { studentId: string }) {
   const t = useTranslations("Coach.student");
-  const [tab, setTab] = useState<"analyses" | "contests">("analyses");
+  const [tab, setTab] = useState<StudentTab>("analyses");
+  const baseId = useId();
   const query = useCoachStudentQuery(studentId);
+  const sessionExpired = useSessionExpiredRedirect(query.error);
 
   if (query.isPending) return <PageSkeleton label={t("loading")} />;
   if (query.isError) {
+    if (sessionExpired) return <PageSkeleton label={t("loading")} />;
     if (query.error instanceof ApiError && query.error.status === 403) {
-      return <ForbiddenPanel role="coach" />;
+      return <ForbiddenPanel role="coach" homeHref="/dashboard" />;
     }
     if (query.error instanceof ApiError && query.error.status === 404) {
       return (
@@ -60,6 +76,19 @@ export function CoachStudentView({ studentId }: { studentId: string }) {
   const student = query.data?.student;
   if (!student) return <PageSkeleton label={t("loading")} />;
 
+  const tabs: StudentTab[] = ["analyses", "contests"];
+
+  function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    const index = tabs.indexOf(tab);
+    const delta = event.key === "ArrowRight" ? 1 : -1;
+    const next = tabs[(index + delta + tabs.length) % tabs.length] ?? "analyses";
+    setTab(next);
+    const nextElement = document.getElementById(`${baseId}-tab-${next}`);
+    nextElement?.focus();
+  }
+
   return (
     <main id="main-content" className="mx-auto grid w-full max-w-6xl gap-8 px-5 py-10 sm:px-8 sm:py-14">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -70,25 +99,47 @@ export function CoachStudentView({ studentId }: { studentId: string }) {
       <StudentProfileCard student={student} />
       <section className="grid gap-4">
         <div className="flex flex-wrap gap-2 border-b border-[var(--line-2)] pb-3" role="tablist" aria-label={t("tabsLabel")}>
-          {(["analyses", "contests"] as const).map((item) => (
-            <button
-              key={item}
-              type="button"
-              role="tab"
-              aria-selected={tab === item}
-              onClick={() => setTab(item)}
-              className={cn(
-                "min-h-10 border px-4 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] transition",
-                tab === item
-                  ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
-                  : "border-[var(--line-2)] text-[var(--text-2)] hover:border-[var(--accent)] hover:text-[var(--accent)]",
-              )}
-            >
-              {t(`tabs.${item}`)}
-            </button>
-          ))}
+          {tabs.map((item) => {
+            const selected = tab === item;
+            return (
+              <button
+                key={item}
+                id={`${baseId}-tab-${item}`}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                aria-controls={`${baseId}-panel-${item}`}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => setTab(item)}
+                onKeyDown={handleTabKeyDown}
+                className={cn(
+                  "min-h-10 border px-4 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] transition",
+                  selected
+                    ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+                    : "border-[var(--line-2)] text-[var(--text-2)] hover:border-[var(--accent)] hover:text-[var(--accent)]",
+                )}
+              >
+                {t(`tabs.${item}`)}
+              </button>
+            );
+          })}
         </div>
-        {tab === "analyses" ? <StudentAnalyses studentId={studentId} /> : <StudentContests handle={student.codeforcesHandle} />}
+        <div
+          id={`${baseId}-panel-analyses`}
+          role="tabpanel"
+          aria-labelledby={`${baseId}-tab-analyses`}
+          hidden={tab !== "analyses"}
+        >
+          <StudentAnalyses studentId={studentId} />
+        </div>
+        <div
+          id={`${baseId}-panel-contests`}
+          role="tabpanel"
+          aria-labelledby={`${baseId}-tab-contests`}
+          hidden={tab !== "contests"}
+        >
+          <StudentContests handle={student.codeforcesHandle} active={tab === "contests"} />
+        </div>
       </section>
     </main>
   );
@@ -96,12 +147,14 @@ export function CoachStudentView({ studentId }: { studentId: string }) {
 
 function StudentProfileCard({ student }: { student: PublicProfile }) {
   const t = useTranslations("Coach.student");
+  const tProfile = useTranslations("Settings.profile");
   const links = Object.entries(student.links ?? {}).filter(([, value]) => Boolean(value));
+  const src = avatarSrc(student.avatarUrl);
   return (
     <section className="panel-elevated grid gap-4 p-6" aria-label={t("profileLabel")}>
       <div className="flex flex-wrap items-start gap-4">
-        {student.avatarUrl ? (
-          <Image src={student.avatarUrl} alt="" width={72} height={72} unoptimized className="size-18 border border-[var(--line-2)] object-cover" />
+        {src ? (
+          <Image src={src} alt="" width={72} height={72} unoptimized className="size-18 border border-[var(--line-2)] object-cover" />
         ) : (
           <div className="grid size-18 place-items-center border border-dashed border-[var(--line-2)] font-mono text-[10px] uppercase text-[var(--muted)]">
             {t("studentBadge")}
@@ -124,7 +177,7 @@ function StudentProfileCard({ student }: { student: PublicProfile }) {
           {links.map(([label, href]) => (
             <li key={label}>
               <a href={href ?? undefined} target="_blank" rel="noreferrer" className="inline-flex border border-[var(--line-2)] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-2)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]">
-                {label}
+                {LINK_LABEL_KEYS[label] ? tProfile(LINK_LABEL_KEYS[label]) : label}
               </a>
             </li>
           ))}
@@ -149,12 +202,18 @@ function StudentAnalyses({ studentId }: { studentId: string }) {
     isFetchingNextPage,
     isFetchNextPageError,
   } = useCoachStudentAnalysesQuery(studentId);
-  const analyses = Array.from(
-    new Map((data?.pages ?? []).flatMap((page) => page.analyses).map((item) => [item.id, item])).values(),
+  const sessionExpired = useSessionExpiredRedirect(error);
+  const analyses = uniqueBy(
+    (data?.pages ?? []).flatMap((page) => page.analyses),
+    (item) => item.id,
   );
 
-  if (isPending) return <PageSkeleton label={t("loadingAnalyses")} />;
+  if (isPending) return <PageSkeleton label={t("loadingAnalyses")} embedded />;
   if (isError) {
+    if (sessionExpired) return <PageSkeleton label={t("loadingAnalyses")} embedded />;
+    if (error instanceof ApiError && error.status === 403) {
+      return <ForbiddenPanel role="coach" homeHref="/dashboard" embedded />;
+    }
     return (
       <ErrorState
         title={t("analysesError")}
@@ -175,7 +234,7 @@ function StudentAnalyses({ studentId }: { studentId: string }) {
             <div className="grid gap-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="font-bold">{analysis.codeforcesUsername}</h3>
-                <span className={cn("inline-flex border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em]", STATUS_BADGE[analysis.status])}>
+                <span className={cn("inline-flex border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em]", ANALYSIS_STATUS_BADGE[analysis.status])}>
                   {tStatus(analysis.status)}
                 </span>
               </div>
@@ -190,21 +249,17 @@ function StudentAnalyses({ studentId }: { studentId: string }) {
           </li>
         ))}
       </ul>
-      <div className="grid justify-items-start gap-3">
-        {isFetchNextPageError ? <p role="alert" className="text-sm text-[var(--danger)]">{t("loadMoreError")}</p> : null}
-        {hasNextPage ? (
-          <Button variant="secondary" onClick={() => void fetchNextPage()} pending={isFetchingNextPage} pendingLabel={t("loadingMore")}>
-            {t("loadMore")}
-          </Button>
-        ) : (
-          <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--muted)]">{t("noMore")}</p>
-        )}
-      </div>
+      <LoadMore
+        hasNextPage={hasNextPage}
+        isFetchingNextPage={isFetchingNextPage}
+        isFetchNextPageError={isFetchNextPageError}
+        fetchNextPage={fetchNextPage}
+      />
     </>
   );
 }
 
-function StudentContests({ handle }: { handle: string | null | undefined }) {
+function StudentContests({ handle, active }: { handle: string | null | undefined; active: boolean }) {
   const t = useTranslations("Coach.student");
   const {
     data,
@@ -217,16 +272,23 @@ function StudentContests({ handle }: { handle: string | null | undefined }) {
     fetchNextPage,
     isFetchingNextPage,
     isFetchNextPageError,
-  } = useCoachContestsQuery(handle);
-  const contests = Array.from(
-    new Map((data?.pages ?? []).flatMap((page) => page.contests).map((item) => [item.contestId, item])).values(),
+  } = useCoachContestsQuery(active ? handle : null);
+  const sessionExpired = useSessionExpiredRedirect(error);
+  const contests = uniqueBy(
+    (data?.pages ?? []).flatMap((page) => page.contests),
+    (item) => item.contestId,
   );
 
+  if (!active) return null;
   if (!handle) {
     return <EmptyState title={t("contestsEmptyTitle")} description={t("contestsNoHandle")} />;
   }
-  if (isPending) return <PageSkeleton label={t("loadingContests")} />;
+  if (isPending) return <PageSkeleton label={t("loadingContests")} embedded />;
   if (isError) {
+    if (sessionExpired) return <PageSkeleton label={t("loadingContests")} embedded />;
+    if (error instanceof ApiError && error.status === 403) {
+      return <ForbiddenPanel role="coach" homeHref="/dashboard" embedded />;
+    }
     return (
       <ErrorState
         title={t("contestsError")}
@@ -241,16 +303,21 @@ function StudentContests({ handle }: { handle: string | null | undefined }) {
   }
   return (
     <>
-      <div className="overflow-x-auto border border-[var(--line)]">
+      <div
+        role="region"
+        tabIndex={0}
+        aria-label={t("contestsTableLabel")}
+        className="overflow-x-auto border border-[var(--line)]"
+      >
         <table className="w-full min-w-[760px] border-collapse text-left text-sm">
           <thead className="bg-[var(--surface-2)] font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--text-2)]">
             <tr>
-              <th className="px-3 py-3">{t("colContest")}</th>
-              <th className="px-3 py-3">{t("colDate")}</th>
-              <th className="px-3 py-3">{t("colRating")}</th>
-              <th className="px-3 py-3">{t("colRank")}</th>
-              <th className="px-3 py-3">{t("colSolved")}</th>
-              <th className="px-3 py-3">{t("colMissed")}</th>
+              <th scope="col" className="px-3 py-3">{t("colContest")}</th>
+              <th scope="col" className="px-3 py-3">{t("colDate")}</th>
+              <th scope="col" className="px-3 py-3">{t("colRating")}</th>
+              <th scope="col" className="px-3 py-3">{t("colRank")}</th>
+              <th scope="col" className="px-3 py-3">{t("colSolved")}</th>
+              <th scope="col" className="px-3 py-3">{t("colMissed")}</th>
             </tr>
           </thead>
           <tbody>
@@ -275,16 +342,12 @@ function StudentContests({ handle }: { handle: string | null | undefined }) {
           </tbody>
         </table>
       </div>
-      <div className="grid justify-items-start gap-3">
-        {isFetchNextPageError ? <p role="alert" className="text-sm text-[var(--danger)]">{t("loadMoreError")}</p> : null}
-        {hasNextPage ? (
-          <Button variant="secondary" onClick={() => void fetchNextPage()} pending={isFetchingNextPage} pendingLabel={t("loadingMore")}>
-            {t("loadMore")}
-          </Button>
-        ) : (
-          <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--muted)]">{t("noMore")}</p>
-        )}
-      </div>
+      <LoadMore
+        hasNextPage={hasNextPage}
+        isFetchingNextPage={isFetchingNextPage}
+        isFetchNextPageError={isFetchNextPageError}
+        fetchNextPage={fetchNextPage}
+      />
     </>
   );
 }

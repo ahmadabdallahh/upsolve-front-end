@@ -16,6 +16,7 @@ const studentQuery = vi.hoisted(() => ({
 }));
 
 vi.mock("@/features/rbac/hooks", () => ({
+  useSessionExpiredRedirect: () => false,
   useCoachStudentQuery: () => studentQuery,
   useCoachStudentAnalysesQuery: () => ({
     data: { pages: [{ analyses: [], nextCursor: null }] },

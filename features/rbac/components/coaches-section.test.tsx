@@ -46,7 +46,7 @@ describe("CoachesSection", () => {
     expect(screen.getByText("Coach One")).toBeInTheDocument();
     expect(screen.getByText("@coach_1")).toBeInTheDocument();
     expect(screen.getByText("coach_cf")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "github" })).toHaveAttribute("href", "https://github.com/coach_1");
+    expect(screen.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/coach_1");
   });
 
   it("shows an empty state when no coach is assigned", () => {

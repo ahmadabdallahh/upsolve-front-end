@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Button, buttonStyles } from "@/components/ui/button";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/state-panel";
+import { buttonStyles } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/utils";
+import { LoadMore } from "@/features/rbac/components/load-more";
 import { ForbiddenPanel } from "@/features/rbac/components/role-gate";
 import { uniqueById } from "@/features/rbac/helpers";
-import { useCoachStudentsQuery } from "@/features/rbac/hooks";
+import { useCoachStudentsQuery, useSessionExpiredRedirect } from "@/features/rbac/hooks";
 
 export function CoachStudentsView() {
   const t = useTranslations("Coach.students");
@@ -25,10 +26,12 @@ export function CoachStudentsView() {
     isFetchingNextPage,
     isFetchNextPageError,
   } = useCoachStudentsQuery();
+  const sessionExpired = useSessionExpiredRedirect(error);
   const students = uniqueById((data?.pages ?? []).flatMap((page) => page.students));
 
+  if (isError && sessionExpired) return <PageSkeleton label={t("loading")} />;
   if (isError && error instanceof ApiError && error.status === 403) {
-    return <ForbiddenPanel role="coach" />;
+    return <ForbiddenPanel role="coach" homeHref="/dashboard" />;
   }
 
   return (
@@ -45,7 +48,7 @@ export function CoachStudentsView() {
       </header>
 
       {isPending ? (
-        <PageSkeleton label={t("loading")} />
+        <PageSkeleton label={t("loading")} embedded />
       ) : isError ? (
         <ErrorState
           title={t("loadError")}
@@ -76,16 +79,12 @@ export function CoachStudentsView() {
               </li>
             ))}
           </ul>
-          <div className="grid justify-items-start gap-3">
-            {isFetchNextPageError ? <p role="alert" className="text-sm text-[var(--danger)]">{t("loadMoreError")}</p> : null}
-            {hasNextPage ? (
-              <Button variant="secondary" onClick={() => void fetchNextPage()} pending={isFetchingNextPage} pendingLabel={t("loadingMore")}>
-                {t("loadMore")}
-              </Button>
-            ) : (
-              <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--muted)]">{t("noMore")}</p>
-            )}
-          </div>
+          <LoadMore
+            hasNextPage={hasNextPage}
+            isFetchingNextPage={isFetchingNextPage}
+            isFetchNextPageError={isFetchNextPageError}
+            fetchNextPage={fetchNextPage}
+          />
         </>
       )}
     </main>

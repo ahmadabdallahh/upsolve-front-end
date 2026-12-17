@@ -5,18 +5,29 @@ import { useTranslations } from "next-intl";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/state-panel";
 import { FormSection } from "@/features/account-settings/components/fields";
+import { avatarSrc } from "@/features/account-settings/helpers";
 import type { PublicProfile } from "@/lib/api/contracts";
 import { errorMessage } from "@/lib/utils";
 import { useMyCoachesQuery } from "../hooks";
 
+const LINK_LABEL_KEYS: Record<string, "linkWebsite" | "linkGithub" | "linkLinkedin" | "linkTwitter" | "linkCodeforces"> = {
+  website: "linkWebsite",
+  github: "linkGithub",
+  linkedin: "linkLinkedin",
+  twitter: "linkTwitter",
+  codeforces: "linkCodeforces",
+};
+
 function CoachCard({ coach }: { coach: PublicProfile }) {
   const t = useTranslations("Settings.coaches");
+  const tProfile = useTranslations("Settings.profile");
   const links = Object.entries(coach.links ?? {}).filter(([, value]) => Boolean(value));
+  const src = avatarSrc(coach.avatarUrl);
   return (
     <li className="grid gap-3 border border-[var(--line)] bg-[var(--surface-2)] p-4">
       <div className="flex flex-wrap items-start gap-3">
-        {coach.avatarUrl ? (
-          <Image src={coach.avatarUrl} alt="" width={48} height={48} unoptimized className="size-12 border border-[var(--line-2)] object-cover" />
+        {src ? (
+          <Image src={src} alt="" width={48} height={48} unoptimized className="size-12 border border-[var(--line-2)] object-cover" />
         ) : (
           <div className="grid size-12 place-items-center border border-dashed border-[var(--line-2)] font-mono text-[10px] uppercase text-[var(--muted)]">
             {t("coachBadge")}
@@ -43,7 +54,7 @@ function CoachCard({ coach }: { coach: PublicProfile }) {
                 rel="noreferrer"
                 className="inline-flex border border-[var(--line-2)] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-2)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
               >
-                {label}
+                {LINK_LABEL_KEYS[label] ? tProfile(LINK_LABEL_KEYS[label]) : label}
               </a>
             </li>
           ))}
@@ -61,9 +72,7 @@ export function CoachesSection() {
   return (
     <FormSection title={t("title")} description={t("description")}>
       {isPending ? (
-        <div role="status" aria-label={t("loading")}>
-          <PageSkeleton label={t("loading")} />
-        </div>
+        <PageSkeleton label={t("loading")} embedded />
       ) : isError ? (
         <ErrorState
           title={t("loadError")}

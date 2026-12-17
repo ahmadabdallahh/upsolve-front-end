@@ -28,7 +28,15 @@ export function ReportLoadingPanel() {
   );
 }
 
-export function ReportInProgressPanel({ analysis }: { analysis: Analysis }) {
+export function ReportInProgressPanel({
+  analysis,
+  backHref = "/dashboard",
+  backLabel,
+}: {
+  analysis: Analysis;
+  backHref?: string;
+  backLabel?: string;
+}) {
   const t = useTranslations("Report.statusPanel");
   const locale = useLocale();
   const statusLabel = analysis.status === "pending" ? t("pending") : t("processing");
@@ -62,15 +70,23 @@ export function ReportInProgressPanel({ analysis }: { analysis: Analysis }) {
             <dd className="break-all font-mono text-xs">{analysis.id}</dd>
           </div>
         </dl>
-        <Link href="/dashboard" className={buttonStyles({ variant: "secondary" })}>
-          {t("backToDashboard")}
+        <Link href={backHref} className={buttonStyles({ variant: "secondary" })}>
+          {backLabel ?? t("backToDashboard")}
         </Link>
       </div>
     </main>
   );
 }
 
-export function ReportTerminatedPanel({ analysis }: { analysis: Analysis }) {
+export function ReportTerminatedPanel({
+  analysis,
+  backHref = "/dashboard",
+  backLabel,
+}: {
+  analysis: Analysis;
+  backHref?: string;
+  backLabel?: string;
+}) {
   const t = useTranslations("Report.statusPanel");
   const isFailed = analysis.status === "failed";
   return (
@@ -97,8 +113,8 @@ export function ReportTerminatedPanel({ analysis }: { analysis: Analysis }) {
             <dd>{analysis.codeforcesUsername}</dd>
           </div>
         </dl>
-        <Link href="/dashboard" className={buttonStyles({ variant: "primary" })}>
-          {t("runNew")}
+        <Link href={backHref} className={buttonStyles({ variant: backLabel ? "secondary" : "primary" })}>
+          {backLabel ?? t("runNew")}
         </Link>
       </div>
     </main>
@@ -129,7 +145,17 @@ export function ReportLinkError({ status }: { status: "not-found" | "invalid" })
   );
 }
 
-export function ReportMissingContentPanel({ onRetry, pending }: { onRetry: () => void; pending: boolean }) {
+export function ReportMissingContentPanel({
+  onRetry,
+  pending,
+  backHref = "/dashboard",
+  backLabel,
+}: {
+  onRetry: () => void;
+  pending: boolean;
+  backHref?: string;
+  backLabel?: string;
+}) {
   const t = useTranslations("Report.statusPanel");
   return (
     <main id="main-content" className={cn(shell, "max-w-3xl")}>
@@ -146,8 +172,8 @@ export function ReportMissingContentPanel({ onRetry, pending }: { onRetry: () =>
           <button type="button" onClick={onRetry} disabled={pending} className={buttonStyles({ variant: "secondary" })}>
             {pending ? t("retrying") : t("tryAgain")}
           </button>
-          <Link href="/dashboard" className={buttonStyles({ variant: "ghost" })}>
-            {t("backToDashboard")}
+          <Link href={backHref} className={buttonStyles({ variant: "ghost" })}>
+            {backLabel ?? t("backToDashboard")}
           </Link>
         </div>
       </div>

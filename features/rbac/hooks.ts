@@ -1,19 +1,21 @@
 "use client";
 
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { ApiError } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/query-keys";
 import type { AdminAnalysisSummary, AuditAction, UserRole } from "@/lib/api/contracts";
+import { useSessionQuery } from "@/features/auth/hooks";
 import {
   assignCoachStudent,
   deactivateAdminUser,
   getAdminAnalysis,
   getAdminAnalysisStatus,
-  getAdminAnalysisVisualizations,
   getAdminUser,
   getCoachStudent,
   getCoachStudentAnalysis,
   getCoachStudentAnalysisStatus,
-  getCoachStudentAnalysisVisualizations,
   getMyCoaches,
   listAdminAnalyses,
   listAdminAuditEvents,
@@ -35,6 +37,18 @@ export function useMyCoachesQuery() {
   return useQuery({ queryKey: queryKeys.myCoaches, queryFn: getMyCoaches, retry: false });
 }
 
+export function useSessionExpiredRedirect(error: unknown) {
+  const router = useRouter();
+  const { refetch } = useSessionQuery();
+  const expired = error instanceof ApiError && error.status === 401;
+  useEffect(() => {
+    if (!expired) return;
+    void refetch();
+    router.replace("/login");
+  }, [expired, refetch, router]);
+  return expired;
+}
+
 export function useAdminUsersInfiniteQuery(filters: Omit<AdminUsersQuery, "cursor" | "limit">) {
   return useInfiniteQuery({
     queryKey: queryKeys.adminUsers(filters),
@@ -45,9 +59,12 @@ export function useAdminUsersInfiniteQuery(filters: Omit<AdminUsersQuery, "curso
 }
 
 export function useAdminUserOptionsQuery(role: UserRole) {
-  return useQuery({
-    queryKey: queryKeys.adminUsers({ role, limit: 50, options: true }),
-    queryFn: () => listAdminUsers({ role, limit: 50 }),
+  return useInfiniteQuery({
+    queryKey: queryKeys.adminUsers({ role, status: "active", limit: 50, options: true }),
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam }) =>
+      listAdminUsers({ role, status: "active", limit: 50, cursor: pageParam }),
+    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
   });
 }
 
@@ -64,6 +81,7 @@ function useInvalidateAdminUser(userId?: string) {
   return () => {
     void queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
     if (userId) void queryClient.invalidateQueries({ queryKey: queryKeys.adminUser(userId) });
+    void queryClient.invalidateQueries({ queryKey: ["admin", "coaches"] });
     void queryClient.invalidateQueries({ queryKey: ["admin", "audit-events"] });
     void queryClient.invalidateQueries({ queryKey: queryKeys.session });
   };
@@ -159,14 +177,10 @@ export function useAdminAnalysisStatusQuery(analysisId: string, enabled = true) 
     queryKey: [...queryKeys.adminAnalysis(analysisId), "status"],
     queryFn: () => getAdminAnalysisStatus(analysisId),
     enabled: Boolean(analysisId) && enabled,
-  });
-}
-
-export function useAdminAnalysisVisualizationsQuery(analysisId: string, enabled = true) {
-  return useQuery({
-    queryKey: [...queryKeys.adminAnalysis(analysisId), "visualizations"],
-    queryFn: () => getAdminAnalysisVisualizations(analysisId),
-    enabled: Boolean(analysisId) && enabled,
+    refetchInterval(query) {
+      const status = query.state.data?.analysis.status;
+      return status === undefined || status === "pending" || status === "processing" ? 3_000 : false;
+    },
   });
 }
 
@@ -226,18 +240,10 @@ export function useCoachStudentAnalysisStatusQuery(
     queryKey: [...queryKeys.coachStudentAnalysis(studentId, analysisId), "status"],
     queryFn: () => getCoachStudentAnalysisStatus(studentId, analysisId),
     enabled: Boolean(studentId) && Boolean(analysisId) && enabled,
-  });
-}
-
-export function useCoachStudentAnalysisVisualizationsQuery(
-  studentId: string,
-  analysisId: string,
-  enabled = true,
-) {
-  return useQuery({
-    queryKey: [...queryKeys.coachStudentAnalysis(studentId, analysisId), "visualizations"],
-    queryFn: () => getCoachStudentAnalysisVisualizations(studentId, analysisId),
-    enabled: Boolean(studentId) && Boolean(analysisId) && enabled,
+    refetchInterval(query) {
+      const status = query.state.data?.analysis.status;
+      return status === undefined || status === "pending" || status === "processing" ? 3_000 : false;
+    },
   });
 }
 

@@ -10,28 +10,41 @@ import { useSessionQuery } from "@/features/auth/hooks";
 import type { UserRole } from "@/lib/api/contracts";
 import { roleHome } from "../helpers";
 
-export function ForbiddenPanel({ role }: { role?: UserRole }) {
+export function ForbiddenPanel({
+  role,
+  homeHref,
+  embedded = false,
+}: {
+  role?: UserRole;
+  homeHref?: string;
+  embedded?: boolean;
+}) {
   const t = useTranslations("Rbac");
-  const home = roleHome(role);
-  const homeKey = role === "admin" ? "backHomeAdmin" : role === "coach" ? "backHomeCoach" : "backHomeUser";
+  const home = homeHref ?? roleHome(role);
+  const homeKey = home === "/dashboard" || homeHref ? "backHomeUser" : role === "admin" ? "backHomeAdmin" : role === "coach" ? "backHomeCoach" : "backHomeUser";
+  const TitleTag = embedded ? "h2" : "h1";
+  const panel = (
+    <div className="grid justify-items-start gap-4 border border-[var(--line-2)] bg-[var(--surface)] p-8 shadow-[8px_8px_0_var(--shadow-color)]" role="alert">
+      <WarningCircle size={32} weight="light" className="text-[var(--danger)]" aria-hidden />
+      <p className="eyebrow flex items-center gap-2">
+        <span className="inline-block size-2.5 bg-[var(--danger)]" aria-hidden />
+        {t("forbiddenEyebrow")}
+      </p>
+      <TitleTag className="text-3xl font-extrabold uppercase leading-none tracking-[-0.04em] sm:text-4xl">
+        {t("forbiddenTitle")}
+      </TitleTag>
+      <p className="max-w-xl text-sm leading-6 text-[var(--text-2)]">
+        {t("forbiddenDescription")}
+      </p>
+      <Link href={home} className={buttonStyles({ variant: "primary" })}>
+        {t(homeKey)}
+      </Link>
+    </div>
+  );
+  if (embedded) return panel;
   return (
     <main id="main-content" className="mx-auto grid w-full max-w-3xl gap-6 px-5 py-12 sm:px-8">
-      <div className="grid justify-items-start gap-4 border border-[var(--line-2)] bg-[var(--surface)] p-8 shadow-[8px_8px_0_var(--shadow-color)]" role="alert">
-        <WarningCircle size={32} weight="light" className="text-[var(--danger)]" aria-hidden />
-        <p className="eyebrow flex items-center gap-2">
-          <span className="inline-block size-2.5 bg-[var(--danger)]" aria-hidden />
-          {t("forbiddenEyebrow")}
-        </p>
-        <h1 className="text-3xl font-extrabold uppercase leading-none tracking-[-0.04em] sm:text-4xl">
-          {t("forbiddenTitle")}
-        </h1>
-        <p className="max-w-xl text-sm leading-6 text-[var(--text-2)]">
-          {t("forbiddenDescription")}
-        </p>
-        <Link href={home} className={buttonStyles({ variant: "primary" })}>
-          {t(homeKey)}
-        </Link>
-      </div>
+      {panel}
     </main>
   );
 }

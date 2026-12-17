@@ -7,23 +7,31 @@ import { Button } from "@/components/ui/button";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/state-panel";
 import { SelectField } from "@/features/account-settings/components/fields";
-import { cn, errorMessage, formatDate } from "@/lib/utils";
+import { LoadMore } from "@/features/rbac/components/load-more";
+import { ForbiddenPanel } from "@/features/rbac/components/role-gate";
+import { uniqueBy, uniqueById } from "@/features/rbac/helpers";
 import {
   useAdminCoachStudentsQuery,
   useAdminUserOptionsQuery,
   useAssignCoachStudentMutation,
   useRemoveCoachStudentMutation,
+  useSessionExpiredRedirect,
 } from "@/features/rbac/hooks";
+import { ApiError } from "@/lib/api/client";
+import { cn, errorMessage, formatDate } from "@/lib/utils";
 
 export function CoachLinksTab() {
   const t = useTranslations("Admin.coachLinks");
   const coachesQuery = useAdminUserOptionsQuery("coach");
   const studentsQuery = useAdminUserOptionsQuery("user");
-  const coaches = coachesQuery.data?.users ?? [];
-  const students = studentsQuery.data?.users ?? [];
-  const [selectedCoachId, setSelectedCoachId] = useState("");
+  const coaches = uniqueById((coachesQuery.data?.pages ?? []).flatMap((page) => page.users))
+    .filter((user) => user.isVerified);
+  const students = uniqueById((studentsQuery.data?.pages ?? []).flatMap((page) => page.users))
+    .filter((user) => user.isVerified);
+  const [selectedCoachId, setSelectedCoachId] = useState<string | null>(null);
   const [selectedStudentId, setSelectedStudentId] = useState("");
-  const activeCoachId = selectedCoachId || coaches[0]?.id || "";
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const activeCoachId = selectedCoachId !== null ? selectedCoachId : coaches[0]?.id ?? "";
   const {
     data,
     isPending,
@@ -38,31 +46,61 @@ export function CoachLinksTab() {
   } = useAdminCoachStudentsQuery(activeCoachId);
   const assign = useAssignCoachStudentMutation(activeCoachId);
   const remove = useRemoveCoachStudentMutation(activeCoachId);
+  const optionsError = coachesQuery.error ?? studentsQuery.error;
+  const sessionExpired = useSessionExpiredRedirect(optionsError ?? error);
 
-  const links = Array.from(
-    new Map(
-      (data?.pages ?? []).flatMap((page) => page.students).map((link) => [link.student.id, link]),
-    ).values(),
+  const links = uniqueBy(
+    (data?.pages ?? []).flatMap((page) => page.students),
+    (link) => link.student.id,
   );
 
   async function handleAssign() {
     if (!selectedStudentId) return;
+    setFeedback(null);
     try {
       await assign.mutateAsync(selectedStudentId);
+      setFeedback(t("assigned"));
       toast.success(t("assigned"));
       setSelectedStudentId("");
     } catch (cause) {
-      toast.error(errorMessage(cause, t("actionError")));
+      const message = errorMessage(cause, t("actionError"));
+      setFeedback(message);
+      toast.error(message);
     }
   }
 
   async function handleRemove(studentId: string) {
+    setFeedback(null);
     try {
       await remove.mutateAsync(studentId);
+      setFeedback(t("removed"));
       toast.success(t("removed"));
     } catch (cause) {
-      toast.error(errorMessage(cause, t("actionError")));
+      const message = errorMessage(cause, t("actionError"));
+      setFeedback(message);
+      toast.error(message);
     }
+  }
+
+  if (sessionExpired) return <PageSkeleton label={t("loading")} embedded />;
+  if (optionsError instanceof ApiError && optionsError.status === 403) {
+    return <ForbiddenPanel role="admin" homeHref="/dashboard" embedded />;
+  }
+  if (optionsError) {
+    return (
+      <ErrorState
+        title={t("loadError")}
+        description={errorMessage(optionsError, t("loadErrorDescription"))}
+        onRetry={() => {
+          void coachesQuery.refetch();
+          void studentsQuery.refetch();
+        }}
+        pending={coachesQuery.isFetching || studentsQuery.isFetching}
+      />
+    );
+  }
+  if (coachesQuery.isPending || studentsQuery.isPending) {
+    return <PageSkeleton label={t("loading")} embedded />;
   }
 
   return (
@@ -73,42 +111,65 @@ export function CoachLinksTab() {
       </header>
 
       <div className="grid items-end gap-3 border border-[var(--line)] bg-[var(--surface)] p-4 sm:grid-cols-2">
-        <SelectField
-          label={t("coachLabel")}
-          value={activeCoachId}
-          onChange={setSelectedCoachId}
-          options={[
-            { value: "", label: coaches.length === 0 ? t("noCoaches") : t("selectCoach") },
-            ...coaches.map((coach) => ({
-              value: coach.id,
-              label: `${coach.displayName || coach.username} (${coach.username})`,
-            })),
-          ]}
-        />
-        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+        <div className="grid content-start gap-2">
           <SelectField
-            label={t("studentLabel")}
-            value={selectedStudentId}
-            onChange={setSelectedStudentId}
-            disabled={!activeCoachId || students.length === 0}
+            label={t("coachLabel")}
+            value={activeCoachId}
+            onChange={setSelectedCoachId}
             options={[
-              { value: "", label: students.length === 0 ? t("noStudents") : t("selectStudent") },
-              ...students.map((student) => ({
-                value: student.id,
-                label: `${student.displayName || student.username} (${student.username})`,
+              { value: "", label: coaches.length === 0 ? t("noCoaches") : t("selectCoach") },
+              ...coaches.map((coach) => ({
+                value: coach.id,
+                label: `${coach.displayName || coach.username} (${coach.username})`,
               })),
             ]}
           />
-          <Button compact pending={assign.isPending} pendingLabel={t("assigning")} disabled={!activeCoachId || !selectedStudentId} onClick={() => void handleAssign()}>
-            {t("assign")}
-          </Button>
+          {coachesQuery.hasNextPage ? (
+            <LoadMore
+              ariaLabel={t("loadMoreCoaches")}
+              hasNextPage={coachesQuery.hasNextPage}
+              isFetchingNextPage={coachesQuery.isFetchingNextPage}
+              isFetchNextPageError={coachesQuery.isFetchNextPageError}
+              fetchNextPage={coachesQuery.fetchNextPage}
+            />
+          ) : null}
+        </div>
+        <div className="grid content-start gap-2">
+          <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+            <SelectField
+              label={t("studentLabel")}
+              value={selectedStudentId}
+              onChange={setSelectedStudentId}
+              disabled={!activeCoachId || students.length === 0}
+              options={[
+                { value: "", label: students.length === 0 ? t("noStudents") : t("selectStudent") },
+                ...students.map((student) => ({
+                  value: student.id,
+                  label: `${student.displayName || student.username} (${student.username})`,
+                })),
+              ]}
+            />
+            <Button compact pending={assign.isPending} pendingLabel={t("assigning")} disabled={!activeCoachId || !selectedStudentId} onClick={() => void handleAssign()}>
+              {t("assign")}
+            </Button>
+          </div>
+          {studentsQuery.hasNextPage ? (
+            <LoadMore
+              ariaLabel={t("loadMoreStudents")}
+              hasNextPage={studentsQuery.hasNextPage}
+              isFetchingNextPage={studentsQuery.isFetchingNextPage}
+              isFetchNextPageError={studentsQuery.isFetchNextPageError}
+              fetchNextPage={studentsQuery.fetchNextPage}
+            />
+          ) : null}
         </div>
       </div>
+      {feedback ? <p role="status" className="text-xs text-[var(--text-2)]">{feedback}</p> : null}
 
       {!activeCoachId ? (
         <EmptyState title={t("emptyTitle")} description={t("emptyDescription")} />
       ) : isPending ? (
-        <PageSkeleton label={t("loading")} />
+        <PageSkeleton label={t("loading")} embedded />
       ) : isError ? (
         <ErrorState
           title={t("loadError")}
@@ -145,16 +206,12 @@ export function CoachLinksTab() {
               </li>
             ))}
           </ul>
-          <div className="grid justify-items-start gap-3">
-            {isFetchNextPageError ? <p role="alert" className="text-sm text-[var(--danger)]">{t("loadMoreError")}</p> : null}
-            {hasNextPage ? (
-              <Button variant="secondary" onClick={() => void fetchNextPage()} pending={isFetchingNextPage} pendingLabel={t("loadingMore")}>
-                {t("loadMore")}
-              </Button>
-            ) : (
-              <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--muted)]">{t("noMore")}</p>
-            )}
-          </div>
+          <LoadMore
+            hasNextPage={hasNextPage}
+            isFetchingNextPage={isFetchingNextPage}
+            isFetchNextPageError={isFetchNextPageError}
+            fetchNextPage={fetchNextPage}
+          />
         </>
       )}
     </div>

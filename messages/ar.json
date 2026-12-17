@@ -934,7 +934,9 @@
     "missingModelId": "معرّف نموذج مفقود في السطر: {line}",
     "invalidTier": "يجب أن تكون الفئة \"free\" أو \"paid\": {line}",
     "invalidCapabilities": "يجب أن تكون القدرات fast أو reasoning أو coding: {line}",
-    "invalidModelLine": "سطر نموذج غير صالح: {line}"
+    "invalidModelLine": "سطر نموذج غير صالح: {line}",
+    "uuidInvalid": "أدخل معرّف UUID صالحًا.",
+    "max100": "استخدم 100 حرف كحد أقصى."
   },
   "Rbac": {
     "forbiddenEyebrow": "403 · ممنوع",
@@ -955,7 +957,14 @@
     "exportMarkdown": "تصدير Markdown",
     "exportCsv": "تصدير CSV",
     "backToAdmin": "العودة إلى لوحة الإدارة",
-    "backToStudent": "العودة إلى الطالب"
+    "backToStudent": "العودة إلى الطالب",
+    "loadMore": "تحميل المزيد",
+    "loadingMore": "جارٍ تحميل المزيد",
+    "noMore": "لا مزيد من النتائج.",
+    "loadMoreError": "تعذر تحميل المزيد. حاول مرة أخرى.",
+    "invalidEyebrow": "422 · رابط غير صالح",
+    "invalidTitle": "معرّف تقرير غير صالح",
+    "invalidDescription": "معرّف التقرير في هذا الرابط ليس UUID صالحًا."
   },
   "Admin": {
     "eyebrow": "الإدارة",
@@ -1019,7 +1028,10 @@
       "linkedStudents": "الطلاب المرتبطون",
       "noLinkedStudents": "لا توجد روابط مدرب-طالب يكون هذا المستخدم فيها المدرب.",
       "linkedCoaches": "المدربون المرتبطون",
-      "noLinkedCoaches": "لا توجد روابط مدرب-طالب يكون هذا المستخدم فيها الطالب."
+      "noLinkedCoaches": "لا توجد روابط مدرب-طالب يكون هذا المستخدم فيها الطالب.",
+      "searchError": "يجب ألا يتجاوز نص البحث 100 حرف.",
+      "tableLabel": "جدول المستخدمين",
+      "colActions": "الإجراءات"
     },
     "coachLinks": {
       "title": "روابط المدرب والطالب",
@@ -1048,7 +1060,9 @@
       "loadMoreError": "تعذر تحميل المزيد من الروابط.",
       "loadingMore": "جارٍ تحميل المزيد",
       "loadMore": "تحميل المزيد",
-      "noMore": "لا مزيد من الروابط."
+      "noMore": "لا مزيد من الروابط.",
+      "loadMoreCoaches": "تحميل المزيد من المدربين",
+      "loadMoreStudents": "تحميل المزيد من الطلاب"
     },
     "analyses": {
       "title": "التحليلات",
@@ -1072,7 +1086,9 @@
       "loadMoreError": "تعذر تحميل المزيد من التحليلات.",
       "loadingMore": "جارٍ تحميل المزيد",
       "loadMore": "تحميل المزيد",
-      "noMore": "لا مزيد من التحليلات."
+      "noMore": "لا مزيد من التحليلات.",
+      "tableLabel": "جدول التحليلات",
+      "colActions": "الإجراءات"
     },
     "audit": {
       "title": "أحداث التدقيق",
@@ -1162,7 +1178,8 @@
       "colRating": "التقييم",
       "colRank": "الترتيب",
       "colSolved": "المحلولة",
-      "colMissed": "الفائتة"
+      "colMissed": "الفائتة",
+      "contestsTableLabel": "جدول مسابقات الطالب"
     }
   }
 }

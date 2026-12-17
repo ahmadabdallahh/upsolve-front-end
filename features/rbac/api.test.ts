@@ -2,12 +2,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError, resetCsrfToken } from "@/lib/api/client";
 import {
   assignCoachStudent,
+  deactivateAdminUser,
   fetchAdminAnalysisExport,
+  getAdminAnalysisStatus,
+  getAdminAnalysisVisualizations,
+  getAdminUser,
   getCoachStudent,
   getMyCoaches,
+  listAdminAuditEvents,
   listAdminUsers,
   listCoachContests,
+  reactivateAdminUser,
   removeCoachStudent,
+  revokeAdminUserSessions,
   updateAdminUserRole,
 } from "./api";
 
@@ -115,6 +122,88 @@ describe("rbac api", () => {
     expect(fetchMock.mock.calls[0][0]).toBe(`http://localhost:8000/api/v1/admin/analyses/${analysisId}/export?format=csv`);
     expect(headers(fetchMock.mock.calls[0]).get("Accept")).toBe("text/csv");
     expect((fetchMock.mock.calls[0][1] as RequestInit).credentials).toBe("include");
+  });
+
+  it("covers admin mutations and read-only oversight endpoints", async () => {
+    const adminUser = { ...coach, role: "coach" };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json({ data: { user: { ...adminUser, coachLinks: { students: [], coaches: [] } } } }))
+      .mockResolvedValueOnce(json({ data: { csrfToken: "token-1" } }))
+      .mockResolvedValueOnce(json({ data: { user: { ...adminUser, deactivatedAt: "2026-01-04T10:00:00.000Z" } } }))
+      .mockResolvedValueOnce(json({ data: { user: { ...adminUser, deactivatedAt: null } } }))
+      .mockResolvedValueOnce(json({ data: { userId: coachId, revokedSessions: 2 } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(getAdminUser(coachId)).resolves.toEqual({
+      user: { ...adminUser, coachLinks: { students: [], coaches: [] } },
+    });
+    await expect(deactivateAdminUser(coachId)).resolves.toEqual({
+      user: { ...adminUser, deactivatedAt: "2026-01-04T10:00:00.000Z" },
+    });
+    await expect(reactivateAdminUser(coachId)).resolves.toEqual({
+      user: { ...adminUser, deactivatedAt: null },
+    });
+    await expect(revokeAdminUserSessions(coachId)).resolves.toEqual({
+      userId: coachId,
+      revokedSessions: 2,
+    });
+
+    expect(fetchMock.mock.calls[0][0]).toBe(`http://localhost:8000/api/v1/admin/users/${coachId}`);
+    expect((fetchMock.mock.calls[2][1] as RequestInit).method).toBe("POST");
+    expect(fetchMock.mock.calls[2][0]).toBe(`http://localhost:8000/api/v1/admin/users/${coachId}/deactivate`);
+    expect(fetchMock.mock.calls[3][0]).toBe(`http://localhost:8000/api/v1/admin/users/${coachId}/reactivate`);
+    expect(fetchMock.mock.calls[4][0]).toBe(`http://localhost:8000/api/v1/admin/users/${coachId}/sessions`);
+    expect((fetchMock.mock.calls[4][1] as RequestInit).method).toBe("DELETE");
+  });
+
+  it("covers admin analysis status, visualizations, and audit filters", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json({
+        data: {
+          analysis: {
+            id: analysisId,
+            codeforcesUsername: "tourist",
+            status: "processing",
+            errorCode: null,
+            startedAt: null,
+            completedAt: null,
+            createdAt: "2026-01-03T10:15:00.000Z",
+          },
+        },
+      }))
+      .mockResolvedValueOnce(json({
+        data: {
+          analysisId,
+          ratingProgression: [],
+          topicSolveRates: [],
+          difficultySolveRates: [],
+        },
+      }))
+      .mockResolvedValueOnce(json({ data: { events: [], nextCursor: null } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(getAdminAnalysisStatus(analysisId)).resolves.toMatchObject({
+      analysis: { status: "processing" },
+    });
+    await expect(getAdminAnalysisVisualizations(analysisId)).resolves.toMatchObject({ analysisId });
+    await expect(listAdminAuditEvents({
+      actorUserId: adminId,
+      targetUserId: studentId,
+      action: "role_changed",
+      limit: 20,
+      cursor: "next",
+    })).resolves.toEqual({ events: [], nextCursor: null });
+
+    expect(fetchMock.mock.calls[0][0]).toBe(`http://localhost:8000/api/v1/admin/analyses/${analysisId}/status`);
+    expect(fetchMock.mock.calls[1][0]).toBe(`http://localhost:8000/api/v1/admin/analyses/${analysisId}/visualizations`);
+    const url = new URL(fetchMock.mock.calls[2][0] as string);
+    expect(url.pathname).toBe("/api/v1/admin/audit-events");
+    expect(url.searchParams.get("actorUserId")).toBe(adminId);
+    expect(url.searchParams.get("targetUserId")).toBe(studentId);
+    expect(url.searchParams.get("action")).toBe("role_changed");
+    expect(url.searchParams.get("cursor")).toBe("next");
   });
 
   it("maps hidden student 404 errors and passes contest handle overrides", async () => {

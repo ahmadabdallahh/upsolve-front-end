@@ -25,8 +25,8 @@ type SectionId = (typeof SECTIONS)[number]["id"];
 export function AccountSettingsView() {
   const t = useTranslations("Settings.account");
   const { data: user } = useSessionQuery();
-  const role = user?.role ?? "user";
-  const sections = SECTIONS.filter((section) => section.id !== "coaches" || role === "user");
+  const showCoaches = user?.role === "user";
+  const sections = SECTIONS.filter((section) => section.id !== "coaches" || showCoaches);
   const [activeId, setActiveId] = useState<SectionId>("profile");
   const active = sections.find((section) => section.id === activeId) ?? sections[0];
   const Active = active.Component;

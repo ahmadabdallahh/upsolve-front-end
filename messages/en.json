@@ -934,7 +934,9 @@
     "missingModelId": "Missing model id in line: {line}",
     "invalidTier": "Tier must be \"free\" or \"paid\": {line}",
     "invalidCapabilities": "Capabilities must be fast, reasoning, or coding: {line}",
-    "invalidModelLine": "Invalid model line: {line}"
+    "invalidModelLine": "Invalid model line: {line}",
+    "uuidInvalid": "Enter a valid UUID.",
+    "max100": "Use at most 100 characters."
   },
   "Rbac": {
     "forbiddenEyebrow": "403 · Forbidden",
@@ -955,7 +957,14 @@
     "exportMarkdown": "Export Markdown",
     "exportCsv": "Export CSV",
     "backToAdmin": "Back to admin console",
-    "backToStudent": "Back to student"
+    "backToStudent": "Back to student",
+    "loadMore": "Load more",
+    "loadingMore": "Loading more",
+    "noMore": "No more results.",
+    "loadMoreError": "Could not load more. Try again.",
+    "invalidEyebrow": "422 · Invalid link",
+    "invalidTitle": "Invalid report ID",
+    "invalidDescription": "The report ID in this link is not a valid UUID."
   },
   "Admin": {
     "eyebrow": "Administration",
@@ -1019,7 +1028,10 @@
       "linkedStudents": "Linked students",
       "noLinkedStudents": "No coach-student links where this user is the coach.",
       "linkedCoaches": "Linked coaches",
-      "noLinkedCoaches": "No coach-student links where this user is the student."
+      "noLinkedCoaches": "No coach-student links where this user is the student.",
+      "searchError": "Search query must be 100 characters or fewer.",
+      "tableLabel": "Users table",
+      "colActions": "Actions"
     },
     "coachLinks": {
       "title": "Coach-student links",
@@ -1048,7 +1060,9 @@
       "loadMoreError": "Could not load more links.",
       "loadingMore": "Loading more",
       "loadMore": "Load more",
-      "noMore": "No more links."
+      "noMore": "No more links.",
+      "loadMoreCoaches": "Load more coaches",
+      "loadMoreStudents": "Load more students"
     },
     "analyses": {
       "title": "Analyses",
@@ -1072,7 +1086,9 @@
       "loadMoreError": "Could not load more analyses.",
       "loadingMore": "Loading more",
       "loadMore": "Load more",
-      "noMore": "No more analyses."
+      "noMore": "No more analyses.",
+      "tableLabel": "Analyses table",
+      "colActions": "Actions"
     },
     "audit": {
       "title": "Audit events",
@@ -1162,7 +1178,8 @@
       "colRating": "Rating",
       "colRank": "Rank",
       "colSolved": "Solved",
-      "colMissed": "Missed"
+      "colMissed": "Missed",
+      "contestsTableLabel": "Student contests table"
     }
   }
 }
