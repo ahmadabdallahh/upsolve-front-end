@@ -1,0 +1,44 @@
+"use client";
+
+import { useState } from "react";
+import { AccountSettingsView } from "@/features/account-settings/components/account-settings-view";
+import { SettingsView } from "@/features/ai/components/settings-view";
+import { cn } from "@/lib/utils";
+
+const TABS = [
+  { id: "account", label: "Account & security" },
+  { id: "ai", label: "AI providers" },
+] as const;
+
+type TabId = (typeof TABS)[number]["id"];
+
+export function SettingsScreen() {
+  const [tab, setTab] = useState<TabId>("account");
+
+  return (
+    <>
+      <nav aria-label="Settings categories" className="border-b border-[var(--line-2)] bg-[var(--bg)]">
+        <ul className="mx-auto flex w-full max-w-6xl gap-1 px-5 sm:px-8" role="list">
+          {TABS.map((item) => (
+            <li key={item.id}>
+              <button
+                type="button"
+                aria-current={tab === item.id ? "true" : undefined}
+                onClick={() => setTab(item.id)}
+                className={cn(
+                  "min-h-11 border-b-2 px-3 py-3 font-mono text-[11px] uppercase tracking-[0.08em] transition",
+                  tab === item.id
+                    ? "border-[var(--accent)] text-[var(--accent)]"
+                    : "border-transparent text-[var(--text-2)] hover:text-[var(--text)]",
+                )}
+              >
+                {item.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      {tab === "account" ? <AccountSettingsView /> : <SettingsView />}
+    </>
+  );
+}

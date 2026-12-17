@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { AppHeader } from "@/features/auth/components/app-header";
 import { RequireAuth } from "@/features/auth/components/require-auth";
-import { SettingsView } from "@/features/ai/components/settings-view";
+import { SettingsScreen } from "./settings-screen";
 
 export const metadata: Metadata = {
   title: "Settings",
-  description: "Manage AI provider API keys and default models for Upsolve analyses.",
+  description: "Manage your Upsolve account, security preferences, and AI providers.",
 };
 
 export default function SettingsPage() {
@@ -13,7 +13,7 @@ export default function SettingsPage() {
     <>
       <AppHeader />
       <RequireAuth>
-        <SettingsView />
+        <SettingsScreen />
       </RequireAuth>
     </>
   );
