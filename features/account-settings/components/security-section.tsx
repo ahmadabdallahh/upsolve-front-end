@@ -118,7 +118,7 @@ function ChangeEmailForm() {
     <FormSection title="Email address" description="A 6-digit code is sent to the new address. Enter it below to confirm.">
       <div className="grid gap-4 sm:grid-cols-3">
         <TextField label="New email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
-        <TextField label="Current password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} description="Optional after recent sign-in." />
+        <TextField label="Current password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} />
         <TextField label="Confirmation code" inputMode="numeric" maxLength={6} value={code} onChange={(event) => setCode(event.target.value)} />
       </div>
       {error ? <p role="alert" className="text-xs text-[var(--danger)]">{error}</p> : null}

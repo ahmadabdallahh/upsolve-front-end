@@ -82,7 +82,7 @@ function DeactivateForm() {
   return (
     <FormSection title="Deactivate account" description="Hides your account and signs out every session. You can reactivate it by signing in again.">
       <div className="grid max-w-md gap-4">
-        <TextField label="Password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} description="Optional after recent sign-in." />
+        <TextField label="Password" type="password" value={password} onChange={(event) => setPassword(event.target.value)}  />
         <label className="flex items-start gap-3 text-sm text-[var(--text-2)]">
           <input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} className="mt-0.5 size-4 accent-[var(--accent)]" />
           I understand my sessions will be signed out.
