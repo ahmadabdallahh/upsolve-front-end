@@ -17,7 +17,9 @@ export function readFiltersFromUrl(): HistoryFilterState {
   const params = new URLSearchParams(window.location.search);
   const rawStatus = params.get("status");
   const status = STATUSES.includes(rawStatus as AnalysisStatus) ? (rawStatus as AnalysisStatus) : "";
-  return { status, handle: params.get("handle") ?? "" };
+  const rawHandle = params.get("handle") ?? "";
+  const parsedHandle = codeforcesHandleSchema.safeParse(rawHandle);
+  return { status, handle: rawHandle && parsedHandle.success ? parsedHandle.data : "" };
 }
 
 export function writeFiltersToUrl(filters: HistoryFilterState) {
@@ -29,7 +31,7 @@ export function writeFiltersToUrl(filters: HistoryFilterState) {
   if (handle) params.set("handle", handle);
   else params.delete("handle");
   const query = params.toString();
-  window.history.replaceState(
+  window.history.pushState(
     null,
     "",
     `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`,

@@ -1,9 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useSessionQuery } from "@/features/auth/hooks";
+import { ApiError } from "@/lib/api/client";
 import { downloadBlob } from "@/features/rbac/helpers";
 import { errorMessage } from "@/lib/utils";
 import { fetchAnalysisExport, type ReportExportFormat } from "../api";
@@ -18,6 +21,8 @@ const FORMATS: { format: ReportExportFormat; labelKey: "markdown" | "csv" | "pdf
 export function ReportActions({ analysisId }: { analysisId: string }) {
   const t = useTranslations("ReportExtra.export");
   const tOwner = useTranslations("ReportExtra.ownerActions");
+  const router = useRouter();
+  const { refetch: refetchSession } = useSessionQuery();
   const [exporting, setExporting] = useState<ReportExportFormat | null>(null);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
 
@@ -33,16 +38,17 @@ export function ReportActions({ analysisId }: { analysisId: string }) {
       const text = errorMessage(cause, t("error"));
       setMessage({ kind: "error", text });
       toast.error(text);
+      if (cause instanceof ApiError && cause.status === 401) {
+        void refetchSession();
+        router.replace("/login");
+      }
     } finally {
       setExporting(null);
     }
   }
 
   return (
-    <section
-      aria-label={tOwner("label")}
-      className="mx-auto grid w-full max-w-7xl gap-3 px-5 pt-8 sm:px-8"
-    >
+    <section aria-label={tOwner("label")} className="grid gap-3 pb-2">
       <div className="flex flex-wrap items-center gap-2">
         {FORMATS.map((item) => (
           <Button

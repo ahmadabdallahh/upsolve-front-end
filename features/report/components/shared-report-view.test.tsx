@@ -7,9 +7,13 @@ import { SharedReportView } from "./shared-report-view";
 
 const api = vi.hoisted(() => ({ getSharedAnalysis: vi.fn() }));
 vi.mock("../api", () => api);
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("./report-content", () => ({
   ReportContent: ({ analysis }: { analysis: { codeforcesUsername: string } }) => (
-    <main id="main-content">report for {analysis.codeforcesUsername}</main>
+    <main id="main-content">
+      <h1>{analysis.codeforcesUsername}</h1>
+      report for {analysis.codeforcesUsername}
+    </main>
   ),
 }));
 
@@ -37,11 +41,19 @@ describe("SharedReportView", () => {
     expect(screen.getByRole("link", { name: "Back to home" })).toHaveAttribute("href", "/");
   });
 
-  it("shows the not-found panel for missing or revoked links", async () => {
+  it("shows the not-found panel for missing or revoked links with one h1", async () => {
     api.getSharedAnalysis.mockRejectedValue(new ApiError("Not found", 404, "NOT_FOUND"));
     renderShared();
     expect(await screen.findByRole("heading", { name: "Shared report not found" })).toBeInTheDocument();
     expect(screen.getByText("This share link is invalid or was revoked.")).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+  });
+
+  it("renders theme and language controls in the header", () => {
+    api.getSharedAnalysis.mockReturnValue(new Promise(() => undefined));
+    renderShared();
+    expect(screen.getByRole("button", { name: "Switch color theme" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "EN — Switch language to Arabic" })).toBeInTheDocument();
   });
 
   it("renders the shared report content when ready", async () => {
@@ -58,6 +70,7 @@ describe("SharedReportView", () => {
     renderShared();
     expect(await screen.findByText("report for tourist")).toBeInTheDocument();
     expect(screen.getByText("Public read-only link")).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 
   it("shows a retryable error state for other failures", async () => {

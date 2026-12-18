@@ -72,10 +72,11 @@ export function ReportView({ analysisId }: { analysisId: string }) {
       return <ReportMissingContentPanel onRetry={retry} pending={query.isFetching} />;
     case "ready":
       return (
-        <div className="grid gap-0">
-          <ReportActions analysisId={analysis.id} />
-          <ReportContent analysis={analysis} report={state.report} />
-        </div>
+        <ReportContent
+          analysis={analysis}
+          report={state.report}
+          actions={<ReportActions analysisId={analysis.id} />}
+        />
       );
   }
 }

@@ -51,13 +51,35 @@ describe("AnalysisHistory filters", () => {
     window.history.replaceState(null, "", "/dashboard?status=completed&handle=tourist");
     renderHistory();
 
+    expect(mockHistory.mock.calls[0][0]).toEqual({ status: undefined, handle: undefined });
     await waitFor(() => expect(screen.getByLabelText("Status")).toHaveValue("completed"));
     expect(screen.getByLabelText("Codeforces handle")).toHaveValue("tourist");
     expect(mockHistory).toHaveBeenLastCalledWith({ status: "completed", handle: "tourist" });
   });
 
+  it("ignores an invalid handle from the URL", async () => {
+    window.history.replaceState(null, "", "/dashboard?status=completed&handle=ab");
+    renderHistory();
+
+    await waitFor(() => expect(mockHistory).toHaveBeenLastCalledWith({ status: "completed", handle: undefined }));
+    expect(screen.getByLabelText("Codeforces handle")).toHaveValue("");
+  });
+
+  it("restores filters on popstate", async () => {
+    renderHistory();
+    expect(mockHistory).toHaveBeenLastCalledWith({ status: undefined, handle: undefined });
+
+    window.history.replaceState(null, "", "/dashboard?status=failed&handle=tourist");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+
+    await waitFor(() => expect(mockHistory).toHaveBeenLastCalledWith({ status: "failed", handle: "tourist" }));
+    expect(screen.getByLabelText("Status")).toHaveValue("failed");
+    expect(screen.getByLabelText("Codeforces handle")).toHaveValue("tourist");
+  });
+
   it("applies filters to the hook and persists them in the URL", async () => {
     const user = userEvent.setup();
+    const pushSpy = vi.spyOn(window.history, "pushState");
     renderHistory();
     expect(mockHistory).toHaveBeenLastCalledWith({ status: undefined, handle: undefined });
 
@@ -67,6 +89,7 @@ describe("AnalysisHistory filters", () => {
 
     await waitFor(() => expect(mockHistory).toHaveBeenLastCalledWith({ status: "failed", handle: "tourist" }));
     expect(window.location.search).toBe("?status=failed&handle=tourist");
+    expect(pushSpy).toHaveBeenCalled();
   });
 
   it("rejects an invalid handle before applying", async () => {

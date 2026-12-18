@@ -1,7 +1,9 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
+import { ApiError } from "@/lib/api/client";
 import { ReportActions } from "./report-actions";
 
 const analysisId = "3f8c7a2e-9d6f-4b3a-b2d1-9d5e6f1a2b3c";
@@ -12,17 +14,25 @@ const api = vi.hoisted(() => ({
   revokeAnalysisShare: vi.fn(),
 }));
 const downloadBlob = vi.hoisted(() => vi.fn());
+const auth = vi.hoisted(() => ({ refetch: vi.fn() }));
+const nav = vi.hoisted(() => ({ replace: vi.fn() }));
 
 vi.mock("../api", () => api);
 vi.mock("@/features/rbac/helpers", () => ({ downloadBlob }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock("next/navigation", () => ({ useRouter: () => nav }));
+vi.mock("@/features/auth/hooks", () => ({ useSessionQuery: () => ({ refetch: auth.refetch }) }));
 
 function renderActions() {
-  return render(
-    <I18nProvider initialLocale="en">
-      <ReportActions analysisId={analysisId} />
-    </I18nProvider>,
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const view = render(
+    <QueryClientProvider client={queryClient}>
+      <I18nProvider initialLocale="en">
+        <ReportActions analysisId={analysisId} />
+      </I18nProvider>
+    </QueryClientProvider>,
   );
+  return { ...view, queryClient };
 }
 
 describe("ReportActions", () => {
@@ -39,6 +49,8 @@ describe("ReportActions", () => {
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined });
+    delete (document as unknown as { execCommand?: unknown }).execCommand;
   });
 
   it("exports Markdown, CSV, and PDF with the right format and filename", async () => {
@@ -52,17 +64,29 @@ describe("ReportActions", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("Report downloaded.");
   });
 
-  it("creates, copies, and revokes a public share link", async () => {
+  it("redirects to login when export returns 401", async () => {
+    api.fetchAnalysisExport.mockRejectedValueOnce(new ApiError("Unauthorized", 401, "UNAUTHORIZED"));
+    const user = userEvent.setup();
+    renderActions();
+
+    await user.click(screen.getByRole("button", { name: "Export PDF" }));
+
+    await waitFor(() => expect(auth.refetch).toHaveBeenCalled());
+    expect(nav.replace).toHaveBeenCalledWith("/login");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Unauthorized");
+  });
+
+  it("loads an existing share on open, copies, and revokes it", async () => {
     const user = userEvent.setup();
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
-    renderActions();
+    const { queryClient } = renderActions();
+    queryClient.setQueryData(["shared", "report", "share-token"], { cached: true });
 
     await user.click(screen.getByRole("button", { name: "Share report" }));
-    expect(screen.getByRole("dialog", { name: "Public share link" })).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Create share link" }));
     const input = await screen.findByRole("textbox", { name: "Public share link" });
+    expect(api.createAnalysisShare).toHaveBeenCalledWith(analysisId);
     const expectedUrl = `${window.location.origin}/shared/share-token`;
     expect(input).toHaveValue(expectedUrl);
 
@@ -74,17 +98,85 @@ describe("ReportActions", () => {
     await waitFor(() => expect(api.revokeAnalysisShare).toHaveBeenCalledWith(analysisId));
     expect(await screen.findByRole("status")).toHaveTextContent("Share link revoked.");
     expect(screen.queryByRole("textbox", { name: "Public share link" })).not.toBeInTheDocument();
+    expect(queryClient.getQueryData(["shared", "report", "share-token"])).toBeUndefined();
   });
 
-  it("shows a create error and keeps the create action available", async () => {
+  it("moves focus into the dialog and restores it on Escape", async () => {
+    const user = userEvent.setup();
+    renderActions();
+    const trigger = screen.getByRole("button", { name: "Share report" });
+
+    await user.click(trigger);
+    const dialog = await screen.findByRole("dialog", { name: "Public share link" });
+    expect(dialog).toHaveAttribute("aria-modal", "true");
+    expect(dialog).toHaveFocus();
+    expect(trigger).toHaveAttribute("aria-controls", dialog.id);
+
+    await user.keyboard("{Escape}");
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(trigger).toHaveFocus();
+    expect(trigger).not.toHaveAttribute("aria-controls");
+  });
+
+  it("falls back to execCommand when clipboard rejects", async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockRejectedValue(new Error("denied"));
+    const execCommand = vi.fn().mockReturnValue(true);
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    Object.defineProperty(document, "execCommand", { configurable: true, value: execCommand });
+    renderActions();
+
+    await user.click(screen.getByRole("button", { name: "Share report" }));
+    await screen.findByRole("textbox", { name: "Public share link" });
+    await user.click(screen.getByRole("button", { name: "Copy link" }));
+
+    await waitFor(() => expect(execCommand).toHaveBeenCalledWith("copy"));
+    expect(await screen.findByRole("status")).toHaveTextContent("Link copied.");
+  });
+
+  it("shows the translated copy error when both clipboard paths fail", async () => {
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: vi.fn().mockRejectedValue(new Error("denied")) },
+    });
+    Object.defineProperty(document, "execCommand", { configurable: true, value: vi.fn().mockReturnValue(false) });
+    renderActions();
+
+    await user.click(screen.getByRole("button", { name: "Share report" }));
+    await screen.findByRole("textbox", { name: "Public share link" });
+    await user.click(screen.getByRole("button", { name: "Copy link" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not copy link.");
+  });
+
+  it("shows a create error, keeps create available, and redirects on 401", async () => {
     api.createAnalysisShare.mockRejectedValueOnce(new Error("boom"));
     const user = userEvent.setup();
     renderActions();
 
     await user.click(screen.getByRole("button", { name: "Share report" }));
-    await user.click(screen.getByRole("button", { name: "Create share link" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("boom");
     expect(screen.getByRole("button", { name: "Create share link" })).toBeEnabled();
+
+    api.createAnalysisShare.mockRejectedValueOnce(new ApiError("Unauthorized", 401, "UNAUTHORIZED"));
+    await user.click(screen.getByRole("button", { name: "Create share link" }));
+    await waitFor(() => expect(auth.refetch).toHaveBeenCalled());
+    expect(nav.replace).toHaveBeenCalledWith("/login");
+  });
+
+  it("redirects when revoke returns 401", async () => {
+    api.revokeAnalysisShare.mockRejectedValueOnce(new ApiError("Unauthorized", 401, "UNAUTHORIZED"));
+    const user = userEvent.setup();
+    renderActions();
+
+    await user.click(screen.getByRole("button", { name: "Share report" }));
+    await screen.findByRole("textbox", { name: "Public share link" });
+    await user.click(screen.getByRole("button", { name: "Revoke link" }));
+
+    await waitFor(() => expect(auth.refetch).toHaveBeenCalled());
+    expect(nav.replace).toHaveBeenCalledWith("/login");
   });
 });

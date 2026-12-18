@@ -4,7 +4,11 @@ import type {
   AdminUsersQuery,
 } from "@/features/rbac/api";
 
+const sharedReports = ["shared", "report"] as const;
+
 export const queryKeys = {
+  sharedReports,
+  sharedReport: (token: string) => [...sharedReports, token] as const,
   session: ["auth", "me"] as const,
   aiSettings: ["ai", "settings"] as const,
   analysisHistory: ["analyses", "history"] as const,

@@ -12,15 +12,11 @@ function normalizeFilters(filters: AnalysisHistoryFilters) {
   };
 }
 
-export function useAnalysisHistory(
-  filters: AnalysisHistoryFilters = {},
-  options: { enabled?: boolean } = {},
-) {
+export function useAnalysisHistory(filters: AnalysisHistoryFilters = {}) {
   const normalized = normalizeFilters(filters);
   return useInfiniteQuery({
     queryKey: [...queryKeys.analysisHistory, normalized] as const,
     queryFn: ({ pageParam }) => getAnalysisHistory(normalized, pageParam),
-    enabled: options.enabled ?? true,
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
   });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/state-panel";
@@ -20,7 +20,14 @@ export function AnalysisHistory() {
   const t = useTranslations("Analysis.history");
   const tFilters = useTranslations("AnalysisExtra.filters");
   const tCommon = useTranslations("Common");
-  const [filters, setFilters] = useState<HistoryFilterState>(() => readFiltersFromUrl());
+  const [filters, setFilters] = useState<HistoryFilterState>(EMPTY_FILTERS);
+
+  useEffect(() => {
+    const syncFromUrl = () => setFilters(readFiltersFromUrl());
+    syncFromUrl();
+    window.addEventListener("popstate", syncFromUrl);
+    return () => window.removeEventListener("popstate", syncFromUrl);
+  }, []);
 
   const {
     data,

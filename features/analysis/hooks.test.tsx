@@ -77,17 +77,4 @@ describe("useAnalysisHistory", () => {
     expect(queryClient.getQueryCache().findAll({ queryKey: ["analyses", "history"] })).toHaveLength(1);
   });
 
-  it("does not fetch while disabled", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(page([firstId], null));
-    vi.stubGlobal("fetch", fetchMock);
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-
-    const { result } = renderHook(
-      () => useAnalysisHistory({ status: "completed" }, { enabled: false }),
-      { wrapper: wrapper(queryClient) },
-    );
-
-    expect(result.current.fetchStatus).toBe("idle");
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
 });
