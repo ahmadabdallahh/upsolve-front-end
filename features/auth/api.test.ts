@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetCsrfToken } from "@/lib/api/client";
 import {
   forgotPassword,
+  googleLinkUrl,
   googleLoginUrl,
   login,
   resendTwoFactor,
@@ -79,14 +80,18 @@ describe("auth api", () => {
       .fn()
       .mockResolvedValueOnce(json({ data: { csrfToken: "token-1" } }))
       .mockResolvedValueOnce(json({
-        data: { twoFactorRequired: true, email: "coder@example.com" },
+        data: { twoFactorRequired: true, email: "coder@example.com", challengeToken: "challenge-1" },
       }, 202));
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(login({
       identifier: "coder_17",
       password: "correct horse battery",
-    })).resolves.toEqual({ twoFactorRequired: true, email: "coder@example.com" });
+    })).resolves.toEqual({
+      twoFactorRequired: true,
+      email: "coder@example.com",
+      challengeToken: "challenge-1",
+    });
   });
 
   it("returns the user and defaults twoFactorEnabled when absent", async () => {
@@ -110,7 +115,11 @@ describe("auth api", () => {
       .mockResolvedValueOnce(json({ data: { message: "Code resent." } }, 202));
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(verifyTwoFactor({ email: "coder@example.com", code: "038451" })).resolves.toEqual({
+    await expect(verifyTwoFactor({
+      email: "coder@example.com",
+      code: "038451",
+      challengeToken: "challenge-1",
+    })).resolves.toEqual({
       ...user,
       twoFactorEnabled: false,
     });
@@ -118,13 +127,19 @@ describe("auth api", () => {
     expect(JSON.parse((fetchMock.mock.calls[1][1] as RequestInit).body as string)).toEqual({
       email: "coder@example.com",
       code: "038451",
+      challengeToken: "challenge-1",
     });
 
-    await expect(resendTwoFactor({ email: "coder@example.com" })).resolves.toEqual({ message: "Code resent." });
+    await expect(resendTwoFactor({ email: "coder@example.com", challengeToken: "challenge-1" })).resolves.toEqual({ message: "Code resent." });
     expect(fetchMock.mock.calls[2][0]).toBe("http://localhost:8000/api/v1/auth/login/two-factor/resend");
+    expect(JSON.parse((fetchMock.mock.calls[2][1] as RequestInit).body as string)).toEqual({
+      email: "coder@example.com",
+      challengeToken: "challenge-1",
+    });
   });
 
-  it("builds the Google OAuth redirect URL", () => {
+  it("builds the Google OAuth login and link URLs", () => {
     expect(googleLoginUrl()).toBe("http://localhost:8000/api/v1/auth/google");
+    expect(googleLinkUrl()).toBe("http://localhost:8000/api/v1/auth/google/link");
   });
 });

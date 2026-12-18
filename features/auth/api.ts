@@ -59,14 +59,18 @@ export function googleLoginUrl(): string {
   return apiUrl("/auth/google");
 }
 
+export function googleLinkUrl(): string {
+  return apiUrl("/auth/google/link");
+}
+
 export async function verifyTwoFactor(
-  payload: TwoFactorCodeFormValues & { email: string },
+  payload: TwoFactorCodeFormValues & { email: string; challengeToken: string },
 ): Promise<User> {
   const response = await apiFetch("/auth/login/two-factor", authResponseSchema, jsonPost(payload));
   return response.user;
 }
 
-export function resendTwoFactor(payload: { email: string }) {
+export function resendTwoFactor(payload: { email: string; challengeToken: string }) {
   return apiFetch("/auth/login/two-factor/resend", messageResponseSchema, jsonPost(payload));
 }
 

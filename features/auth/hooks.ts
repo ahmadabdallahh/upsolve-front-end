@@ -74,7 +74,15 @@ export function useForgotPasswordMutation() {
 }
 
 export function useResetPasswordMutation() {
-  return useMutation({ mutationFn: resetPassword });
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: resetPassword,
+    onSuccess: () => {
+      resetCsrfToken();
+      queryClient.removeQueries({ queryKey: queryKeys.session });
+      queryClient.removeQueries({ queryKey: ["analyses"] });
+    },
+  });
 }
 
 export function useLogoutMutation() {

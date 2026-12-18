@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -13,7 +14,6 @@ import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/utils";
 import { useResetPasswordMutation } from "../hooks";
 import {
-  INVALID_RESET_TOKEN_MESSAGE,
   resetPasswordFormSchema,
   toResetPasswordPayload,
   type ResetPasswordFormValues,
@@ -31,6 +31,7 @@ export function ResetPasswordForm({
   const tForgot = useTranslations("AuthExtra.forgotForm");
   const tPage = useTranslations("AuthPagesExtra.resetPassword");
   const translate = useValidationMessage();
+  const router = useRouter();
   const resetMutation = useResetPasswordMutation();
   const [done, setDone] = useState(false);
   const {
@@ -51,6 +52,7 @@ export function ResetPasswordForm({
       await resetMutation.mutateAsync(toResetPasswordPayload(values));
       setDone(true);
       toast.success(t("success"));
+      router.replace("/login");
     } catch (error) {
       if (error instanceof ApiError && error.code === "INVALID_RESET_TOKEN") {
         const message = t("invalidToken");
@@ -77,10 +79,7 @@ export function ResetPasswordForm({
     );
   }
 
-  const tokenError =
-    errors.token?.message === INVALID_RESET_TOKEN_MESSAGE
-      ? t("invalidToken")
-      : translate(errors.token?.message);
+  const tokenError = translate(errors.token?.message);
 
   return (
     <form onSubmit={onSubmit} className="mt-5 grid gap-4" noValidate>
@@ -106,7 +105,6 @@ export function ResetPasswordForm({
         autoComplete="one-time-code"
         autoCapitalize="none"
         spellCheck={false}
-        maxLength={43}
         error={tokenError}
         {...register("token")}
       />

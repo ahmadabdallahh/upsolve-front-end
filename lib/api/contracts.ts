@@ -41,6 +41,7 @@ export const authResponseSchema = z.object({ user: userSchema });
 export const twoFactorRequiredSchema = z.object({
   twoFactorRequired: z.literal(true),
   email: z.string().email(),
+  challengeToken: z.string().min(1),
 });
 export const loginResponseSchema = z.union([authResponseSchema, twoFactorRequiredSchema]);
 export type LoginResponse = z.infer<typeof loginResponseSchema>;

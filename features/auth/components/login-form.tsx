@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -19,13 +19,19 @@ import { GoogleButton } from "./google-button";
 import { PasswordField } from "./password-field";
 import { TwoFactorForm } from "./two-factor-form";
 
+interface Challenge {
+  email: string;
+  challengeToken: string;
+}
+
 export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
   const t = useTranslations("Auth.loginForm");
   const tForgot = useTranslations("AuthPagesExtra.forgotPassword");
   const translate = useValidationMessage();
   const router = useRouter();
   const loginMutation = useLoginMutation();
-  const [challengeEmail, setChallengeEmail] = useState<string | null>(null);
+  const [challenge, setChallenge] = useState<Challenge | null>(null);
+  const hadChallengeRef = useRef(false);
   const {
     register,
     handleSubmit,
@@ -38,6 +44,15 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
     mode: "onTouched",
   });
 
+  useEffect(() => {
+    if (challenge) {
+      hadChallengeRef.current = true;
+    } else if (hadChallengeRef.current) {
+      hadChallengeRef.current = false;
+      document.getElementById("login-identifier")?.focus();
+    }
+  }, [challenge]);
+
   function handleSignedIn(user: User) {
     toast.success(t("welcomeBack", { username: user.username }));
     onSuccess?.();
@@ -49,7 +64,7 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
     try {
       const result = await loginMutation.mutateAsync(toLoginPayload(values));
       if ("twoFactorRequired" in result) {
-        setChallengeEmail(result.email);
+        setChallenge({ email: result.email, challengeToken: result.challengeToken });
         return;
       }
       handleSignedIn(result.user);
@@ -67,12 +82,13 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
     }
   });
 
-  if (challengeEmail) {
+  if (challenge) {
     return (
       <TwoFactorForm
-        email={challengeEmail}
+        email={challenge.email}
+        challengeToken={challenge.challengeToken}
         onVerified={handleSignedIn}
-        onBack={() => setChallengeEmail(null)}
+        onBack={() => setChallenge(null)}
       />
     );
   }

@@ -51,7 +51,11 @@ describe("LoginForm", () => {
   it("transitions to the two-factor code step and signs in after verification", async () => {
     const user = userEvent.setup();
     const onSuccess = vi.fn();
-    mocks.login.mockResolvedValueOnce({ twoFactorRequired: true, email: "coder@example.com" });
+    mocks.login.mockResolvedValueOnce({
+      twoFactorRequired: true,
+      email: "coder@example.com",
+      challengeToken: "challenge-1",
+    });
     mocks.verify.mockResolvedValueOnce({
       id: "fc2ca7ec-42b7-4e31-b71d-76df5f5272ac",
       username: "coder_17",
@@ -74,14 +78,22 @@ describe("LoginForm", () => {
     await user.type(screen.getByLabelText("Verification code"), "038451");
     await user.click(screen.getByRole("button", { name: "Verify and sign in" }));
 
-    expect(mocks.verify).toHaveBeenCalledWith({ email: "coder@example.com", code: "038451" });
+    expect(mocks.verify).toHaveBeenCalledWith({
+      email: "coder@example.com",
+      code: "038451",
+      challengeToken: "challenge-1",
+    });
     expect(onSuccess).toHaveBeenCalledOnce();
     expect(mocks.push).toHaveBeenCalledWith("/dashboard");
   });
 
   it("returns to the login form from the two-factor step", async () => {
     const user = userEvent.setup();
-    mocks.login.mockResolvedValueOnce({ twoFactorRequired: true, email: "coder@example.com" });
+    mocks.login.mockResolvedValueOnce({
+      twoFactorRequired: true,
+      email: "coder@example.com",
+      challengeToken: "challenge-1",
+    });
     renderForm();
 
     await user.type(screen.getByLabelText("Username or email"), "coder_17");

@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { useValidationMessage } from "@/components/use-validation-message";
 import { ApiError } from "@/lib/api/client";
-import { errorMessage } from "@/lib/utils";
 import { useResendTwoFactorMutation, useVerifyTwoFactorMutation } from "../hooks";
 import { twoFactorCodeFormSchema, type TwoFactorCodeFormValues } from "../schemas";
 import type { User } from "@/lib/api/contracts";
@@ -18,10 +17,12 @@ const RESEND_COOLDOWN_SECONDS = 60;
 
 export function TwoFactorForm({
   email,
+  challengeToken,
   onVerified,
   onBack,
 }: {
   email: string;
+  challengeToken: string;
   onVerified: (user: User) => void;
   onBack: () => void;
 }) {
@@ -29,7 +30,7 @@ export function TwoFactorForm({
   const translate = useValidationMessage();
   const verifyMutation = useVerifyTwoFactorMutation();
   const resendMutation = useResendTwoFactorMutation();
-  const [cooldown, setCooldown] = useState(0);
+  const [cooldown, setCooldown] = useState(RESEND_COOLDOWN_SECONDS);
   const [resendMessage, setResendMessage] = useState<string | null>(null);
   const [resendKind, setResendKind] = useState<"success" | "error">("success");
   const {
@@ -45,6 +46,10 @@ export function TwoFactorForm({
   });
 
   useEffect(() => {
+    document.getElementById("two-factor-code")?.focus();
+  }, []);
+
+  useEffect(() => {
     if (cooldown <= 0) return;
     const timer = window.setInterval(() => {
       setCooldown((seconds) => Math.max(0, seconds - 1));
@@ -52,13 +57,22 @@ export function TwoFactorForm({
     return () => window.clearInterval(timer);
   }, [cooldown]);
 
+  function localizedError(error: unknown): string {
+    if (error instanceof ApiError) {
+      if (error.code === "INVALID_TWO_FACTOR_CHALLENGE") return t("invalidChallenge");
+      if (error.code === "RATE_LIMITED" || error.status === 429) return t("rateLimited");
+      if (error.code === "INVALID_VERIFICATION_CODE") return t("error");
+    }
+    return t("error");
+  }
+
   const onSubmit = handleSubmit(async (values) => {
     clearErrors("root");
     try {
-      const user = await verifyMutation.mutateAsync({ email, code: values.code });
+      const user = await verifyMutation.mutateAsync({ email, code: values.code, challengeToken });
       onVerified(user);
     } catch (error) {
-      const message = errorMessage(error, t("error"));
+      const message = localizedError(error);
       setError("root", { message });
       toast.error(message);
     }
@@ -69,14 +83,14 @@ export function TwoFactorForm({
     clearErrors("root");
     setResendMessage(null);
     try {
-      const response = await resendMutation.mutateAsync({ email });
-      const message = response.message || t("resendSent");
+      await resendMutation.mutateAsync({ email, challengeToken });
+      const message = t("resendSent");
       setResendKind("success");
       setResendMessage(message);
       setCooldown(RESEND_COOLDOWN_SECONDS);
       toast.success(message);
     } catch (error) {
-      const message = errorMessage(error, t("error"));
+      const message = localizedError(error);
       const retryAfter = error instanceof ApiError ? Number(error.retryAfter) : NaN;
       if (Number.isFinite(retryAfter) && retryAfter > 0) setCooldown(Math.ceil(retryAfter));
       setResendKind("error");
@@ -89,7 +103,12 @@ export function TwoFactorForm({
     <div className="mt-5 grid gap-4">
       <div className="grid gap-1">
         <h2 className="text-xl font-extrabold uppercase tracking-[-0.02em]">{t("requiredTitle")}</h2>
-        <p className="ups-auth-sub">{t("requiredBody", { email })}</p>
+        <p className="ups-auth-sub">
+          {t.rich("requiredBody", {
+            email,
+            emailDir: (chunks) => <bdi dir="ltr">{chunks}</bdi>,
+          })}
+        </p>
         <p className="text-xs leading-5 text-[var(--muted)]">{t("description")}</p>
       </div>
       <form onSubmit={onSubmit} className="grid gap-4" noValidate>
@@ -102,7 +121,7 @@ export function TwoFactorForm({
           dir="ltr"
           autoComplete="one-time-code"
           maxLength={6}
-          className="ups-otp-code"
+          className="ups-otp-input ups-otp-code"
           error={errors.code?.message}
           {...register("code")}
         />
@@ -123,6 +142,7 @@ export function TwoFactorForm({
           type="button"
           variant="secondary"
           className="w-full"
+          aria-label={t("resend")}
           onClick={() => void handleResend()}
           disabled={cooldown > 0}
           pending={resendMutation.isPending}

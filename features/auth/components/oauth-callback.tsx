@@ -1,32 +1,32 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { queryKeys } from "@/lib/api/query-keys";
-import { getSessionUser, googleLoginUrl } from "../api";
+import { getSessionUser, googleLinkUrl, googleLoginUrl } from "../api";
+import {
+  callbackErrorKey,
+  callbackKind,
+  LINK_RETRY_CODES,
+} from "../oauth-callback-status";
+import { TwoFactorForm } from "./two-factor-form";
 
-const ERROR_KEYS = {
-  ACCOUNT_LINK_REQUIRED: "callbackLinkRequired",
-  ACCOUNT_DEACTIVATED: "callbackDeactivated",
-  EMAIL_VERIFICATION_REQUIRED: "callbackVerificationRequired",
-  OAUTH_EMAIL_MISMATCH: "callbackMismatch",
-  RATE_LIMITED: "callbackRateLimited",
-  OAUTH_FAILED: "callbackError",
-} as const;
-
-type CallbackKind = "success" | "linked" | "error";
-
-function callbackKind(status: string | undefined): CallbackKind {
-  if (status === "success") return "success";
-  if (status === "linked") return "linked";
-  return "error";
-}
-
-export function OAuthCallback({ status, code }: { status?: string; code?: string }) {
+export function OAuthCallback({
+  status,
+  code,
+  email,
+  challengeToken,
+}: {
+  status?: string;
+  code?: string;
+  email?: string;
+  challengeToken?: string;
+}) {
   const t = useTranslations("AuthPagesExtra.callback");
   const tGoogle = useTranslations("AuthExtra.google");
   const router = useRouter();
@@ -36,7 +36,7 @@ export function OAuthCallback({ status, code }: { status?: string; code?: string
   const target = kind === "linked" ? "/settings" : "/dashboard";
 
   useEffect(() => {
-    if (kind === "error") return;
+    if (kind !== "success" && kind !== "linked") return;
     let cancelled = false;
     void getSessionUser()
       .then((user) => {
@@ -45,43 +45,52 @@ export function OAuthCallback({ status, code }: { status?: string; code?: string
       .catch(() => {
         if (!cancelled) void queryClient.invalidateQueries({ queryKey: queryKeys.session });
       });
-    const timer = window.setTimeout(() => router.replace(target), 1_800);
     return () => {
       cancelled = true;
-      window.clearTimeout(timer);
     };
-  }, [kind, queryClient, router, target]);
+  }, [kind, queryClient]);
 
   function handleRetry() {
     try {
       setRetrying(true);
-      window.location.assign(googleLoginUrl());
+      const url = code && LINK_RETRY_CODES.has(code) ? googleLinkUrl() : googleLoginUrl();
+      window.location.assign(url);
     } catch {
       setRetrying(false);
       toast.error(tGoogle("linkError"));
     }
   }
 
-  const title =
-    kind === "success"
-      ? t("titleSuccess")
-      : kind === "linked"
-        ? t("titleLinked")
-        : t("titleError");
-  const body =
-    kind === "success"
-      ? t("bodySuccess")
-      : kind === "linked"
-        ? t("bodyLinked")
-        : t("bodyError");
-  const errorKey = code && code in ERROR_KEYS ? ERROR_KEYS[code as keyof typeof ERROR_KEYS] : "callbackGeneric";
+  if (kind === "two_factor") {
+    if (!email || !challengeToken) {
+      return (
+        <div className="ups-auth-panel grid gap-4">
+          <p role="alert" className="ups-auth-status" data-kind="error">
+            {tGoogle("callbackGeneric")}
+          </p>
+          <Link href="/login" className="ups-auth-submit ups-auth-link">
+            {t("loginLabel")}
+          </Link>
+        </div>
+      );
+    }
+    return (
+      <div className="ups-auth-panel">
+        <TwoFactorForm
+          email={email}
+          challengeToken={challengeToken}
+          onVerified={() => router.replace("/dashboard")}
+          onBack={() => router.replace("/login")}
+        />
+      </div>
+    );
+  }
+
+  const errorKey = callbackErrorKey(code);
+  const showLogin = code === "ACCOUNT_LINK_REQUIRED" || code === "AUTH_REQUIRED";
 
   return (
     <div className="ups-auth-panel grid gap-4">
-      <div className="grid gap-1">
-        <h2>{title}</h2>
-        <p className="ups-auth-sub" role="status" aria-live="polite">{body}</p>
-      </div>
       {kind === "error" ? (
         <p role="alert" className="ups-auth-status" data-kind="error">
           {tGoogle(errorKey)}
@@ -89,14 +98,20 @@ export function OAuthCallback({ status, code }: { status?: string; code?: string
       ) : null}
       <div className="grid gap-3">
         {kind === "error" ? (
-          <Button
-            type="button"
-            className="w-full"
-            pending={retrying}
-            onClick={handleRetry}
-          >
-            {t("retryLabel")}
-          </Button>
+          showLogin ? (
+            <Link href="/login" className="ups-auth-submit ups-auth-link">
+              {t("loginLabel")}
+            </Link>
+          ) : (
+            <Button
+              type="button"
+              className="w-full"
+              pending={retrying}
+              onClick={handleRetry}
+            >
+              {t("retryLabel")}
+            </Button>
+          )
         ) : (
           <Button
             type="button"

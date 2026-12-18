@@ -926,6 +926,7 @@
     "passwordsMismatch": "Passwords do not match.",
     "identifierRequired": "Enter your username or email.",
     "identifierMax": "Username or email must be 254 characters or fewer.",
+    "resetTokenInvalid": "This reset token is invalid or expired.",
     "httpUrl": "Link must be an http(s) URL.",
     "timezoneInvalid": "Enter a valid IANA timezone.",
     "handleMin": "Enter at least 3 characters.",
@@ -1351,12 +1352,15 @@
       "metaTitle": "Google sign-in",
       "titleSuccess": "Signed in with Google.",
       "titleLinked": "Google account linked.",
+      "titleTwoFactor": "Two-factor verification",
       "titleError": "Google sign-in failed.",
-      "bodySuccess": "Redirecting you to your dashboard.",
-      "bodyLinked": "Redirecting you to account settings.",
+      "bodySuccess": "You are signed in. Continue to your dashboard.",
+      "bodyLinked": "Google is linked. Continue to account settings.",
+      "bodyTwoFactor": "Enter the 6-digit code sent to your email to finish signing in.",
       "bodyError": "The Google sign-in could not be completed. Try again.",
       "continueLabel": "Continue",
-      "retryLabel": "Try Google again"
+      "retryLabel": "Try Google again",
+      "loginLabel": "Log in"
     }
   },
   "AuthExtra": {
@@ -1367,6 +1371,8 @@
       "submitting": "Sending",
       "sent": "If an account matches, password-reset instructions will be sent.",
       "error": "Could not request a password reset. Try again.",
+      "rateLimited": "Too many attempts. Wait and try again.",
+      "retryIn": "Try again in {seconds}s",
       "haveToken": "Already have a reset token?",
       "resetLink": "Reset password"
     },
@@ -1397,6 +1403,9 @@
       "callbackDeactivated": "This account is deactivated.",
       "callbackVerificationRequired": "Verify your email before linking Google.",
       "callbackMismatch": "Use the Google account with the same verified email.",
+      "callbackAlreadyLinked": "A Google account is already linked to this account.",
+      "callbackAuthRequired": "Sign in first, then link Google.",
+      "callbackBadRequest": "The Google sign-in request was invalid or expired. Try again.",
       "callbackRateLimited": "Too many Google attempts. Wait and try again.",
       "callbackGeneric": "Google sign-in failed. Try again."
     },
@@ -1411,10 +1420,12 @@
       "resend": "Resend code",
       "resending": "Sending",
       "resendIn": "Resend in {seconds}s",
-      "resendSent": "If two-factor is enabled, a new code will be sent.",
+      "resendSent": "A new code has been sent if two-factor is enabled.",
       "error": "The code is invalid or expired.",
+      "invalidChallenge": "This verification session expired. Return to login and try again.",
+      "rateLimited": "Too many attempts. Wait and try again.",
       "requiredTitle": "Check your email",
-      "requiredBody": "We sent a 6-digit code to {email}.",
+      "requiredBody": "We sent a 6-digit code to <emailDir>{email}</emailDir>.",
       "backToLogin": "Use another account"
     }
   },
@@ -1486,6 +1497,8 @@
     "title": "Two-factor authentication",
     "description": "Require a 6-digit email code when you log in with your password.",
     "loadError": "Could not load two-factor status. Try again.",
+    "loadErrorDescription": "Check your connection and try again.",
+    "statusLabel": "Two-factor status",
     "statusEnabled": "Enabled",
     "statusDisabled": "Disabled",
     "enable": "Enable two-factor",
@@ -1505,6 +1518,11 @@
     "passwordPlaceholder": "Required for local accounts",
     "passwordDescription": "Leave blank for Google-only accounts with a recent Google login.",
     "actionError": "Two-factor action failed. Try again.",
-    "confirmError": "Could not confirm the code. Try again."
+    "confirmError": "Could not confirm the code. Try again.",
+    "reauthRequired": "Re-enter your password or sign in with Google again, then retry.",
+    "invalidCurrentPassword": "Current password is incorrect. Local accounts need their password.",
+    "alreadyEnabled": "Two-factor authentication is already enabled.",
+    "invalidCode": "The verification code is invalid or expired.",
+    "rateLimited": "Too many attempts. Wait and try again."
   }
 }

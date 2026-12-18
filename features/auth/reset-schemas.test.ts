@@ -19,6 +19,16 @@ describe("password reset and two-factor schemas", () => {
     });
   });
 
+  it("trims pasted whitespace around reset tokens", () => {
+    const parsed = resetPasswordFormSchema.parse({
+      email: "coder@example.com",
+      token: `  ${token}\n`,
+      newPassword: "a".repeat(12),
+      confirmPassword: "a".repeat(12),
+    });
+    expect(parsed.token).toBe(token);
+  });
+
   it("validates 43-character base64url reset tokens", () => {
     expect(resetPasswordFormSchema.safeParse({
       email: "coder@example.com",

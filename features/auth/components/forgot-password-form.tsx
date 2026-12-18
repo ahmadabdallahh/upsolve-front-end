@@ -3,13 +3,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { useValidationMessage } from "@/components/use-validation-message";
-import { errorMessage } from "@/lib/utils";
+import { ApiError } from "@/lib/api/client";
 import { useForgotPasswordMutation } from "../hooks";
 import {
   forgotPasswordFormSchema,
@@ -22,9 +22,11 @@ export function ForgotPasswordForm() {
   const translate = useValidationMessage();
   const forgotMutation = useForgotPasswordMutation();
   const [sentMessage, setSentMessage] = useState<string | null>(null);
+  const [cooldown, setCooldown] = useState(0);
   const {
     register,
     handleSubmit,
+    control,
     setError,
     clearErrors,
     formState: { errors, isSubmitting },
@@ -34,20 +36,37 @@ export function ForgotPasswordForm() {
     mode: "onTouched",
   });
 
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = window.setInterval(() => {
+      setCooldown((seconds) => Math.max(0, seconds - 1));
+    }, 1_000);
+    return () => window.clearInterval(timer);
+  }, [cooldown]);
+
   const onSubmit = handleSubmit(async (values) => {
     clearErrors("root");
     setSentMessage(null);
     try {
-      const response = await forgotMutation.mutateAsync(toForgotPasswordPayload(values));
-      const message = response.message || t("sent");
+      await forgotMutation.mutateAsync(toForgotPasswordPayload(values));
+      const message = t("sent");
       setSentMessage(message);
       toast.success(message);
     } catch (error) {
-      const message = errorMessage(error, t("error"));
+      const retryAfter = error instanceof ApiError ? Number(error.retryAfter) : NaN;
+      if (Number.isFinite(retryAfter) && retryAfter > 0) setCooldown(Math.ceil(retryAfter));
+      else if (error instanceof ApiError && error.status === 429) setCooldown(60);
+      const message =
+        error instanceof ApiError && (error.status === 429 || error.code === "RATE_LIMITED")
+          ? t("rateLimited")
+          : t("error");
       setError("root", { message });
       toast.error(message);
     }
   });
+
+  const email = (useWatch({ control, name: "email" }) ?? "").trim();
+  const resetHref = email ? `/reset-password?email=${encodeURIComponent(email)}` : "/reset-password";
 
   return (
     <>
@@ -78,15 +97,15 @@ export function ForgotPasswordForm() {
         <Button
           type="submit"
           className="mt-1 w-full"
+          disabled={cooldown > 0}
           pending={isSubmitting || forgotMutation.isPending}
           pendingLabel={t("submitting")}
         >
-          {t("submit")}
+          {cooldown > 0 ? t("retryIn", { seconds: cooldown }) : t("submit")}
         </Button>
       </form>
       <p className="ups-auth-switch">
-        {t("haveToken")}{" "}
-        <Link href="/reset-password">{t("resetLink")}</Link>
+        {t("haveToken")} <Link href={resetHref}>{t("resetLink")}</Link>
       </p>
     </>
   );
