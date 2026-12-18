@@ -535,12 +535,15 @@
       "weak": "Weak",
       "emptyTitle": "No topic strength data",
       "emptyDescription": "No topic strength map was included in this report. Run a new analysis to generate it for older reports.",
+      "noItemsTitle": "No topic strength states",
+      "noItemsDescription": "This analysis did not produce any topic strength states.",
       "solveRate": "Solve rate",
       "attempted": "Attempted problems",
       "solved": "Solved problems",
       "recentRate": "Recent acceptance rate",
       "earlierRate": "Earlier acceptance rate",
       "trend": "Trend",
+      "ppUnit": "pp",
       "tagFallback": "Topic",
       "groupLabel": "{state} ({count})",
       "cardLabel": "{tag} — {state}"
@@ -551,6 +554,8 @@
       "description": "Codeforces problems picked for this report, each with the reason it was recommended.",
       "emptyTitle": "No recommended problems",
       "emptyDescription": "No recommended problems were included in this report. Run a new analysis to generate them for older reports.",
+      "noItemsTitle": "No recommended problems for this analysis",
+      "noItemsDescription": "This analysis did not produce any recommended problems.",
       "listLabel": "Recommended problems",
       "itemLabel": "Recommendation {index}: {title}",
       "problemMeta": "Contest {contestId} · {index}",
@@ -558,8 +563,9 @@
       "tags": "Tags",
       "reason": "Why this problem",
       "open": "Open problem",
+      "opensInNewTab": "opens in a new tab",
       "openAria": "Open {title} on Codeforces (opens in a new tab)",
-      "problemLinkLabel": "Problem link: {title}"
+      "problemLinkLabel": "Open problem: {title} (opens in a new tab)"
     },
     "interpretations": {
       "eyebrow": "AI interpretations",

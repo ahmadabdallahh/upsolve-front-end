@@ -116,11 +116,11 @@ export function formatSigned(value: number | null) {
   return value > 0 ? `+${value}` : String(value);
 }
 
-export function formatPercentagePointDifference(value: number | null) {
+export function formatPercentagePointDifference(value: number | null, unit = "pp") {
   if (value === null) return "—";
   const points = value * 100;
   const sign = points > 0 ? "+" : "";
-  return `${sign}${points.toFixed(1)} pp`;
+  return `${sign}${points.toFixed(1)} ${unit}`;
 }
 
 export function formatContestDate(value: string) {

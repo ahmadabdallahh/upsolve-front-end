@@ -535,12 +535,15 @@
       "weak": "ضعيفة",
       "emptyTitle": "لا توجد بيانات لقوة المواضيع",
       "emptyDescription": "لم تتضمن هذا التقرير خريطة قوة المواضيع. شغّل تحليلًا جديدًا لإنشائها في التقارير الأقدم.",
+      "noItemsTitle": "لا توجد حالات لقوة المواضيع",
+      "noItemsDescription": "لم يُنتج هذا التحليل أي حالات لقوة المواضيع.",
       "solveRate": "معدل الحل",
-      "attempted": "المسائل المحاولة",
+      "attempted": "المسائل المُحاوَلة",
       "solved": "المسائل المحلولة",
       "recentRate": "معدل القبول الأخير",
       "earlierRate": "معدل القبول السابق",
       "trend": "الاتجاه",
+      "ppUnit": "نقطة مئوية",
       "tagFallback": "موضوع",
       "groupLabel": "{state} ({count})",
       "cardLabel": "{tag} — {state}"
@@ -551,6 +554,8 @@
       "description": "مسائل مختارة من Codeforces مع سبب اقتراح كل مسألة بناءً على هذا التحليل.",
       "emptyTitle": "لا توجد مسائل موصى بها",
       "emptyDescription": "لم تتضمن هذا التقرير مسائل موصى بها. شغّل تحليلًا جديدًا لإنشائها في التقارير الأقدم.",
+      "noItemsTitle": "لا توجد مسائل موصى بها لهذا التحليل",
+      "noItemsDescription": "لم يُنتج هذا التحليل أي مسائل موصى بها.",
       "listLabel": "المسائل الموصى بها",
       "itemLabel": "التوصية {index}: {title}",
       "problemMeta": "المسابقة {contestId} · {index}",
@@ -558,8 +563,9 @@
       "tags": "الوسوم",
       "reason": "سبب الاقتراح",
       "open": "فتح المسألة",
+      "opensInNewTab": "يفتح في تبويب جديد",
       "openAria": "افتح {title} على Codeforces (يفتح في تبويب جديد)",
-      "problemLinkLabel": "رابط المسألة: {title}"
+      "problemLinkLabel": "فتح المسألة: {title} (يفتح في تبويب جديد)"
     },
     "interpretations": {
       "eyebrow": "تفسيرات الذكاء الاصطناعي",
