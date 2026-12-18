@@ -71,9 +71,7 @@ Key pieces: Next.js App Router shell with `RequireAuth`, TanStack Query hooks, a
 
 ## Current MVP scope
 
-Included: email/password signup, verification, login, logout, session guards, analysis creation with inline SSE progress, manual retry and disconnect polling, cursor history, inline analysis deletion, full report with charts, Codeforces-rated contest performance list/detail with missed opportunities, account settings (profile, preferences, sessions, security, export, deactivate/reactivate), RBAC admin/coach portals with student coach visibility, BYOK AI providers with per-run override, English/Arabic with RTL, and light/dark themes.
-
-Deferred: Google OAuth login/signup UI, password reset request UI, analysis sharing.
+Included: email/password signup, verification, login, logout, session guards, email-OTP two-factor authentication, password reset, Google OAuth login/callback, analysis creation with inline SSE progress, manual retry and disconnect polling, cursor history with status/handle filters, inline analysis deletion, full report with charts and Markdown/CSV/PDF export, public report sharing (`/shared/[token]`), Codeforces-rated contest performance list/detail with missed opportunities, account settings (profile, preferences, sessions, security, export, deactivate/reactivate), RBAC admin/coach portals with student coach visibility, BYOK AI providers with per-run override, English/Arabic with RTL, and light/dark themes.
 
 ## BYOK AI providers
 
