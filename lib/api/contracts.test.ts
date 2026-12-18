@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analysisReportSchema, analysisResponseSchema, analysisStatusSchema } from "./contracts";
+import { analysisReportSchema, analysisResponseSchema, analysisStatusSchema, recommendedProblemSchema } from "./contracts";
 
 const report = {
   schemaVersion: "1.0.0" as const,
@@ -64,6 +64,29 @@ const report = {
   },
 };
 
+const topic = {
+  tag: "dp",
+  state: "improving" as const,
+  solveRate: 0.5,
+  attemptedProblems: 4,
+  solvedProblems: 2,
+  recentAcceptanceRate: 0.7,
+  earlierAcceptanceRate: 0.3,
+  recentSubmissionCount: 3,
+  trendDelta: 0.4,
+};
+
+const problem = {
+  contestId: 1920,
+  problemIndex: "C",
+  problemIdentity: "1920C",
+  title: "Partitioning the Array",
+  rating: 1600,
+  tags: ["math"],
+  reason: "Practice number theory.",
+  url: "https://codeforces.com/problemset/problem/1920/C",
+};
+
 describe("analysis contracts", () => {
   it("accepts the documented empty-history report shape", () => {
     expect(analysisReportSchema.parse(report)).toEqual(report);
@@ -90,5 +113,49 @@ describe("analysis contracts", () => {
     expect(interpretations).toBeDefined();
     expect(analysisReportSchema.safeParse(withoutInterpretations).success).toBe(false);
     expect(analysisStatusSchema.safeParse("unknown").success).toBe(false);
+  });
+
+  it("accepts optional topic strength and recommended problem fields", () => {
+    const extended = { ...report, topicStrengthMap: [topic], recommendedProblems: [problem] };
+    expect(analysisReportSchema.parse(extended)).toEqual(extended);
+    expect(
+      analysisReportSchema.safeParse({
+        ...report,
+        topicStrengthMap: [{ ...topic, state: "unknown" }],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("validates topic strength bounds, tag, and optional recentSubmissionCount", () => {
+    const parseTopic = (patch: Partial<Record<keyof typeof topic, unknown>>) =>
+      analysisReportSchema.safeParse({ ...report, topicStrengthMap: [{ ...topic, ...patch }] }).success;
+    expect(parseTopic({})).toBe(true);
+    expect(parseTopic({ recentSubmissionCount: undefined })).toBe(true);
+    expect(parseTopic({ recentSubmissionCount: -1 })).toBe(false);
+    expect(parseTopic({ tag: "" })).toBe(false);
+    expect(parseTopic({ trendDelta: 1 })).toBe(true);
+    expect(parseTopic({ trendDelta: -1 })).toBe(true);
+    expect(parseTopic({ trendDelta: null })).toBe(true);
+    expect(parseTopic({ trendDelta: 1.01 })).toBe(false);
+    expect(parseTopic({ trendDelta: -1.01 })).toBe(false);
+  });
+
+  it("rejects invalid Codeforces URLs and non-positive problem values", () => {
+    expect(recommendedProblemSchema.safeParse(problem).success).toBe(true);
+    for (const url of ["", "javascript:alert(1)", "http://codeforces.com/problemset/problem/1/A", "https://codeforces.com.evil.com/x", "https://example.com/x"]) {
+      expect(recommendedProblemSchema.safeParse({ ...problem, url }).success).toBe(false);
+    }
+    expect(recommendedProblemSchema.safeParse({ ...problem, contestId: 0 }).success).toBe(false);
+    expect(recommendedProblemSchema.safeParse({ ...problem, rating: 0 }).success).toBe(false);
+    expect(recommendedProblemSchema.safeParse({ ...problem, rating: null }).success).toBe(true);
+    expect(recommendedProblemSchema.safeParse({ ...problem, problemIndex: "" }).success).toBe(false);
+    expect(recommendedProblemSchema.safeParse({ ...problem, tags: [""] }).success).toBe(false);
+    expect(recommendedProblemSchema.safeParse({ ...problem, tags: Array.from({ length: 21 }, (_, i) => `t${i}`) }).success).toBe(false);
+  });
+
+  it("caps recommendedProblems at six entries", () => {
+    const six = Array.from({ length: 6 }, (_, i) => ({ ...problem, problemIdentity: `1920${i}` }));
+    expect(analysisReportSchema.safeParse({ ...report, recommendedProblems: six }).success).toBe(true);
+    expect(analysisReportSchema.safeParse({ ...report, recommendedProblems: [...six, problem] }).success).toBe(false);
   });
 });

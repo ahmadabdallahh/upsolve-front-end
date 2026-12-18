@@ -86,11 +86,16 @@ The detailed stages, disconnect-to-poll behavior, statuses, pagination, and feed
 ### Completed report order
 
 1. **Profile and analysis summary:** handle, rank/rating when present, analysis window, submissions fetched, and generated date. Nullable profile values render as `—`, not zero.
-2. **Deterministic metric cards:** submissions, accepted submissions, unique problems solved/attempted, acceptance/solve rates, active days, and contest count. Use the existing stat-grid treatment and tabular numerals.
-3. **Rating progression:** Recharts line chart with rating before/after and signed change, plus its data table.
-4. **Topics and difficulty:** flat Recharts bars for solve rates with attempted/solved counts, followed by accessible tables. Include strengths and weaknesses as evidence lists; insufficient samples produce no signal.
-5. **Consistency and languages:** active/observed days, longest streak, activity ratio, submission rhythm, and a language statistics table.
-6. **AI interpretations:** five bordered sections in fixed order — performance, topics, difficulty, consistency, recommendations. Recommendations show title, action, rationale, and priority.
+2. **01 Deterministic metric cards:** submissions, accepted submissions, unique problems solved/attempted, acceptance/solve rates, active days, and contest count. Use the existing stat-grid treatment and tabular numerals.
+3. **02 Prioritized AI recommendations:** evidence-linked next steps with title, action, rationale, evidence paths, and priority.
+4. **03 Evidence signals:** strengths and growth areas as evidence lists with attempted count, topic/overall rates, and difference; insufficient samples produce no signal.
+5. **04 Topic strength map:** per-topic `strong`/`improving`/`weak` cards grouped by state with legend counts, solve rate, attempted/solved problems, recent/earlier acceptance rates, and percentage-point trend. Legacy reports missing `topicStrengthMap` show a run-a-new-analysis empty state; new reports with an empty array show neutral no-data copy.
+6. **05 Problems to solve next:** recommended Codeforces problems with title, contest/index meta, rating, tags, reason, and external link (safe Codeforces HTTPS URL, new-tab hint in the accessible name and title). Legacy reports missing `recommendedProblems` show a run-a-new-analysis empty state; new reports with an empty array show neutral no-data copy.
+7. **06 Rating progression:** Recharts line chart with rating before/after and signed change, plus its data table.
+8. **07 Topic solve rates** and **08 Difficulty solve rates:** flat Recharts bars for solve rates with attempted/solved counts and accessible fallback tables.
+9. **09 Detailed tables:** stable topic, difficulty, and language statistics tables.
+10. **10 AI interpretations:** five bordered sections in fixed order — performance, topics, difficulty, consistency, recommendations.
+11. **11 Provenance & versions:** source counts, analysis window, schema/metric versions, and AI model metadata.
 
 AI text explains deterministic data; it never replaces or restyles missing metrics as invented values. Empty arrays and null ratios are valid completed-report content. Use `states.md` for section-level empty treatment and chart fallbacks.
 

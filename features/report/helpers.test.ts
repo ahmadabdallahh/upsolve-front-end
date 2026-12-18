@@ -234,7 +234,8 @@ describe("formatting helpers", () => {
   it("formats signed percentage-point differences and nulls", () => {
     expect(formatPercentagePointDifference(0.15)).toBe("+15.0 pp");
     expect(formatPercentagePointDifference(-0.08)).toBe("-8.0 pp");
-    expect(formatPercentagePointDifference(null)).toBe("—");
+    expect(formatPercentagePointDifference(0.15, "نقطة مئوية")).toBe("+15.0 نقطة مئوية");
+    expect(formatPercentagePointDifference(null, "نقطة مئوية")).toBe("—");
   });
 
   it("formats numbers, signed values, ratios, and nulls", () => {

@@ -6,6 +6,8 @@ import { ReportHeader } from "./report-header";
 import { ReportMetrics } from "./report-metrics";
 import { ReportRecommendations } from "./report-recommendations";
 import { ReportSignals } from "./report-signals";
+import { ReportTopicStrengthMap } from "./report-topic-strength-map";
+import { ReportRecommendedProblems } from "./report-recommended-problems";
 import { ReportTables } from "./report-tables";
 import { ReportInterpretations } from "./report-interpretations";
 import { ReportProvenance } from "./report-provenance";
@@ -91,10 +93,12 @@ export function ReportContent({
       <ReportMetrics report={report} />
       <ReportRecommendations items={report.interpretations.recommendations.items} />
       <ReportSignals strengths={report.strengths} weaknesses={report.weaknesses} />
+      <ReportTopicStrengthMap items={report.topicStrengthMap} />
+      <ReportRecommendedProblems items={report.recommendedProblems} />
 
       <ReportSection
         id="rating-progression"
-        index="04"
+        index="06"
         eyebrow={t("ratingEyebrow")}
         title={t("ratingTitle")}
         description={t("ratingDescription")}
@@ -104,7 +108,7 @@ export function ReportContent({
 
       <ReportSection
         id="topic-rates"
-        index="05"
+        index="07"
         eyebrow={t("topicEyebrow")}
         title={t("topicTitle")}
         description={t("topicDescription")}
@@ -120,7 +124,7 @@ export function ReportContent({
 
       <ReportSection
         id="difficulty-rates"
-        index="06"
+        index="08"
         eyebrow={t("difficultyEyebrow")}
         title={t("difficultyTitle")}
         description={t("difficultyDescription")}

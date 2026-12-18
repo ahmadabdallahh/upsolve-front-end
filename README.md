@@ -47,7 +47,7 @@ bun run test     # focused Vitest suite
 | `/auth/callback` | Google OAuth callback (success/linked/two-factor/error) |
 | `/dashboard` | Codeforces handle form, AI provider/model per-run picker, live analysis progress, cursor history with status/handle filters and inline remove |
 | `/settings` | Account tab (profile, preferences, security including 2FA, sessions, data) and AI providers tab (encrypted BYOK keys, default model) |
-| `/reports/[analysisId]` | Complete report, Recharts visualizations, AI coaching, Markdown/CSV/PDF export, public sharing |
+| `/reports/[analysisId]` | Complete report, Recharts visualizations, topic strength map, recommended problems, AI coaching, Markdown/CSV/PDF export, public sharing |
 | `/shared/[token]` | Public read-only shared report |
 | `/admin` | User search/detail, role changes, deactivate/reactivate, session revocation, coach-student links, read-only analyses, audit events |
 | `/admin/analyses/[analysisId]` | Read-only full report with Markdown/CSV/PDF export |

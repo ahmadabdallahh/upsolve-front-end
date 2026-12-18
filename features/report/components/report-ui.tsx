@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Info } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
 export function ReportSection({
@@ -60,4 +61,14 @@ export function Panel({
 
 export function DataNote({ children }: { children: ReactNode }) {
   return <p className="text-sm leading-6 text-[var(--text-2)]">{children}</p>;
+}
+
+export function ReportEmptyState({ title, description }: { title: string; description: string }) {
+  return (
+    <div className="grid justify-items-start gap-3 border border-[var(--line)] bg-[var(--surface)] p-8" role="status">
+      <Info size={24} weight="light" className="text-[var(--accent)]" aria-hidden />
+      <h3 className="text-xl font-bold">{title}</h3>
+      <p className="max-w-xl text-sm leading-6 text-[var(--text-2)]">{description}</p>
+    </div>
+  );
 }

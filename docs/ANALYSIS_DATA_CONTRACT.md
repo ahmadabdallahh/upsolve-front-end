@@ -18,11 +18,13 @@ AnalysisReportV1 {
   ratingProgression: RatingPoint[],
   strengths: EvidenceSignal[],
   weaknesses: EvidenceSignal[],
+  topicStrengthMap?: TopicStrengthEntry[],
+  recommendedProblems?: RecommendedProblem[],
   interpretations: AIInterpretations
 }
 ```
 
-Unknown keys are rejected (`z.strictObject` / strict objects). Dates are RFC 3339 UTC strings. Counts are safe integers >= 0. Ratios are finite numbers in `[0, 1]`, or `null` when their denominator is zero.
+Unknown keys are rejected (`z.strictObject` / strict objects). Dates are RFC 3339 UTC strings. Counts are safe integers >= 0. Ratios are finite numbers in `[0, 1]`, or `null` when their denominator is zero. `topicStrengthMap` and `recommendedProblems` are optional for backward compatibility with legacy stored reports; new analyses always emit `topicStrengthMap` and emit `recommendedProblems` (empty array when catalog/recommendation generation is unavailable).
 
 ## Fields
 
@@ -36,6 +38,8 @@ Unknown keys are rejected (`z.strictObject` / strict objects). Dates are RFC 333
 - `languageStatistics[]`: `language`; `submissionCount`, `acceptedSubmissionCount`, `uniqueProblemsSolved` (integer); `submissionAcceptanceRate` (ratio|null).
 - `ratingProgression[]`: `contestId` (integer); `contestName`; `date` UTC timestamp; `ratingBefore`, `ratingAfter` (integer); `change` (signed integer).
 - `strengths[]`, `weaknesses[]`: `tag`; `classification` respectively `"relative_strength"` or `"growth_area"`; `evidence:{attemptedProblems:integer, topicSolveRate:ratio, overallSolveRate:ratio|null, differenceFromOverall:number|null}`. No AI-generated numeric score is included.
+- `topicStrengthMap[]` (optional, legacy compatibility): `tag` (non-empty string); `state` (`"strong"|"improving"|"weak"`); `solveRate` (ratio|null); `attemptedProblems`, `solvedProblems` (integer); `recentAcceptanceRate`, `earlierAcceptanceRate` (ratio|null); `recentSubmissionCount` (optional non-negative integer, recent half submission count for reports that include it); `trendDelta` (finite number|null, fraction difference in `[-1,1]`). Sorted by state order `strong|improving|weak` then tag code-point ascending. State priority: a `weakness` signal wins over strong; `strong` only when the tag is not a weakness AND (has a strength signal OR has >=5 attempted problems with solve rate >=0.6); otherwise `improving` when the recent/earlier acceptance-rate delta is >=0.1 (with float epsilon) and `recentSubmissionCount >=3`; otherwise `weak`. Every `topicStatistics` tag has exactly one entry when the map is present.
+- `recommendedProblems[]` (optional, legacy compatibility, max 6 entries): `{contestId: positive integer, problemIndex, problemIdentity, title, reason: non-empty strings, rating: positive integer|null, tags: string[] (min 1 char each, max 20), url: valid URL beginning with "https://codeforces.com/"}`; reason is <=300 chars. Deterministic Codeforces problem recommendations from cached `problemset.problems` and user submissions: solved problems excluded, weak tags preferred, rating band around the current/max rating widened deterministically, ranked by weak-tag overlap, rating proximity, solved count, contest id, and index. Generation is best-effort: failures log a warning and emit an empty array without failing the analysis.
 
 `interpretations` contains five separately generated, validated sections:
 

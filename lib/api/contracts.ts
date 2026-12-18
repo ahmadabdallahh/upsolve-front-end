@@ -143,6 +143,36 @@ const insightClassificationSchema = z.enum([
   "insufficient_data",
 ]);
 
+export const topicStrengthStateSchema = z.enum(["strong", "improving", "weak"]);
+export const topicStrengthSchema = z.object({
+  tag: z.string().min(1),
+  state: topicStrengthStateSchema,
+  solveRate: nullableRatio,
+  attemptedProblems: count,
+  solvedProblems: count,
+  recentAcceptanceRate: nullableRatio,
+  earlierAcceptanceRate: nullableRatio,
+  recentSubmissionCount: count.optional(),
+  trendDelta: z.number().finite().min(-1).max(1).nullable(),
+});
+
+const positiveInt = z.number().int().positive();
+const codeforcesProblemUrlSchema = z
+  .string()
+  .url()
+  .refine((url) => url.startsWith("https://codeforces.com/"), "Must be a Codeforces HTTPS URL");
+
+export const recommendedProblemSchema = z.object({
+  contestId: positiveInt,
+  problemIndex: z.string().min(1),
+  problemIdentity: z.string().min(1),
+  title: z.string().min(1),
+  rating: positiveInt.nullable(),
+  tags: z.array(z.string().min(1)).max(20),
+  reason: z.string().min(1),
+  url: codeforcesProblemUrlSchema,
+});
+
 export const analysisReportSchema = z.object({
   schemaVersion: z.literal("1.0.0"),
   metadata: z.object({
@@ -258,6 +288,8 @@ export const analysisReportSchema = z.object({
       differenceFromOverall: z.number().finite().nullable(),
     }),
   })),
+  topicStrengthMap: z.array(topicStrengthSchema).optional(),
+  recommendedProblems: z.array(recommendedProblemSchema).max(6).optional(),
   interpretations: z.object({
     performance: z.object({
       summary: z.string(),
