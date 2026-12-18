@@ -10,6 +10,7 @@ import { errorMessage } from "@/lib/utils";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/state-panel";
 import { resolveReportState } from "../helpers";
+import { ReportActions } from "./report-actions";
 import { ReportContent } from "./report-content";
 import {
   ReportInProgressPanel,
@@ -70,6 +71,11 @@ export function ReportView({ analysisId }: { analysisId: string }) {
     case "missing-content":
       return <ReportMissingContentPanel onRetry={retry} pending={query.isFetching} />;
     case "ready":
-      return <ReportContent analysis={analysis} report={state.report} />;
+      return (
+        <div className="grid gap-0">
+          <ReportActions analysisId={analysis.id} />
+          <ReportContent analysis={analysis} report={state.report} />
+        </div>
+      );
   }
 }

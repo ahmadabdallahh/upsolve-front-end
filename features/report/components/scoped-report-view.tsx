@@ -44,13 +44,13 @@ export function ScopedReportView({
   backHref: string;
   backLabel: string;
   role: UserRole;
-  exportBlob: (format: "markdown" | "csv") => Promise<Blob>;
+  exportBlob: (format: "markdown" | "csv" | "pdf") => Promise<Blob>;
 }) {
   const t = useTranslations("Report.view");
   const tRbac = useTranslations("Rbac");
   const router = useRouter();
   const { refetch: refetchSession } = useSessionQuery();
-  const [exporting, setExporting] = useState<"markdown" | "csv" | null>(null);
+  const [exporting, setExporting] = useState<"markdown" | "csv" | "pdf" | null>(null);
   const [exportStatus, setExportStatus] = useState<string | null>(null);
   const status = error instanceof ApiError ? error.status : undefined;
   const sessionExpired = isError && status === 401;
@@ -61,12 +61,12 @@ export function ScopedReportView({
     router.replace("/login");
   }, [refetchSession, router, sessionExpired]);
 
-  async function handleExport(format: "markdown" | "csv") {
+  async function handleExport(format: "markdown" | "csv" | "pdf") {
     setExporting(format);
     setExportStatus(null);
     try {
       const blob = await exportBlob(format);
-      const extension = format === "csv" ? "csv" : "md";
+      const extension = format === "csv" ? "csv" : format === "pdf" ? "pdf" : "md";
       downloadBlob(blob, `analysis-${analysis?.id ?? "report"}.${extension}`);
       setExportStatus(tRbac("exported"));
       toast.success(tRbac("exported"));
@@ -151,6 +151,9 @@ export function ScopedReportView({
             </Button>
             <Button compact variant="secondary" disabled={exporting !== null} pending={exporting === "csv"} pendingLabel={tRbac("exporting")} onClick={() => void handleExport("csv")}>
               {tRbac("exportCsv")}
+            </Button>
+            <Button compact variant="secondary" disabled={exporting !== null} pending={exporting === "pdf"} pendingLabel={tRbac("exporting")} onClick={() => void handleExport("pdf")}>
+              {tRbac("exportPdf")}
             </Button>
           </div>
         </div>

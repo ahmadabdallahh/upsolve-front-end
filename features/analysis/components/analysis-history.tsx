@@ -1,16 +1,27 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/state-panel";
 import { errorMessage } from "@/lib/utils";
 import { useAnalysisHistory } from "../hooks";
 import { AnalysisHistoryItem } from "./history-item";
+import {
+  EMPTY_FILTERS,
+  HistoryFilterForm,
+  readFiltersFromUrl,
+  writeFiltersToUrl,
+  type HistoryFilterState,
+} from "./history-filters";
 
 export function AnalysisHistory() {
   const t = useTranslations("Analysis.history");
+  const tFilters = useTranslations("AnalysisExtra.filters");
   const tCommon = useTranslations("Common");
+  const [filters, setFilters] = useState<HistoryFilterState>(() => readFiltersFromUrl());
+
   const {
     data,
     error,
@@ -22,13 +33,22 @@ export function AnalysisHistory() {
     fetchNextPage,
     isFetchingNextPage,
     isFetchNextPageError,
-  } = useAnalysisHistory();
+  } = useAnalysisHistory({
+    status: filters.status || undefined,
+    handle: filters.handle || undefined,
+  });
 
   const items = Array.from(
     new Map(
       (data?.pages.flatMap((page) => page.analyses) ?? []).map((item) => [item.id, item]),
     ).values(),
   );
+  const hasActiveFilters = Boolean(filters.status || filters.handle);
+
+  function applyFilters(next: HistoryFilterState) {
+    setFilters(next);
+    writeFiltersToUrl(next);
+  }
 
   return (
     <section aria-labelledby="history-heading" className="grid gap-5">
@@ -43,6 +63,13 @@ export function AnalysisHistory() {
           {t("newestFirst")}
         </p>
       </div>
+
+      <HistoryFilterForm
+        key={`${filters.status}|${filters.handle}`}
+        initialFilters={filters}
+        onApply={applyFilters}
+        pending={isFetching && !isFetchingNextPage}
+      />
 
       {isLoading ? (
         <div className="grid gap-3" role="status" aria-label={t("loading")}>
@@ -61,8 +88,20 @@ export function AnalysisHistory() {
         />
       ) : items.length === 0 ? (
         <EmptyState
-          title={t("emptyTitle")}
-          description={t("emptyDescription")}
+          title={hasActiveFilters ? tFilters("emptyFilteredTitle") : t("emptyTitle")}
+          description={hasActiveFilters ? tFilters("emptyFilteredDescription") : t("emptyDescription")}
+          action={
+            hasActiveFilters ? (
+              <Button
+                compact
+                variant="secondary"
+                onClick={() => applyFilters(EMPTY_FILTERS)}
+                disabled={isFetching}
+              >
+                {tFilters("clearFilters")}
+              </Button>
+            ) : undefined
+          }
         />
       ) : (
         <>
