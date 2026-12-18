@@ -2,6 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetCsrfToken } from "@/lib/api/client";
 import {
   checkUsernameAvailability,
+  confirmTwoFactor,
+  disableTwoFactor,
+  enableTwoFactor,
   exportAccountData,
   listActivity,
   removeAvatar,
@@ -29,6 +32,7 @@ const user = {
   codeforcesHandle: null,
   isVerified: true,
   createdAt: "2026-01-03T10:15:00.000Z",
+  twoFactorEnabled: false,
 };
 
 describe("account settings api", () => {
@@ -115,5 +119,32 @@ describe("account settings api", () => {
     await expect(removeAvatar()).resolves.toEqual({ user });
     expect(fetchMock.mock.calls[1][0]).toBe("http://localhost:8000/api/v1/users/me/avatar");
     expect((fetchMock.mock.calls[1][1] as RequestInit).method).toBe("DELETE");
+  });
+
+  it("handles two-factor setup, confirmation, and disabling", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json({ data: { csrfToken: "token-1" } }))
+      .mockResolvedValueOnce(json({ data: { message: "Verification code sent." } }, 202))
+      .mockResolvedValueOnce(json({ data: { user: { ...user, twoFactorEnabled: true } } }))
+      .mockResolvedValueOnce(json({ data: { user } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(enableTwoFactor({ password: "secret" })).resolves.toEqual({
+      message: "Verification code sent.",
+    });
+    expect(fetchMock.mock.calls[1][0]).toBe("http://localhost:8000/api/v1/users/me/two-factor");
+    expect((fetchMock.mock.calls[1][1] as RequestInit).method).toBe("POST");
+    expect(JSON.parse((fetchMock.mock.calls[1][1] as RequestInit).body as string)).toEqual({ password: "secret" });
+
+    await expect(confirmTwoFactor({ code: "038451" })).resolves.toEqual({
+      user: { ...user, twoFactorEnabled: true },
+    });
+    expect(fetchMock.mock.calls[2][0]).toBe("http://localhost:8000/api/v1/users/me/two-factor/confirm");
+    expect(JSON.parse((fetchMock.mock.calls[2][1] as RequestInit).body as string)).toEqual({ code: "038451" });
+
+    await expect(disableTwoFactor({})).resolves.toEqual({ user });
+    expect(fetchMock.mock.calls[3][0]).toBe("http://localhost:8000/api/v1/users/me/two-factor");
+    expect((fetchMock.mock.calls[3][1] as RequestInit).method).toBe("DELETE");
   });
 });

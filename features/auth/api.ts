@@ -1,15 +1,20 @@
 import { z } from "zod";
-import { apiFetch } from "@/lib/api/client";
+import { apiFetch, apiUrl } from "@/lib/api/client";
 import {
   authResponseSchema,
+  loginResponseSchema,
   meResponseSchema,
   messageResponseSchema,
+  type LoginResponse,
   type User,
 } from "@/lib/api/contracts";
 import type {
+  ForgotPasswordPayload,
   LoginPayload,
   ResendVerificationPayload,
+  ResetPasswordPayload,
   SignupPayload,
+  TwoFactorCodeFormValues,
   VerifyEmailPayload,
 } from "./schemas";
 
@@ -38,9 +43,31 @@ export function resendVerification(payload: ResendVerificationPayload) {
   return apiFetch("/auth/email-verifications/resend", messageResponseSchema, jsonPost(payload));
 }
 
-export async function login(payload: LoginPayload): Promise<User> {
-  const response = await apiFetch("/auth/login", authResponseSchema, jsonPost(payload));
+export function login(payload: LoginPayload): Promise<LoginResponse> {
+  return apiFetch("/auth/login", loginResponseSchema, jsonPost(payload));
+}
+
+export function forgotPassword(payload: ForgotPasswordPayload) {
+  return apiFetch("/auth/password/forgot", messageResponseSchema, jsonPost(payload));
+}
+
+export function resetPassword(payload: ResetPasswordPayload): Promise<void> {
+  return apiFetch("/auth/password/reset", z.void(), jsonPost(payload));
+}
+
+export function googleLoginUrl(): string {
+  return apiUrl("/auth/google");
+}
+
+export async function verifyTwoFactor(
+  payload: TwoFactorCodeFormValues & { email: string },
+): Promise<User> {
+  const response = await apiFetch("/auth/login/two-factor", authResponseSchema, jsonPost(payload));
   return response.user;
+}
+
+export function resendTwoFactor(payload: { email: string }) {
+  return apiFetch("/auth/login/two-factor/resend", messageResponseSchema, jsonPost(payload));
 }
 
 export function logout(): Promise<void> {

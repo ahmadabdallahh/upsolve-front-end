@@ -61,6 +61,9 @@ vi.mock("../hooks", () => ({
   useActivityQuery: () => ({ ...idleQuery, data: { pages: [{ events: [], nextCursor: null }] }, fetchNextPage: vi.fn(), hasNextPage: false, isFetchingNextPage: false }),
   useDeactivateMutation: () => idleMutation,
   useReactivateMutation: () => idleMutation,
+  useEnableTwoFactorMutation: () => idleMutation,
+  useConfirmTwoFactorMutation: () => idleMutation,
+  useDisableTwoFactorMutation: () => idleMutation,
 }));
 
 function renderView() {

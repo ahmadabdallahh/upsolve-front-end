@@ -12,6 +12,7 @@ import { errorMessage } from "@/lib/utils";
 import { useSignupMutation } from "../hooks";
 import { signupFormSchema, toSignupPayload, type SignupFormValues } from "../schemas";
 import { PasswordField } from "./password-field";
+import { GoogleButton } from "./google-button";
 
 export function SignupForm({ onSuccess }: { onSuccess?: () => void }) {
   const t = useTranslations("Auth.signupForm");
@@ -103,6 +104,7 @@ export function SignupForm({ onSuccess }: { onSuccess?: () => void }) {
       >
         {t("submit")}
       </Button>
+      <GoogleButton disabled={isSubmitting || signupMutation.isPending} />
     </form>
   );
 }

@@ -9,21 +9,11 @@ import { ErrorState } from "@/components/ui/state-panel";
 import { TextField } from "@/components/ui/text-field";
 import { useValidationMessage } from "@/components/use-validation-message";
 import { errorMessage } from "@/lib/utils";
-import {
-  useChangePasswordMutation,
-  useConfirmEmailChangeMutation,
-  useGoogleAccountsQuery,
-  useRequestEmailChangeMutation,
-  useUnlinkGoogleMutation,
-} from "../hooks";
-import {
-  changePasswordFormSchema,
-  emailChangeFormSchema,
-  emailConfirmFormSchema,
-  unlinkGoogleFormSchema,
-} from "../schemas";
+import { useChangePasswordMutation, useConfirmEmailChangeMutation, useGoogleAccountsQuery, useRequestEmailChangeMutation, useUnlinkGoogleMutation } from "../hooks";
+import { changePasswordFormSchema, emailChangeFormSchema, emailConfirmFormSchema, unlinkGoogleFormSchema } from "../schemas";
 import { FormSection } from "./fields";
 import { formatTimestamp } from "../helpers";
+import { TwoFactorSection } from "./two-factor-section";
 
 function validationMessage(result: { success: boolean; error?: { issues: { message?: string }[] } }, fallback: string): string {
   return result.error?.issues[0]?.message ?? fallback;
@@ -33,6 +23,7 @@ export function SecuritySection() {
   return (
     <div className="grid gap-5">
       <ChangePasswordForm />
+      <TwoFactorSection />
       <ChangeEmailForm />
       <GoogleAccountsForm />
     </div>

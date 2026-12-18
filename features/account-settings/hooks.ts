@@ -8,7 +8,10 @@ import {
   changePassword,
   checkUsernameAvailability,
   confirmEmailChange,
+  confirmTwoFactor,
   deactivateAccount,
+  disableTwoFactor,
+  enableTwoFactor,
   getPreferences,
   listActivity,
   listGoogleAccounts,
@@ -159,4 +162,26 @@ export function useDeactivateMutation() {
 
 export function useReactivateMutation() {
   return useMutation({ mutationFn: (payload: ReactivateValues) => reactivateAccount(payload) });
+}
+
+export function useEnableTwoFactorMutation() {
+  return useMutation({
+    mutationFn: (payload: { password?: string }) => enableTwoFactor(payload),
+  });
+}
+
+export function useConfirmTwoFactorMutation() {
+  const setSessionUser = useSetSessionUser();
+  return useMutation({
+    mutationFn: (payload: { code: string }) => confirmTwoFactor(payload),
+    onSuccess: ({ user }) => setSessionUser(user),
+  });
+}
+
+export function useDisableTwoFactorMutation() {
+  const setSessionUser = useSetSessionUser();
+  return useMutation({
+    mutationFn: (payload: { password?: string }) => disableTwoFactor(payload),
+    onSuccess: ({ user }) => setSessionUser(user),
+  });
 }

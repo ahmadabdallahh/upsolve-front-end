@@ -15,6 +15,7 @@ const user: User = {
   links: { website: "https://old.example", github: null },
   avatarUrl: null,
   deactivatedAt: null,
+  twoFactorEnabled: false,
 };
 
 describe("account settings helpers", () => {

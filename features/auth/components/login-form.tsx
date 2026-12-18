@@ -1,24 +1,31 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { useValidationMessage } from "@/components/use-validation-message";
+import type { User } from "@/lib/api/contracts";
 import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/utils";
 import { useLoginMutation } from "../hooks";
 import { emailFromIdentifier, loginFormSchema, toLoginPayload, type LoginFormValues } from "../schemas";
+import { GoogleButton } from "./google-button";
 import { PasswordField } from "./password-field";
+import { TwoFactorForm } from "./two-factor-form";
 
 export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
   const t = useTranslations("Auth.loginForm");
+  const tForgot = useTranslations("AuthPagesExtra.forgotPassword");
   const translate = useValidationMessage();
   const router = useRouter();
   const loginMutation = useLoginMutation();
+  const [challengeEmail, setChallengeEmail] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -31,13 +38,21 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
     mode: "onTouched",
   });
 
+  function handleSignedIn(user: User) {
+    toast.success(t("welcomeBack", { username: user.username }));
+    onSuccess?.();
+    router.push("/dashboard");
+  }
+
   const onSubmit = handleSubmit(async (values) => {
     clearErrors("root");
     try {
-      const user = await loginMutation.mutateAsync(toLoginPayload(values));
-      toast.success(t("welcomeBack", { username: user.username }));
-      onSuccess?.();
-      router.push("/dashboard");
+      const result = await loginMutation.mutateAsync(toLoginPayload(values));
+      if ("twoFactorRequired" in result) {
+        setChallengeEmail(result.email);
+        return;
+      }
+      handleSignedIn(result.user);
     } catch (error) {
       if (error instanceof ApiError && error.code === "EMAIL_VERIFICATION_REQUIRED") {
         const message = error.message || t("verifyFirst");
@@ -51,6 +66,16 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
       toast.error(message);
     }
   });
+
+  if (challengeEmail) {
+    return (
+      <TwoFactorForm
+        email={challengeEmail}
+        onVerified={handleSignedIn}
+        onBack={() => setChallengeEmail(null)}
+      />
+    );
+  }
 
   return (
     <form onSubmit={onSubmit} className="mt-5 grid gap-4" noValidate>
@@ -74,6 +99,14 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
         error={errors.password?.message}
         {...register("password")}
       />
+      <div className="-mt-2 flex justify-end">
+        <Link
+          href="/forgot-password"
+          className="font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--accent)] hover:underline hover:underline-offset-4"
+        >
+          {tForgot("panelTitle")}
+        </Link>
+      </div>
       {errors.root?.message ? (
         <p role="alert" className="border border-[var(--danger)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3 py-2 font-mono text-[11.5px] leading-5 text-[var(--danger)]">
           {translate(errors.root.message)}
@@ -87,6 +120,7 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
       >
         {t("submit")}
       </Button>
+      <GoogleButton disabled={isSubmitting || loginMutation.isPending} />
     </form>
   );
 }
