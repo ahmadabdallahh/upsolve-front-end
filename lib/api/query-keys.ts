@@ -26,5 +26,8 @@ export const queryKeys = {
   coachStudentAnalyses: (studentId: string) => ["coach", "students", studentId, "analyses"] as const,
   coachStudentAnalysis: (studentId: string, analysisId: string) =>
     ["coach", "students", studentId, "analyses", analysisId] as const,
-  coachContests: (handle: string | null | undefined) => ["coach", "contests", handle ?? ""] as const,
+  coachContests: (handle: string | null | undefined) => ["contests", "coach", handle ?? ""] as const,
+  contests: (handle: string | null | undefined) => ["contests", "list", handle ?? ""] as const,
+  contest: (contestId: string, handle: string | null | undefined) =>
+    ["contests", "detail", contestId, handle ?? ""] as const,
 };

@@ -48,8 +48,10 @@ bun run test     # focused Vitest suite
 | `/admin` | Admin | User search/detail, role changes, deactivate/reactivate, session revocation, coach-student links, read-only analyses, audit events |
 | `/admin/analyses/[analysisId]` | Admin | Read-only full report with Markdown/CSV export |
 | `/coach` | Coach | Assigned active eligible students with cursor pagination |
-| `/coach/students/[studentId]` | Coach | Student profile (email hidden), analysis history, read-only contests tab |
+| `/coach/students/[studentId]` | Coach | Student profile (email hidden), analysis history, contest history linked to shared analysis |
 | `/coach/students/[studentId]/analyses/[analysisId]` | Coach | Read-only student report with Markdown/CSV export |
+| `/contests` | Authenticated | Rated contest history for saved profile handle or `?handle=` override, with rating changes, solve/upsolve/missed counts, window confidence, and cursor pagination |
+| `/contests/[contestId]` | Authenticated | Full deterministic contest analysis: summary metrics, missed opportunities, problem breakdown with verdicts/timing/solve duration, and `windowSource` confidence |
 
 Signup requires email verification before login. The backend owns sessions and CSRF. An SSE disconnect does not cancel work: the client keeps the analysis ID and polls it until completion or failure.
 
@@ -69,7 +71,7 @@ Key pieces: Next.js App Router shell with `RequireAuth`, TanStack Query hooks, a
 
 ## Current MVP scope
 
-Included: email/password signup, verification, login, logout, session guards, analysis creation with inline SSE progress, manual retry and disconnect polling, cursor history, inline analysis deletion, full report with charts, account settings (profile, preferences, sessions, security, export, deactivate/reactivate), RBAC admin/coach portals with student coach visibility, BYOK AI providers with per-run override, English/Arabic with RTL, and light/dark themes.
+Included: email/password signup, verification, login, logout, session guards, analysis creation with inline SSE progress, manual retry and disconnect polling, cursor history, inline analysis deletion, full report with charts, Codeforces-rated contest performance list/detail with missed opportunities, account settings (profile, preferences, sessions, security, export, deactivate/reactivate), RBAC admin/coach portals with student coach visibility, BYOK AI providers with per-run override, English/Arabic with RTL, and light/dark themes.
 
 Deferred: Google OAuth login/signup UI, password reset request UI, analysis sharing.
 
