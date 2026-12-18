@@ -10,13 +10,17 @@ Direction 07 supplies the visual contract for every route. Reuse its tokens, 12-
 | `/login` | Public deep link | Standalone login card using the modal's form and schema |
 | `/signup` | Public deep link | Standalone signup card using the modal's form and schema |
 | `/verify-email` | Registration flow; directly loadable | Email + six-digit code, confirm, resend, and login handoff |
-| `/dashboard` | Authenticated, verified | Codeforces handle form, inline SSE analysis, and owned history |
-| `/reports/[analysisId]` | Authenticated owner | Record status and one comprehensive report from `fullContent` |
+| `/forgot-password` | Public | Email form requesting one-time password reset token |
+| `/reset-password` | Public | Email + token + new password (query prefill supported), redirects to `/login` on success |
+| `/auth/callback` | Public | Google OAuth callback landing (`success`, `linked`, `two_factor`, `error`) |
+| `/dashboard` | Authenticated, verified | Codeforces handle form, inline SSE analysis, and owned history with status/handle filters |
+| `/reports/[analysisId]` | Authenticated owner | Record status, export/share actions, and one comprehensive report from `fullContent` |
+| `/shared/[token]` | Public | Read-only shared completed report |
 | `/admin` | Admin role | Users/roles/status/sessions, coach links, read-only analyses, and audit events |
-| `/admin/analyses/[analysisId]` | Admin role | Scoped read-only report plus Markdown/CSV export |
+| `/admin/analyses/[analysisId]` | Admin role | Scoped read-only report plus Markdown/CSV/PDF export |
 | `/coach` | Coach role | Active verified assigned students with cursor pagination |
 | `/coach/students/[studentId]` | Coach role | Student profile (email hidden), analysis history, contest history |
-| `/coach/students/[studentId]/analyses/[analysisId]` | Coach role | Scoped read-only report plus Markdown/CSV export |
+| `/coach/students/[studentId]/analyses/[analysisId]` | Coach role | Scoped read-only report plus Markdown/CSV/PDF export |
 | `/contests` | Authenticated | Rated contest history, handle override, missed-opportunity summary, window confidence |
 | `/contests/[contestId]` | Authenticated | Full deterministic contest analysis and problem breakdown |
 
@@ -46,7 +50,7 @@ Use shared Zod schemas and the same field/error components in both presentations
 
 Signup posts only `{username,email,password}`; login posts `{identifier,password}`. Production sequence is **signup → verify email → login → dashboard**. Signup success leads to verification, not an authenticated dashboard.
 
-Terms and Remember me are outside this MVP. Forgot password and reset routes are deferred UI even though the backend supports them; do not show a dead Forgot password button. The HTML prototype keeps local demo signup/login and explicitly notes that demo signup signs in immediately.
+Terms and Remember me are outside this MVP. Password recovery and Google login are implemented: `/login` links to `/forgot-password`, `/reset-password` consumes `{email,token,newPassword}`, Google buttons redirect via `GET /auth/google`, and `/auth/callback` handles success/linked/two_factor/error states. Email-OTP two-factor is supported during login and in Settings; Google-only/linked Google sign-in also requires the email OTP challenge. The HTML prototype keeps local demo signup/login and explicitly notes that demo signup signs in immediately.
 
 ## `/verify-email`
 
@@ -90,4 +94,4 @@ The detailed stages, disconnect-to-poll behavior, statuses, pagination, and feed
 
 AI text explains deterministic data; it never replaces or restyles missing metrics as invented values. Empty arrays and null ratios are valid completed-report content. Use `states.md` for section-level empty treatment and chart fallbacks.
 
-Export, sharing, deletion, profile editing, Google OAuth, and password recovery remain deferred frontend UI; do not add their controls to this MVP contract.
+Completed reports expose Markdown/CSV/PDF export and public share create/copy/revoke controls (`POST/DELETE /analyses/:analysisId/share`); shared reports render the same read-only report content at `/shared/[token]` with theme/language controls. Profile editing, account deletion, and admin/coach PDF export are also implemented.

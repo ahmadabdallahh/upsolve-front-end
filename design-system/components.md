@@ -80,7 +80,7 @@ Accent block: `background:var(--accent)`, `color:var(--on-accent)`, `box-shadow:
 - `.auth-status`: `.ok` = green tinted + green border; `.info` = `--elev` + `--text2`.
 - Login submits `{identifier,password}` in production; identifier accepts username or email. Login password is required and capped at 72 UTF-8 bytes.
 - Signup submits `{username,email,password}`: username is 3–32 letters/digits/underscores, email is at most 254 characters, and password is 12–72 UTF-8 bytes. Production normalizes username and email to lowercase.
-- Confirm password is compared only in the client and is never sent or stored. Terms and Remember me are not in the MVP; Forgot password belongs to deferred password-reset UI.
+- Confirm password is compared only in the client and is never sent or stored. Terms and Remember me are not in the MVP; the login form links to `/forgot-password` and the signup flow links to password recovery. Google login buttons and the email-OTP two-factor step share the auth card layout.
 - The shared modal and dedicated `/login` `/signup` forms use the same Zod schemas. Production follows signup → verify email → login → dashboard.
 - Demo-only auth: accounts and session live in `localStorage`; passwords are stored as salted SHA-256. Demo signup signs in immediately instead of simulating verification.
 
