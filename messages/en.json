@@ -960,6 +960,7 @@
     "exporting": "Exporting",
     "exportMarkdown": "Export Markdown",
     "exportCsv": "Export CSV",
+    "exportPdf": "Export PDF",
     "backToAdmin": "Back to admin console",
     "backToStudent": "Back to student",
     "loadMore": "Load more",
@@ -1322,5 +1323,188 @@
         "medianSolveDuration": "Median solve duration"
       }
     }
+  },
+  "AuthPagesExtra": {
+    "forgotPassword": {
+      "metaTitle": "Forgot password",
+      "metaDescription": "Request a password reset token for your Upsolve account.",
+      "eyebrow": "Account recovery",
+      "title": "Get back to your loop.",
+      "description": "Enter your account email and we will send a one-time reset token.",
+      "panelTitle": "Forgot password",
+      "panelSub": "We will send reset instructions if the account exists.",
+      "switchText": "Remembered it?",
+      "switchLink": "Back to login"
+    },
+    "resetPassword": {
+      "metaTitle": "Reset password",
+      "metaDescription": "Use your one-time token to set a new Upsolve password.",
+      "eyebrow": "Choose a new password",
+      "title": "Secure your account.",
+      "description": "Paste the token from your reset email and choose a new password.",
+      "panelTitle": "Reset password",
+      "panelSub": "Existing sessions are signed out after a reset.",
+      "switchText": "Ready to log in?",
+      "switchLink": "Go to login"
+    },
+    "callback": {
+      "metaTitle": "Google sign-in",
+      "titleSuccess": "Signed in with Google.",
+      "titleLinked": "Google account linked.",
+      "titleError": "Google sign-in failed.",
+      "bodySuccess": "Redirecting you to your dashboard.",
+      "bodyLinked": "Redirecting you to account settings.",
+      "bodyError": "The Google sign-in could not be completed. Try again.",
+      "continueLabel": "Continue",
+      "retryLabel": "Try Google again"
+    }
+  },
+  "AuthExtra": {
+    "forgotForm": {
+      "emailLabel": "Email",
+      "emailPlaceholder": "you@example.com",
+      "submit": "Send reset token",
+      "submitting": "Sending",
+      "sent": "If an account matches, password-reset instructions will be sent.",
+      "error": "Could not request a password reset. Try again.",
+      "haveToken": "Already have a reset token?",
+      "resetLink": "Reset password"
+    },
+    "resetForm": {
+      "newPasswordLabel": "New password",
+      "newPasswordPlaceholder": "12–72 UTF-8 bytes",
+      "newPasswordDescription": "12–72 UTF-8 bytes.",
+      "confirmLabel": "Confirm new password",
+      "confirmPlaceholder": "Repeat new password",
+      "tokenLabel": "Reset token",
+      "tokenPlaceholder": "Paste the token from your email",
+      "tokenDescription": "One-time token from your reset email.",
+      "submit": "Reset password",
+      "submitting": "Resetting",
+      "success": "Password reset. Log in with your new password.",
+      "error": "Could not reset the password. Check the token and try again.",
+      "invalidToken": "This reset token is invalid or expired."
+    },
+    "google": {
+      "or": "or",
+      "continueWithGoogle": "Continue with Google",
+      "continueWithGoogleAria": "Continue with Google",
+      "linkGoogle": "Link Google account",
+      "linking": "Linking",
+      "linkError": "Could not start Google linking. Try again.",
+      "callbackError": "Google sign-in could not be completed.",
+      "callbackLinkRequired": "An account with this email already exists. Log in first, then link Google.",
+      "callbackDeactivated": "This account is deactivated.",
+      "callbackVerificationRequired": "Verify your email before linking Google.",
+      "callbackMismatch": "Use the Google account with the same verified email.",
+      "callbackRateLimited": "Too many Google attempts. Wait and try again.",
+      "callbackGeneric": "Google sign-in failed. Try again."
+    },
+    "twoFactor": {
+      "title": "Two-factor verification",
+      "description": "Enter the 6-digit code sent to your email to finish signing in.",
+      "codeLabel": "Verification code",
+      "codePlaceholder": "038451",
+      "codeDescription": "Exactly six digits.",
+      "submit": "Verify and sign in",
+      "submitting": "Verifying",
+      "resend": "Resend code",
+      "resending": "Sending",
+      "resendIn": "Resend in {seconds}s",
+      "resendSent": "If two-factor is enabled, a new code will be sent.",
+      "error": "The code is invalid or expired.",
+      "requiredTitle": "Check your email",
+      "requiredBody": "We sent a 6-digit code to {email}.",
+      "backToLogin": "Use another account"
+    }
+  },
+  "AnalysisExtra": {
+    "filters": {
+      "title": "Filter history",
+      "statusLabel": "Status",
+      "allStatuses": "All statuses",
+      "statusPending": "Pending",
+      "statusProcessing": "Processing",
+      "statusCompleted": "Completed",
+      "statusFailed": "Failed",
+      "statusCancelled": "Cancelled",
+      "handleLabel": "Codeforces handle",
+      "handlePlaceholder": "tourist",
+      "apply": "Apply filters",
+      "applying": "Applying",
+      "reset": "Reset",
+      "error": "Could not apply filters. Check the handle and try again.",
+      "emptyFilteredTitle": "No matching analyses",
+      "emptyFilteredDescription": "No analyses match these filters. Reset filters or run a new analysis.",
+      "clearFilters": "Clear filters"
+    }
+  },
+  "ReportExtra": {
+    "export": {
+      "markdown": "Export Markdown",
+      "csv": "Export CSV",
+      "pdf": "Export PDF",
+      "exporting": "Exporting",
+      "exported": "Report downloaded.",
+      "error": "Could not download report. Try again."
+    },
+    "share": {
+      "button": "Share report",
+      "title": "Public share link",
+      "description": "Anyone with this link can view the report read-only.",
+      "create": "Create share link",
+      "creating": "Creating",
+      "createError": "Could not create share link. Try again.",
+      "copy": "Copy link",
+      "copied": "Link copied.",
+      "copyError": "Could not copy link.",
+      "revoke": "Revoke link",
+      "revoking": "Revoking",
+      "revokeError": "Could not revoke share link. Try again.",
+      "revoked": "Share link revoked.",
+      "closeLabel": "Close share dialog",
+      "unavailable": "Sharing is available after the analysis completes.",
+      "publicLinkLabel": "Public share link"
+    },
+    "ownerActions": {
+      "label": "Report actions"
+    }
+  },
+  "SharedReport": {
+    "loading": "Loading shared report",
+    "loadError": "Could not load this shared report.",
+    "notFoundTitle": "Shared report not found",
+    "notFoundDescription": "This share link is invalid or was revoked.",
+    "backHome": "Back to home",
+    "eyebrow": "Shared report",
+    "title": "Read-only Codeforces report",
+    "description": "Shared via Upsolve. Create your own account to analyze your Codeforces history.",
+    "sharedBadge": "Public read-only link",
+    "privateNote": "Personal identifiers are limited to the report content shown here."
+  },
+  "TwoFactor": {
+    "title": "Two-factor authentication",
+    "description": "Require a 6-digit email code when you log in with your password.",
+    "loadError": "Could not load two-factor status. Try again.",
+    "statusEnabled": "Enabled",
+    "statusDisabled": "Disabled",
+    "enable": "Enable two-factor",
+    "enabling": "Sending code",
+    "disable": "Disable two-factor",
+    "disabling": "Disabling",
+    "enabledNotice": "Two-factor authentication enabled.",
+    "disabledNotice": "Two-factor authentication disabled.",
+    "confirmTitle": "Confirm two-factor setup",
+    "confirmDescription": "Enter the 6-digit code sent to your email.",
+    "codeLabel": "Verification code",
+    "codePlaceholder": "038451",
+    "confirm": "Confirm setup",
+    "confirming": "Confirming",
+    "cancel": "Cancel",
+    "passwordLabel": "Current password",
+    "passwordPlaceholder": "Required for local accounts",
+    "passwordDescription": "Leave blank for Google-only accounts with a recent Google login.",
+    "actionError": "Two-factor action failed. Try again.",
+    "confirmError": "Could not confirm the code. Try again."
   }
 }
