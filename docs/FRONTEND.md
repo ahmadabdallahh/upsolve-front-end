@@ -38,8 +38,10 @@ Every API request uses `credentials: "include"`. CORS must allow credentials and
 | `/admin` | Admin role | Read-only/management console: `GET/PATCH /admin/users*`, `POST .../deactivate|reactivate`, `DELETE .../sessions`, coach-link `PUT/DELETE`, `GET /admin/analyses*`, `GET /admin/audit-events`. |
 | `/admin/analyses/[analysisId]` | Admin role | Scoped read-only report from `GET /admin/analyses/:analysisId` plus Markdown/CSV export. |
 | `/coach` | Coach role | Assigned active students from `GET /coach/students` with cursor pagination. |
-| `/coach/students/[studentId]` | Coach role | Scoped student profile from `GET /coach/students/:studentId` (email hidden), `GET .../analyses`, and read-only `GET /contests?handle=`. |
+| `/coach/students/[studentId]` | Coach role | Scoped student profile from `GET /coach/students/:studentId` (email hidden), `GET .../analyses`, and `GET /contests?handle=` rows linked to shared contest analysis. |
 | `/coach/students/[studentId]/analyses/[analysisId]` | Coach role | Scoped read-only report and Markdown/CSV export. |
+| `/contests` | Authenticated | Saved profile handle or `?handle=` override; `GET /contests` list with summary metrics, window confidence badge, and cursor **Load more**. |
+| `/contests/[contestId]` | Authenticated | `GET /contests/:contestId` full deterministic analysis: summary, missed opportunities, problem table, verdicts, timing, solve durations, and `windowSource` confidence. |
 
 `/settings` also shows the account role and a **Coaches** section for `user` accounts backed by `GET /users/me/coaches`. Header navigation is role-aware; wrong-role direct visits render a `403` forbidden panel linking to the account home.
 

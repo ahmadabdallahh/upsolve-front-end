@@ -23,7 +23,7 @@ import {
 } from "@/features/rbac/hooks";
 import { ApiError } from "@/lib/api/client";
 import type { PublicProfile } from "@/lib/api/contracts";
-import { formatSigned } from "@/features/report/helpers";
+import { ContestSummaryTable } from "@/features/contests/components/contest-summary-table";
 import { cn, errorMessage, formatDate } from "@/lib/utils";
 
 const LINK_LABEL_KEYS: Record<string, "linkWebsite" | "linkGithub" | "linkLinkedin" | "linkTwitter" | "linkCodeforces"> = {
@@ -303,45 +303,12 @@ function StudentContests({ handle, active }: { handle: string | null | undefined
   }
   return (
     <>
-      <div
-        role="region"
-        tabIndex={0}
-        aria-label={t("contestsTableLabel")}
-        className="overflow-x-auto border border-[var(--line)]"
-      >
-        <table className="w-full min-w-[760px] border-collapse text-left text-sm">
-          <thead className="bg-[var(--surface-2)] font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--text-2)]">
-            <tr>
-              <th scope="col" className="px-3 py-3">{t("colContest")}</th>
-              <th scope="col" className="px-3 py-3">{t("colDate")}</th>
-              <th scope="col" className="px-3 py-3">{t("colRating")}</th>
-              <th scope="col" className="px-3 py-3">{t("colRank")}</th>
-              <th scope="col" className="px-3 py-3">{t("colSolved")}</th>
-              <th scope="col" className="px-3 py-3">{t("colMissed")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {contests.map((contest) => (
-              <tr key={contest.contestId} className="border-t border-[var(--line)]">
-                <td className="px-3 py-3">
-                  <p className="font-semibold">{contest.contestName}</p>
-                  <p className="font-mono text-[11px] text-[var(--muted)]" dir="ltr">#{contest.contestId}</p>
-                </td>
-                <td className="px-3 py-3 whitespace-nowrap font-mono text-[11px] text-[var(--text-2)]">{formatDate(contest.date)}</td>
-                <td className="px-3 py-3 whitespace-nowrap font-mono text-[12px]">
-                  <span dir="ltr">{contest.ratingBefore} → {contest.ratingAfter}</span>{" "}
-                  <span className={contest.ratingChange >= 0 ? "text-[var(--ok)]" : "text-[var(--danger)]"} dir="ltr">
-                    {formatSigned(contest.ratingChange)}
-                  </span>
-                </td>
-                <td className="px-3 py-3 font-mono text-[12px]" dir="ltr">{contest.rank ?? "—"}</td>
-                <td className="px-3 py-3 font-mono text-[12px]" dir="ltr">{contest.solvedProblems}/{contest.attemptedProblems}</td>
-                <td className="px-3 py-3 font-mono text-[12px]" dir="ltr">{contest.missedOpportunityCount}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ContestSummaryTable
+        contests={contests}
+        detailHref={(contest) =>
+          `/contests/${contest.contestId}?handle=${encodeURIComponent(handle ?? "")}`
+        }
+      />
       <LoadMore
         hasNextPage={hasNextPage}
         isFetchingNextPage={isFetchingNextPage}

@@ -1,12 +1,12 @@
 "use client";
 
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { ApiError } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/query-keys";
 import type { AdminAnalysisSummary, AuditAction, UserRole } from "@/lib/api/contracts";
-import { useSessionQuery } from "@/features/auth/hooks";
+import { useSessionExpiredRedirect } from "@/features/auth/hooks";
+import { listContests } from "@/features/contests/api";
+
+export { useSessionExpiredRedirect };
 import {
   assignCoachStudent,
   deactivateAdminUser,
@@ -21,7 +21,6 @@ import {
   listAdminAuditEvents,
   listAdminCoachStudents,
   listAdminUsers,
-  listCoachContests,
   listCoachStudentAnalyses,
   listCoachStudents,
   reactivateAdminUser,
@@ -35,18 +34,6 @@ import {
 
 export function useMyCoachesQuery() {
   return useQuery({ queryKey: queryKeys.myCoaches, queryFn: getMyCoaches, retry: false });
-}
-
-export function useSessionExpiredRedirect(error: unknown) {
-  const router = useRouter();
-  const { refetch } = useSessionQuery();
-  const expired = error instanceof ApiError && error.status === 401;
-  useEffect(() => {
-    if (!expired) return;
-    void refetch();
-    router.replace("/login");
-  }, [expired, refetch, router]);
-  return expired;
 }
 
 export function useAdminUsersInfiniteQuery(filters: Omit<AdminUsersQuery, "cursor" | "limit">) {
@@ -251,7 +238,7 @@ export function useCoachContestsQuery(handle: string | null | undefined) {
   return useInfiniteQuery({
     queryKey: queryKeys.coachContests(handle),
     initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam }) => listCoachContests(handle, { limit: 20, cursor: pageParam }),
+    queryFn: ({ pageParam }) => listContests({ handle: handle ?? undefined, limit: 20, cursor: pageParam }),
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     enabled: Boolean(handle),
     retry: false,

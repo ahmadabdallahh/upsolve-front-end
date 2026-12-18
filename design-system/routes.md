@@ -15,8 +15,10 @@ Direction 07 supplies the visual contract for every route. Reuse its tokens, 12-
 | `/admin` | Admin role | Users/roles/status/sessions, coach links, read-only analyses, and audit events |
 | `/admin/analyses/[analysisId]` | Admin role | Scoped read-only report plus Markdown/CSV export |
 | `/coach` | Coach role | Active verified assigned students with cursor pagination |
-| `/coach/students/[studentId]` | Coach role | Student profile (email hidden), analysis history, read-only contests |
+| `/coach/students/[studentId]` | Coach role | Student profile (email hidden), analysis history, contest history |
 | `/coach/students/[studentId]/analyses/[analysisId]` | Coach role | Scoped read-only report plus Markdown/CSV export |
+| `/contests` | Authenticated | Rated contest history, handle override, missed-opportunity summary, window confidence |
+| `/contests/[contestId]` | Authenticated | Full deterministic contest analysis and problem breakdown |
 
 Protected views resolve `GET /users/me`; `401 AUTH_REQUIRED` returns to `/login`. Preserve the intended report URL through login when possible. Missing and non-owned analysis IDs both render the not-found state.
 

@@ -1,7 +1,9 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { resetCsrfToken } from "@/lib/api/client";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { ApiError, resetCsrfToken } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/query-keys";
 import {
   confirmEmail,
@@ -53,4 +55,16 @@ export function useLogoutMutation() {
       queryClient.removeQueries({ queryKey: ["analyses"] });
     },
   });
+}
+
+export function useSessionExpiredRedirect(error: unknown) {
+  const router = useRouter();
+  const { refetch } = useSessionQuery();
+  const expired = error instanceof ApiError && error.status === 401;
+  useEffect(() => {
+    if (!expired) return;
+    void refetch();
+    router.replace("/login");
+  }, [expired, refetch, router]);
+  return expired;
 }

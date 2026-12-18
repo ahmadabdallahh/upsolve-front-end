@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import { ApiError } from "@/lib/api/client";
+import { contestSummaryFixture } from "@/features/contests/fixtures";
 import { CoachStudentView } from "./coach-student-view";
 
 const studentId = "1f8c7a2e-9d6f-4b3a-b2d1-9d5e6f1a2b3c";
@@ -13,6 +14,18 @@ const studentQuery = vi.hoisted(() => ({
   error: null as unknown,
   refetch: vi.fn(),
   isFetching: false,
+}));
+const contestQuery = vi.hoisted(() => ({
+  data: undefined as undefined | { pages: Array<{ handle: string; contests: typeof contestSummaryFixture[]; nextCursor: string | null }> },
+  isPending: false,
+  isError: false,
+  error: null as unknown,
+  refetch: vi.fn(),
+  isFetching: false,
+  hasNextPage: false,
+  fetchNextPage: vi.fn(),
+  isFetchingNextPage: false,
+  isFetchNextPageError: false,
 }));
 
 vi.mock("@/features/rbac/hooks", () => ({
@@ -30,18 +43,7 @@ vi.mock("@/features/rbac/hooks", () => ({
     isFetchingNextPage: false,
     isFetchNextPageError: false,
   }),
-  useCoachContestsQuery: () => ({
-    data: undefined,
-    isPending: false,
-    isError: false,
-    error: null,
-    refetch: vi.fn(),
-    isFetching: false,
-    hasNextPage: false,
-    fetchNextPage: vi.fn(),
-    isFetchingNextPage: false,
-    isFetchNextPageError: false,
-  }),
+  useCoachContestsQuery: () => contestQuery,
 }));
 
 function renderView() {
@@ -53,7 +55,10 @@ function renderView() {
 }
 
 describe("CoachStudentView", () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    contestQuery.data = undefined;
+  });
 
   it("renders the assigned student profile without email", async () => {
     studentQuery.isError = false;
@@ -80,8 +85,36 @@ describe("CoachStudentView", () => {
     expect(screen.getByText("student_cf")).toBeInTheDocument();
     expect(screen.queryByText(/@example\.com/)).not.toBeInTheDocument();
 
+    expect(screen.getByRole("tab", { name: "Contests" })).toBeInTheDocument();
     await user.click(screen.getByRole("tab", { name: "Contests" }));
     expect(screen.getByText("No rated contests")).toBeInTheDocument();
+  });
+
+  it("links coach contest rows to the shared contest analysis route with student handle", async () => {
+    studentQuery.isError = false;
+    studentQuery.error = null;
+    studentQuery.data = {
+      student: {
+        id: studentId,
+        username: "student_1",
+        role: "user",
+        codeforcesHandle: "student_cf",
+        isVerified: true,
+        createdAt: "2026-01-03T10:15:00.000Z",
+        displayName: "Student One",
+        bio: null,
+        links: {},
+        avatarUrl: null,
+      },
+    };
+    contestQuery.data = { pages: [{ handle: "student_cf", contests: [contestSummaryFixture], nextCursor: null }] };
+    const user = userEvent.setup();
+    renderView();
+    await user.click(screen.getByRole("tab", { name: "Contests" }));
+    expect(screen.getByRole("link", { name: "View analysis" })).toHaveAttribute(
+      "href",
+      "/contests/1900?handle=student_cf",
+    );
   });
 
   it("shows a hidden not-found panel for an unassigned or ineligible student", () => {

@@ -420,6 +420,10 @@ export const coachStudentAnalysesResponseSchema = z.object({
 });
 export const coachStudentAnalysisResponseSchema = z.object({ analysis: analysisSchema });
 
+export const contestWindowSourceSchema = z.enum(["contest_metadata", "rating_update_cutoff"]);
+export const contestProblemStatusSchema = z.enum(["solved_in_contest", "upsolved", "unsolved"]);
+export const missedOpportunityPrioritySchema = z.enum(["high", "medium"]);
+
 export const contestSummarySchema = z.object({
   contestId: count,
   contestName: z.string(),
@@ -428,7 +432,7 @@ export const contestSummarySchema = z.object({
   ratingAfter: z.number().int(),
   ratingChange: z.number().int(),
   rank: z.number().int().nullable(),
-  windowSource: z.string(),
+  windowSource: contestWindowSourceSchema,
   attemptedProblems: count,
   solvedProblems: count,
   upsolvedProblems: count,
@@ -443,6 +447,75 @@ export const contestsResponseSchema = z.object({
   handle: z.string(),
   contests: z.array(contestSummarySchema),
   nextCursor: z.string().nullable(),
+});
+
+export const contestProblemSchema = z.object({
+  problemIdentity: z.string(),
+  problemIndex: z.string(),
+  rating: z.number().int().nullable(),
+  tags: z.array(z.string()),
+  status: contestProblemStatusSchema,
+  attemptedInContest: z.boolean(),
+  solvedInContest: z.boolean(),
+  missedOpportunity: z.boolean(),
+  priority: missedOpportunityPrioritySchema.nullable(),
+  wrongAttempts: count,
+  verdictCounts: z.object({
+    accepted: count,
+    failed: count,
+    unjudged: count,
+  }),
+  firstAttemptAt: z.string(),
+  lastAttemptAt: z.string(),
+  firstAcceptedAt: z.string().nullable(),
+  solveDurationSeconds: z.number().finite().nonnegative().nullable(),
+});
+
+export const contestMissedOpportunitySchema = z.object({
+  problemIdentity: z.string(),
+  problemIndex: z.string(),
+  rating: z.number().int().nullable(),
+  tags: z.array(z.string()),
+  priority: missedOpportunityPrioritySchema,
+  wrongAttempts: count,
+  firstAttemptAt: z.string(),
+  lastAttemptAt: z.string(),
+  upsolved: z.boolean(),
+  firstAcceptedAt: z.string().nullable(),
+});
+
+export const contestDetailSchema = z.object({
+  contestId: count,
+  contestName: z.string(),
+  date: z.string(),
+  ratingBefore: z.number().int(),
+  ratingAfter: z.number().int(),
+  ratingChange: z.number().int(),
+  rank: z.number().int().nullable(),
+  startAt: z.string().nullable(),
+  durationSeconds: z.number().int().nonnegative().nullable(),
+  windowSource: contestWindowSourceSchema,
+  summary: z.object({
+    attemptedProblems: count,
+    solvedProblems: count,
+    missedOpportunityCount: count,
+    highPriorityMissedCount: count,
+    mediumPriorityMissedCount: count,
+    upsolvedProblems: count,
+    stillUnsolvedProblems: count,
+    submissionCount: count,
+    failedSubmissionCount: count,
+    acceptanceRate: nullableRatio,
+    solveRate: nullableRatio,
+    averageSolveDurationSeconds: z.number().finite().nonnegative().nullable(),
+    medianSolveDurationSeconds: z.number().finite().nonnegative().nullable(),
+  }),
+  problems: z.array(contestProblemSchema),
+  missedOpportunities: z.array(contestMissedOpportunitySchema),
+});
+export const contestDetailResponseSchema = z.object({
+  handle: z.string(),
+  contest: contestDetailSchema,
 });
 
 export const usernameAvailabilitySchema = z.object({
@@ -537,3 +610,9 @@ export type AuditEvent = z.infer<typeof auditEventSchema>;
 export type CoachStudentLink = z.infer<typeof coachStudentLinkSchema>;
 export type CoachLinkStudent = z.infer<typeof adminCoachLinkStudentsResponseSchema>["students"][number];
 export type ContestSummary = z.infer<typeof contestSummarySchema>;
+export type ContestWindowSource = z.infer<typeof contestWindowSourceSchema>;
+export type ContestProblemStatus = z.infer<typeof contestProblemStatusSchema>;
+export type MissedOpportunityPriority = z.infer<typeof missedOpportunityPrioritySchema>;
+export type ContestProblem = z.infer<typeof contestProblemSchema>;
+export type ContestMissedOpportunity = z.infer<typeof contestMissedOpportunitySchema>;
+export type ContestDetail = z.infer<typeof contestDetailSchema>;

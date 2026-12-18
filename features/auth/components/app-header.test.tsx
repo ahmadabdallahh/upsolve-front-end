@@ -23,6 +23,7 @@ describe("AppHeader role navigation", () => {
       <I18nProvider initialLocale="en"><AppHeader /></I18nProvider>,
     );
     expect(screen.getByRole("link", { name: "Dashboard" })).toHaveAttribute("href", "/dashboard");
+    expect(screen.getByRole("link", { name: "Contests" })).toHaveAttribute("href", "/contests");
     expect(screen.queryByRole("link", { name: "Admin" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Coach" })).not.toBeInTheDocument();
 
