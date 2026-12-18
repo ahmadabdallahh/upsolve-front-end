@@ -40,6 +40,12 @@ export function AppHeader() {
           >
             {t("dashboard")}
           </Link>
+          <Link
+            href="/contests"
+            className="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--text-2)] transition hover:text-[var(--accent)]"
+          >
+            {t("contests")}
+          </Link>
           {user?.role === "admin" ? (
             <Link
               href="/admin"
