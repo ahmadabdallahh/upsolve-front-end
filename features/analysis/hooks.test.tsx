@@ -59,4 +59,22 @@ describe("useAnalysisHistory", () => {
     const secondUrl = new URL(fetchMock.mock.calls[1][0] as string);
     expect(secondUrl.searchParams.get("cursor")).toBe("next-page");
   });
+
+  it("forwards filters and keys the query by normalized filters", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(page([firstId], null));
+    vi.stubGlobal("fetch", fetchMock);
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+    const { result } = renderHook(
+      () => useAnalysisHistory({ status: "failed", handle: "  tourist " }),
+      { wrapper: wrapper(queryClient) },
+    );
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    const url = new URL(fetchMock.mock.calls[0][0] as string);
+    expect(url.searchParams.get("status")).toBe("failed");
+    expect(url.searchParams.get("handle")).toBe("tourist");
+    expect(queryClient.getQueryCache().findAll({ queryKey: ["analyses", "history"] })).toHaveLength(1);
+  });
+
 });

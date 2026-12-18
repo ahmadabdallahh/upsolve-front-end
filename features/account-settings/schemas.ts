@@ -72,6 +72,8 @@ export const emailConfirmFormSchema = z.object({
 export const deactivateFormSchema = z.object({ password: z.string().min(1).optional() });
 export const reactivateFormSchema = z.object({ email: emailSchema, password: loginPasswordSchema });
 export const unlinkGoogleFormSchema = z.object({ password: z.string().min(1) });
+export const twoFactorPasswordFormSchema = z.object({ password: z.string().min(1).optional() });
+export const twoFactorConfirmFormSchema = z.object({ code: verificationCodeSchema });
 
 export const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
 const AVATAR_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -99,3 +101,5 @@ export type EmailConfirmValues = z.infer<typeof emailConfirmFormSchema>;
 export type DeactivateValues = z.infer<typeof deactivateFormSchema>;
 export type ReactivateValues = z.infer<typeof reactivateFormSchema>;
 export type UnlinkGoogleValues = z.infer<typeof unlinkGoogleFormSchema>;
+export type TwoFactorPasswordValues = z.infer<typeof twoFactorPasswordFormSchema>;
+export type TwoFactorConfirmValues = z.infer<typeof twoFactorConfirmFormSchema>;

@@ -13,6 +13,7 @@ const STATIC_KEYS: Record<string, string> = {
   "Passwords do not match.": "passwordsMismatch",
   "Enter your username or email.": "identifierRequired",
   "Username or email must be 254 characters or fewer.": "identifierMax",
+  "This reset token is invalid or expired.": "resetTokenInvalid",
   "Link must be an http(s) URL.": "httpUrl",
   "Enter a valid IANA timezone.": "timezoneInvalid",
   "Enter at least 3 characters.": "handleMin",

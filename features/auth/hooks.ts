@@ -5,14 +5,27 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ApiError, resetCsrfToken } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/query-keys";
+import type { User } from "@/lib/api/contracts";
 import {
   confirmEmail,
+  forgotPassword,
   getSessionUser,
   login,
   logout,
+  resendTwoFactor,
   resendVerification,
+  resetPassword,
   signup,
+  verifyTwoFactor,
 } from "./api";
+
+function useCacheSessionUser() {
+  const queryClient = useQueryClient();
+  return (user: User) => {
+    queryClient.setQueryData(queryKeys.session, user);
+    queryClient.invalidateQueries({ queryKey: ["analyses"] });
+  };
+}
 
 export function useSessionQuery() {
   return useQuery({
@@ -23,14 +36,25 @@ export function useSessionQuery() {
 }
 
 export function useLoginMutation() {
-  const queryClient = useQueryClient();
+  const cacheSessionUser = useCacheSessionUser();
   return useMutation({
     mutationFn: login,
-    onSuccess: (user) => {
-      queryClient.setQueryData(queryKeys.session, user);
-      queryClient.invalidateQueries({ queryKey: ["analyses"] });
+    onSuccess: (result) => {
+      if ("user" in result) cacheSessionUser(result.user);
     },
   });
+}
+
+export function useVerifyTwoFactorMutation() {
+  const cacheSessionUser = useCacheSessionUser();
+  return useMutation({
+    mutationFn: verifyTwoFactor,
+    onSuccess: (user) => cacheSessionUser(user),
+  });
+}
+
+export function useResendTwoFactorMutation() {
+  return useMutation({ mutationFn: resendTwoFactor });
 }
 
 export function useSignupMutation() {
@@ -43,6 +67,22 @@ export function useVerifyEmailMutation() {
 
 export function useResendVerificationMutation() {
   return useMutation({ mutationFn: resendVerification });
+}
+
+export function useForgotPasswordMutation() {
+  return useMutation({ mutationFn: forgotPassword });
+}
+
+export function useResetPasswordMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: resetPassword,
+    onSuccess: () => {
+      resetCsrfToken();
+      queryClient.removeQueries({ queryKey: queryKeys.session });
+      queryClient.removeQueries({ queryKey: ["analyses"] });
+    },
+  });
 }
 
 export function useLogoutMutation() {

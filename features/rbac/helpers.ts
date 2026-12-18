@@ -37,5 +37,6 @@ export function downloadBlob(blob: Blob, filename: string) {
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  URL.revokeObjectURL(url);
+  // Defer revocation so large downloads do not cancel while the browser starts reading the URL.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

@@ -7,6 +7,8 @@ import {
   preferencesFormSchema,
   profileFormSchema,
   reactivateFormSchema,
+  twoFactorConfirmFormSchema,
+  twoFactorPasswordFormSchema,
   validateAvatarFile,
 } from "./schemas";
 import type { Preferences } from "@/lib/api/contracts";
@@ -75,6 +77,14 @@ describe("account settings schemas", () => {
     expect(reactivateFormSchema.safeParse({ email: "a@b.com", password: "x".repeat(73) }).success).toBe(false);
     expect(deactivateFormSchema.safeParse({}).success).toBe(true);
     expect(deactivateFormSchema.safeParse({ password: "" }).success).toBe(false);
+  });
+
+  it("validates two-factor payloads", () => {
+    expect(twoFactorPasswordFormSchema.safeParse({}).success).toBe(true);
+    expect(twoFactorPasswordFormSchema.safeParse({ password: "" }).success).toBe(false);
+    expect(twoFactorPasswordFormSchema.safeParse({ password: "secret" }).success).toBe(true);
+    expect(twoFactorConfirmFormSchema.safeParse({ code: "038451" }).success).toBe(true);
+    expect(twoFactorConfirmFormSchema.safeParse({ code: "12345" }).success).toBe(false);
   });
 
   it("accepts only JPEG, PNG, or WebP up to 2 MB", () => {

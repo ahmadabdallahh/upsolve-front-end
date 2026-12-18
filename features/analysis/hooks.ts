@@ -3,12 +3,20 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import type { AnalysisHistory } from "@/lib/api/contracts";
 import { queryKeys } from "@/lib/api/query-keys";
-import { deleteAnalysis, getAnalysis, getAnalysisHistory } from "./api";
+import { deleteAnalysis, getAnalysis, getAnalysisHistory, type AnalysisHistoryFilters } from "./api";
 
-export function useAnalysisHistory() {
+function normalizeFilters(filters: AnalysisHistoryFilters) {
+  return {
+    status: filters.status || undefined,
+    handle: filters.handle?.trim() || undefined,
+  };
+}
+
+export function useAnalysisHistory(filters: AnalysisHistoryFilters = {}) {
+  const normalized = normalizeFilters(filters);
   return useInfiniteQuery({
-    queryKey: queryKeys.analysisHistory,
-    queryFn: ({ pageParam }) => getAnalysisHistory(pageParam),
+    queryKey: [...queryKeys.analysisHistory, normalized] as const,
+    queryFn: ({ pageParam }) => getAnalysisHistory(normalized, pageParam),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
   });
@@ -31,16 +39,19 @@ export function useDeleteAnalysisMutation() {
   return useMutation({
     mutationFn: (analysisId: string) => deleteAnalysis(analysisId),
     onSuccess: (_data, analysisId) => {
-      queryClient.setQueryData<InfiniteData<AnalysisHistory>>(queryKeys.analysisHistory, (current) => {
-        if (!current) return current;
-        return {
-          ...current,
-          pages: current.pages.map((page) => ({
-            ...page,
-            analyses: page.analyses.filter((item) => item.id !== analysisId),
-          })),
-        };
-      });
+      queryClient.setQueriesData<InfiniteData<AnalysisHistory>>(
+        { queryKey: queryKeys.analysisHistory },
+        (current) => {
+          if (!current) return current;
+          return {
+            ...current,
+            pages: current.pages.map((page) => ({
+              ...page,
+              analyses: page.analyses.filter((item) => item.id !== analysisId),
+            })),
+          };
+        },
+      );
       queryClient.removeQueries({ queryKey: queryKeys.analysis(analysisId) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.analysisHistory });
     },

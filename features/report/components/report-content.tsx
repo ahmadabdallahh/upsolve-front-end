@@ -68,7 +68,15 @@ function rateSummary(
   });
 }
 
-export function ReportContent({ analysis, report }: { analysis: Analysis; report: AnalysisReport }) {
+export function ReportContent({
+  analysis,
+  report,
+  actions,
+}: {
+  analysis: Analysis;
+  report: AnalysisReport;
+  actions?: React.ReactNode;
+}) {
   const t = useTranslations("Report.sections");
   const tSummary = useTranslations("Report.summary");
   const locale = useLocale();
@@ -78,6 +86,7 @@ export function ReportContent({ analysis, report }: { analysis: Analysis; report
 
   return (
     <main id="main-content" className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-10 sm:px-8">
+      {actions}
       <ReportHeader analysis={analysis} report={report} />
       <ReportMetrics report={report} />
       <ReportRecommendations items={report.interpretations.recommendations.items} />

@@ -1,0 +1,83 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { resetCsrfToken } from "@/lib/api/client";
+import {
+  createAnalysisShare,
+  fetchAnalysisExport,
+  getSharedAnalysis,
+  revokeAnalysisShare,
+} from "./api";
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+}
+
+function headers(call: unknown[]) {
+  return new Headers((call[1] as RequestInit | undefined)?.headers);
+}
+
+const analysisId = "3f8c7a2e-9d6f-4b3a-b2d1-9d5e6f1a2b3c";
+
+const analysis = {
+  id: analysisId,
+  codeforcesUsername: "tourist",
+  status: "completed",
+  startedAt: "2026-01-03T10:15:01.000Z",
+  completedAt: "2026-01-03T10:16:00.000Z",
+  createdAt: "2026-01-03T10:15:00.000Z",
+  errorCode: null,
+  fullContent: null,
+};
+
+describe("report api", () => {
+  beforeEach(() => resetCsrfToken());
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("downloads exports as raw attachments with the selected format", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("col,value\n", { status: 200 }))
+      .mockResolvedValueOnce(new Response("%PDF-1.4", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const csv = await fetchAnalysisExport(analysisId, "csv");
+    expect(await csv.text()).toContain("col,value");
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      `http://localhost:8000/api/v1/analyses/${analysisId}/export?format=csv`,
+    );
+    expect(headers(fetchMock.mock.calls[0]).get("Accept")).toBe("text/csv");
+    expect((fetchMock.mock.calls[0][1] as RequestInit).credentials).toBe("include");
+    expect(headers(fetchMock.mock.calls[0]).has("X-CSRF-Token")).toBe(false);
+
+    await fetchAnalysisExport(analysisId, "pdf");
+    expect(headers(fetchMock.mock.calls[1]).get("Accept")).toBe("application/pdf");
+  });
+
+  it("creates and revokes a share link with CSRF", async () => {
+    const share = { analysisId, token: "base64url-token", path: "/api/v1/shared/base64url-token" };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json({ data: { csrfToken: "token-1" } }))
+      .mockResolvedValueOnce(json({ data: { share } }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(createAnalysisShare(analysisId)).resolves.toEqual(share);
+    expect(fetchMock.mock.calls[1][0]).toBe(`http://localhost:8000/api/v1/analyses/${analysisId}/share`);
+    expect((fetchMock.mock.calls[1][1] as RequestInit).method).toBe("POST");
+    expect(headers(fetchMock.mock.calls[1]).get("X-CSRF-Token")).toBe("token-1");
+
+    await expect(revokeAnalysisShare(analysisId)).resolves.toBeUndefined();
+    expect(fetchMock.mock.calls[2][0]).toBe(`http://localhost:8000/api/v1/analyses/${analysisId}/share`);
+    expect((fetchMock.mock.calls[2][1] as RequestInit).method).toBe("DELETE");
+    expect(headers(fetchMock.mock.calls[2]).get("X-CSRF-Token")).toBe("token-1");
+  });
+
+  it("loads shared analyses publicly without CSRF", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(json({ data: { analysis } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(getSharedAnalysis("base64url-token")).resolves.toEqual(analysis);
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8000/api/v1/shared/base64url-token");
+    expect(headers(fetchMock.mock.calls[0]).has("X-CSRF-Token")).toBe(false);
+  });
+});

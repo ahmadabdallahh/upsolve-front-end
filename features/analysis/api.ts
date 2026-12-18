@@ -5,10 +5,22 @@ import {
   analysisResponseSchema,
   type Analysis,
   type AnalysisHistory,
+  type AnalysisStatus,
 } from "@/lib/api/contracts";
 
-export async function getAnalysisHistory(cursor?: string): Promise<AnalysisHistory> {
+export interface AnalysisHistoryFilters {
+  status?: AnalysisStatus;
+  handle?: string;
+}
+
+export async function getAnalysisHistory(
+  filters: AnalysisHistoryFilters = {},
+  cursor?: string,
+): Promise<AnalysisHistory> {
   const params = new URLSearchParams({ limit: "20" });
+  if (filters.status) params.set("status", filters.status);
+  const handle = filters.handle?.trim();
+  if (handle) params.set("handle", handle);
   if (cursor) params.set("cursor", cursor);
   return apiFetch(`/analyses?${params.toString()}`, analysisHistorySchema);
 }

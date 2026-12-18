@@ -109,6 +109,18 @@ export function reactivateAccount(payload: ReactivateValues) {
   return apiFetch("/auth/reactivate", reactivateResponseSchema, json("POST", payload));
 }
 
+export function enableTwoFactor(payload: { password?: string }) {
+  return apiFetch("/users/me/two-factor", messageResponseSchema, json("POST", payload));
+}
+
+export function confirmTwoFactor(payload: { code: string }) {
+  return apiFetch("/users/me/two-factor/confirm", authResponseSchema, json("POST", payload));
+}
+
+export function disableTwoFactor(payload: { password?: string }) {
+  return apiFetch("/users/me/two-factor", authResponseSchema, json("DELETE", payload));
+}
+
 export async function exportAccountData(format: "json" | "csv"): Promise<Blob> {
   const response = await fetch(apiUrl(`/users/me/export?format=${format}`), {
     headers: { Accept: format === "csv" ? "text/csv" : "application/json" },

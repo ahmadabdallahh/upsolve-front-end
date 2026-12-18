@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
@@ -12,10 +13,12 @@ import { errorMessage } from "@/lib/utils";
 import { useSignupMutation } from "../hooks";
 import { signupFormSchema, toSignupPayload, type SignupFormValues } from "../schemas";
 import { PasswordField } from "./password-field";
+import { GoogleButton } from "./google-button";
 
 export function SignupForm({ onSuccess }: { onSuccess?: () => void }) {
   const t = useTranslations("Auth.signupForm");
   const tCommon = useTranslations("Common");
+  const tForgot = useTranslations("AuthPagesExtra.forgotPassword");
   const translate = useValidationMessage();
   const router = useRouter();
   const signupMutation = useSignupMutation();
@@ -90,6 +93,14 @@ export function SignupForm({ onSuccess }: { onSuccess?: () => void }) {
         error={errors.confirmPassword?.message}
         {...register("confirmPassword")}
       />
+      <div className="-mt-2 flex justify-end">
+        <Link
+          href="/forgot-password"
+          className="font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--accent)] hover:underline hover:underline-offset-4"
+        >
+          {tForgot("panelTitle")}
+        </Link>
+      </div>
       {errors.root?.message ? (
         <p role="alert" className="border border-[var(--danger)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3 py-2 font-mono text-[11.5px] leading-5 text-[var(--danger)]">
           {translate(errors.root.message)}
@@ -103,6 +114,7 @@ export function SignupForm({ onSuccess }: { onSuccess?: () => void }) {
       >
         {t("submit")}
       </Button>
+      <GoogleButton disabled={isSubmitting || signupMutation.isPending} />
     </form>
   );
 }

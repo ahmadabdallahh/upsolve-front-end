@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { apiErrorFromResponse, apiFetch, apiUrl } from "@/lib/api/client";
+import { apiFetch } from "@/lib/api/client";
 import {
   adminAnalysesResponseSchema,
   adminAnalysisResponseSchema,
@@ -11,54 +11,33 @@ import {
   analysisVisualizationsSchema,
   auditEventsResponseSchema,
   coachLinkResponseSchema,
-  coachStudentAnalysesResponseSchema,
-  coachStudentAnalysisResponseSchema,
-  coachStudentResponseSchema,
-  coachStudentsResponseSchema,
   coachesResponseSchema,
-  contestsResponseSchema,
   revokeUserSessionsResponseSchema,
   type AdminAnalysis,
   type AdminAnalysisSummary,
   type AdminUser,
   type AdminUserDetail,
-  type Analysis,
-  type AnalysisHistoryItem,
   type AnalysisStatusView,
   type AnalysisVisualizations,
   type AuditAction,
   type AuditEvent,
   type CoachLinkStudent,
   type CoachStudentLink,
-  type ContestSummary,
   type PublicProfile,
   type UserRole,
 } from "@/lib/api/contracts";
+import { fetchExport, json, queryString, type ScopedExportFormat } from "./request";
 
-function queryString(params: Record<string, string | number | undefined | null>) {
-  const query = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value === undefined || value === null || value === "") continue;
-    query.set(key, String(value));
-  }
-  const text = query.toString();
-  return text ? `?${text}` : "";
-}
-
-const json = (method: string, body: unknown): RequestInit => ({
-  method,
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify(body),
-});
-
-async function fetchExport(path: string, format: "markdown" | "csv"): Promise<Blob> {
-  const response = await fetch(apiUrl(`${path}?format=${format}`), {
-    headers: { Accept: format === "csv" ? "text/csv" : "text/markdown" },
-    credentials: "include",
-  });
-  if (!response.ok) throw await apiErrorFromResponse(response);
-  return response.blob();
-}
+export {
+  fetchCoachAnalysisExport,
+  getCoachStudent,
+  getCoachStudentAnalysis,
+  getCoachStudentAnalysisStatus,
+  getCoachStudentAnalysisVisualizations,
+  listCoachContests,
+  listCoachStudentAnalyses,
+  listCoachStudents,
+} from "./coach-api";
 
 export function getMyCoaches(): Promise<{ coaches: PublicProfile[] }> {
   return apiFetch("/users/me/coaches", coachesResponseSchema, { csrf: false });
@@ -156,7 +135,7 @@ export function getAdminAnalysisVisualizations(analysisId: string): Promise<Anal
   );
 }
 
-export function fetchAdminAnalysisExport(analysisId: string, format: "markdown" | "csv"): Promise<Blob> {
+export function fetchAdminAnalysisExport(analysisId: string, format: ScopedExportFormat): Promise<Blob> {
   return fetchExport(`/admin/analyses/${encodeURIComponent(analysisId)}/export`, format);
 }
 
@@ -172,80 +151,4 @@ export function listAdminAuditEvents(
   params: AdminAuditQuery = {},
 ): Promise<{ events: AuditEvent[]; nextCursor: string | null }> {
   return apiFetch(`/admin/audit-events${queryString({ ...params })}`, auditEventsResponseSchema, { csrf: false });
-}
-
-export function listCoachStudents(
-  params: { limit?: number; cursor?: string } = {},
-): Promise<{ students: PublicProfile[]; nextCursor: string | null }> {
-  return apiFetch(`/coach/students${queryString({ ...params })}`, coachStudentsResponseSchema, { csrf: false });
-}
-
-export function getCoachStudent(studentId: string): Promise<{ student: PublicProfile }> {
-  return apiFetch(`/coach/students/${encodeURIComponent(studentId)}`, coachStudentResponseSchema, { csrf: false });
-}
-
-export function listCoachStudentAnalyses(
-  studentId: string,
-  params: { limit?: number; cursor?: string } = {},
-): Promise<{ analyses: AnalysisHistoryItem[]; nextCursor: string | null }> {
-  return apiFetch(
-    `/coach/students/${encodeURIComponent(studentId)}/analyses${queryString({ ...params })}`,
-    coachStudentAnalysesResponseSchema,
-    { csrf: false },
-  );
-}
-
-export function getCoachStudentAnalysis(
-  studentId: string,
-  analysisId: string,
-): Promise<{ analysis: Analysis }> {
-  return apiFetch(
-    `/coach/students/${encodeURIComponent(studentId)}/analyses/${encodeURIComponent(analysisId)}`,
-    coachStudentAnalysisResponseSchema,
-    { csrf: false },
-  );
-}
-
-export function getCoachStudentAnalysisStatus(
-  studentId: string,
-  analysisId: string,
-): Promise<{ analysis: AnalysisStatusView }> {
-  return apiFetch(
-    `/coach/students/${encodeURIComponent(studentId)}/analyses/${encodeURIComponent(analysisId)}/status`,
-    analysisStatusResponseSchema,
-    { csrf: false },
-  );
-}
-
-export function getCoachStudentAnalysisVisualizations(
-  studentId: string,
-  analysisId: string,
-): Promise<AnalysisVisualizations> {
-  return apiFetch(
-    `/coach/students/${encodeURIComponent(studentId)}/analyses/${encodeURIComponent(analysisId)}/visualizations`,
-    analysisVisualizationsSchema,
-    { csrf: false },
-  );
-}
-
-export function fetchCoachAnalysisExport(
-  studentId: string,
-  analysisId: string,
-  format: "markdown" | "csv",
-): Promise<Blob> {
-  return fetchExport(
-    `/coach/students/${encodeURIComponent(studentId)}/analyses/${encodeURIComponent(analysisId)}/export`,
-    format,
-  );
-}
-
-export function listCoachContests(
-  handle: string | null | undefined,
-  params: { limit?: number; cursor?: string } = {},
-): Promise<{ handle: string; contests: ContestSummary[]; nextCursor: string | null }> {
-  return apiFetch(
-    `/contests${queryString({ handle: handle ?? undefined, ...params })}`,
-    contestsResponseSchema,
-    { csrf: false },
-  );
 }

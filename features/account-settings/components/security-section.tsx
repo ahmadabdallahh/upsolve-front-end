@@ -8,22 +8,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/state-panel";
 import { TextField } from "@/components/ui/text-field";
 import { useValidationMessage } from "@/components/use-validation-message";
+import { googleLinkUrl } from "@/features/auth/api";
 import { errorMessage } from "@/lib/utils";
-import {
-  useChangePasswordMutation,
-  useConfirmEmailChangeMutation,
-  useGoogleAccountsQuery,
-  useRequestEmailChangeMutation,
-  useUnlinkGoogleMutation,
-} from "../hooks";
-import {
-  changePasswordFormSchema,
-  emailChangeFormSchema,
-  emailConfirmFormSchema,
-  unlinkGoogleFormSchema,
-} from "../schemas";
+import { useChangePasswordMutation, useConfirmEmailChangeMutation, useGoogleAccountsQuery, useRequestEmailChangeMutation, useUnlinkGoogleMutation } from "../hooks";
+import { changePasswordFormSchema, emailChangeFormSchema, emailConfirmFormSchema, unlinkGoogleFormSchema } from "../schemas";
 import { FormSection } from "./fields";
 import { formatTimestamp } from "../helpers";
+import { TwoFactorSection } from "./two-factor-section";
 
 function validationMessage(result: { success: boolean; error?: { issues: { message?: string }[] } }, fallback: string): string {
   return result.error?.issues[0]?.message ?? fallback;
@@ -32,9 +23,7 @@ function validationMessage(result: { success: boolean; error?: { issues: { messa
 export function SecuritySection() {
   return (
     <div className="grid gap-5">
-      <ChangePasswordForm />
-      <ChangeEmailForm />
-      <GoogleAccountsForm />
+      <ChangePasswordForm /><TwoFactorSection /><ChangeEmailForm /><GoogleAccountsForm />
     </div>
   );
 }
@@ -54,10 +43,7 @@ function ChangePasswordForm() {
       return;
     }
     try {
-      await mutation.mutateAsync({
-        currentPassword: parsed.data.currentPassword || undefined,
-        newPassword: parsed.data.newPassword,
-      });
+      await mutation.mutateAsync({ currentPassword: parsed.data.currentPassword || undefined, newPassword: parsed.data.newPassword });
       setForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
       toast.success(t("passwordChanged"));
     } catch (cause) {
@@ -138,13 +124,29 @@ function ChangeEmailForm() {
 
 function GoogleAccountsForm() {
   const t = useTranslations("Settings.security");
+  const tGoogle = useTranslations("AuthExtra.google");
   const tCommon = useTranslations("Common");
   const locale = useLocale();
   const translate = useValidationMessage();
   const { data, isPending, isError, error, refetch, isFetching } = useGoogleAccountsQuery();
   const [password, setPassword] = useState("");
   const [showUnlink, setShowUnlink] = useState(false);
+  const [linking, setLinking] = useState(false);
+  const [linkError, setLinkError] = useState<string | null>(null);
   const unlink = useUnlinkGoogleMutation();
+
+  function handleLinkGoogle() {
+    setLinkError(null);
+    try {
+      setLinking(true);
+      window.location.assign(googleLinkUrl());
+    } catch {
+      setLinking(false);
+      const message = tGoogle("linkError");
+      setLinkError(message);
+      toast.error(message);
+    }
+  }
 
   async function handleUnlink() {
     const parsed = unlinkGoogleFormSchema.safeParse({ password });
@@ -162,23 +164,10 @@ function GoogleAccountsForm() {
     }
   }
 
-  if (isPending) {
-    return (
-      <FormSection title={t("linkedTitle")} description={t("linkedDescription")}>
-        <div role="status" aria-label={t("loadingLinked")}><Skeleton className="h-16 w-full" /></div>
-      </FormSection>
-    );
-  }
-  if (isError) {
-    return (
-      <ErrorState
-        title={t("loadLinkedError")}
-        description={error instanceof Error ? error.message : tCommon("pleaseTryAgain")}
-        onRetry={() => void refetch()}
-        pending={isFetching}
-      />
-    );
-  }
+  if (isPending) return <FormSection title={t("linkedTitle")} description={t("linkedDescription")}><div role="status" aria-label={t("loadingLinked")}><Skeleton className="h-16 w-full" /></div></FormSection>;
+  if (isError) return (
+    <ErrorState title={t("loadLinkedError")} description={error instanceof Error ? error.message : tCommon("pleaseTryAgain")} onRetry={() => void refetch()} pending={isFetching} />
+  );
 
   const linked = data?.accounts.find((account) => account.provider === "google");
 
@@ -198,7 +187,11 @@ function GoogleAccountsForm() {
           )}
         </div>
       ) : (
-        <p className="text-sm text-[var(--muted)]">{t("noGoogle")}</p>
+        <div className="grid gap-3">
+          <p className="text-sm text-[var(--muted)]">{t("noGoogle")}</p>
+          <div><Button variant="secondary" compact pending={linking} pendingLabel={tGoogle("linking")} onClick={handleLinkGoogle}>{tGoogle("linkGoogle")}</Button></div>
+          {linkError ? <p role="alert" className="text-xs text-[var(--danger)]">{linkError}</p> : null}
+        </div>
       )}
     </FormSection>
   );
