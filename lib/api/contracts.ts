@@ -143,6 +143,29 @@ const insightClassificationSchema = z.enum([
   "insufficient_data",
 ]);
 
+export const topicStrengthStateSchema = z.enum(["strong", "improving", "weak"]);
+export const topicStrengthSchema = z.object({
+  tag: z.string(),
+  state: topicStrengthStateSchema,
+  solveRate: nullableRatio,
+  attemptedProblems: count,
+  solvedProblems: count,
+  recentAcceptanceRate: nullableRatio,
+  earlierAcceptanceRate: nullableRatio,
+  trendDelta: z.number().finite().nullable(),
+});
+
+export const recommendedProblemSchema = z.object({
+  contestId: count,
+  problemIndex: z.string(),
+  problemIdentity: z.string(),
+  title: z.string(),
+  rating: count.nullable(),
+  tags: z.array(z.string()),
+  reason: z.string(),
+  url: z.string(),
+});
+
 export const analysisReportSchema = z.object({
   schemaVersion: z.literal("1.0.0"),
   metadata: z.object({
@@ -258,6 +281,8 @@ export const analysisReportSchema = z.object({
       differenceFromOverall: z.number().finite().nullable(),
     }),
   })),
+  topicStrengthMap: z.array(topicStrengthSchema).optional(),
+  recommendedProblems: z.array(recommendedProblemSchema).optional(),
   interpretations: z.object({
     performance: z.object({
       summary: z.string(),

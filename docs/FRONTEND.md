@@ -93,7 +93,7 @@ Load history through `GET /analyses?limit=20` and pass the returned `nextCursor`
 
 ## Report rendering
 
-`GET /analyses/:analysisId` is the report page's source of truth. Render only a completed analysis's validated `fullContent`; pending, processing, failed, and cancelled records have no partial report. Use the versioned fields in [ANALYSIS_DATA_CONTRACT.md](ANALYSIS_DATA_CONTRACT.md), including `ratingProgression`, `topicStatistics`, `difficultyStatistics`, `consistencyMetrics`, `strengths`, `weaknesses`, and `interpretations`.
+`GET /analyses/:analysisId` is the report page's source of truth. Render only a completed analysis's validated `fullContent`; pending, processing, failed, and cancelled records have no partial report. Use the versioned fields in [ANALYSIS_DATA_CONTRACT.md](ANALYSIS_DATA_CONTRACT.md), including `ratingProgression`, `topicStatistics`, `difficultyStatistics`, `consistencyMetrics`, `strengths`, `weaknesses`, and `interpretations`. Optional `topicStrengthMap` and `recommendedProblems` fields render as **Topic strength map** and **Problems to solve next** sections after evidence signals; older reports without them show a run-a-new-analysis empty state.
 
 Recharts renders chart data in the browser from this report. The backend `/visualizations` endpoint is available but is not required for the MVP report. There are no separate frontend routes for individual report sections.
 

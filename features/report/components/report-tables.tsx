@@ -41,7 +41,7 @@ export function ReportTables({ report }: { report: AnalysisReport }) {
   return (
     <ReportSection
       id="statistics"
-      index="07"
+      index="09"
       eyebrow={t("eyebrow")}
       title={t("title")}
       description={t("description")}

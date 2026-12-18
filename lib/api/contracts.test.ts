@@ -91,4 +91,41 @@ describe("analysis contracts", () => {
     expect(analysisReportSchema.safeParse(withoutInterpretations).success).toBe(false);
     expect(analysisStatusSchema.safeParse("unknown").success).toBe(false);
   });
+
+  it("accepts optional topic strength and recommended problem fields", () => {
+    const extended = {
+      ...report,
+      topicStrengthMap: [
+        {
+          tag: "dp",
+          state: "improving" as const,
+          solveRate: 0.5,
+          attemptedProblems: 4,
+          solvedProblems: 2,
+          recentAcceptanceRate: 0.7,
+          earlierAcceptanceRate: 0.3,
+          trendDelta: 0.4,
+        },
+      ],
+      recommendedProblems: [
+        {
+          contestId: 1920,
+          problemIndex: "C",
+          problemIdentity: "1920C",
+          title: "Partitioning the Array",
+          rating: 1600,
+          tags: ["math"],
+          reason: "Practice number theory.",
+          url: "https://codeforces.com/problemset/problem/1920/C",
+        },
+      ],
+    };
+    expect(analysisReportSchema.parse(extended)).toEqual(extended);
+    expect(
+      analysisReportSchema.safeParse({
+        ...report,
+        topicStrengthMap: [{ ...extended.topicStrengthMap[0], state: "unknown" }],
+      }).success,
+    ).toBe(false);
+  });
 });

@@ -44,7 +44,7 @@ export function ReportProvenance({ analysis, report }: { analysis: Analysis; rep
   return (
     <ReportSection
       id="provenance"
-      index="09"
+      index="11"
       eyebrow={t("eyebrow")}
       title={t("title")}
       description={t("description")}

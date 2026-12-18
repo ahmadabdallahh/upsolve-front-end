@@ -118,7 +118,7 @@ export function ReportInterpretations({ interpretations }: { interpretations: In
   return (
     <ReportSection
       id="interpretations"
-      index="08"
+      index="10"
       eyebrow={t("eyebrow")}
       title={t("title")}
       description={t("description")}
