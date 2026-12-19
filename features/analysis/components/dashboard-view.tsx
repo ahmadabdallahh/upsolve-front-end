@@ -10,6 +10,7 @@ import { useAnalysisStream } from "../use-analysis-stream";
 import { AnalysisHistory } from "./analysis-history";
 import { AnalysisProgress } from "./analysis-progress";
 import { HandleForm } from "./handle-form";
+import { NextTrainingAction } from "./next-training-action";
 
 export function DashboardView() {
   const { data: aiSettings } = useAiSettingsQuery();
@@ -41,13 +42,15 @@ function DashboardContent({ aiSettings }: { aiSettings: AiSettings | undefined }
         </p>
       </header>
 
+      <NextTrainingAction />
+
       <section
         aria-labelledby="new-analysis-heading"
         className="panel-elevated grid gap-6 p-5 sm:p-7"
       >
         <div className="grid gap-2">
           <p className="eyebrow">{t("newAnalysis")}</p>
-          <h2 id="new-analysis-heading" className="text-xl font-extrabold uppercase tracking-[-0.02em] sm:text-2xl">
+          <h2 id="new-analysis-heading" className="scroll-mt-24 text-xl font-extrabold uppercase tracking-[-0.02em] sm:text-2xl">
             {t("handleHeading")}
           </h2>
         </div>

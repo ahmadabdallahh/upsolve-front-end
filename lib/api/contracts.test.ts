@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analysisReportSchema, analysisResponseSchema, analysisStatusSchema, recommendedProblemSchema } from "./contracts";
+import { analysisReportSchema, analysisResponseSchema, analysisStatusSchema, recommendedProblemSchema, trainingPlanItemSchema, trainingPlanResultSchema, trainingPlanSchema } from "./contracts";
 
 const report = {
   schemaVersion: "1.0.0" as const,
@@ -157,5 +157,63 @@ describe("analysis contracts", () => {
     const six = Array.from({ length: 6 }, (_, i) => ({ ...problem, problemIdentity: `1920${i}` }));
     expect(analysisReportSchema.safeParse({ ...report, recommendedProblems: six }).success).toBe(true);
     expect(analysisReportSchema.safeParse({ ...report, recommendedProblems: [...six, problem] }).success).toBe(false);
+  });
+});
+
+const planId = "8b2f7c55-0f8f-4a4d-9d9d-7f9f32a1b2c3";
+const trainingItem = {
+  id: "c4721c7d-5b90-4743-8db9-7ab3dfd95754",
+  planId,
+  problemIdentity: "1920C",
+  contestId: 1920,
+  problemIndex: "C",
+  title: "Partitioning the Array",
+  rating: 1600,
+  tags: ["math"],
+  reason: "Practice number theory.",
+  status: "pending" as const,
+  completedAt: null,
+  skippedAt: null,
+  createdAt: "2026-12-14T00:00:00.000Z",
+};
+const plan = {
+  id: planId,
+  userId: "fc2ca7ec-42b7-4e31-b71d-76df5f5272ac",
+  analysisId: null,
+  handle: "tourist",
+  status: "active" as const,
+  weekStart: "2026-12-14",
+  summary: "Focus on math.",
+  createdAt: "2026-12-14T00:00:00.000Z",
+  archivedAt: null,
+  items: [trainingItem],
+};
+const stats = { totalItems: 1, doneItems: 0, skippedItems: 0, pendingItems: 1, completionRatio: 0, weeklyStreak: 0 };
+const trainingResult = { plan, stats, history: [] };
+
+describe("training contracts", () => {
+  it("accepts valid plan results with a plan, null plan, and history", () => {
+    expect(trainingPlanSchema.parse(plan)).toEqual(plan);
+    expect(trainingPlanResultSchema.parse(trainingResult)).toEqual(trainingResult);
+    expect(trainingPlanResultSchema.safeParse({ ...trainingResult, plan: null }).success).toBe(true);
+    expect(trainingPlanResultSchema.safeParse({
+      ...trainingResult,
+      history: [{ id: planId, weekStart: "2026-12-07", createdAt: "2026-12-07T00:00:00.000Z", archivedAt: "2026-12-14T00:00:00.000Z", totalItems: 1, doneItems: 1 }],
+    }).success).toBe(true);
+  });
+
+  it("rejects invalid statuses and malformed UUIDs", () => {
+    expect(trainingPlanItemSchema.safeParse({ ...trainingItem, status: "unknown" }).success).toBe(false);
+    expect(trainingPlanSchema.safeParse({ ...plan, status: "closed" }).success).toBe(false);
+    expect(trainingPlanSchema.safeParse({ ...plan, id: "not-a-uuid" }).success).toBe(false);
+    expect(trainingPlanSchema.safeParse({ ...plan, analysisId: "bad" }).success).toBe(false);
+    expect(trainingPlanItemSchema.safeParse({ ...trainingItem, planId: "bad" }).success).toBe(false);
+  });
+
+  it("rejects negative counts and out-of-range completion ratios", () => {
+    expect(trainingPlanResultSchema.safeParse({ ...trainingResult, stats: { ...stats, totalItems: -1 } }).success).toBe(false);
+    expect(trainingPlanResultSchema.safeParse({ ...trainingResult, stats: { ...stats, weeklyStreak: -1 } }).success).toBe(false);
+    expect(trainingPlanResultSchema.safeParse({ ...trainingResult, stats: { ...stats, completionRatio: 1.01 } }).success).toBe(false);
+    expect(trainingPlanResultSchema.safeParse({ ...trainingResult, stats: { ...stats, completionRatio: 1 } }).success).toBe(true);
   });
 });

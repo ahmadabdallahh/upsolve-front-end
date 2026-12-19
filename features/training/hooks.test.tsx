@@ -1,0 +1,73 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { renderHook, waitFor } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { queryKeys } from "@/lib/api/query-keys";
+import type { TrainingPlanResult } from "@/lib/api/contracts";
+import { useRegenerateTrainingPlanMutation, useUpdateTrainingItemMutation } from "./hooks";
+
+const mocks = vi.hoisted(() => ({
+  regenerateTrainingPlan: vi.fn(),
+  updateTrainingItem: vi.fn(),
+}));
+
+vi.mock("./api", async () => {
+  const actual = await vi.importActual<typeof import("./api")>("./api");
+  return { ...actual, ...mocks };
+});
+
+const result = {
+  plan: null,
+  stats: { totalItems: 0, doneItems: 0, skippedItems: 0, pendingItems: 0, completionRatio: 0, weeklyStreak: 0 },
+  history: [],
+} as TrainingPlanResult;
+
+function setup() {
+  const queryClient = new QueryClient();
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  );
+  return { queryClient, wrapper };
+}
+
+describe("training hooks", () => {
+  afterEach(() => {
+    mocks.regenerateTrainingPlan.mockReset();
+    mocks.updateTrainingItem.mockReset();
+  });
+
+  it("caches the regenerated plan on success", async () => {
+    const { queryClient, wrapper } = setup();
+    mocks.regenerateTrainingPlan.mockResolvedValueOnce(result);
+    const { result: hook } = renderHook(() => useRegenerateTrainingPlanMutation(), { wrapper });
+
+    await hook.current.mutateAsync();
+
+    expect(queryClient.getQueryData(queryKeys.trainingPlan)).toEqual(result);
+  });
+
+  it("invalidates the plan on regenerate error", async () => {
+    const { queryClient, wrapper } = setup();
+    queryClient.setQueryData(queryKeys.trainingPlan, result);
+    mocks.regenerateTrainingPlan.mockRejectedValueOnce(new Error("boom"));
+    const { result: hook } = renderHook(() => useRegenerateTrainingPlanMutation(), { wrapper });
+
+    await hook.current.mutateAsync().catch(() => undefined);
+
+    await waitFor(() => expect(queryClient.getQueryState(queryKeys.trainingPlan)?.isInvalidated).toBe(true));
+  });
+
+  it("caches the updated plan and invalidates on error", async () => {
+    const { queryClient, wrapper } = setup();
+    mocks.updateTrainingItem.mockResolvedValueOnce(result);
+    const { result: hook } = renderHook(() => useUpdateTrainingItemMutation(), { wrapper });
+
+    await hook.current.mutateAsync({ itemId: "item-1", status: "skipped" });
+    expect(mocks.updateTrainingItem).toHaveBeenCalledWith("item-1", "skipped");
+    expect(queryClient.getQueryData(queryKeys.trainingPlan)).toEqual(result);
+
+    mocks.updateTrainingItem.mockRejectedValueOnce(new Error("boom"));
+    await hook.current.mutateAsync({ itemId: "item-1", status: "done" }).catch(() => undefined);
+    await waitFor(() => expect(queryClient.getQueryState(queryKeys.trainingPlan)?.isInvalidated).toBe(true));
+  });
+});

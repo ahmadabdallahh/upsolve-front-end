@@ -56,6 +56,7 @@ bun run test     # focused Vitest suite
 | `/coach/students/[studentId]/analyses/[analysisId]` | Read-only student report with Markdown/CSV/PDF export |
 | `/contests` | Rated contest history for saved profile handle or `?handle=` override, with rating changes, solve/upsolve/missed counts, window confidence, and cursor pagination |
 | `/contests/[contestId]` | Authenticated | Full deterministic contest analysis: summary metrics, missed opportunities, problem breakdown with verdicts/timing/solve duration, and `windowSource` confidence |
+| `/training` | Weekly training plan with handle, progress, streak, recommended problem cards (**Done**/**Skip**), regenerate control, archived histories, and loading/error/empty/all-skipped states |
 
 Signup requires email verification before login. The backend owns sessions and CSRF. An SSE disconnect does not cancel work: the client keeps the analysis ID and polls it until completion or failure.
 
@@ -75,7 +76,7 @@ Key pieces: Next.js App Router shell with `RequireAuth`, TanStack Query hooks, a
 
 ## Current MVP scope
 
-Included: email/password signup, verification, login, logout, session guards, email-OTP two-factor authentication, password reset, Google OAuth login/callback, analysis creation with inline SSE progress, manual retry and disconnect polling, cursor history with status/handle filters, inline analysis deletion, full report with charts and Markdown/CSV/PDF export, public report sharing (`/shared/[token]`), Codeforces-rated contest performance list/detail with missed opportunities, account settings (profile, preferences, sessions, security, export, deactivate/reactivate), RBAC admin/coach portals with student coach visibility, BYOK AI providers with per-run override, English/Arabic with RTL, and light/dark themes.
+Included: email/password signup, verification, login, logout, session guards, email-OTP two-factor authentication, password reset, Google OAuth login/callback, analysis creation with inline SSE progress, manual retry and disconnect polling, cursor history with status/handle filters, inline analysis deletion, full report with charts and Markdown/CSV/PDF export, public report sharing (`/shared/[token]`), Codeforces-rated contest performance list/detail with missed opportunities, weekly training plan (`/training`) with dashboard next-action card, account settings (profile, preferences, sessions, security, export, deactivate/reactivate), RBAC admin/coach portals with student coach visibility, BYOK AI providers with per-run override, English/Arabic with RTL, and light/dark themes.
 
 ## BYOK AI providers
 

@@ -47,8 +47,9 @@ Every API request uses `credentials: "include"`. CORS must allow credentials and
 | `/coach/students/[studentId]/analyses/[analysisId]` | Coach role | Scoped read-only report and Markdown/CSV/PDF export. |
 | `/contests` | Authenticated | Saved profile handle or `?handle=` override; `GET /contests` list with summary metrics, window confidence badge, and cursor **Load more**. |
 | `/contests/[contestId]` | Authenticated | `GET /contests/:contestId` full deterministic analysis: summary, missed opportunities, problem table, verdicts, timing, solve durations, and `windowSource` confidence. |
+| `/training` | Authenticated (`AppHeader` + `RequireAuth`) | Active weekly training plan from `GET /training/plan`: handle, week, source report link, AI-summary fallback, progress ratio, weekly streak, recommended problem cards (external Codeforces link, rating/tags/reason, **Done**/**Skip**), regenerate plan (`POST /training/plan/regenerate`), and archived history summaries. Item updates use `PATCH /training/items/:itemId`. |
 
-`/settings` also shows the account role and a **Coaches** section for `user` accounts backed by `GET /users/me/coaches`. Header navigation is role-aware; wrong-role direct visits render a `403` forbidden panel linking to the account home.
+`/settings` also shows the account role and a **Coaches** section for `user` accounts backed by `GET /users/me/coaches`. Header navigation is role-aware and includes a **Training** link on authenticated app pages; wrong-role direct visits render a `403` forbidden panel linking to the account home.
 
 Paths in the API column are relative to `/api/v1`. An analysis ID is a UUID. The backend returns not found for both missing and non-owned reports.
 
@@ -96,6 +97,22 @@ Load history through `GET /analyses?limit=20` and pass the returned `nextCursor`
 `GET /analyses/:analysisId` is the report page's source of truth. Render only a completed analysis's validated `fullContent`; pending, processing, failed, and cancelled records have no partial report. Use the versioned fields in [ANALYSIS_DATA_CONTRACT.md](ANALYSIS_DATA_CONTRACT.md), including `ratingProgression`, `topicStatistics`, `difficultyStatistics`, `consistencyMetrics`, `strengths`, `weaknesses`, and `interpretations`. Optional `topicStrengthMap` and `recommendedProblems` fields render as **Topic strength map** and **Problems to solve next** sections after evidence signals (section indexes 04 and 05, later sections shift accordingly). Legacy reports without them show a run-a-new-analysis empty state; new reports with empty arrays show neutral no-data copy. `topicStrengthMap` entries may include optional `recentSubmissionCount`, and `recommendedProblems` is capped at 6 entries with Codeforces HTTPS URLs.
 
 Recharts renders chart data in the browser from this report. The backend `/visualizations` endpoint is available but is not required for the MVP report. There are no separate frontend routes for individual report sections.
+
+## Training plan
+
+Milestone 2 adds a deterministic, report-derived weekly training loop; automatic problem-done detection is not implemented yet (M3), so progress changes only through explicit item actions on `/training`.
+
+| Contract | Purpose |
+|---|---|
+| `GET /training/plan` | Active weekly plan and archived history summaries. |
+| `POST /training/plan/regenerate` | Replace the active weekly plan; sends CSRF. |
+| `PATCH /training/items/:itemId` | Update one item's status (**Done** / **Skip**); sends CSRF. Returns `{ data: TrainingPlanResult }`. |
+
+- `/training` is protected by `AppHeader` and `RequireAuth`. It renders the active weekly plan with handle, week, source report link, AI summary with fallback copy when absent, progress ratio, weekly streak, and recommended problem cards (external Codeforces link, rating, tags, reason, **Done** / **Skip** actions).
+- Skipped items are hidden from the current plan. Render loading, error, empty, and all-skipped states. Archived history summaries stay visible below the active plan.
+- Regenerate is a guarded user action with its own pending/error feedback; do not regenerate automatically on load.
+- `/dashboard` shows a next-action card with the next pending item, progress, and a CTA to `/training`. It handles loading, error, and all-done states; its empty state links to the dashboard analyze form.
+- The owner report **Export PDF** action remains available on `/reports/[analysisId]`; `/training` does not change export behavior.
 
 ## MVP boundary
 
