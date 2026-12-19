@@ -50,7 +50,7 @@ function SignalList({
           {signals.map((signal) => (
             <li key={signal.tag} className="grid gap-3 p-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h4 className="font-semibold">{signal.tag}</h4>
+                <h4 dir="auto" className="min-w-0 break-words font-semibold [overflow-wrap:anywhere]">{signal.tag}</h4>
                 <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">
                   {t(CLASSIFICATION_KEYS[signal.classification])}
                 </span>

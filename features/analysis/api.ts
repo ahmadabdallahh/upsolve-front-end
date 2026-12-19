@@ -3,6 +3,7 @@ import { apiFetch } from "@/lib/api/client";
 import {
   analysisHistorySchema,
   analysisResponseSchema,
+  cancelAnalysisResponseSchema,
   type Analysis,
   type AnalysisHistory,
   type AnalysisStatus,
@@ -32,4 +33,12 @@ export async function getAnalysis(analysisId: string): Promise<Analysis> {
 
 export function deleteAnalysis(analysisId: string): Promise<void> {
   return apiFetch(`/analyses/${encodeURIComponent(analysisId)}`, z.void(), { method: "DELETE" });
+}
+
+export function cancelAnalysis(analysisId: string) {
+  return apiFetch(
+    `/analyses/${encodeURIComponent(analysisId)}/cancel`,
+    cancelAnalysisResponseSchema,
+    { method: "POST" },
+  );
 }

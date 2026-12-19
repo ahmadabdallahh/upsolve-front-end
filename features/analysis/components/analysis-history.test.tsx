@@ -3,6 +3,7 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
+import { PREFERENCES_STORAGE_KEY } from "@/lib/preferences";
 import { ApiError } from "@/lib/api/client";
 import { AnalysisHistory } from "./analysis-history";
 import { useAnalysisHistory } from "../hooks";
@@ -59,10 +60,25 @@ describe("AnalysisHistory filters", () => {
     window.history.replaceState(null, "", "/dashboard?status=completed&handle=tourist");
     renderHistory();
 
-    expect(mockHistory.mock.calls[0][0]).toEqual({ status: undefined, handle: undefined });
-    await waitFor(() => expect(screen.getByLabelText("Status")).toHaveValue("completed"));
-    expect(screen.getByLabelText("Codeforces handle")).toHaveValue("tourist");
+    expect(mockHistory.mock.calls[0][0]).toEqual({ status: "completed", handle: "tourist" });
     expect(mockHistory).toHaveBeenLastCalledWith({ status: "completed", handle: "tourist" });
+    expect(screen.getByLabelText("Status")).toHaveValue("completed");
+    expect(screen.getByLabelText("Codeforces handle")).toHaveValue("tourist");
+  });
+
+  it("uses the saved defaultAnalysisStatus when the URL has no status", () => {
+    window.localStorage.setItem(PREFERENCES_STORAGE_KEY, JSON.stringify({
+      theme: "dark",
+      language: "en",
+      timezone: "UTC",
+      dateFormat: "mdy",
+      defaultLandingPage: "dashboard",
+      tableDensity: "comfortable",
+      defaultAnalysisStatus: "failed",
+    }));
+    renderHistory();
+    expect(mockHistory.mock.calls[0][0]).toEqual({ status: "failed", handle: undefined });
+    window.localStorage.removeItem(PREFERENCES_STORAGE_KEY);
   });
 
   it("ignores an invalid handle from the URL", async () => {

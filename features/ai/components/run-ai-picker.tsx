@@ -25,15 +25,19 @@ export function RunAiPicker({
   const t = useTranslations("Ai.runPicker");
   const tCap = useTranslations("Ai.capabilities");
   const [category, setCategory] = useState<AiModelCapability | "all">("all");
+  const [providerId, setProviderId] = useState(selection?.provider ?? "");
   const credentials = settings?.credentials ?? [];
-  const providerId = selection?.provider ?? "";
   const provider = settings ? providerCatalog(settings.catalog, providerId) : undefined;
   const credential = credentials.find((entry) => entry.provider === providerId);
   const models = settings && provider ? credentialModels(provider, credential) : [];
   const filtered = filterModels(models, category);
+  const visibleModelId = filtered.some((model) => model.id === selection?.model)
+    ? (selection?.model ?? "")
+    : filtered[0]?.id ?? "";
 
   function selectProvider(nextId: string) {
     setCategory("all");
+    setProviderId(nextId);
     if (!nextId || !settings) {
       onChange(null);
       return;
@@ -41,8 +45,18 @@ export function RunAiPicker({
     const nextProvider = providerCatalog(settings.catalog, nextId);
     const nextCredential = settings.credentials.find((entry) => entry.provider === nextId);
     const nextModels = nextProvider ? credentialModels(nextProvider, nextCredential) : [];
-    const first = nextModels[0]?.id ?? "";
-    onChange(first ? { provider: nextId, model: first } : null);
+    // Preserve the chosen provider even when it has zero models so the add-models hint shows.
+    onChange({ provider: nextId, model: nextModels[0]?.id ?? "" });
+  }
+
+  function selectCategory(nextCategory: AiModelCapability | "all") {
+    setCategory(nextCategory);
+    if (!providerId) return;
+    const nextFiltered = filterModels(models, nextCategory);
+    const nextModel = nextFiltered.some((model) => model.id === selection?.model)
+      ? (selection?.model ?? "")
+      : nextFiltered[0]?.id ?? "";
+    onChange({ provider: providerId, model: nextModel });
   }
 
   return (
@@ -55,7 +69,7 @@ export function RunAiPicker({
           {t("manageKeys")}
         </Link>
       </div>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid min-w-0 gap-3 sm:grid-cols-3">
         <label className="grid gap-1.5">
           <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">{t("provider")}</span>
           <select
@@ -82,7 +96,7 @@ export function RunAiPicker({
             aria-label={t("categoryAria")}
             value={category}
             disabled={disabled || !provider || models.length === 0}
-            onChange={(event) => setCategory(event.target.value as AiModelCapability | "all")}
+            onChange={(event) => selectCategory(event.target.value as AiModelCapability | "all")}
             className="h-11 w-full border border-[var(--line-2)] bg-[var(--surface)] px-2 text-sm text-[var(--text)] outline-none focus:border-[var(--accent)]"
           >
             <option value="all">{t("allCategories")}</option>
@@ -95,15 +109,16 @@ export function RunAiPicker({
           <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">{t("model")}</span>
           <select
             aria-label={t("modelAria")}
-            value={selection?.model ?? ""}
+            value={visibleModelId}
             disabled={disabled || !provider || filtered.length === 0}
             onChange={(event) => {
-              if (!selection) return;
-              onChange({ provider: selection.provider, model: event.target.value });
+              if (!providerId) return;
+              onChange({ provider: providerId, model: event.target.value });
             }}
             className="h-11 w-full border border-[var(--line-2)] bg-[var(--surface)] px-2 text-sm text-[var(--text)] outline-none focus:border-[var(--accent)]"
           >
             {!provider ? <option value="">{t("serverDefaultShort")}</option> : null}
+            {provider && filtered.length === 0 ? <option value="">—</option> : null}
             {filtered.map((model) => (
               <option key={model.id} value={model.id}>{modelOptionLabel(model)}</option>
             ))}

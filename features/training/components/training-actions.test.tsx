@@ -98,6 +98,19 @@ describe("TrainingView actions", () => {
     expect(screen.getByRole("button", { name: "Skip Two Sum" })).toBeDisabled();
   });
 
+  it("disables every item control while any plan mutation is pending", () => {
+    const first = makeItem({ id: "item-a", title: "First Problem" });
+    const second = makeItem({ id: "item-b", problemIndex: "B", title: "Second Problem" });
+    state.query.data = makeResult({ plan: makePlan({ items: [first, second] }) });
+    state.updateItem.isPending = true;
+    state.updateItem.variables = { itemId: "item-a", status: "done" };
+    renderView();
+
+    expect(screen.getByRole("button", { name: "Mark Second Problem as done" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Skip Second Problem" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Regenerate plan" })).toBeDisabled();
+  });
+
   it("hides skipped items with a note and shows the all-skipped empty state", () => {
     const visible = makeItem({ id: "item-visible", title: "Visible Problem" });
     const skipped = makeItem({ id: "item-skipped", problemIndex: "C", title: "Hidden Problem", status: "skipped" });

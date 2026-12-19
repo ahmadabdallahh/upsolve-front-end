@@ -25,14 +25,15 @@ export function CoachLinksTab() {
   const locale = useLocale();
   const coachesQuery = useAdminUserOptionsQuery("coach");
   const studentsQuery = useAdminUserOptionsQuery("user");
-  const coaches = uniqueById((coachesQuery.data?.pages ?? []).flatMap((page) => page.users))
-    .filter((user) => user.isVerified);
-  const students = uniqueById((studentsQuery.data?.pages ?? []).flatMap((page) => page.users))
-    .filter((user) => user.isVerified);
+  const coaches = uniqueById((coachesQuery.data?.pages ?? []).flatMap((page) => page.users));
+  const students = uniqueById((studentsQuery.data?.pages ?? []).flatMap((page) => page.users));
+  const verifiedCoaches = coaches.filter((user) => user.isVerified);
+  const verifiedStudents = students.filter((user) => user.isVerified);
+  const hasUnverified = coaches.some((user) => !user.isVerified) || students.some((user) => !user.isVerified);
   const [selectedCoachId, setSelectedCoachId] = useState<string | null>(null);
   const [selectedStudentId, setSelectedStudentId] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
-  const activeCoachId = selectedCoachId !== null ? selectedCoachId : coaches[0]?.id ?? "";
+  const activeCoachId = selectedCoachId !== null ? selectedCoachId : verifiedCoaches[0]?.id ?? "";
   const {
     data,
     isPending,
@@ -64,7 +65,10 @@ export function CoachLinksTab() {
       toast.success(t("assigned"));
       setSelectedStudentId("");
     } catch (cause) {
-      const message = errorMessage(cause, t("actionError"));
+      const message =
+        cause instanceof ApiError && cause.code === "COACH_LINK_NOT_ELIGIBLE"
+          ? t("notEligible")
+          : errorMessage(cause, t("actionError"));
       setFeedback(message);
       toast.error(message);
     }
@@ -119,10 +123,11 @@ export function CoachLinksTab() {
             value={activeCoachId}
             onChange={setSelectedCoachId}
             options={[
-              { value: "", label: coaches.length === 0 ? t("noCoaches") : t("selectCoach") },
+              { value: "", label: verifiedCoaches.length === 0 ? t("noCoaches") : t("selectCoach") },
               ...coaches.map((coach) => ({
                 value: coach.id,
-                label: `${coach.displayName || coach.username} (${coach.username})`,
+                label: `${coach.displayName || coach.username} (${coach.username})${coach.isVerified ? "" : ` · ${t("unverified")}`}`,
+                disabled: !coach.isVerified,
               })),
             ]}
           />
@@ -142,12 +147,13 @@ export function CoachLinksTab() {
               label={t("studentLabel")}
               value={selectedStudentId}
               onChange={setSelectedStudentId}
-              disabled={!activeCoachId || students.length === 0}
+              disabled={!activeCoachId || verifiedStudents.length === 0}
               options={[
-                { value: "", label: students.length === 0 ? t("noStudents") : t("selectStudent") },
+                { value: "", label: verifiedStudents.length === 0 ? t("noStudents") : t("selectStudent") },
                 ...students.map((student) => ({
                   value: student.id,
-                  label: `${student.displayName || student.username} (${student.username})`,
+                  label: `${student.displayName || student.username} (${student.username})${student.isVerified ? "" : ` · ${t("unverified")}`}`,
+                  disabled: !student.isVerified,
                 })),
               ]}
             />
@@ -155,6 +161,7 @@ export function CoachLinksTab() {
               {t("assign")}
             </Button>
           </div>
+          {hasUnverified ? <p className="text-xs leading-5 text-[var(--warn)]">{t("unverifiedHint")}</p> : null}
           {studentsQuery.hasNextPage ? (
             <LoadMore
               ariaLabel={t("loadMoreStudents")}

@@ -5,9 +5,12 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ApiError, resetCsrfToken } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/query-keys";
+import { getPreferences } from "@/features/account-settings/api";
+import { applyPreferences, preferredLandingPath } from "@/lib/preferences";
 import type { User } from "@/lib/api/contracts";
 import {
   confirmEmail,
+  reactivateAccount,
   forgotPassword,
   getSessionUser,
   login,
@@ -96,14 +99,38 @@ export function useLogoutMutation() {
   });
 }
 
+export function useReactivateAccountMutation() {
+  return useMutation({
+    mutationFn: (payload: { email: string; password: string }) => reactivateAccount(payload),
+  });
+}
+
+export function usePostLoginRoute() {
+  const queryClient = useQueryClient();
+  return async () => {
+    try {
+      const data = await queryClient.fetchQuery({
+        queryKey: queryKeys.preferences,
+        queryFn: getPreferences,
+        staleTime: 0,
+      });
+      applyPreferences(data.preferences);
+      return data.preferences.defaultLandingPage === "settings" ? "/settings" : "/dashboard";
+    } catch {
+      return preferredLandingPath();
+    }
+  };
+}
+
 export function useSessionExpiredRedirect(error: unknown) {
   const router = useRouter();
-  const { refetch } = useSessionQuery();
+  const queryClient = useQueryClient();
   const expired = error instanceof ApiError && error.status === 401;
   useEffect(() => {
     if (!expired) return;
-    void refetch();
+    resetCsrfToken();
+    queryClient.removeQueries();
     router.replace("/login");
-  }, [expired, refetch, router]);
+  }, [expired, queryClient, router]);
   return expired;
 }

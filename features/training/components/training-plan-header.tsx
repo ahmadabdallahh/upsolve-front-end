@@ -21,11 +21,13 @@ export function TrainingPlanHeader({
   locale,
   regenerate,
   sync,
+  disabled = false,
 }: {
   plan: TrainingPlan;
   locale: string;
   regenerate: RegenerateMutation;
   sync: SyncMutation;
+  disabled?: boolean;
 }) {
   const t = useTranslations("Training");
   const [error, setError] = useState<ActionError | null>(null);
@@ -102,6 +104,7 @@ export function TrainingPlanHeader({
           <Button
             variant="secondary"
             compact
+            disabled={disabled}
             pending={sync.isPending}
             pendingLabel={t("header.syncing")}
             onClick={handleSync}
@@ -111,6 +114,7 @@ export function TrainingPlanHeader({
           <Button
             variant="secondary"
             compact
+            disabled={disabled}
             pending={regenerate.isPending}
             pendingLabel={t("header.regenerating")}
             onClick={() => void handleRegenerate()}
@@ -130,6 +134,7 @@ export function TrainingPlanHeader({
             <Button
               variant="secondary"
               compact
+              disabled={disabled}
               pending={sync.isPending}
               pendingLabel={t("header.syncing")}
               onClick={handleSync}

@@ -2,15 +2,20 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ApiError } from "@/lib/api/client";
 import { useAnalysisStream } from "./use-analysis-stream";
 
 const analysisId = "c4721c7d-5b90-4743-8db9-7ab3dfd95754";
 
 const mocks = vi.hoisted(() => ({
   push: vi.fn(),
+  replace: vi.fn(),
+  cancelAnalysis: vi.fn(),
+  getAnalysis: vi.fn(),
   poll: {
     data: undefined as unknown,
     isError: false,
+    error: undefined as unknown,
     isFetching: false,
     refetch: vi.fn(async () => undefined),
   },
@@ -20,8 +25,13 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: mocks.push }),
+  useRouter: () => ({ push: mocks.push, replace: mocks.replace }),
 }));
+
+vi.mock("./api", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./api")>();
+  return { ...actual, cancelAnalysis: mocks.cancelAnalysis, getAnalysis: mocks.getAnalysis };
+});
 
 vi.mock("./hooks", () => ({
   useAnalysis: (id: string, options?: { enabled?: boolean; pollInterval?: boolean }) => {
@@ -69,9 +79,13 @@ describe("useAnalysisStream", () => {
   beforeEach(() => {
     mocks.poll.data = undefined;
     mocks.poll.isError = false;
+    mocks.poll.error = undefined;
     mocks.poll.isFetching = false;
     mocks.poll.refetch.mockClear();
     mocks.push.mockClear();
+    mocks.replace.mockClear();
+    mocks.cancelAnalysis.mockReset();
+    mocks.getAnalysis.mockReset();
     mocks.openAnalysisStream.mockReset().mockResolvedValue({ body: {} } as Response);
     mocks.readAnalysisStream.mockReset().mockImplementation(metaThenEnd);
   });
@@ -157,6 +171,90 @@ describe("useAnalysisStream", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("cancels an active analysis and surfaces the cancelled terminal state", async () => {
+    mocks.cancelAnalysis.mockResolvedValueOnce({ analysisId, status: "cancelled" });
+    const { result } = renderHook(() => useAnalysisStream(), { wrapper: wrapper(newQueryClient()) });
+
+    await act(async () => {
+      result.current.start("tourist");
+    });
+    await waitFor(() => expect(result.current.state.phase).toBe("disconnected"));
+
+    await act(async () => {
+      await result.current.cancel();
+    });
+
+    await waitFor(() => expect(result.current.state.phase).toBe("failed"));
+    expect(mocks.cancelAnalysis).toHaveBeenCalledWith(analysisId);
+    expect(result.current.state.error).toMatchObject({ code: "ANALYSIS_CANCELLED", retryable: false });
+  });
+
+  it("treats 409 ANALYSIS_NOT_ACTIVE as already finished during cancel", async () => {
+    mocks.cancelAnalysis.mockRejectedValueOnce(new ApiError("Not active", 409, "ANALYSIS_NOT_ACTIVE"));
+    mocks.getAnalysis.mockResolvedValueOnce({ id: analysisId, status: "completed" });
+    const { result } = renderHook(() => useAnalysisStream(), { wrapper: wrapper(newQueryClient()) });
+
+    await act(async () => {
+      result.current.start("tourist");
+    });
+    await waitFor(() => expect(result.current.state.phase).toBe("disconnected"));
+    await act(async () => {
+      await result.current.cancel();
+    });
+    await waitFor(() => expect(result.current.state.phase).toBe("completed"));
+  });
+
+  it("turns a 404 poll error into a terminal failure", async () => {
+    const { result, rerender } = renderHook(() => useAnalysisStream(), { wrapper: wrapper(newQueryClient()) });
+    await act(async () => {
+      result.current.start("tourist");
+    });
+    await waitFor(() => expect(result.current.state.phase).toBe("disconnected"));
+
+    mocks.poll.isError = true;
+    mocks.poll.error = new ApiError("Missing", 404, "NOT_FOUND");
+    rerender();
+
+    await waitFor(() => expect(result.current.state.phase).toBe("failed"));
+    expect(result.current.state.error).toMatchObject({ code: "NOT_FOUND", retryable: false });
+  });
+
+  it("redirects to login when disconnected polling returns 401", async () => {
+    const queryClient = newQueryClient();
+    const { result, rerender } = renderHook(() => useAnalysisStream(), { wrapper: wrapper(queryClient) });
+    await act(async () => {
+      result.current.start("tourist");
+    });
+    await waitFor(() => expect(result.current.state.phase).toBe("disconnected"));
+
+    mocks.poll.isError = true;
+    mocks.poll.error = new ApiError("Expired", 401, "AUTH_REQUIRED");
+    rerender();
+
+    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/login"));
+    expect(result.current.state.phase).toBe("failed");
+  });
+
+  it("bounds repeated poll failures into a retryable failure", async () => {
+    const { result, rerender } = renderHook(() => useAnalysisStream(), { wrapper: wrapper(newQueryClient()) });
+    await act(async () => {
+      result.current.start("tourist");
+    });
+    await waitFor(() => expect(result.current.state.phase).toBe("disconnected"));
+
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      mocks.poll.isError = true;
+      mocks.poll.error = new ApiError(`Temporary ${attempt}`, 500, "INTERNAL_ERROR");
+      rerender();
+      await act(async () => {
+        await Promise.resolve();
+      });
+    }
+
+    await waitFor(() => expect(result.current.state.phase).toBe("failed"));
+    expect(result.current.state.error).toMatchObject({ code: "NETWORK_ERROR", retryable: true });
   });
 
   it("reuses the in-flight idempotency key and mints a fresh one after reset", async () => {

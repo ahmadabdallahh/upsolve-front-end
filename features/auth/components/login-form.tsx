@@ -13,10 +13,12 @@ import { useValidationMessage } from "@/components/use-validation-message";
 import type { User } from "@/lib/api/contracts";
 import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/utils";
-import { useLoginMutation } from "../hooks";
+
+import { useLoginMutation, usePostLoginRoute } from "../hooks";
 import { emailFromIdentifier, loginFormSchema, toLoginPayload, type LoginFormValues } from "../schemas";
 import { GoogleButton } from "./google-button";
 import { PasswordField } from "./password-field";
+import { ReactivateForm } from "./reactivate-form";
 import { TwoFactorForm } from "./two-factor-form";
 
 interface Challenge {
@@ -30,11 +32,14 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
   const translate = useValidationMessage();
   const router = useRouter();
   const loginMutation = useLoginMutation();
+  const resolveLanding = usePostLoginRoute();
   const [challenge, setChallenge] = useState<Challenge | null>(null);
+  const [deactivated, setDeactivated] = useState<{ email: string; password: string } | null>(null);
   const hadChallengeRef = useRef(false);
   const {
     register,
     handleSubmit,
+    setValue,
     setError,
     clearErrors,
     formState: { errors, isSubmitting },
@@ -53,10 +58,10 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
     }
   }, [challenge]);
 
-  function handleSignedIn(user: User) {
+  async function handleSignedIn(user: User) {
     toast.success(t("welcomeBack", { username: user.username }));
     onSuccess?.();
-    router.push("/dashboard");
+    router.push(await resolveLanding());
   }
 
   const onSubmit = handleSubmit(async (values) => {
@@ -69,6 +74,11 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
       }
       handleSignedIn(result.user);
     } catch (error) {
+      if (error instanceof ApiError && error.code === "ACCOUNT_DEACTIVATED") {
+        const email = values.identifier.includes("@") ? values.identifier.trim() : "";
+        setDeactivated({ email, password: values.password });
+        return;
+      }
       if (error instanceof ApiError && error.code === "EMAIL_VERIFICATION_REQUIRED") {
         const message = errorMessage(error, t("verifyFirst"));
         const email = emailFromIdentifier(values.identifier);
@@ -89,6 +99,21 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
         challengeToken={challenge.challengeToken}
         onVerified={handleSignedIn}
         onBack={() => setChallenge(null)}
+      />
+    );
+  }
+
+  if (deactivated) {
+    return (
+      <ReactivateForm
+        defaultEmail={deactivated.email}
+        defaultPassword={deactivated.password}
+        onBack={() => setDeactivated(null)}
+        onReactivated={(email) => {
+          setDeactivated(null);
+          if (email) setValue("identifier", email);
+          setValue("password", "");
+        }}
       />
     );
   }

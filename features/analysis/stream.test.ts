@@ -56,7 +56,7 @@ describe("analysis stream requests", () => {
     });
   });
 
-  it("maps pre-stream JSON errors and resets the CSRF token on 403", async () => {
+  it("retries once with a fresh CSRF token after a CSRF_INVALID 403", async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(jsonResponse({ data: { csrfToken: "csrf-old" } }))
@@ -67,14 +67,36 @@ describe("analysis stream requests", () => {
       .mockResolvedValueOnce(sseResponse());
     vi.stubGlobal("fetch", fetchMock);
 
-    const error = await openAnalysisStream("tourist", { idempotencyKey: "idem-1" }).catch((err) => err);
-    expect(error).toBeInstanceOf(ApiError);
-    expect(error).toMatchObject({ status: 403, code: "CSRF_INVALID", message: "Bad CSRF token." });
-
-    await openAnalysisStream("tourist", { idempotencyKey: "idem-1" });
+    const response = await openAnalysisStream("tourist", { idempotencyKey: "idem-1" });
+    expect(response.ok).toBe(true);
     expect(fetchMock).toHaveBeenCalledTimes(4);
     const [, retryInit] = fetchMock.mock.calls[3] as [string, RequestInit];
-    expect(retryInit.headers).toMatchObject({ "X-CSRF-Token": "csrf-new" });
+    expect(retryInit.headers).toMatchObject({ "X-CSRF-Token": "csrf-new", "Idempotency-Key": "idem-1" });
+  });
+
+  it("maps non-CSRF and final CSRF errors without retrying a non-CSRF 403", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ data: { csrfToken: "csrf-1" } }))
+      .mockResolvedValueOnce(jsonResponse({ error: { code: "FORBIDDEN", message: "Denied." } }, 403));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const error = await openAnalysisStream("tourist", { idempotencyKey: "idem-2" }).catch((err) => err);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 403, code: "FORBIDDEN" });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    resetCsrfToken();
+    const finalFetch = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ data: { csrfToken: "csrf-old" } }))
+      .mockResolvedValueOnce(jsonResponse({ error: { code: "CSRF_INVALID", message: "Old." } }, 403))
+      .mockResolvedValueOnce(jsonResponse({ data: { csrfToken: "csrf-new" } }))
+      .mockResolvedValueOnce(jsonResponse({ error: { code: "CSRF_INVALID", message: "Still bad." } }, 403));
+    vi.stubGlobal("fetch", finalFetch);
+    const finalError = await openAnalysisStream("tourist", { idempotencyKey: "idem-3" }).catch((err) => err);
+    expect(finalError).toMatchObject({ status: 403, code: "CSRF_INVALID", message: "Still bad." });
+    expect(finalFetch).toHaveBeenCalledTimes(4);
   });
 
   it("posts retry to the failed analysis endpoint with the same handle and retry key", async () => {
@@ -114,9 +136,10 @@ describe("analysis stream requests", () => {
       code: "RATE_LIMITED",
       retryable: true,
     });
-    for (const code of ["AUTH_REQUIRED", "CSRF_INVALID", "VALIDATION_ERROR", "IDEMPOTENCY_CONFLICT"]) {
+    for (const code of ["AUTH_REQUIRED", "VALIDATION_ERROR", "IDEMPOTENCY_CONFLICT"]) {
       expect(toStreamFailure(new ApiError("Denied.", 400, code)).retryable).toBe(false);
     }
+    expect(toStreamFailure(new ApiError("Token rotated.", 403, "CSRF_INVALID")).retryable).toBe(true);
     expect(toStreamFailure(new ApiError("Server error.", 500, "INTERNAL_ERROR")).retryable).toBe(true);
     expect(toStreamFailure(new TypeError("Failed to fetch"))).toMatchObject({
       code: "NETWORK_ERROR",

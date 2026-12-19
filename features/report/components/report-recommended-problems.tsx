@@ -119,7 +119,7 @@ export function ReportRecommendedProblems({
                     <h4 className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">
                       {t("reason")}
                     </h4>
-                    <p className="min-w-0 max-w-full break-words text-sm leading-6 text-[var(--text-2)]">
+                    <p dir="auto" className="min-w-0 max-w-full break-words text-sm leading-6 text-[var(--text-2)] [overflow-wrap:anywhere]">
                       {problem.reason}
                     </p>
                   </div>

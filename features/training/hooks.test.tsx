@@ -76,6 +76,30 @@ describe("training hooks", () => {
     await waitFor(() => expect(queryClient.getQueryState(queryKeys.trainingPlan)?.isInvalidated).toBe(true));
   });
 
+  it("does not let a stale response overwrite a newer plan", async () => {
+    const { queryClient, wrapper } = setup();
+    let resolveStale!: (value: TrainingPlanResult) => void;
+    let resolveFresh!: (value: TrainingPlanResult) => void;
+    const stale = { ...result };
+    const fresh = { ...result };
+    mocks.updateTrainingItem
+      .mockImplementationOnce(() => new Promise<TrainingPlanResult>((resolve) => { resolveStale = resolve; }))
+      .mockImplementationOnce(() => new Promise<TrainingPlanResult>((resolve) => { resolveFresh = resolve; }));
+    const { result: hook } = renderHook(() => useUpdateTrainingItemMutation(), { wrapper });
+
+    const first = hook.current.mutateAsync({ itemId: "item-1", status: "done" });
+    const second = hook.current.mutateAsync({ itemId: "item-2", status: "done" });
+    await waitFor(() => expect(mocks.updateTrainingItem).toHaveBeenCalledTimes(2));
+
+    resolveFresh(fresh);
+    await second;
+    expect(queryClient.getQueryData(queryKeys.trainingPlan)).toBe(fresh);
+
+    resolveStale(stale);
+    await first;
+    expect(queryClient.getQueryData(queryKeys.trainingPlan)).toBe(fresh);
+  });
+
   it("caches the updated plan and invalidates on error", async () => {
     const { queryClient, wrapper } = setup();
     mocks.updateTrainingItem.mockResolvedValueOnce(result);

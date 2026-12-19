@@ -20,11 +20,12 @@ export function DashboardView() {
 
 function DashboardContent({ aiSettings }: { aiSettings: AiSettings | undefined }) {
   const t = useTranslations("Analysis.dashboard");
-  const { state, start, retry, reset, pollError } = useAnalysisStream();
+  const { state, start, retry, reset, cancel, cancelling, cancelError, pollError } = useAnalysisStream();
   const [aiSelection, setAiSelection] = useState<AnalysisAiSelection | null>(
     aiSettings?.preference ?? null,
   );
   const isLocked = state.phase !== "idle";
+  const aiSelectionInvalid = Boolean(aiSelection && !aiSelection.model);
   const showSpinner =
     state.phase === "connecting" || state.phase === "streaming" || state.phase === "disconnected";
 
@@ -68,7 +69,7 @@ function DashboardContent({ aiSettings }: { aiSettings: AiSettings | undefined }
         ) : null}
 
         <HandleForm
-          disabled={isLocked}
+          disabled={isLocked || aiSelectionInvalid}
           pending={showSpinner}
           onStart={(handle) => start(handle, aiSelection)}
         />
@@ -78,6 +79,9 @@ function DashboardContent({ aiSettings }: { aiSettings: AiSettings | undefined }
           pollError={pollError}
           onRetry={() => retry(aiSelection)}
           onReset={reset}
+          onCancel={() => void cancel()}
+          cancelling={cancelling}
+          cancelError={cancelError}
         />
       </section>
 

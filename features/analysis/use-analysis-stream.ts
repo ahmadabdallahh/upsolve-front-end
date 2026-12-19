@@ -2,9 +2,11 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useReducer, useRef } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { ApiError, resetCsrfToken } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/query-keys";
 import { readAnalysisStream } from "@/lib/api/sse";
+import { cancelAnalysis, getAnalysis } from "./api";
 import { useAnalysis } from "./hooks";
 import { isRetryableCode } from "./retryable";
 import {
@@ -19,6 +21,10 @@ import {
   type AnalysisFailure,
 } from "./stream";
 
+const MAX_POLL_FAILURES = 5;
+const POLL_TIMEOUT_MS = 10 * 60_000;
+const NO_POLL_ERROR = Symbol("no-poll-error");
+
 interface RunStreamArgs {
   mode: "create" | "retry";
   handle: string;
@@ -31,12 +37,17 @@ export function useAnalysisStream() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [state, dispatch] = useReducer(streamReducer, initialStreamState);
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState(false);
 
   const abortRef = useRef<AbortController | null>(null);
   const runIdRef = useRef(0);
   const runActiveRef = useRef(false);
   const idempotencyKeyRef = useRef<string | null>(null);
   const navigatedRef = useRef<string | null>(null);
+  const pollFailuresRef = useRef(0);
+  const lastPollErrorRef = useRef<unknown>(NO_POLL_ERROR);
+  const disconnectedAtRef = useRef<number | null>(null);
 
   const poll = useAnalysis(state.analysisId ?? "", {
     enabled: state.phase === "disconnected" && Boolean(state.analysisId),
@@ -44,7 +55,48 @@ export function useAnalysisStream() {
   });
   const pollData = poll.data;
   const pollIsError = poll.isError;
+  const pollError = poll.error;
   const refetchPoll = poll.refetch;
+
+  const expireSession = useCallback(() => {
+    resetCsrfToken();
+    queryClient.removeQueries();
+    router.replace("/login");
+  }, [queryClient, router]);
+
+  const handlePollFailure = useCallback((error: unknown) => {
+    if (error instanceof ApiError && error.status === 401) {
+      expireSession();
+      runActiveRef.current = false;
+      dispatch({
+        type: "poll-failed",
+        failure: { code: "AUTH_REQUIRED", message: error.message, retryable: false },
+      });
+      return;
+    }
+    if (error instanceof ApiError && (error.status === 403 || error.status === 404)) {
+      runActiveRef.current = false;
+      dispatch({
+        type: "poll-failed",
+        failure: {
+          code: error.code || (error.status === 404 ? "NOT_FOUND" : "FORBIDDEN"),
+          message: error.message,
+          retryable: false,
+        },
+      });
+      return;
+    }
+    pollFailuresRef.current += 1;
+    if (pollFailuresRef.current >= MAX_POLL_FAILURES) {
+      const failure: AnalysisFailure = {
+        code: "NETWORK_ERROR",
+        message: error instanceof Error && error.message ? error.message : "Status check failed.",
+        retryable: true,
+      };
+      runActiveRef.current = false;
+      dispatch({ type: "poll-failed", failure });
+    }
+  }, [expireSession]);
 
   const runStream = useCallback(async ({
     mode,
@@ -59,6 +111,11 @@ export function useAnalysisStream() {
     const runId = ++runIdRef.current;
     runActiveRef.current = true;
     navigatedRef.current = null;
+    pollFailuresRef.current = 0;
+    lastPollErrorRef.current = NO_POLL_ERROR;
+    disconnectedAtRef.current = null;
+    setCancelError(false);
+    setCancelling(false);
 
     dispatch({
       type: "start",
@@ -142,6 +199,9 @@ export function useAnalysisStream() {
       }
     } catch (error) {
       if (controller.signal.aborted || runId !== runIdRef.current || isAbortError(error)) return;
+      if (error instanceof ApiError && (error.status === 401 || error.code === "AUTH_REQUIRED")) {
+        expireSession();
+      }
       if (streamAnalysisId) {
         // The backend keeps processing after SSE delivery drops; poll instead of restarting.
         dispatch({ type: "disconnected" });
@@ -150,7 +210,7 @@ export function useAnalysisStream() {
         dispatch({ type: "error", failure: toStreamFailure(error) });
       }
     }
-  }, []);
+  }, [expireSession]);
 
   const start = useCallback((handle: string, ai?: AnalysisAiSelection | null) => {
     const normalized = handle.trim();
@@ -165,6 +225,13 @@ export function useAnalysisStream() {
 
   const retry = useCallback((ai?: AnalysisAiSelection | null) => {
     if (state.phase !== "failed" && state.phase !== "disconnected") return;
+    if (state.phase === "disconnected" && state.analysisId) {
+      pollFailuresRef.current = 0;
+      lastPollErrorRef.current = NO_POLL_ERROR;
+      disconnectedAtRef.current = Date.now();
+      void refetchPoll();
+      return;
+    }
     const handle = state.handle;
 
     if (state.analysisId) {
@@ -196,7 +263,7 @@ export function useAnalysisStream() {
 
     // Failed before an analysis ID existed: replay the same key so create is not duplicated.
     void runStream({ mode: "create", handle, idempotencyKey, ai });
-  }, [runStream, state.analysisId, state.handle, state.phase, state.retryOfId]);
+  }, [refetchPoll, runStream, state.analysisId, state.handle, state.phase, state.retryOfId]);
 
   const reset = useCallback(() => {
     abortRef.current?.abort();
@@ -204,8 +271,70 @@ export function useAnalysisStream() {
     runActiveRef.current = false;
     idempotencyKeyRef.current = null;
     navigatedRef.current = null;
+    pollFailuresRef.current = 0;
+    lastPollErrorRef.current = NO_POLL_ERROR;
+    disconnectedAtRef.current = null;
+    setCancelling(false);
+    setCancelError(false);
     dispatch({ type: "reset" });
   }, []);
+
+  const cancel = useCallback(async () => {
+    const analysisId = state.analysisId;
+    if (!analysisId || cancelling) return;
+    setCancelError(false);
+    setCancelling(true);
+    try {
+      await cancelAnalysis(analysisId);
+      abortRef.current?.abort();
+      runIdRef.current += 1;
+      runActiveRef.current = false;
+      dispatch({
+        type: "poll-failed",
+        failure: { code: "ANALYSIS_CANCELLED", message: "Analysis was cancelled.", retryable: false },
+      });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.analysisHistory });
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        expireSession();
+      } else if (error instanceof ApiError && error.code === "ANALYSIS_NOT_ACTIVE") {
+        try {
+          const latest = await getAnalysis(analysisId);
+          abortRef.current?.abort();
+          runIdRef.current += 1;
+          runActiveRef.current = false;
+          if (latest.status === "completed") {
+            dispatch({ type: "complete", analysisId: latest.id });
+          } else if (latest.status === "cancelled") {
+            dispatch({
+              type: "poll-failed",
+              failure: { code: "ANALYSIS_CANCELLED", message: "Analysis was cancelled.", retryable: false },
+            });
+          } else if (latest.status === "failed") {
+            const code = latest.errorCode ?? "ANALYSIS_FAILED";
+            dispatch({
+              type: "poll-failed",
+              failure: { code, message: "Analysis could not be completed.", retryable: isRetryableCode(code) },
+            });
+          } else {
+            dispatch({
+              type: "poll-failed",
+              failure: { code: "ANALYSIS_NOT_ACTIVE", message: "Analysis is no longer active.", retryable: false },
+            });
+          }
+        } catch {
+          dispatch({
+            type: "poll-failed",
+            failure: { code: "ANALYSIS_NOT_ACTIVE", message: "Analysis is no longer active.", retryable: false },
+          });
+        }
+      } else {
+        setCancelError(true);
+      }
+    } finally {
+      setCancelling(false);
+    }
+  }, [cancelling, expireSession, queryClient, state.analysisId]);
 
   const completedId = state.phase === "completed" ? state.analysisId : null;
   useEffect(() => {
@@ -242,6 +371,24 @@ export function useAnalysisStream() {
     }
   }, [pollData, state.analysisId, state.phase]);
 
+  useEffect(() => {
+    if (state.phase === "disconnected") {
+      if (disconnectedAtRef.current === null) disconnectedAtRef.current = Date.now();
+      return;
+    }
+    pollFailuresRef.current = 0;
+    lastPollErrorRef.current = NO_POLL_ERROR;
+    disconnectedAtRef.current = null;
+  }, [state.phase]);
+
+  useEffect(() => {
+    if (state.phase !== "disconnected" || !pollIsError) return;
+    const key = pollError ?? "POLL_ERROR";
+    if (lastPollErrorRef.current === key) return;
+    lastPollErrorRef.current = key;
+    handlePollFailure(pollError ?? new ApiError("Status check failed.", 500, "NETWORK_ERROR"));
+  }, [handlePollFailure, pollError, pollIsError, state.phase]);
+
   // Own the disabled-stream polling cadence so it cannot stack with useAnalysis refetchInterval.
   const hasPollResult = pollIsError || pollData !== undefined;
   useEffect(() => {
@@ -250,6 +397,14 @@ export function useAnalysisStream() {
     let active = true;
     const tick = () => {
       if (!active) return;
+      if (disconnectedAtRef.current !== null && Date.now() - disconnectedAtRef.current >= POLL_TIMEOUT_MS) {
+        runActiveRef.current = false;
+        dispatch({
+          type: "poll-failed",
+          failure: { code: "POLL_TIMEOUT", message: "Status check timed out.", retryable: true },
+        });
+        return;
+      }
       timer = window.setTimeout(tick, 3_000);
       void refetchPoll();
     };
@@ -281,6 +436,9 @@ export function useAnalysisStream() {
     start,
     retry,
     reset,
+    cancel,
+    cancelling,
+    cancelError,
     pollError: pollIsError,
     isPolling: poll.isFetching,
   };

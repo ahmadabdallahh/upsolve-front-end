@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
 import { WarningCircle } from "@phosphor-icons/react";
-import { buttonStyles } from "@/components/ui/button";
+import { Button, buttonStyles } from "@/components/ui/button";
 import { cn, formatDate } from "@/lib/utils";
 import type { Analysis } from "@/lib/api/contracts";
 
@@ -32,10 +32,16 @@ export function ReportInProgressPanel({
   analysis,
   backHref = "/dashboard",
   backLabel,
+  onCancel,
+  cancelling = false,
+  cancelError = false,
 }: {
   analysis: Analysis;
   backHref?: string;
   backLabel?: string;
+  onCancel?: () => void;
+  cancelling?: boolean;
+  cancelError?: boolean;
 }) {
   const t = useTranslations("Report.statusPanel");
   const locale = useLocale();
@@ -70,9 +76,26 @@ export function ReportInProgressPanel({
             <dd className="break-all font-mono text-xs">{analysis.id}</dd>
           </div>
         </dl>
-        <Link href={backHref} className={buttonStyles({ variant: "secondary" })}>
-          {backLabel ?? t("backToDashboard")}
-        </Link>
+        {cancelError ? (
+          <p role="alert" className="border border-[var(--danger)] bg-[var(--bg)] p-3 text-sm text-[var(--danger)]">
+            {t("cancelError")}
+          </p>
+        ) : null}
+        <div className="flex flex-wrap gap-3">
+          {onCancel ? (
+            <Button
+              variant="secondary"
+              pending={cancelling}
+              pendingLabel={t("cancelling")}
+              onClick={onCancel}
+            >
+              {t("cancelAnalysis")}
+            </Button>
+          ) : null}
+          <Link href={backHref} className={buttonStyles({ variant: "secondary" })}>
+            {backLabel ?? t("backToDashboard")}
+          </Link>
+        </div>
       </div>
     </main>
   );

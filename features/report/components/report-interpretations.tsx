@@ -48,14 +48,14 @@ function ObservationPanel({
   emptyText: string;
 }) {
   return (
-    <Panel as="article" className="grid content-start">
+    <Panel as="article" className="grid min-w-0 content-start">
       <h3 className="border-b border-[var(--line-2)] px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-2)]">
         {title}
       </h3>
       <div className="grid gap-4 p-4 sm:p-5">
-        <p className="text-sm leading-6">{summary}</p>
+        <p dir="auto" className="min-w-0 break-words text-sm leading-6 [overflow-wrap:anywhere]">{summary}</p>
         {observations.length === 0 ? (
-          <p className="border-t border-[var(--line)] pt-4 text-sm text-[var(--text-2)]">{emptyText}</p>
+          <p dir="auto" className="min-w-0 break-words border-t border-[var(--line)] pt-4 text-sm text-[var(--text-2)] [overflow-wrap:anywhere]">{emptyText}</p>
         ) : (
           <ul className="grid gap-3 border-t border-[var(--line)] pt-4">
             {observations.map((item, index) => (
@@ -63,7 +63,7 @@ function ObservationPanel({
                 <code dir="ltr" className="block text-start break-all font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--muted)]">
                   {item.metricPath}
                 </code>
-                <p className="text-sm leading-6 text-[var(--text-2)]">{item.observation}</p>
+                <p dir="auto" className="min-w-0 break-words text-sm leading-6 text-[var(--text-2)] [overflow-wrap:anywhere]">{item.observation}</p>
               </li>
             ))}
           </ul>
@@ -87,23 +87,23 @@ function InsightPanel({
   getLabel: (insight: { tag?: string; bucket?: string }) => string;
 }) {
   return (
-    <Panel as="article" className="grid content-start">
+    <Panel as="article" className="grid min-w-0 content-start">
       <h3 className="border-b border-[var(--line-2)] px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-2)]">
         {title}
       </h3>
       <div className="grid gap-4 p-4 sm:p-5">
-        <p className="text-sm leading-6">{summary}</p>
+        <p dir="auto" className="min-w-0 break-words text-sm leading-6 [overflow-wrap:anywhere]">{summary}</p>
         {insights.length === 0 ? (
-          <p className="border-t border-[var(--line)] pt-4 text-sm text-[var(--text-2)]">{emptyText}</p>
+          <p dir="auto" className="min-w-0 break-words border-t border-[var(--line)] pt-4 text-sm text-[var(--text-2)] [overflow-wrap:anywhere]">{emptyText}</p>
         ) : (
           <ul className="grid gap-3 border-t border-[var(--line)] pt-4">
             {insights.map((insight, index) => (
-              <li key={`${getLabel(insight)}-${index}`} className="grid gap-1.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h4 className="font-semibold">{getLabel(insight)}</h4>
+              <li key={`${getLabel(insight)}-${index}`} className="grid min-w-0 gap-1.5">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                  <h4 dir="auto" className="min-w-0 break-words font-semibold [overflow-wrap:anywhere]">{getLabel(insight)}</h4>
                   <ClassificationBadge value={insight.classification} />
                 </div>
-                <p className="text-sm leading-6 text-[var(--text-2)]">{insight.explanation}</p>
+                <p dir="auto" className="min-w-0 break-words text-sm leading-6 text-[var(--text-2)] [overflow-wrap:anywhere]">{insight.explanation}</p>
               </li>
             ))}
           </ul>

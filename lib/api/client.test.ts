@@ -114,6 +114,42 @@ describe("apiFetch", () => {
     await expect(getCsrfToken()).resolves.toBe("token-1");
   });
 
+
+  it("keeps a newer CSRF token when a stale fetch later rejects", async () => {
+    let rejectOld!: (error: unknown) => void;
+    const oldRequest = new Promise<Response>((_, reject) => {
+      rejectOld = reject;
+    });
+    const fetchMock = vi.fn().mockReturnValueOnce(oldRequest);
+    vi.stubGlobal("fetch", fetchMock);
+
+    const stale = getCsrfToken().catch((error: unknown) => error);
+    resetCsrfToken();
+    fetchMock.mockResolvedValueOnce(json({ data: { csrfToken: "token-new" } }));
+    await expect(getCsrfToken()).resolves.toBe("token-new");
+    rejectOld(new Error("old failed"));
+    await expect(stale).resolves.toBeInstanceOf(Error);
+
+    await expect(getCsrfToken()).resolves.toBe("token-new");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("shares one in-flight force refresh across concurrent callers", async () => {
+    let resolveRefresh!: (value: Response) => void;
+    const pending = new Promise<Response>((resolve) => {
+      resolveRefresh = resolve;
+    });
+    const fetchMock = vi.fn().mockReturnValueOnce(pending);
+    vi.stubGlobal("fetch", fetchMock);
+
+    const first = getCsrfToken(true);
+    const second = getCsrfToken(true);
+    resolveRefresh(json({ data: { csrfToken: "token-refreshed" } }));
+
+    await expect(Promise.all([first, second])).resolves.toEqual(["token-refreshed", "token-refreshed"]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("returns undefined for 204 responses", async () => {
     const fetchMock = vi
       .fn()

@@ -40,14 +40,14 @@ export function ReportRecommendations({ items }: { items: Recommendation[] }) {
       ) : (
         <ol className="grid gap-4">
           {items.map((item, index) => (
-            <li key={`${item.title}-${index}`}>
-              <Panel as="article" className="grid gap-4 p-5 sm:p-6">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="flex items-start gap-3">
+            <li key={`${item.title}-${index}`} className="min-w-0">
+              <Panel as="article" className="grid min-w-0 gap-4 p-5 sm:p-6">
+                <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-start gap-3">
                     <span className="mono-number grid size-8 shrink-0 place-items-center border border-[var(--line-2)] bg-[var(--bg)] font-mono text-xs text-[var(--muted)]">
                       {String(index + 1).padStart(2, "0")}
                     </span>
-                    <h3 className="text-lg font-extrabold uppercase leading-tight tracking-[-0.02em]">
+                    <h3 dir="auto" className="min-w-0 break-words text-lg font-extrabold uppercase leading-tight tracking-[-0.02em] [overflow-wrap:anywhere]">
                       {item.title}
                     </h3>
                   </div>
@@ -60,16 +60,16 @@ export function ReportRecommendations({ items }: { items: Recommendation[] }) {
                     {t("priorityLabel", { priority: t(PRIORITY_KEYS[item.priority]) })}
                   </span>
                 </div>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="grid gap-1">
+                <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+                  <div className="grid min-w-0 gap-1">
                     <h4 className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">{t("action")}</h4>
-                    <p className="text-sm leading-6">{item.action}</p>
+                    <p dir="auto" className="min-w-0 break-words text-sm leading-6 [overflow-wrap:anywhere]">{item.action}</p>
                   </div>
-                  <div className="grid gap-1">
+                  <div className="grid min-w-0 gap-1">
                     <h4 className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">
                       {t("rationale")}
                     </h4>
-                    <p className="text-sm leading-6 text-[var(--text-2)]">{item.rationale}</p>
+                    <p dir="auto" className="min-w-0 break-words text-sm leading-6 text-[var(--text-2)] [overflow-wrap:anywhere]">{item.rationale}</p>
                   </div>
                 </div>
                 {item.evidenceMetricPaths.length > 0 ? (

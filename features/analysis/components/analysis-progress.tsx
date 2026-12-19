@@ -37,6 +37,9 @@ interface AnalysisProgressProps {
   pollError?: boolean;
   onRetry: () => void;
   onReset: () => void;
+  onCancel?: () => void;
+  cancelling?: boolean;
+  cancelError?: boolean;
 }
 
 type ProgressKey =
@@ -46,7 +49,8 @@ type ProgressKey =
   | "streamClosed"
   | "networkError"
   | "analysisCancelled"
-  | "analysisFailed";
+  | "analysisFailed"
+  | "pollTimeout";
 
 const STAGE_MESSAGE_KEYS: Record<string, ProgressKey> = {
   "Analysis started": "analysisStarted",
@@ -59,6 +63,7 @@ const ERROR_MESSAGE_KEYS: Record<string, ProgressKey> = {
   NETWORK_ERROR: "networkError",
   ANALYSIS_CANCELLED: "analysisCancelled",
   ANALYSIS_FAILED: "analysisFailed",
+  POLL_TIMEOUT: "pollTimeout",
 };
 
 const STAGE_KEYS = new Set([
@@ -119,9 +124,18 @@ const ERROR_KEYS = new Set([
   "INVALID_CREDENTIALS",
   "EMAIL_TAKEN",
   "USERNAME_TAKEN",
+  "CSRF_INVALID",
 ]);
 
-export function AnalysisProgress({ state, pollError = false, onRetry, onReset }: AnalysisProgressProps) {
+export function AnalysisProgress({
+  state,
+  pollError = false,
+  onRetry,
+  onReset,
+  onCancel,
+  cancelling = false,
+  cancelError = false,
+}: AnalysisProgressProps) {
   const t = useTranslations("Analysis.progress");
   if (state.phase === "idle") return null;
 
@@ -181,7 +195,7 @@ export function AnalysisProgress({ state, pollError = false, onRetry, onReset }:
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--danger)]">
             {state.error.code}
           </p>
-          <p className="text-sm leading-6 text-[var(--text)]">{errorText}</p>
+          <p dir="auto" className="min-w-0 break-words text-sm leading-6 text-[var(--text)] [overflow-wrap:anywhere]">{errorText}</p>
         </div>
       ) : phase === "disconnected" ? (
         <div role="status" aria-live="polite" className="grid gap-1.5">
@@ -202,18 +216,50 @@ export function AnalysisProgress({ state, pollError = false, onRetry, onReset }:
       )}
 
       {state.sections.length > 0 ? (
-        <div className="grid gap-2">
+        <div className="grid min-w-0 gap-2">
           <h3 className="eyebrow">{t("liveSummaries")}</h3>
-          <ul className="grid gap-2">
+          <ul className="grid min-w-0 gap-2">
             {state.sections.map((item) => (
-              <li key={item.section} className="border border-[var(--line)] bg-[var(--bg)] p-3">
+              <li key={item.section} className="min-w-0 border border-[var(--line)] bg-[var(--bg)] p-3">
                 <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--accent)]">
                   {t(SECTION_KEYS[item.section])}
                 </p>
-                <p className="mt-1.5 text-sm leading-6 text-[var(--text-2)]">{item.summary}</p>
+                <p dir="auto" className="mt-1.5 min-w-0 break-words text-sm leading-6 text-[var(--text-2)] [overflow-wrap:anywhere]">
+                  {item.summary}
+                </p>
               </li>
             ))}
           </ul>
+        </div>
+      ) : null}
+
+      {cancelError ? (
+        <p role="alert" className="border border-[var(--danger)] bg-[var(--bg)] p-3 text-sm text-[var(--danger)]">
+          {t("cancelError")}
+        </p>
+      ) : null}
+
+      {state.analysisId && onCancel && (phase === "connecting" || phase === "streaming" || phase === "disconnected") ? (
+        <div className="flex flex-wrap gap-3">
+          <Button
+            variant="secondary"
+            pending={cancelling}
+            pendingLabel={t("cancelling")}
+            onClick={onCancel}
+          >
+            {t("cancelAnalysis")}
+          </Button>
+        </div>
+      ) : null}
+
+      {phase === "disconnected" ? (
+        <div className="flex flex-wrap gap-3">
+          <Button variant="secondary" onClick={onRetry}>
+            {t("checkStatus")}
+          </Button>
+          <Button variant="ghost" onClick={onReset}>
+            {t("startNew")}
+          </Button>
         </div>
       ) : null}
 

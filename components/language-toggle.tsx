@@ -1,19 +1,31 @@
 "use client";
 
+import { QueryClientContext } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useSyncExternalStore } from "react";
+import { useContext, useSyncExternalStore } from "react";
+import { updatePreferences } from "@/features/account-settings/api";
+import { queryKeys } from "@/lib/api/query-keys";
 import { applyLanguage, currentLanguage, subscribeLanguage, type Language } from "@/lib/language";
+import { mergeStoredPreferences } from "@/lib/preferences";
 
 export function LanguageToggle() {
   const t = useTranslations("LanguageToggle");
   const router = useRouter();
   const initialLocale = useLocale() as Language;
   const language = useSyncExternalStore(subscribeLanguage, currentLanguage, () => initialLocale);
+  const queryClient = useContext(QueryClientContext);
   const visible = language === "en" ? "EN" : "AR";
 
   function toggleLanguage() {
-    applyLanguage(language === "en" ? "ar" : "en");
+    const next = language === "en" ? "ar" : "en";
+    applyLanguage(next);
+    mergeStoredPreferences({ language: next });
+    if (queryClient?.getQueryData(queryKeys.session)) {
+      void updatePreferences({ language: next })
+        .then(({ preferences }) => queryClient.setQueryData(queryKeys.preferences, { preferences }))
+        .catch(() => undefined);
+    }
     router.refresh();
   }
 

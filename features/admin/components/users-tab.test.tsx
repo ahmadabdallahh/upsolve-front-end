@@ -20,8 +20,17 @@ const target = {
   avatarUrl: null,
   deactivatedAt: null,
 };
+const unverifiedTarget = {
+  ...target,
+  id: "3f8c7a2e-9d6f-4b3a-b2d1-9d5e6f1a2b3c",
+  username: "unverified_1",
+  email: "unverified@example.com",
+  displayName: "Unverified One",
+  isVerified: false,
+};
 const mutateRole = vi.fn().mockResolvedValue({ user: target });
 const capturedFilters = vi.hoisted(() => ({ current: undefined as undefined | { query?: string; role?: string; status?: string } }));
+const state = vi.hoisted(() => ({ users: undefined as undefined | (typeof target)[] }));
 
 vi.mock("@/features/auth/hooks", () => ({
   useSessionQuery: () => ({ data: { id: adminId, username: "admin", email: "admin@example.com", role: "admin", isVerified: true, createdAt: "2026-01-03T10:15:00.000Z" } }),
@@ -32,7 +41,7 @@ vi.mock("@/features/rbac/hooks", () => ({
   useAdminUsersInfiniteQuery: (filters: { query?: string; role?: string; status?: string }) => {
     capturedFilters.current = filters;
     return {
-      data: { pages: [{ users: [target], nextCursor: null }] },
+      data: { pages: [{ users: state.users ?? [target], nextCursor: null }] },
       isPending: false,
       isError: false,
       error: null,
@@ -45,7 +54,7 @@ vi.mock("@/features/rbac/hooks", () => ({
     };
   },
   useAdminUserQuery: () => ({
-    data: { user: { ...target, coachLinks: { students: [], coaches: [] } } },
+    data: { user: { ...(state.users?.[0] ?? target), coachLinks: { students: [], coaches: [] } } },
     isPending: false,
     isError: false,
     error: null,
@@ -71,6 +80,7 @@ describe("UsersTab", () => {
     cleanup();
     mutateRole.mockClear();
     capturedFilters.current = undefined;
+    state.users = undefined;
   });
 
   it("lists users and applies a role change from the detail panel", async () => {
@@ -97,6 +107,20 @@ describe("UsersTab", () => {
 
     expect(capturedFilters.current?.query).toBe("ali");
     expect(screen.getByText("Student One")).toBeInTheDocument();
+  });
+
+  it("shows verification status separately and explains role eligibility", async () => {
+    const user = userEvent.setup();
+    state.users = [unverifiedTarget];
+    renderTab();
+
+    expect(screen.getByText("Unverified One")).toBeInTheDocument();
+    expect(screen.getAllByText("Unverified").length).toBeGreaterThan(0);
+
+    await user.click(screen.getByRole("button", { name: "View detail" }));
+    expect(screen.getByText("Changing a role requires a verified, active account.")).toBeInTheDocument();
+    await user.selectOptions(screen.getByRole("combobox", { name: "Change role" }), "coach");
+    expect(screen.getByRole("button", { name: "Apply role" })).toBeDisabled();
   });
 
   it("rejects search queries longer than 100 characters", async () => {

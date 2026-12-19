@@ -420,3 +420,8 @@ p {
     transition-duration: 0.001ms !important;
   }
 }
+
+[data-table-density="compact"] table :is(th, td) {
+  padding-top: 0.375rem;
+  padding-bottom: 0.375rem;
+}

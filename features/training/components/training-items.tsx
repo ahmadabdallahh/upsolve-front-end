@@ -14,10 +14,12 @@ export function TrainingItems({
   plan,
   stats,
   updateItem,
+  disabled = false,
 }: {
   plan: TrainingPlan;
   stats: TrainingStats;
   updateItem: UpdateMutation;
+  disabled?: boolean;
 }) {
   const t = useTranslations("Training");
   const [error, setError] = useState<string | null>(null);
@@ -86,6 +88,7 @@ export function TrainingItems({
                   : null
               }
               onUpdate={handleUpdate}
+              disabled={disabled}
             />
           ))}
         </ul>

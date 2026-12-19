@@ -1,10 +1,16 @@
 "use client";
 
+import { QueryClientContext } from "@tanstack/react-query";
 import { Moon, Sun } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
+import { useContext } from "react";
+import { updatePreferences } from "@/features/account-settings/api";
+import { queryKeys } from "@/lib/api/query-keys";
+import { mergeStoredPreferences } from "@/lib/preferences";
 
 export function ThemeToggle() {
   const t = useTranslations("ThemeToggle");
+  const queryClient = useContext(QueryClientContext);
 
   function toggleTheme() {
     const root = document.documentElement;
@@ -14,6 +20,12 @@ export function ThemeToggle() {
       localStorage.setItem("theme", next);
     } catch {
       // Theme still applies when storage is unavailable.
+    }
+    mergeStoredPreferences({ theme: next });
+    if (queryClient?.getQueryData(queryKeys.session)) {
+      void updatePreferences({ theme: next })
+        .then(({ preferences }) => queryClient.setQueryData(queryKeys.preferences, { preferences }))
+        .catch(() => undefined);
     }
   }
 

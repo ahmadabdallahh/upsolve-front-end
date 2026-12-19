@@ -50,7 +50,21 @@ describe("ResetPasswordForm", () => {
     }));
     expect(await screen.findByRole("status")).toHaveTextContent("Password reset. Log in with your new password.");
     expect(screen.getByRole("link", { name: "Go to login" })).toHaveAttribute("href", "/login");
+    expect(mocks.replace).toHaveBeenCalledWith("/login");
     expect(screen.queryByRole("button", { name: "Reset password" })).not.toBeInTheDocument();
+  });
+
+  it("strips email and token query params from the URL after reading them", async () => {
+    window.history.replaceState(null, "", "/reset-password?email=coder%40example.com&token=secret&next=1");
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <I18nProvider initialLocale="en">
+          <ResetPasswordForm initialEmail="coder@example.com" initialToken="secret" />
+        </I18nProvider>
+      </QueryClientProvider>,
+    );
+    await waitFor(() => expect(window.location.search).toBe("?next=1"));
+    expect(screen.getByLabelText("Email")).toHaveValue("coder@example.com");
   });
 
   it("translates INVALID_RESET_TOKEN validation without comparing English text", async () => {

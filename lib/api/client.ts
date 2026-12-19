@@ -12,6 +12,8 @@ const errorEnvelopeSchema = z.object({
 });
 
 let csrfRequest: Promise<string> | null = null;
+let csrfRequestEpoch = 0;
+let csrfRefreshRequest: Promise<string> | null = null;
 
 export class ApiError extends Error {
     constructor(
@@ -35,29 +37,43 @@ export function apiUrl(path: string) {
     return `${base}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
-export async function getCsrfToken(forceRefresh = false) {
-    if (forceRefresh) csrfRequest = null;
-    if (!csrfRequest) {
-        csrfRequest = fetch(apiUrl("/auth/csrf"), {
-            headers: { Accept: "application/json" },
-            credentials: "include",
-        })
-            .then(async (response) => {
-                if (!response.ok) throw await apiErrorFromResponse(response);
-                const json: unknown = await response.json();
-                const envelope = z.object({ data: csrfResponseSchema }).parse(json);
-                return envelope.data.csrfToken;
-            })
-            .catch((error: unknown) => {
-                csrfRequest = null;
-                throw error;
-            });
+function fetchCsrfToken() {
+    const epoch = ++csrfRequestEpoch;
+    const request = fetch(apiUrl("/auth/csrf"), {
+        headers: { Accept: "application/json" },
+        credentials: "include",
+    }).then(async (response) => {
+        if (!response.ok) throw await apiErrorFromResponse(response);
+        const json: unknown = await response.json();
+        const envelope = z.object({ data: csrfResponseSchema }).parse(json);
+        return envelope.data.csrfToken;
+    });
+    csrfRequest = request;
+    void request.catch(() => {
+        // An old request must never clear a newer token/cookie pair.
+        if (csrfRequestEpoch === epoch && csrfRequest === request) csrfRequest = null;
+    });
+    return request;
+}
+
+export function getCsrfToken(forceRefresh = false) {
+    if (forceRefresh) {
+        if (csrfRefreshRequest) return csrfRefreshRequest;
+        const request = fetchCsrfToken();
+        csrfRefreshRequest = request;
+        const clear = () => {
+            if (csrfRefreshRequest === request) csrfRefreshRequest = null;
+        };
+        void request.then(clear, clear);
+        return request;
     }
-    return csrfRequest;
+    return csrfRequest ?? fetchCsrfToken();
 }
 
 export function resetCsrfToken() {
+    csrfRequestEpoch += 1;
     csrfRequest = null;
+    csrfRefreshRequest = null;
 }
 
 export async function apiErrorFromResponse(response: Response) {
@@ -119,9 +135,8 @@ export async function apiFetch<T>(
     if (!response.ok && response.status === 403) {
         const error = await apiErrorFromResponse(response);
         if (error.code === "CSRF_INVALID") {
-            resetCsrfToken();
             if (canRetryCsrf) {
-                token = await getCsrfToken();
+                token = await getCsrfToken(true);
                 response = await request(token);
                 if (response.ok || response.status === 204) {
                     // Fall through to normal response handling below.

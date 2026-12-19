@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AccountSettingsView } from "@/features/account-settings/components/account-settings-view";
 import { SettingsView } from "@/features/ai/components/settings-view";
 import { cn } from "@/lib/utils";
@@ -15,7 +15,19 @@ export type SettingsTab = (typeof TABS)[number]["id"];
 
 export function SettingsScreen({ initialTab = "account" }: { initialTab?: SettingsTab }) {
   const t = useTranslations("Settings.tabs");
-  const [tab, setTab] = useState<SettingsTab>(initialTab);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const tabParam = searchParams?.get("tab");
+  const tab: SettingsTab = tabParam === "ai"
+    ? "ai"
+    : searchParams?.has("tab")
+      ? "account"
+      : initialTab;
+
+  function selectTab(next: SettingsTab) {
+    router.replace(next === "ai" ? `${pathname}?tab=ai` : pathname, { scroll: false });
+  }
 
   return (
     <>
@@ -26,7 +38,7 @@ export function SettingsScreen({ initialTab = "account" }: { initialTab?: Settin
               <button
                 type="button"
                 aria-current={tab === item.id ? "true" : undefined}
-                onClick={() => setTab(item.id)}
+                onClick={() => selectTab(item.id)}
                 className={cn(
                   "min-h-11 border-b-2 px-3 py-3 font-mono text-[11px] uppercase tracking-[0.08em] transition",
                   tab === item.id

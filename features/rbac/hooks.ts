@@ -159,15 +159,20 @@ export function useAdminAnalysisQuery(analysisId: string) {
   });
 }
 
+export function analysisStatusRefetchInterval(query: {
+  state: { status: string; data?: { analysis?: { status?: string } } };
+}) {
+  if (query.state.status === "error") return false;
+  const status = query.state.data?.analysis?.status;
+  return status === "pending" || status === "processing" ? 3_000 : false;
+}
+
 export function useAdminAnalysisStatusQuery(analysisId: string, enabled = true) {
   return useQuery({
     queryKey: [...queryKeys.adminAnalysis(analysisId), "status"],
     queryFn: () => getAdminAnalysisStatus(analysisId),
     enabled: Boolean(analysisId) && enabled,
-    refetchInterval(query) {
-      const status = query.state.data?.analysis.status;
-      return status === undefined || status === "pending" || status === "processing" ? 3_000 : false;
-    },
+    refetchInterval: analysisStatusRefetchInterval,
   });
 }
 
@@ -227,10 +232,7 @@ export function useCoachStudentAnalysisStatusQuery(
     queryKey: [...queryKeys.coachStudentAnalysis(studentId, analysisId), "status"],
     queryFn: () => getCoachStudentAnalysisStatus(studentId, analysisId),
     enabled: Boolean(studentId) && Boolean(analysisId) && enabled,
-    refetchInterval(query) {
-      const status = query.state.data?.analysis.status;
-      return status === undefined || status === "pending" || status === "processing" ? 3_000 : false;
-    },
+    refetchInterval: analysisStatusRefetchInterval,
   });
 }
 

@@ -19,7 +19,7 @@ export function ContestSummaryTable({
   const locale = useLocale();
 
   return (
-    <div role="region" tabIndex={0} aria-label={t("tableLabel")} className="overflow-x-auto border border-[var(--line)]">
+    <div role="region" tabIndex={0} aria-label={t("tableLabel")} className="w-full min-w-0 max-w-full overflow-x-auto border border-[var(--line)]">
       <table className="w-full min-w-[1080px] border-collapse text-start text-sm">
         <thead className="bg-[var(--surface-2)] font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--text-2)]">
           <tr>

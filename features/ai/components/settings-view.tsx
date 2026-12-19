@@ -1,12 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useSessionExpiredRedirect } from "@/features/auth/hooks";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/state-panel";
 import type { AiCatalogProvider, AiCredential, AiModelCapability, AiProviderId, AiSettings } from "@/lib/api/contracts";
+import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/utils";
 import { CAPABILITY_KEYS, credentialModels, filterModels, modelOptionLabel, providerCatalog } from "../helpers";
 import { useAiSettingsQuery, useDeleteAiKeyMutation, useSetAiPreferenceMutation } from "../hooks";
@@ -16,8 +18,9 @@ export function SettingsView() {
   const t = useTranslations("Ai.settings");
   const tCommon = useTranslations("Common");
   const { data, isPending, isError, error, refetch, isFetching } = useAiSettingsQuery();
+  const sessionExpired = useSessionExpiredRedirect(isError ? error : null);
 
-  if (isPending) return <PageSkeleton label={t("loading")} />;
+  if (isPending || sessionExpired) return <PageSkeleton label={t("loading")} />;
   if (isError) {
     return (
       <main id="main-content" className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-8">
@@ -72,12 +75,15 @@ export function SettingsView() {
 function ProviderCard({ provider, credential }: { provider: AiCatalogProvider; credential?: AiCredential }) {
   const t = useTranslations("Ai.settings");
   const deleteMutation = useDeleteAiKeyMutation();
+  const [authError, setAuthError] = useState<unknown>(null);
+  useSessionExpiredRedirect(authError);
 
   async function handleDelete() {
     try {
       await deleteMutation.mutateAsync(provider.id);
       toast.success(t("keyDeleted", { provider: provider.label }));
     } catch (error) {
+      if (error instanceof ApiError && error.status === 401) setAuthError(error);
       toast.error(errorMessage(error, t("deleteKeyError")));
     }
   }

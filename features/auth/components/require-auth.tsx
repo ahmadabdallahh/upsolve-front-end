@@ -7,12 +7,19 @@ import { ErrorState } from "@/components/ui/state-panel";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/utils";
+import { applyPreferences } from "@/lib/preferences";
+import { usePreferencesQuery } from "@/features/account-settings/hooks";
 import { useSessionQuery } from "../hooks";
 
 export function RequireAuth({ children }: { children: ReactNode }) {
   const t = useTranslations("Auth.requireAuth");
   const router = useRouter();
   const { data: user, isPending, isError, error, refetch, isFetching } = useSessionQuery();
+  const { data: preferences } = usePreferencesQuery();
+
+  useEffect(() => {
+    if (preferences) applyPreferences(preferences.preferences);
+  }, [preferences]);
 
   useEffect(() => {
     if (isError && error instanceof ApiError && error.status === 401) {

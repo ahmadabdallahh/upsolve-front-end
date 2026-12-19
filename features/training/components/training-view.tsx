@@ -26,6 +26,7 @@ export function TrainingView() {
   const sync = useSyncTrainingPlanMutation();
   const updateItem = useUpdateTrainingItemMutation();
   const sessionExpired = useSessionExpiredRedirect(query.error);
+  const mutationPending = regenerate.isPending || sync.isPending || updateItem.isPending;
 
   if (query.isPending) return <PageSkeleton label={t("loading")} />;
 
@@ -81,9 +82,9 @@ export function TrainingView() {
         </>
       ) : (
         <>
-          <TrainingPlanHeader plan={data.plan} locale={locale} regenerate={regenerate} sync={sync} />
+          <TrainingPlanHeader plan={data.plan} locale={locale} regenerate={regenerate} sync={sync} disabled={mutationPending} />
           <TrainingProgress stats={data.stats} />
-          <TrainingItems plan={data.plan} stats={data.stats} updateItem={updateItem} />
+          <TrainingItems plan={data.plan} stats={data.stats} updateItem={updateItem} disabled={mutationPending} />
           <TrainingHistory history={data.history} locale={locale} />
         </>
       )}

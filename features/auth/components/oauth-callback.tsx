@@ -8,6 +8,9 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { queryKeys } from "@/lib/api/query-keys";
+import { applyPreferences, preferredLandingPath } from "@/lib/preferences";
+import { getPreferences } from "@/features/account-settings/api";
+import { stripQueryParams } from "@/lib/url";
 import { getSessionUser, googleLinkUrl, googleLoginUrl } from "../api";
 import {
   callbackErrorKey,
@@ -36,18 +39,34 @@ export function OAuthCallback({
   const [retrying, setRetrying] = useState(false);
   const [linkIntent] = useState(readOAuthLinkIntent);
   const kind = callbackKind(status);
-  const target = kind === "linked" ? "/settings" : "/dashboard";
 
   useEffect(() => {
     clearOAuthLinkIntent();
   }, [kind]);
 
   useEffect(() => {
+    stripQueryParams(["email", "challengeToken", "token"]);
+  }, []);
+
+  useEffect(() => {
     if (kind !== "success" && kind !== "linked") return;
     let cancelled = false;
     void getSessionUser()
-      .then((user) => {
-        if (!cancelled) queryClient.setQueryData(queryKeys.session, user);
+      .then(async (user) => {
+        if (cancelled) return;
+        // A new OAuth session must not inherit cached data from the previous account.
+        queryClient.removeQueries();
+        queryClient.setQueryData(queryKeys.session, user);
+        try {
+          const data = await queryClient.fetchQuery({
+            queryKey: queryKeys.preferences,
+            queryFn: getPreferences,
+            staleTime: 0,
+          });
+          if (!cancelled) applyPreferences(data.preferences);
+        } catch {
+          // Fall back to locally remembered preferences when settings cannot be loaded.
+        }
       })
       .catch(() => {
         if (!cancelled) void queryClient.invalidateQueries({ queryKey: queryKeys.session });
@@ -87,7 +106,7 @@ export function OAuthCallback({
         <TwoFactorForm
           email={email}
           challengeToken={challengeToken}
-          onVerified={() => router.replace("/dashboard")}
+          onVerified={() => router.replace(preferredLandingPath())}
           onBack={() => router.replace("/login")}
         />
       </div>
@@ -124,7 +143,7 @@ export function OAuthCallback({
           <Button
             type="button"
             className="w-full"
-            onClick={() => router.replace(target)}
+            onClick={() => router.replace(kind === "linked" ? "/settings" : preferredLandingPath())}
           >
             {t("continueLabel")}
           </Button>

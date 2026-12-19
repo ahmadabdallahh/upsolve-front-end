@@ -1,7 +1,6 @@
 /** Codes that need a user action or different input instead of an immediate retry. */
 const NON_RETRYABLE_CODES = new Set([
   "AUTH_REQUIRED",
-  "CSRF_INVALID",
   "VALIDATION_ERROR",
   "IDEMPOTENCY_CONFLICT",
   "ANALYSIS_NOT_RETRYABLE",

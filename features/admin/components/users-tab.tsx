@@ -158,6 +158,7 @@ export function UsersTab() {
                   <th scope="col" className="px-3 py-3">{t("colUser")}</th>
                   <th scope="col" className="px-3 py-3">{t("colEmail")}</th>
                   <th scope="col" className="px-3 py-3">{t("colRole")}</th>
+                  <th scope="col" className="px-3 py-3">{t("colVerified")}</th>
                   <th scope="col" className="px-3 py-3">{t("colStatus")}</th>
                   <th scope="col" className="px-3 py-3">{t("colCreated")}</th>
                   <th scope="col" className="px-3 py-3"><span className="sr-only">{t("colActions")}</span></th>
@@ -172,6 +173,9 @@ export function UsersTab() {
                     </td>
                     <td className="px-3 py-3 break-all" dir="ltr">{user.email}</td>
                     <td className="px-3 py-3">{tRbac(ROLE_KEYS[user.role])}</td>
+                    <td className="px-3 py-3">
+                      <VerificationBadge verified={user.isVerified} />
+                    </td>
                     <td className="px-3 py-3">
                       <span className={cn("inline-flex border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]", user.deactivatedAt ? "border-[var(--danger)] text-[var(--danger)]" : "border-[var(--ok)] text-[var(--ok)]")}>
                         {user.deactivatedAt ? t("deactivated") : t("active")}
@@ -198,6 +202,18 @@ export function UsersTab() {
         </>
       )}
     </div>
+  );
+}
+
+function VerificationBadge({ verified }: { verified: boolean }) {
+  const t = useTranslations("Admin.users");
+  return (
+    <span className={cn(
+      "inline-flex border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]",
+      verified ? "border-[var(--ok)] text-[var(--ok)]" : "border-[var(--warn)] text-[var(--warn)]",
+    )}>
+      {verified ? t("verified") : t("unverified")}
+    </span>
   );
 }
 
@@ -233,6 +249,9 @@ function UserDetailContent({ user }: { user: AdminUserDetail }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [role, setRole] = useState<UserRole>(user.role);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [authError, setAuthError] = useState<unknown>(null);
+  useSessionExpiredRedirect(authError);
+  const eligible = user.isVerified && !user.deactivatedAt;
   const updateRole = useUpdateRoleMutation(user.id);
   const deactivate = useDeactivateUserMutation(user.id);
   const reactivate = useReactivateUserMutation(user.id);
@@ -251,7 +270,11 @@ function UserDetailContent({ user }: { user: AdminUserDetail }) {
       setFeedback(t("roleUpdated"));
       toast.success(t("roleUpdated"));
     } catch (cause) {
-      const message = errorMessage(cause, t("actionError"));
+      if (cause instanceof ApiError && cause.status === 401) setAuthError(cause);
+      const message =
+        cause instanceof ApiError && cause.code === "ROLE_NOT_ELIGIBLE"
+          ? t("roleNotEligible")
+          : errorMessage(cause, t("actionError"));
       setFeedback(message);
       toast.error(message);
     }
@@ -264,6 +287,7 @@ function UserDetailContent({ user }: { user: AdminUserDetail }) {
       setFeedback(t("userDeactivated"));
       toast.success(t("userDeactivated"));
     } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 401) setAuthError(cause);
       const message = errorMessage(cause, t("actionError"));
       setFeedback(message);
       toast.error(message);
@@ -277,6 +301,7 @@ function UserDetailContent({ user }: { user: AdminUserDetail }) {
       setFeedback(t("userReactivated"));
       toast.success(t("userReactivated"));
     } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 401) setAuthError(cause);
       const message = errorMessage(cause, t("actionError"));
       setFeedback(message);
       toast.error(message);
@@ -291,6 +316,7 @@ function UserDetailContent({ user }: { user: AdminUserDetail }) {
       setFeedback(message);
       toast.success(message);
     } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 401) setAuthError(cause);
       const message = errorMessage(cause, t("actionError"));
       setFeedback(message);
       toast.error(message);
@@ -333,6 +359,10 @@ function UserDetailContent({ user }: { user: AdminUserDetail }) {
           <dd>{user.deactivatedAt ? t("deactivated") : t("active")}</dd>
         </div>
         <div className="grid gap-1">
+          <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">{t("colVerified")}</dt>
+          <dd><VerificationBadge verified={user.isVerified} /></dd>
+        </div>
+        <div className="grid gap-1">
           <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">{t("colCreated")}</dt>
           <dd>{formatDate(user.createdAt, undefined, locale)}</dd>
         </div>
@@ -353,9 +383,10 @@ function UserDetailContent({ user }: { user: AdminUserDetail }) {
             { value: "coach", label: tRbac("roleCoach") },
           ]}
         />
-        <Button compact pending={updateRole.isPending} pendingLabel={t("applyingRole")} disabled={role === user.role} onClick={() => void handleRoleChange()}>
+        <Button compact pending={updateRole.isPending} pendingLabel={t("applyingRole")} disabled={role === user.role || !eligible} onClick={() => void handleRoleChange()}>
           {t("applyRole")}
         </Button>
+        {!eligible ? <p className="text-xs leading-5 text-[var(--warn)] sm:col-span-2">{t("eligibilityHint")}</p> : null}
         {isSelf ? <p className="text-xs leading-5 text-[var(--muted)] sm:col-span-2">{t("selfHint")}</p> : null}
         {feedback ? <p role="status" className="text-xs text-[var(--text-2)] sm:col-span-2">{feedback}</p> : null}
       </div>

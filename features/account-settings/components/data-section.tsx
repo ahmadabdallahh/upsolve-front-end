@@ -10,8 +10,8 @@ import { useValidationMessage } from "@/components/use-validation-message";
 import { errorMessage } from "@/lib/utils";
 import { downloadBlob } from "@/features/rbac/helpers";
 import { exportAccountData } from "../api";
-import { useDeactivateMutation, useReactivateMutation } from "../hooks";
-import { deactivateFormSchema, reactivateFormSchema } from "../schemas";
+import { useDeactivateMutation } from "../hooks";
+import { deactivateFormSchema } from "../schemas";
 import { FormSection } from "./fields";
 
 export function DataSection() {
@@ -19,7 +19,6 @@ export function DataSection() {
     <div className="grid gap-5">
       <ExportForm />
       <DeactivateForm />
-      <ReactivateForm />
     </div>
   );
 }
@@ -95,38 +94,3 @@ function DeactivateForm() {
   );
 }
 
-function ReactivateForm() {
-  const t = useTranslations("Settings.data");
-  const translate = useValidationMessage();
-  const router = useRouter();
-  const [form, setForm] = useState({ email: "", password: "" });
-  const [error, setError] = useState<string | null>(null);
-  const reactivate = useReactivateMutation();
-
-  async function handleReactivate() {
-    setError(null);
-    const parsed = reactivateFormSchema.safeParse(form);
-    if (!parsed.success) {
-      setError(translate(parsed.error.issues[0]?.message) ?? t("checkCredentials"));
-      return;
-    }
-    try {
-      await reactivate.mutateAsync(parsed.data);
-      toast.success(t("reactivated"));
-      router.push("/login");
-    } catch (cause) {
-      toast.error(errorMessage(cause, t("reactivateError")));
-    }
-  }
-
-  return (
-    <FormSection title={t("reactivateTitle")} description={t("reactivateDescription")}>
-      <div className="grid max-w-md gap-4 sm:grid-cols-2">
-        <TextField label={t("email")} type="email" dir="ltr" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
-        <TextField label={t("password")} type="password" dir="ltr" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
-      </div>
-      {error ? <p role="alert" className="text-xs text-[var(--danger)]">{translate(error)}</p> : null}
-      <div><Button variant="secondary" pending={reactivate.isPending} pendingLabel={t("reactivating")} onClick={() => void handleReactivate()}>{t("reactivate")}</Button></div>
-    </FormSection>
-  );
-}

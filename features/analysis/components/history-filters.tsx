@@ -12,11 +12,17 @@ export type HistoryFilterState = { status: AnalysisStatus | ""; handle: string }
 
 export const EMPTY_FILTERS: HistoryFilterState = { status: "", handle: "" };
 
-export function readFiltersFromUrl(): HistoryFilterState {
+export function readFiltersFromUrl(defaultStatus?: AnalysisStatus | ""): HistoryFilterState {
   if (typeof window === "undefined") return EMPTY_FILTERS;
   const params = new URLSearchParams(window.location.search);
   const rawStatus = params.get("status");
-  const status = STATUSES.includes(rawStatus as AnalysisStatus) ? (rawStatus as AnalysisStatus) : "";
+  const status = STATUSES.includes(rawStatus as AnalysisStatus)
+    ? (rawStatus as AnalysisStatus)
+    : params.has("status")
+      ? ""
+      : defaultStatus && STATUSES.includes(defaultStatus)
+        ? defaultStatus
+        : "";
   const rawHandle = params.get("handle") ?? "";
   const parsedHandle = codeforcesHandleSchema.safeParse(rawHandle);
   return { status, handle: rawHandle && parsedHandle.success ? parsedHandle.data : "" };

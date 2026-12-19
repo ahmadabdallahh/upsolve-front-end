@@ -2,12 +2,15 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { useSessionExpiredRedirect } from "@/features/auth/hooks";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import type { AiCatalogProvider, AiCredential } from "@/lib/api/contracts";
 import { useValidationMessage } from "@/components/use-validation-message";
+import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/utils";
 import { useSaveAiKeyMutation } from "../hooks";
 import { parseCustomModelsText, providerKeyFormSchema, type ProviderKeyFormValues } from "../schemas";
@@ -29,6 +32,8 @@ export function ProviderKeyForm({
   const t = useTranslations("Ai.keyForm");
   const translate = useValidationMessage();
   const saveMutation = useSaveAiKeyMutation();
+  const [authError, setAuthError] = useState<unknown>(null);
+  useSessionExpiredRedirect(authError);
   const isCustom = provider.id === "custom";
   const {
     register,
@@ -92,6 +97,7 @@ export function ProviderKeyForm({
         customModelsText: values.customModelsText ?? "",
       });
     } catch (error) {
+      if (error instanceof ApiError && error.status === 401) setAuthError(error);
       const message = errorMessage(error, t("saveError"));
       setError("root", { message });
       toast.error(message);

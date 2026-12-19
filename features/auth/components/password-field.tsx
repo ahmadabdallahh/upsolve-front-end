@@ -13,6 +13,7 @@ interface PasswordFieldProps {
   autoComplete?: string;
   placeholder?: string;
   name?: string;
+  value?: string;
   onChange?: React.ChangeEventHandler<HTMLInputElement>;
   onBlur?: React.FocusEventHandler<HTMLInputElement>;
 }

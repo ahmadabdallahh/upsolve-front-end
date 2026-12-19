@@ -43,7 +43,7 @@ export function ContestsView({ handleParam }: { handleParam?: string }) {
   }
 
   return (
-    <main id="main-content" className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-10 sm:px-8 sm:py-14">
+    <main id="main-content" className="mx-auto grid w-full min-w-0 max-w-7xl gap-10 px-5 py-10 sm:px-8 sm:py-14">
       <header className="grid gap-3">
         <p className="eyebrow flex items-center gap-2.5">
           <span className="size-2.5 bg-[var(--accent)]" aria-hidden />
@@ -55,7 +55,7 @@ export function ContestsView({ handleParam }: { handleParam?: string }) {
         <p className="max-w-3xl text-sm leading-6 text-[var(--text-2)] sm:text-base">{t("description")}</p>
       </header>
 
-      <section aria-labelledby="contest-handle-heading" className="panel-elevated grid gap-5 p-5 sm:p-7">
+      <section aria-labelledby="contest-handle-heading" className="panel-elevated grid min-w-0 gap-5 p-5 sm:p-7">
         <div className="grid gap-1">
           <p className="eyebrow">{t("handleForm.eyebrow")}</p>
           <h2 id="contest-handle-heading" className="text-xl font-extrabold uppercase tracking-[-0.02em]">
@@ -73,7 +73,7 @@ export function ContestsView({ handleParam }: { handleParam?: string }) {
         ) : null}
       </section>
 
-      <section aria-labelledby="contests-results-heading" className="grid gap-4">
+      <section aria-labelledby="contests-results-heading" className="grid min-w-0 gap-4">
         <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--line-2)] pb-4">
           <div className="grid gap-2">
             <p className="eyebrow">{t("results.eyebrow")}</p>

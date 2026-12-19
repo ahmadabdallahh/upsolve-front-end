@@ -1,3 +1,4 @@
+import { getRuntimePreferences } from "@/lib/preferences";
 export function cn(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
 }
@@ -68,6 +69,8 @@ const AR_API_ERRORS: Record<string, string> = {
   AVATAR_INVALID_TYPE: "اختر صورة JPEG أو PNG أو WebP.",
   TRAINING_ANALYSIS_REQUIRED: "أكمل تحليلًا قبل توليد خطة تدريب.",
   CSRF_INVALID: "انتهت صلاحية الجلسة. حاول مرة أخرى.",
+  ROLE_NOT_ELIGIBLE: "يجب أن يكون الحساب موثّقًا ونشطًا لتغيير دوره.",
+  COACH_LINK_NOT_ELIGIBLE: "يجب أن يكون الطالب موثّقًا ونشطًا للربط مع مدرب.",
 };
 
 export function formattingLocale(locale?: string) {
@@ -75,12 +78,49 @@ export function formattingLocale(locale?: string) {
   return resolved === "ar" ? "ar-u-nu-latn" : "en";
 }
 
+const DATE_FORMAT_PARTS: Record<string, (year: string, month: string, day: string) => string> = {
+  mdy: (year, month, day) => `${month}/${day}/${year}`,
+  dmy: (year, month, day) => `${day}/${month}/${year}`,
+  ymd: (year, month, day) => `${year}-${month}-${day}`,
+};
+
 export function formatDate(value: string | null, options?: Intl.DateTimeFormatOptions, locale?: string) {
   if (!value) return "—";
-  return new Intl.DateTimeFormat(formattingLocale(locale), options ?? {
+  const date = new Date(value);
+  const prefs = getRuntimePreferences();
+  const resolved: Intl.DateTimeFormatOptions = { ...options };
+  if (!resolved.timeZone && prefs?.timezone) resolved.timeZone = prefs.timezone;
+
+  if (prefs?.dateFormat && DATE_FORMAT_PARTS[prefs.dateFormat]) {
+    const parts = new Intl.DateTimeFormat(formattingLocale(locale), {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      timeZone: resolved.timeZone,
+    })
+      .formatToParts(date)
+      .reduce<Record<string, string>>((acc, part) => {
+        acc[part.type] = part.value;
+        return acc;
+      }, {});
+    const dateText = DATE_FORMAT_PARTS[prefs.dateFormat](
+      parts.year ?? "",
+      parts.month ?? "",
+      parts.day ?? "",
+    );
+    const timeStyle = resolved.timeStyle ?? (options ? undefined : "short");
+    if (!timeStyle) return dateText;
+    const timeText = new Intl.DateTimeFormat(formattingLocale(locale), {
+      timeStyle,
+      timeZone: resolved.timeZone,
+    }).format(date);
+    return `${dateText}, ${timeText}`;
+  }
+
+  return new Intl.DateTimeFormat(formattingLocale(locale), Object.keys(resolved).length > 0 ? resolved : {
     dateStyle: "medium",
     timeStyle: "short",
-  }).format(new Date(value));
+  }).format(date);
 }
 
 export function formatPercent(value: number | null) {

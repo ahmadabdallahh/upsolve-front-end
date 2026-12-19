@@ -1,5 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
+import { I18nProvider } from "@/components/i18n-provider";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ar from "@/messages/ar.json";
@@ -24,6 +26,38 @@ const streamingState: StreamState = {
   stageMessage: "Generating AI section for performance",
   sections: [{ section: "performance", summary: "ملخص الأداء" }],
 };
+
+describe("AnalysisProgress actions", () => {
+  afterEach(cleanup);
+
+  it("exposes check status, reset, and cancel actions while disconnected", async () => {
+    const user = userEvent.setup();
+    const onRetry = vi.fn();
+    const onReset = vi.fn();
+    const onCancel = vi.fn();
+    render(
+      <I18nProvider initialLocale="en">
+        <AnalysisProgress
+          state={{
+            ...initialStreamState,
+            phase: "disconnected",
+            analysisId: "c4721c7d-5b90-4743-8db9-7ab3dfd95754",
+          }}
+          onRetry={onRetry}
+          onReset={onReset}
+          onCancel={onCancel}
+        />
+      </I18nProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Check status" }));
+    await user.click(screen.getByRole("button", { name: "Start new analysis" }));
+    await user.click(screen.getByRole("button", { name: "Cancel analysis" }));
+    expect(onRetry).toHaveBeenCalledOnce();
+    expect(onReset).toHaveBeenCalledOnce();
+    expect(onCancel).toHaveBeenCalledOnce();
+  });
+});
 
 describe("AnalysisProgress Arabic copy", () => {
   afterEach(cleanup);

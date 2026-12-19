@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -25,6 +26,7 @@ export function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }
   const t = useTranslations("Auth.verifyForm");
   const tCommon = useTranslations("Common");
   const translate = useValidationMessage();
+  const router = useRouter();
   const verifyMutation = useVerifyEmailMutation();
   const resendMutation = useResendVerificationMutation();
   const [resendMessage, setResendMessage] = useState<string | null>(null);
@@ -70,6 +72,7 @@ export function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }
       await verifyMutation.mutateAsync(toVerifyEmailPayload(values));
       setVerified(true);
       toast.success(t("verifiedToast"));
+      router.replace("/login");
     } catch (error) {
       const message = errorMessage(error, t("verifyError"));
       setError("root", { message });

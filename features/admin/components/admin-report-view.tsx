@@ -14,6 +14,8 @@ export function AdminReportView({ analysisId }: { analysisId: string }) {
   const statusQuery = useAdminAnalysisStatusQuery(analysisId, inProgress);
   const polledStatus = statusQuery.data?.analysis.status;
   const refetchAnalysis = query.refetch;
+  const effectiveError = query.error ?? (inProgress ? statusQuery.error : null);
+  const effectiveIsError = query.isError || (inProgress && statusQuery.isError);
 
   useEffect(() => {
     if (polledStatus && polledStatus !== status) void refetchAnalysis();
@@ -23,8 +25,8 @@ export function AdminReportView({ analysisId }: { analysisId: string }) {
     <ScopedReportView
       analysis={query.data?.analysis}
       isPending={query.isPending}
-      isError={query.isError}
-      error={query.error}
+      isError={effectiveIsError}
+      error={effectiveError}
       refetch={() => void refetchAnalysis()}
       isFetching={query.isFetching}
       backHref="/admin"

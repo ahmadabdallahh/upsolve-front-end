@@ -335,6 +335,11 @@ export const analysisSchema = analysisHistoryItemSchema.extend({
 
 export const analysisResponseSchema = z.object({ analysis: analysisSchema });
 
+export const cancelAnalysisResponseSchema = z.object({
+  analysisId: z.string().uuid(),
+  status: z.literal("cancelled"),
+});
+
 export const adminUserSchema = userSchema;
 export const adminUserDetailSchema = adminUserSchema.extend({
   coachLinks: z.object({

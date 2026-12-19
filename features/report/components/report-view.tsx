@@ -2,9 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { useSessionQuery } from "@/features/auth/hooks";
 import { useAnalysis } from "@/features/analysis/hooks";
+import { cancelAnalysis } from "@/features/analysis/api";
 import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/utils";
 import { PageSkeleton } from "@/components/ui/skeleton";
@@ -21,14 +23,39 @@ import {
 
 export function ReportView({ analysisId }: { analysisId: string }) {
   const t = useTranslations("Report.view");
+  const tStatusPanel = useTranslations("Report.statusPanel");
   const query = useAnalysis(analysisId);
   const router = useRouter();
   const { refetch: refetchSession } = useSessionQuery();
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState(false);
   const status = query.error instanceof ApiError ? query.error.status : undefined;
   const sessionExpired = query.isError && status === 401;
   const retry = () => {
     void query.refetch();
   };
+
+  async function handleCancel(id: string) {
+    setCancelError(false);
+    setCancelling(true);
+    try {
+      await cancelAnalysis(id);
+      toast.success(tStatusPanel("cancelSuccess"));
+    } catch (cause) {
+      if (cause instanceof ApiError && cause.code === "ANALYSIS_NOT_ACTIVE") {
+        toast.info(tStatusPanel("alreadyInactive"));
+      } else if (cause instanceof ApiError && cause.status === 401) {
+        void refetchSession();
+        router.replace("/login");
+      } else {
+        setCancelError(true);
+        toast.error(tStatusPanel("cancelError"));
+      }
+    } finally {
+      setCancelling(false);
+      void query.refetch();
+    }
+  }
 
   useEffect(() => {
     if (!sessionExpired) return;
@@ -65,7 +92,14 @@ export function ReportView({ analysisId }: { analysisId: string }) {
     case "loading":
       return <PageSkeleton label={t("loadingReport")} />;
     case "in-progress":
-      return <ReportInProgressPanel analysis={analysis} />;
+      return (
+        <ReportInProgressPanel
+          analysis={analysis}
+          onCancel={() => void handleCancel(analysis.id)}
+          cancelling={cancelling}
+          cancelError={cancelError}
+        />
+      );
     case "terminated":
       return <ReportTerminatedPanel analysis={analysis} />;
     case "missing-content":

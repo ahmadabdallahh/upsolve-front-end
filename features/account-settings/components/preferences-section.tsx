@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -12,7 +12,8 @@ import { useValidationMessage } from "@/components/use-validation-message";
 import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/utils";
 import { useSessionExpiredRedirect } from "@/features/auth/hooks";
-import { applyLanguage } from "@/lib/language";
+import { currentLanguage, subscribeLanguage } from "@/lib/language";
+import { applyPreferences } from "@/lib/preferences";
 import type { Preferences } from "@/lib/api/contracts";
 import { usePreferencesQuery, useResetPreferencesMutation, useUpdatePreferencesMutation } from "../hooks";
 import { preferencesFormSchema, type PreferencesFormValues } from "../schemas";
@@ -25,20 +26,6 @@ const NOTIFICATION_KEYS: (keyof Preferences["notifications"])[] = [
   "productUpdates",
   "mentions",
 ];
-
-function applyTheme(theme: Preferences["theme"]) {
-  const root = document.documentElement;
-  const resolved = theme === "system"
-    ? (window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark")
-    : theme;
-  root.dataset.theme = resolved;
-  try {
-    if (theme === "system") localStorage.removeItem("theme");
-    else localStorage.setItem("theme", theme);
-  } catch {
-    // Theme still applies when storage is unavailable.
-  }
-}
 
 export function PreferencesSection() {
   const t = useTranslations("Settings.preferences");
@@ -73,6 +60,10 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
   const update = useUpdatePreferencesMutation();
   const reset = useResetPreferencesMutation();
 
+  useEffect(() => subscribeLanguage(() => {
+    setForm((current) => ({ ...current, language: currentLanguage() }));
+  }), []);
+
   function setField<K extends keyof PreferencesFormValues>(key: K, value: PreferencesFormValues[K]) {
     setForm((current) => ({ ...current, [key]: value }));
   }
@@ -91,8 +82,7 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
     try {
       await update.mutateAsync(parsed.data);
       setForm(parsed.data);
-      applyTheme(parsed.data.theme);
-      applyLanguage(parsed.data.language);
+      applyPreferences(parsed.data);
       router.refresh();
       toast.success(t("saved"));
     } catch (cause) {
@@ -105,8 +95,7 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
     try {
       const result = await reset.mutateAsync();
       setForm(result.preferences);
-      applyTheme(result.preferences.theme);
-      applyLanguage(result.preferences.language);
+      applyPreferences(result.preferences);
       router.refresh();
       toast.success(t("resetSuccess"));
     } catch (cause) {

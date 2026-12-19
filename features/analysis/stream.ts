@@ -37,25 +37,33 @@ async function postAnalysisStream(
   body: Record<string, string>,
   options: StreamRequestOptions,
 ): Promise<Response> {
-  const csrfToken = await getCsrfToken();
-  const response = await fetch(apiUrl(path), {
-    method: "POST",
-    headers: {
-      Accept: "text/event-stream",
-      "Content-Type": "application/json",
-      "X-CSRF-Token": csrfToken,
-      "Idempotency-Key": options.idempotencyKey,
-    },
-    body: JSON.stringify(body),
-    credentials: "include",
-    signal: options.signal,
-  });
-
-  if (!response.ok) {
-    const error = await apiErrorFromResponse(response);
-    if (response.status === 403 && error.code === "CSRF_INVALID") resetCsrfToken();
-    throw error;
+  async function send(csrfToken: string) {
+    return fetch(apiUrl(path), {
+      method: "POST",
+      headers: {
+        Accept: "text/event-stream",
+        "Content-Type": "application/json",
+        "X-CSRF-Token": csrfToken,
+        "Idempotency-Key": options.idempotencyKey,
+      },
+      body: JSON.stringify(body),
+      credentials: "include",
+      signal: options.signal,
+    });
   }
+
+  let response = await send(await getCsrfToken());
+  if (response.status === 403) {
+    const error = await apiErrorFromResponse(response);
+    if (error.code !== "CSRF_INVALID") throw error;
+    // The JSON body is replayable, so refresh once like apiFetch before failing.
+    response = await send(await getCsrfToken(true));
+    if (response.ok) return response;
+    const retryError = await apiErrorFromResponse(response);
+    if (response.status === 403 && retryError.code === "CSRF_INVALID") resetCsrfToken();
+    throw retryError;
+  }
+  if (!response.ok) throw await apiErrorFromResponse(response);
   return response;
 }
 

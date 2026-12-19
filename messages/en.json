@@ -292,6 +292,18 @@
       "redirectingVerify": "Redirecting to email verification",
       "couldNotVerify": "Could not verify your session",
       "pleaseTryAgain": "Please try again."
+    },
+    "reactivate": {
+      "title": "Reactivate your account",
+      "description": "This account is deactivated. Confirm your email and password to restore it, then log in.",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Reactivate account",
+      "pending": "Reactivating",
+      "success": "Account reactivated. Log in again.",
+      "error": "Could not reactivate your account.",
+      "checkCredentials": "Check your email and password.",
+      "backToLogin": "Back to login"
     }
   },
   "Analysis": {
@@ -437,8 +449,14 @@
         "AVATAR_TOO_LARGE": "The image is larger than 2 MB.",
         "AVATAR_INVALID_TYPE": "Choose a JPEG, PNG, or WebP image.",
         "TRAINING_ANALYSIS_REQUIRED": "Complete an analysis before generating a training plan.",
-        "CSRF_INVALID": "Your session expired. Try again."
-      }
+        "CSRF_INVALID": "Session token expired. Try again."
+      },
+      "cancelAnalysis": "Cancel analysis",
+      "cancelling": "Cancelling",
+      "cancelError": "Could not cancel the analysis. Try again.",
+      "cancelSuccess": "Analysis cancelled.",
+      "checkStatus": "Check status",
+      "pollTimeout": "Status check timed out. Retry or start a new analysis."
     }
   },
   "Report": {
@@ -504,7 +522,12 @@
       "missingTitle": "Report content missing",
       "missingBody": "This analysis is marked completed, but the server did not include report content. Retry the request, or return to the dashboard.",
       "retrying": "Retrying",
-      "tryAgain": "Try again"
+      "tryAgain": "Try again",
+      "cancelAnalysis": "Cancel analysis",
+      "cancelling": "Cancelling",
+      "cancelError": "Could not cancel the analysis. Try again.",
+      "cancelSuccess": "Analysis cancelled.",
+      "alreadyInactive": "This analysis already finished."
     },
     "sections": {
       "ratingEyebrow": "Rating progression",
@@ -1188,7 +1211,12 @@
       "noLinkedCoaches": "No coach-student links where this user is the student.",
       "searchError": "Search query must be 100 characters or fewer.",
       "tableLabel": "Users table",
-      "colActions": "Actions"
+      "colActions": "Actions",
+      "colVerified": "Verification",
+      "verified": "Verified",
+      "unverified": "Unverified",
+      "eligibilityHint": "Changing a role requires a verified, active account.",
+      "roleNotEligible": "This account must be verified and active before changing role."
     },
     "coachLinks": {
       "title": "Coach-student links",
@@ -1219,7 +1247,10 @@
       "loadMore": "Load more",
       "noMore": "No more links.",
       "loadMoreCoaches": "Load more coaches",
-      "loadMoreStudents": "Load more students"
+      "loadMoreStudents": "Load more students",
+      "unverified": "Unverified (not eligible)",
+      "unverifiedHint": "Unverified accounts are listed but cannot be linked until they verify their email.",
+      "notEligible": "Choose a verified, active student to link."
     },
     "analyses": {
       "title": "Analyses",
@@ -1770,5 +1801,12 @@
     "invalidCode": "The verification code is invalid or expired.",
     "rateLimited": "Too many attempts. Wait and try again.",
     "enableCodeSent": "Verification code sent."
+  },
+  "NotFound": {
+    "eyebrow": "404 · Not found",
+    "title": "This page went off-script.",
+    "description": "The page you requested does not exist or has moved. Go back home or open your dashboard.",
+    "home": "Back to home",
+    "dashboard": "Open dashboard"
   }
 }

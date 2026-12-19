@@ -5,6 +5,8 @@ import {
   googleLinkUrl,
   googleLoginUrl,
   login,
+  logout,
+  reactivateAccount,
   resendTwoFactor,
   resetPassword,
   verifyTwoFactor,
@@ -141,5 +143,31 @@ describe("auth api", () => {
   it("builds the Google OAuth login and link URLs", () => {
     expect(googleLoginUrl()).toBe("http://localhost:8000/api/v1/auth/google");
     expect(googleLinkUrl()).toBe("http://localhost:8000/api/v1/auth/google/link");
+  });
+
+  it("treats a 401 logout as success", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json({ data: { csrfToken: "token-1" } }))
+      .mockResolvedValueOnce(json({ error: { code: "AUTH_REQUIRED", message: "Expired." } }, 401));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(logout()).resolves.toBeUndefined();
+  });
+
+  it("reactivates a deactivated account through the public endpoint", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json({ data: { csrfToken: "token-1" } }))
+      .mockResolvedValueOnce(json({ data: { user, message: "Account reactivated." } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(reactivateAccount({ email: "coder@example.com", password: "correct horse battery" }))
+      .resolves.toMatchObject({ message: "Account reactivated." });
+    expect(fetchMock.mock.calls[1][0]).toBe("http://localhost:8000/api/v1/auth/reactivate");
+    expect(JSON.parse((fetchMock.mock.calls[1][1] as RequestInit).body as string)).toEqual({
+      email: "coder@example.com",
+      password: "correct horse battery",
+    });
   });
 });

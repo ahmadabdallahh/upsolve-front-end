@@ -11,10 +11,12 @@ export function TrainingItemCard({
   item,
   pendingStatus,
   onUpdate,
+  disabled = false,
 }: {
   item: TrainingPlanItem;
   pendingStatus: TrainingItemAction | null;
   onUpdate: (itemId: string, status: TrainingItemAction) => void;
+  disabled?: boolean;
 }) {
   const t = useTranslations("Training");
   const statusLabel: Record<TrainingPlanItemStatus, string> = {
@@ -78,7 +80,7 @@ export function TrainingItemCard({
             compact
             variant="secondary"
             aria-label={t("items.markDoneAria", { title: item.title })}
-            disabled={pending || item.status === "done"}
+            disabled={disabled || pending || item.status === "done"}
             pending={pendingStatus === "done"}
             pendingLabel={t("items.markDonePending")}
             onClick={() => onUpdate(item.id, "done")}
@@ -89,7 +91,7 @@ export function TrainingItemCard({
             compact
             variant="ghost"
             aria-label={t("items.markSkippedAria", { title: item.title })}
-            disabled={pending || item.status === "skipped"}
+            disabled={disabled || pending || item.status === "skipped"}
             pending={pendingStatus === "skipped"}
             pendingLabel={t("items.markSkippedPending")}
             onClick={() => onUpdate(item.id, "skipped")}

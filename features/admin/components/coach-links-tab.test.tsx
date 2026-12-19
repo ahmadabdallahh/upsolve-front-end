@@ -26,6 +26,14 @@ const student = {
   email: "student@example.com",
   role: "user" as const,
 };
+const unverifiedStudent = {
+  ...student,
+  id: "2f8c7a2e-9d6f-4b3a-b2d1-9d5e6f1a2b3c",
+  username: "unverified_student",
+  email: "unverified@example.com",
+  displayName: "Unverified Student",
+  isVerified: false,
+};
 const link = {
   student,
   eligible: true,
@@ -35,13 +43,14 @@ const link = {
 
 const state = vi.hoisted(() => ({
   optionsError: null as unknown,
+  students: undefined as undefined | (typeof student | typeof unverifiedStudent)[],
 }));
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/features/rbac/hooks", () => ({
   useSessionExpiredRedirect: () => false,
   useAdminUserOptionsQuery: (role: "coach" | "user") => ({
-    data: { pages: [{ users: role === "coach" ? [coach] : [student], nextCursor: null }] },
+    data: { pages: [{ users: role === "coach" ? [coach] : (state.students ?? [student]), nextCursor: null }] },
     isPending: false,
     isError: Boolean(state.optionsError),
     error: state.optionsError,
@@ -80,6 +89,7 @@ describe("CoachLinksTab", () => {
   afterEach(() => {
     cleanup();
     state.optionsError = null;
+    state.students = undefined;
   });
 
   it("shows stored links and keeps the placeholder coach selection", async () => {
@@ -97,6 +107,17 @@ describe("CoachLinksTab", () => {
     state.optionsError = new ApiError("Options failed", 500, "INTERNAL_ERROR");
     renderTab();
     expect(screen.getByRole("heading", { name: "Could not load coach links" })).toBeInTheDocument();
+  });
+
+  it("lists unverified students as disabled with an eligibility hint", () => {
+    state.students = [student, unverifiedStudent];
+    renderTab();
+
+    const select = screen.getByRole("combobox", { name: "Student" });
+    const option = screen.getByRole("option", { name: /unverified_student.*Unverified \(not eligible\)/ });
+    expect(option).toBeDisabled();
+    expect(screen.getByText("Unverified accounts are listed but cannot be linked until they verify their email.")).toBeInTheDocument();
+    expect(select).toBeInTheDocument();
   });
 
   it("shows the forbidden panel when options return 403", () => {

@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
+import { queryKeys } from "@/lib/api/query-keys";
 import { OAuthCallback } from "./oauth-callback";
 import { CALLBACK_COPY_KEYS, OAUTH_LINK_INTENT_KEY, callbackKind, setOAuthLinkIntent } from "../oauth-callback-status";
 
@@ -17,6 +18,30 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: mocks.replace, push: vi.fn(), refresh: vi.fn() }),
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock("@/features/account-settings/api", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/features/account-settings/api")>();
+  return {
+    ...actual,
+    getPreferences: vi.fn(async () => ({
+      preferences: {
+        theme: "system",
+        language: "en",
+        timezone: "UTC",
+        dateFormat: "mdy",
+        defaultLandingPage: "dashboard",
+        tableDensity: "comfortable",
+        defaultAnalysisStatus: "all",
+        notifications: {
+          securityAlerts: true,
+          analysisEmails: true,
+          weeklySummary: true,
+          productUpdates: true,
+          mentions: true,
+        },
+      },
+    })),
+  };
+});
 vi.mock("../api", async () => {
   const actual = await vi.importActual<typeof import("../api")>("../api");
   return { ...actual, getSessionUser: mocks.getSessionUser };
@@ -28,13 +53,14 @@ vi.mock("../hooks", () => ({
 
 function renderCallback(status: string, code?: string, email?: string, challengeToken?: string) {
   const queryClient = new QueryClient();
-  return render(
+  const view = render(
     <QueryClientProvider client={queryClient}>
       <I18nProvider initialLocale="en">
         <OAuthCallback status={status} code={code} email={email} challengeToken={challengeToken} />
       </I18nProvider>
     </QueryClientProvider>,
   );
+  return { ...view, queryClient };
 }
 
 const sessionUser = {
@@ -118,6 +144,27 @@ describe("OAuthCallback", () => {
     } finally {
       Object.defineProperty(window, "location", { configurable: true, value: original });
     }
+  });
+
+  it("clears previous account caches before storing the OAuth session and strips secret query params", async () => {
+    window.history.replaceState(null, "", "/auth/callback?status=success&email=coder@example.com&challengeToken=secret-token");
+    mocks.getSessionUser.mockResolvedValue(sessionUser);
+    const { queryClient } = renderCallback("success");
+    queryClient.setQueryData(["analyses", "history"], { pages: [] });
+    queryClient.setQueryData(queryKeys.aiSettings, { preference: null });
+
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(window.location.search).toBe("?status=success");
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(queryClient.getQueryData(["analyses", "history"])).toBeUndefined();
+    expect(queryClient.getQueryData(queryKeys.aiSettings)).toBeUndefined();
+    expect(queryClient.getQueryData(queryKeys.session)).toEqual(sessionUser);
   });
 
   it("shows the success state with a Continue button and no auto-redirect timer", async () => {

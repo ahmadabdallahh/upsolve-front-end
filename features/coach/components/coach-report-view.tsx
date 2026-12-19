@@ -17,6 +17,8 @@ export function CoachReportView({ studentId, analysisId }: { studentId: string; 
   const statusQuery = useCoachStudentAnalysisStatusQuery(studentId, analysisId, inProgress);
   const polledStatus = statusQuery.data?.analysis.status;
   const refetchAnalysis = query.refetch;
+  const effectiveError = query.error ?? (inProgress ? statusQuery.error : null);
+  const effectiveIsError = query.isError || (inProgress && statusQuery.isError);
 
   useEffect(() => {
     if (polledStatus && polledStatus !== status) void refetchAnalysis();
@@ -26,8 +28,8 @@ export function CoachReportView({ studentId, analysisId }: { studentId: string; 
     <ScopedReportView
       analysis={query.data?.analysis}
       isPending={query.isPending}
-      isError={query.isError}
-      error={query.error}
+      isError={effectiveIsError}
+      error={effectiveError}
       refetch={() => void refetchAnalysis()}
       isFetching={query.isFetching}
       backHref={`/coach/students/${encodeURIComponent(studentId)}`}

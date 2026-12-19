@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/state-panel";
 import { errorMessage } from "@/lib/utils";
+import { getRuntimePreferences, PREFERENCES_CHANGE_EVENT } from "@/lib/preferences";
 import { useSessionExpiredRedirect } from "@/features/auth/hooks";
 import { useAnalysisHistory } from "../hooks";
 import { AnalysisHistoryItem } from "./history-item";
@@ -21,13 +22,28 @@ export function AnalysisHistory() {
   const t = useTranslations("Analysis.history");
   const tFilters = useTranslations("AnalysisExtra.filters");
   const tCommon = useTranslations("Common");
-  const [filters, setFilters] = useState<HistoryFilterState>(EMPTY_FILTERS);
+  const [filters, setFilters] = useState<HistoryFilterState>(() => {
+    const preferred = getRuntimePreferences()?.defaultAnalysisStatus;
+    return readFiltersFromUrl(preferred && preferred !== "all" ? preferred : undefined);
+  });
 
   useEffect(() => {
-    const syncFromUrl = () => setFilters(readFiltersFromUrl());
-    syncFromUrl();
+    const syncFromUrl = () => {
+      const preferred = getRuntimePreferences()?.defaultAnalysisStatus;
+      setFilters(readFiltersFromUrl(preferred && preferred !== "all" ? preferred : undefined));
+    };
+    const syncDefaultStatus = () => {
+      if (new URLSearchParams(window.location.search).has("status")) return;
+      const preferred = getRuntimePreferences()?.defaultAnalysisStatus;
+      if (!preferred || preferred === "all") return;
+      setFilters((current) => (current.status ? current : { ...current, status: preferred }));
+    };
     window.addEventListener("popstate", syncFromUrl);
-    return () => window.removeEventListener("popstate", syncFromUrl);
+    window.addEventListener(PREFERENCES_CHANGE_EVENT, syncDefaultStatus);
+    return () => {
+      window.removeEventListener("popstate", syncFromUrl);
+      window.removeEventListener(PREFERENCES_CHANGE_EVENT, syncDefaultStatus);
+    };
   }, []);
 
   const {

@@ -1,10 +1,11 @@
 import { z } from "zod";
-import { apiFetch, apiUrl } from "@/lib/api/client";
+import { ApiError, apiFetch, apiUrl } from "@/lib/api/client";
 import {
   authResponseSchema,
   loginResponseSchema,
   meResponseSchema,
   messageResponseSchema,
+  reactivateResponseSchema,
   type LoginResponse,
   type User,
 } from "@/lib/api/contracts";
@@ -74,6 +75,16 @@ export function resendTwoFactor(payload: { email: string; challengeToken: string
   return apiFetch("/auth/login/two-factor/resend", messageResponseSchema, jsonPost(payload));
 }
 
-export function logout(): Promise<void> {
-  return apiFetch("/auth/logout", z.void(), jsonPost());
+export async function logout(): Promise<void> {
+  try {
+    await apiFetch("/auth/logout", z.void(), jsonPost());
+  } catch (error) {
+    // An expired session has nothing left to log out; treat it as success.
+    if (error instanceof ApiError && error.status === 401) return;
+    throw error;
+  }
+}
+
+export function reactivateAccount(payload: { email: string; password: string }) {
+  return apiFetch("/auth/reactivate", reactivateResponseSchema, jsonPost(payload));
 }
