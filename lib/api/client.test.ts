@@ -120,16 +120,13 @@ describe("apiUrl", () => {
     vi.unstubAllEnvs();
   });
 
-  it("throws in production when NEXT_PUBLIC_API_BASE_URL is missing", () => {
-    vi.stubEnv("NODE_ENV", "production");
-    vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", undefined);
-
-    expect(() => apiUrl("/analyses")).toThrow("NEXT_PUBLIC_API_BASE_URL must be set in production.");
+  it("throws when NEXT_PUBLIC_API_BASE_URL is missing", () => {
+    vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "");
+    expect(() => apiUrl("/analyses")).toThrow("NEXT_PUBLIC_API_BASE_URL must be configured.");
   });
 
-  it("uses the configured base in production", () => {
-    vi.stubEnv("NODE_ENV", "production");
-    vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "https://api.example/api/v1/");
+  it("uses the configured base and trims whitespace and trailing slash", () => {
+    vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", " https://api.example/api/v1/ ");
 
     expect(apiUrl("analyses")).toBe("https://api.example/api/v1/analyses");
   });

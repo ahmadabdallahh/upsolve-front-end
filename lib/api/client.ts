@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { csrfResponseSchema } from "./contracts";
 
-const DEFAULT_API_BASE_URL = "http://localhost:8000/api/v1";
+const API_BASE_URL_ERROR = "NEXT_PUBLIC_API_BASE_URL must be configured.";
 
 const errorEnvelopeSchema = z.object({
     error: z.object({
@@ -27,11 +27,11 @@ export class ApiError extends Error {
 }
 
 export function apiUrl(path: string) {
-    const configured = process.env.NEXT_PUBLIC_API_BASE_URL;
-    if (!configured && process.env.NODE_ENV === "production") {
-        throw new Error("NEXT_PUBLIC_API_BASE_URL must be set in production.");
+    const configured = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
+    if (!configured) {
+        throw new Error(API_BASE_URL_ERROR);
     }
-    const base = (configured ?? DEFAULT_API_BASE_URL).replace(/\/$/, "");
+    const base = configured.replace(/\/$/, "");
     return `${base}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
