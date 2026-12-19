@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
     isFetching: false,
     refetch: vi.fn(async () => undefined),
   },
+  pollArgs: { id: "", options: undefined as { enabled?: boolean; pollInterval?: boolean } | undefined },
   openAnalysisStream: vi.fn(),
   readAnalysisStream: vi.fn(),
 }));
@@ -23,7 +24,10 @@ vi.mock("next/navigation", () => ({
 }));
 
 vi.mock("./hooks", () => ({
-  useAnalysis: () => mocks.poll,
+  useAnalysis: (id: string, options?: { enabled?: boolean; pollInterval?: boolean }) => {
+    mocks.pollArgs = { id, options };
+    return mocks.poll;
+  },
 }));
 
 vi.mock("./stream", async (importOriginal) => {
@@ -80,6 +84,10 @@ describe("useAnalysisStream", () => {
     });
     await waitFor(() => expect(result.current.state.phase).toBe("disconnected"));
     expect(result.current.state.analysisId).toBe(analysisId);
+    expect(mocks.pollArgs).toEqual({
+      id: analysisId,
+      options: { enabled: true, pollInterval: false },
+    });
 
     mocks.poll.data = { id: analysisId, status: "completed" };
     rerender();

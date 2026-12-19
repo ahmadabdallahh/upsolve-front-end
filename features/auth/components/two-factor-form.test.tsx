@@ -41,12 +41,11 @@ describe("TwoFactorForm", () => {
     vi.useFakeTimers();
     renderForm();
     expect(screen.getByLabelText("Verification code")).toHaveFocus();
-    expect(screen.getByRole("button", { name: "Resend code" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Resend code" })).toHaveTextContent("Resend in 60s");
+    expect(screen.getByRole("button", { name: "Resend in 60s" })).toBeDisabled();
     act(() => {
       vi.advanceTimersByTime(1_000);
     });
-    expect(screen.getByRole("button", { name: "Resend code" })).toHaveTextContent("Resend in 59s");
+    expect(screen.getByRole("button", { name: "Resend in 59s" })).toHaveTextContent("Resend in 59s");
   });
 
   it("sends the challenge token on resend and shows localized feedback", async () => {
@@ -78,5 +77,13 @@ describe("TwoFactorForm", () => {
     mocks.verify.mockRejectedValueOnce(new ApiError("Too many requests", 429, "RATE_LIMITED"));
     await user.click(screen.getByRole("button", { name: "Verify and sign in" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Too many attempts. Wait and try again.");
+
+    mocks.verify.mockRejectedValueOnce(new ApiError("Account deactivated", 403, "ACCOUNT_DEACTIVATED"));
+    await user.click(screen.getByRole("button", { name: "Verify and sign in" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("This account is deactivated.");
+
+    mocks.verify.mockRejectedValueOnce(new ApiError("Verify email", 403, "EMAIL_VERIFICATION_REQUIRED"));
+    await user.click(screen.getByRole("button", { name: "Verify and sign in" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Verify your email before linking Google.");
   });
 });

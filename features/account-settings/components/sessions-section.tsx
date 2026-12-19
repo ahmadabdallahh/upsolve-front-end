@@ -1,14 +1,16 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/state-panel";
-import { resetCsrfToken } from "@/lib/api/client";
+import { ApiError, resetCsrfToken } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/query-keys";
+import { useSessionExpiredRedirect } from "@/features/auth/hooks";
 import { errorMessage } from "@/lib/utils";
 import { formatTimestamp } from "../helpers";
 import { useActivityQuery, useRevokeOtherSessionsMutation, useRevokeSessionMutation, useSessionsQuery } from "../hooks";
@@ -30,6 +32,9 @@ function SessionsPanel() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { data, isPending, isError, error, refetch, isFetching } = useSessionsQuery();
+  const sessionExpired = useSessionExpiredRedirect(isError ? error : null);
+  const [authError, setAuthError] = useState<unknown>(null);
+  useSessionExpiredRedirect(authError);
   const revokeOthers = useRevokeOtherSessionsMutation();
   const revokeOne = useRevokeSessionMutation();
 
@@ -43,6 +48,7 @@ function SessionsPanel() {
         router.replace("/");
       }
     } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 401) setAuthError(cause);
       toast.error(errorMessage(cause, t("revokeError")));
     }
   }
@@ -52,11 +58,12 @@ function SessionsPanel() {
       const result = await revokeOthers.mutateAsync();
       toast.success(t("signedOutOthers", { count: result.revoked }));
     } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 401) setAuthError(cause);
       toast.error(errorMessage(cause, t("othersError")));
     }
   }
 
-  if (isPending) return <div role="status" aria-label={t("loading")}><Skeleton className="h-48 w-full" /></div>;
+  if (isPending || (isError && sessionExpired)) return <div role="status" aria-label={t("loading")}><Skeleton className="h-48 w-full" /></div>;
   if (isError || !data) {
     return <ErrorState title={t("loadError")} description={error instanceof Error ? error.message : tCommon("pleaseTryAgain")} onRetry={() => void refetch()} pending={isFetching} />;
   }
@@ -102,11 +109,12 @@ function ActivityPanel() {
   const tCommon = useTranslations("Common");
   const locale = useLocale();
   const { data, isPending, isError, error, refetch, isFetching, fetchNextPage, hasNextPage, isFetchingNextPage } = useActivityQuery();
+  const sessionExpired = useSessionExpiredRedirect(isError ? error : null);
   const events = data?.pages.flatMap((page) => page.events) ?? [];
 
-  if (isPending) return <div role="status" aria-label={t("loadingActivity")}><Skeleton className="h-48 w-full" /></div>;
+  if (isPending || (isError && sessionExpired)) return <div role="status" aria-label={t("loadingActivity")}><Skeleton className="h-48 w-full" /></div>;
   if (isError && events.length === 0) {
-    return <ErrorState title={t("loadActivityError")} description={error instanceof Error ? error.message : tCommon("pleaseTryAgain")} onRetry={() => void refetch()} pending={isFetching} />;
+    return <ErrorState headingLevel={3} title={t("loadActivityError")} description={error instanceof Error ? error.message : tCommon("pleaseTryAgain")} onRetry={() => void refetch()} pending={isFetching} />;
   }
 
   return (

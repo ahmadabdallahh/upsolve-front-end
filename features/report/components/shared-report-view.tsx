@@ -24,9 +24,9 @@ function SharedNotFoundPanel() {
       <div className="grid justify-items-start gap-4 border border-[var(--line-2)] bg-[var(--surface)] p-8" role="alert">
         <WarningCircle size={30} weight="light" className="text-[var(--accent)]" aria-hidden />
         <p className="eyebrow">{t("eyebrow")}</p>
-        <h1 className="text-3xl font-extrabold uppercase leading-none tracking-[-0.04em] sm:text-4xl">
+        <h2 className="text-3xl font-extrabold uppercase leading-none tracking-[-0.04em] sm:text-4xl">
           {t("notFoundTitle")}
-        </h1>
+        </h2>
         <p className="max-w-xl text-sm leading-6 text-[var(--text-2)]">{t("notFoundDescription")}</p>
         <Link href="/" className={buttonStyles({ variant: "secondary" })}>
           {t("backHome")}
@@ -96,9 +96,9 @@ export function SharedReportView({ token }: { token: string }) {
               {t("sharedBadge")}
             </p>
           </div>
-          <p className="text-[clamp(28px,5vw,48px)] font-extrabold uppercase leading-[0.95] tracking-[-0.04em]">
+          <h1 className="text-[clamp(28px,5vw,48px)] font-extrabold uppercase leading-[0.95] tracking-[-0.04em]">
             {t("title")}
-          </p>
+          </h1>
           <p className="max-w-2xl text-sm leading-6 text-[var(--text-2)]">{t("description")}</p>
           <p className="max-w-2xl font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--muted)]">
             {t("privateNote")}

@@ -63,12 +63,20 @@ export function parseSseFrame(frame: string): AnalysisStreamEvent | null {
   const data = lines
     .filter((line) => line.startsWith("data:"))
     .map((line) => line.slice(5).trimStart())
-    .join("\n");
+    .join("\n")
+    .trim();
 
   if (!eventLine && !data) return null;
+  if (!data) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(data);
+  } catch {
+    return null;
+  }
   const raw = {
     event: eventLine?.slice(6).trim() ?? "message",
-    data: JSON.parse(data) as unknown,
+    data: parsed,
   };
   return analysisStreamEventSchema.parse(raw);
 }

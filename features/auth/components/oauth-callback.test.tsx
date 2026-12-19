@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import { OAuthCallback } from "./oauth-callback";
-import { CALLBACK_COPY_KEYS, callbackKind } from "../oauth-callback-status";
+import { CALLBACK_COPY_KEYS, OAUTH_LINK_INTENT_KEY, callbackKind, setOAuthLinkIntent } from "../oauth-callback-status";
 
 const mocks = vi.hoisted(() => ({
   replace: vi.fn(),
@@ -51,6 +51,8 @@ describe("OAuthCallback", () => {
     mocks.replace.mockReset();
     mocks.getSessionUser.mockReset();
     mocks.verify.mockReset();
+    mocks.assign.mockReset();
+    window.sessionStorage.clear();
     vi.useRealTimers();
   });
 
@@ -79,11 +81,38 @@ describe("OAuthCallback", () => {
     expect(screen.queryByRole("button", { name: "Try Google again" })).not.toBeInTheDocument();
   });
 
-  it("retries link-only callback errors through the Google link URL", () => {
+  it("retries verified login errors through the Google login URL", () => {
     const original = window.location;
     Object.defineProperty(window, "location", { configurable: true, value: { ...original, assign: mocks.assign } });
     try {
+      renderCallback("error", "EMAIL_VERIFICATION_REQUIRED");
+      fireEvent.click(screen.getByRole("button", { name: "Try Google again" }));
+      expect(mocks.assign).toHaveBeenCalledWith("http://localhost:8000/api/v1/auth/google");
+    } finally {
+      Object.defineProperty(window, "location", { configurable: true, value: original });
+    }
+  });
+
+  it("retries link-only callback errors through the Google link URL only for link intent", () => {
+    const original = window.location;
+    Object.defineProperty(window, "location", { configurable: true, value: { ...original, assign: mocks.assign } });
+    try {
+      setOAuthLinkIntent();
       renderCallback("error", "OAUTH_EMAIL_MISMATCH");
+      fireEvent.click(screen.getByRole("button", { name: "Try Google again" }));
+      expect(mocks.assign).toHaveBeenCalledWith("http://localhost:8000/api/v1/auth/google/link");
+      expect(window.sessionStorage.getItem(OAUTH_LINK_INTENT_KEY)).toBeNull();
+    } finally {
+      Object.defineProperty(window, "location", { configurable: true, value: original });
+    }
+  });
+
+  it("uses the Google link URL for EMAIL_VERIFICATION_REQUIRED when linking with intent", () => {
+    const original = window.location;
+    Object.defineProperty(window, "location", { configurable: true, value: { ...original, assign: mocks.assign } });
+    try {
+      setOAuthLinkIntent();
+      renderCallback("error", "EMAIL_VERIFICATION_REQUIRED");
       fireEvent.click(screen.getByRole("button", { name: "Try Google again" }));
       expect(mocks.assign).toHaveBeenCalledWith("http://localhost:8000/api/v1/auth/google/link");
     } finally {

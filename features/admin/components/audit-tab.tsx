@@ -141,15 +141,16 @@ export function AuditTab() {
 
       {isPending ? (
         <PageSkeleton label={t("loading")} embedded />
-      ) : isError ? (
+      ) : isError && events.length === 0 ? (
         <ErrorState
+          headingLevel={3}
           title={t("loadError")}
           description={errorMessage(error, t("loadErrorDescription"))}
           onRetry={() => void refetch()}
           pending={isFetching}
         />
       ) : events.length === 0 ? (
-        <EmptyState title={t("emptyTitle")} description={t("emptyDescription")} />
+        <EmptyState headingLevel={3} title={t("emptyTitle")} description={t("emptyDescription")} />
       ) : (
         <>
           <ul className="grid gap-3" role="list">

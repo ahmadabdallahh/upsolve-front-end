@@ -797,6 +797,7 @@
       "confirmEmail": "Confirm email",
       "googleUnlinked": "Google account unlinked.",
       "googleUnlinkError": "Could not unlink Google.",
+      "localPasswordRequired": "Set a password before unlinking Google from a Google-only account.",
       "linkedTitle": "Linked accounts",
       "linkedDescription": "Google sign-in can be removed after confirming your password.",
       "loadingLinked": "Loading linked accounts",

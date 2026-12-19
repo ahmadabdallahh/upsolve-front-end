@@ -47,14 +47,19 @@ export function RateBarChart({
 }) {
   const t = useTranslations("Report.rateChart");
   if (data.length === 0) {
-    return <EmptyState title={emptyTitle} description={emptyDescription} />;
+    return <EmptyState headingLevel={3} title={emptyTitle} description={emptyDescription} />;
   }
 
   const height = Math.max(240, data.length * 40 + 56);
 
   return (
     <figure className="grid gap-4">
-      <div className="w-full min-w-0 overflow-hidden border border-[var(--line)] bg-[var(--surface)] p-3">
+      <div
+        role="region"
+        tabIndex={0}
+        aria-label={tableCaption}
+        className="w-full min-w-0 overflow-hidden border border-[var(--line)] bg-[var(--surface)] p-3"
+      >
         <ResponsiveContainer width="100%" height={height}>
           <BarChart
             layout="vertical"
@@ -103,7 +108,12 @@ export function RateBarChart({
         <summary className="cursor-pointer px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)] hover:text-[var(--accent)]">
           {t("details")}
         </summary>
-        <div className="max-h-80 overflow-auto border-t border-[var(--line)]">
+        <div
+          role="region"
+          tabIndex={0}
+          aria-label={tableCaption}
+          className="max-h-80 overflow-auto border-t border-[var(--line)]"
+        >
           <table className="w-full border-collapse text-start text-sm">
             <caption className="px-4 pt-3 pb-2 text-start font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">
               {tableCaption}

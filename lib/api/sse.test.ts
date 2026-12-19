@@ -48,6 +48,14 @@ describe("readAnalysisStream", () => {
     });
   });
 
+  it("skips malformed frames while reading a stream", async () => {
+    const encoder = new TextEncoder();
+    const chunk = `event: meta\ndata: {\n\n${meta}event: progress\ndata: \n\n${done}`;
+    const events = await collect(streamOf([encoder.encode(chunk)]));
+
+    expect(events.map((event) => event.event)).toEqual(["meta", "complete"]);
+  });
+
   it("decodes UTF-8 split inside a multi-byte character", async () => {
     const bytes = new TextEncoder().encode(
       'event: progress\ndata: {"stage":"ai_section_started","progress":30,"message":"Analyzing — data","section":"performance"}\n\n',
@@ -79,8 +87,14 @@ describe("parseSseFrame", () => {
     });
   });
 
-  it("rejects malformed JSON and unknown event names", () => {
-    expect(() => parseSseFrame("event: meta\ndata: {")).toThrow();
+  it("ignores empty data, missing data, and malformed JSON frames", () => {
+    expect(parseSseFrame("event: meta\ndata: {")).toBeNull();
+    expect(parseSseFrame("event: progress")).toBeNull();
+    expect(parseSseFrame("event: progress\ndata: ")).toBeNull();
+    expect(parseSseFrame("event: progress\ndata:   ")).toBeNull();
+  });
+
+  it("rejects unknown event names", () => {
     expect(() => parseSseFrame('event: mystery\ndata: {"value":1}')).toThrow();
   });
 });

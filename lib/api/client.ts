@@ -84,6 +84,12 @@ interface ApiFetchOptions extends Omit<RequestInit, "body"> {
     csrf?: boolean;
 }
 
+function isRetryableBody(body: BodyInit | null | undefined) {
+    return body == null || typeof body === "string" || body instanceof URLSearchParams ||
+        body instanceof Blob || body instanceof ArrayBuffer || ArrayBuffer.isView(body) ||
+        body instanceof FormData;
+}
+
 export async function apiFetch<T>(
     path: string,
     schema: z.ZodType<T>,
@@ -91,25 +97,51 @@ export async function apiFetch<T>(
 ): Promise<T> {
     const { csrf = true, ...init } = options;
     const method = (init.method ?? "GET").toUpperCase();
-    const headers = new Headers(init.headers);
-    headers.set("Accept", headers.get("Accept") ?? "application/json");
+    const baseHeaders = new Headers(init.headers);
+    baseHeaders.set("Accept", baseHeaders.get("Accept") ?? "application/json");
+    const mutation = csrf && ["POST", "PUT", "PATCH", "DELETE"].includes(method);
+    const canRetryCsrf = mutation && isRetryableBody(init.body);
 
-    if (csrf && ["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
-        headers.set("X-CSRF-Token", await getCsrfToken());
+    async function request(token?: string) {
+        const headers = new Headers(baseHeaders);
+        if (token) headers.set("X-CSRF-Token", token);
+        return fetch(apiUrl(path), {
+            ...init,
+            method,
+            headers,
+            credentials: "include",
+        });
     }
 
-    const response = await fetch(apiUrl(path), {
-        ...init,
-        method,
-        headers,
-        credentials: "include",
-    });
+    let token = mutation ? await getCsrfToken() : undefined;
+    let response = await request(token);
+
+    if (!response.ok && response.status === 403) {
+        const error = await apiErrorFromResponse(response);
+        if (error.code === "CSRF_INVALID") {
+            resetCsrfToken();
+            if (canRetryCsrf) {
+                token = await getCsrfToken();
+                response = await request(token);
+                if (response.ok || response.status === 204) {
+                    // Fall through to normal response handling below.
+                } else if (response.status === 403) {
+                    const retryError = await apiErrorFromResponse(response);
+                    if (retryError.code === "CSRF_INVALID") resetCsrfToken();
+                    throw retryError;
+                } else {
+                    throw await apiErrorFromResponse(response);
+                }
+            } else {
+                throw error;
+            }
+        } else {
+            throw error;
+        }
+    }
 
     if (response.status === 204) return undefined as T;
-    if (!response.ok) {
-        if (response.status === 403) resetCsrfToken();
-        throw await apiErrorFromResponse(response);
-    }
+    if (!response.ok) throw await apiErrorFromResponse(response);
 
     const json: unknown = await response.json();
     const envelope = z.object({ data: schema }).safeParse(json);

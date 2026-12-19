@@ -111,19 +111,20 @@ export function AnalysesTab() {
 
       {isPending ? (
         <PageSkeleton label={t("loading")} embedded />
-      ) : isError ? (
+      ) : isError && analyses.length === 0 ? (
         <ErrorState
+          headingLevel={3}
           title={t("loadError")}
           description={errorMessage(error, t("loadErrorDescription"))}
           onRetry={() => void refetch()}
           pending={isFetching}
         />
       ) : analyses.length === 0 ? (
-        <EmptyState title={t("emptyTitle")} description={t("emptyDescription")} />
+        <EmptyState headingLevel={3} title={t("emptyTitle")} description={t("emptyDescription")} />
       ) : (
         <>
           <div role="region" tabIndex={0} aria-label={t("tableLabel")} className="overflow-x-auto border border-[var(--line)]">
-            <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+            <table className="w-full min-w-[760px] border-collapse text-start text-sm">
               <thead className="bg-[var(--surface-2)] font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--text-2)]">
                 <tr>
                   <th scope="col" className="px-3 py-3">{t("colHandle")}</th>

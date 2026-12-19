@@ -46,6 +46,7 @@ export function RatingProgressionChart({
   if (data.length === 0) {
     return (
       <EmptyState
+        headingLevel={3}
         title={t("emptyTitle")}
         description={t("emptyDescription")}
       />
@@ -56,7 +57,12 @@ export function RatingProgressionChart({
 
   return (
     <figure className="grid gap-4">
-      <div className="min-h-[320px] w-full min-w-0 border border-[var(--line)] bg-[var(--surface)] p-3">
+      <div
+        role="region"
+        tabIndex={0}
+        aria-label={t("caption", { count: data.length })}
+        className="min-h-[320px] w-full min-w-0 border border-[var(--line)] bg-[var(--surface)] p-3"
+      >
         <ResponsiveContainer width="100%" height={300}>
           <LineChart data={data} margin={{ top: 12, right: 16, bottom: 4, left: 0 }} accessibilityLayer>
             <CartesianGrid stroke="var(--line)" strokeDasharray="2 4" vertical={false} />
@@ -100,7 +106,12 @@ export function RatingProgressionChart({
         <summary className="cursor-pointer px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)] hover:text-[var(--accent)]">
           {t("details")}
         </summary>
-        <div className="overflow-x-auto border-t border-[var(--line)]">
+        <div
+          role="region"
+          tabIndex={0}
+          aria-label={t("caption", { count: data.length })}
+          className="overflow-x-auto border-t border-[var(--line)]"
+        >
           <table className="w-full min-w-[640px] border-collapse text-start text-sm">
             <caption className="px-4 pt-3 pb-2 text-start font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">
               {t("caption", { count: data.length })}

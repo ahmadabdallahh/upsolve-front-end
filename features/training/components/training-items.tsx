@@ -67,9 +67,10 @@ export function TrainingItems({
       ) : null}
 
       {plan.items.length === 0 ? (
-        <EmptyState title={t("items.emptyTitle")} description={t("items.emptyDescription")} />
+        <EmptyState headingLevel={3} title={t("items.emptyTitle")} description={t("items.emptyDescription")} />
       ) : visibleItems.length === 0 && skippedItems > 0 ? (
         <EmptyState
+          headingLevel={3}
           title={t("items.allSkippedTitle")}
           description={t("items.allSkippedDescription")}
         />

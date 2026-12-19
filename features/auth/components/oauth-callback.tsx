@@ -12,7 +12,9 @@ import { getSessionUser, googleLinkUrl, googleLoginUrl } from "../api";
 import {
   callbackErrorKey,
   callbackKind,
+  clearOAuthLinkIntent,
   LINK_RETRY_CODES,
+  readOAuthLinkIntent,
 } from "../oauth-callback-status";
 import { TwoFactorForm } from "./two-factor-form";
 
@@ -32,8 +34,13 @@ export function OAuthCallback({
   const router = useRouter();
   const queryClient = useQueryClient();
   const [retrying, setRetrying] = useState(false);
+  const [linkIntent] = useState(readOAuthLinkIntent);
   const kind = callbackKind(status);
   const target = kind === "linked" ? "/settings" : "/dashboard";
+
+  useEffect(() => {
+    clearOAuthLinkIntent();
+  }, [kind]);
 
   useEffect(() => {
     if (kind !== "success" && kind !== "linked") return;
@@ -53,7 +60,8 @@ export function OAuthCallback({
   function handleRetry() {
     try {
       setRetrying(true);
-      const url = code && LINK_RETRY_CODES.has(code) ? googleLinkUrl() : googleLoginUrl();
+      clearOAuthLinkIntent();
+      const url = linkIntent && code && LINK_RETRY_CODES.has(code) ? googleLinkUrl() : googleLoginUrl();
       window.location.assign(url);
     } catch {
       setRetrying(false);

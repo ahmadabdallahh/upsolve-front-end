@@ -49,7 +49,7 @@ export function CoachStudentsView() {
 
       {isPending ? (
         <PageSkeleton label={t("loading")} embedded />
-      ) : isError ? (
+      ) : isError && students.length === 0 ? (
         <ErrorState
           title={t("loadError")}
           description={errorMessage(error, t("loadErrorDescription"))}

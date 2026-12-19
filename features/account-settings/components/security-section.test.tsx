@@ -21,12 +21,14 @@ const mocks = vi.hoisted(() => ({
   enable: vi.fn(),
   confirm: vi.fn(),
   disable: vi.fn(),
+  unlink: vi.fn(),
   googleLinkUrl: vi.fn(() => "http://localhost:8000/api/v1/auth/google/link"),
 }));
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 vi.mock("@/features/auth/hooks", () => ({
   useSessionQuery: () => mocks.session,
+  useSessionExpiredRedirect: () => false,
 }));
 vi.mock("@/features/auth/api", () => ({
   googleLinkUrl: mocks.googleLinkUrl,
@@ -43,7 +45,7 @@ vi.mock("../hooks", () => ({
     refetch: vi.fn(),
     isFetching: false,
   }),
-  useUnlinkGoogleMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useUnlinkGoogleMutation: () => ({ mutateAsync: mocks.unlink, isPending: false }),
   useEnableTwoFactorMutation: () => ({ mutateAsync: mocks.enable, isPending: false }),
   useConfirmTwoFactorMutation: () => ({ mutateAsync: mocks.confirm, isPending: false }),
   useDisableTwoFactorMutation: () => ({ mutateAsync: mocks.disable, isPending: false }),
@@ -137,14 +139,17 @@ describe("SecuritySection two-factor settings", () => {
     const assign = vi.fn();
     const original = window.location;
     Object.defineProperty(window, "location", { configurable: true, value: { ...original, assign } });
+    window.sessionStorage.clear();
     renderSection();
     await user.click(screen.getByRole("button", { name: "Link Google account" }));
     expect(assign).toHaveBeenCalledWith("http://localhost:8000/api/v1/auth/google/link");
+    expect(window.sessionStorage.getItem("oauthIntent")).toBe("link");
     cleanup();
     mocks.googleLinkUrl.mockImplementation(() => { throw new Error("missing base URL"); });
     renderSection();
     await user.click(screen.getByRole("button", { name: "Link Google account" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not start Google linking. Try again.");
+    expect(window.sessionStorage.getItem("oauthIntent")).toBeNull();
     Object.defineProperty(window, "location", { configurable: true, value: original });
   });
 

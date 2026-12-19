@@ -52,8 +52,9 @@ async function postAnalysisStream(
   });
 
   if (!response.ok) {
-    if (response.status === 403) resetCsrfToken();
-    throw await apiErrorFromResponse(response);
+    const error = await apiErrorFromResponse(response);
+    if (response.status === 403 && error.code === "CSRF_INVALID") resetCsrfToken();
+    throw error;
   }
   return response;
 }

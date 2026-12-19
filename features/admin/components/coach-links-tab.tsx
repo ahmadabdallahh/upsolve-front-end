@@ -89,6 +89,7 @@ export function CoachLinksTab() {
   if (optionsError) {
     return (
       <ErrorState
+        headingLevel={3}
         title={t("loadError")}
         description={errorMessage(optionsError, t("loadErrorDescription"))}
         onRetry={() => {
@@ -167,18 +168,19 @@ export function CoachLinksTab() {
       {feedback ? <p role="status" className="text-xs text-[var(--text-2)]">{feedback}</p> : null}
 
       {!activeCoachId ? (
-        <EmptyState title={t("emptyTitle")} description={t("emptyDescription")} />
+        <EmptyState headingLevel={3} title={t("emptyTitle")} description={t("emptyDescription")} />
       ) : isPending ? (
         <PageSkeleton label={t("loading")} embedded />
-      ) : isError ? (
+      ) : isError && links.length === 0 ? (
         <ErrorState
+          headingLevel={3}
           title={t("loadError")}
           description={errorMessage(error, t("loadErrorDescription"))}
           onRetry={() => void refetch()}
           pending={isFetching}
         />
       ) : links.length === 0 ? (
-        <EmptyState title={t("emptyTitle")} description={t("emptyDescription")} />
+        <EmptyState headingLevel={3} title={t("emptyTitle")} description={t("emptyDescription")} />
       ) : (
         <>
           <ul className="grid gap-3" role="list">

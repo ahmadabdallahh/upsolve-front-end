@@ -48,6 +48,7 @@ describe("ForgotPasswordForm", () => {
     expect(await screen.findByRole("status")).toHaveTextContent(
       "If an account matches, password-reset instructions will be sent.",
     );
+    expect(screen.getByRole("button", { name: "Try again in 60s" })).toBeDisabled();
   });
 
   it("handles 429 Retry-After cooldown with a localized error", async () => {

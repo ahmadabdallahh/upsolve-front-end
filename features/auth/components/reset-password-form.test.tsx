@@ -27,7 +27,7 @@ describe("ResetPasswordForm", () => {
   });
   afterEach(cleanup);
 
-  it("trims a pasted token, prefills email, and redirects to login after reset", async () => {
+  it("trims a pasted token, prefills email, and shows the success panel with a login link", async () => {
     const user = userEvent.setup();
     mocks.reset.mockResolvedValueOnce(undefined);
     const queryClient = new QueryClient();
@@ -48,7 +48,9 @@ describe("ResetPasswordForm", () => {
       token,
       newPassword: "a".repeat(12),
     }));
-    expect(mocks.replace).toHaveBeenCalledWith("/login");
+    expect(await screen.findByRole("status")).toHaveTextContent("Password reset. Log in with your new password.");
+    expect(screen.getByRole("link", { name: "Go to login" })).toHaveAttribute("href", "/login");
+    expect(screen.queryByRole("button", { name: "Reset password" })).not.toBeInTheDocument();
   });
 
   it("translates INVALID_RESET_TOKEN validation without comparing English text", async () => {

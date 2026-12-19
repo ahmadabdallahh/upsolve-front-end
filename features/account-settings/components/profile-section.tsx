@@ -9,9 +9,10 @@ import { PageSkeleton } from "@/components/ui/skeleton";
 import { TextField } from "@/components/ui/text-field";
 import { useValidationMessage } from "@/components/use-validation-message";
 import { usernameSchema } from "@/features/auth/schemas";
-import { useSessionQuery } from "@/features/auth/hooks";
+import { useSessionExpiredRedirect, useSessionQuery } from "@/features/auth/hooks";
 import { roleLabelKey } from "@/features/rbac/helpers";
 import type { User } from "@/lib/api/contracts";
+import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/utils";
 import { avatarSrc, buildProfileUpdate, profileFormFromUser } from "../helpers";
 import {
@@ -34,8 +35,9 @@ const LINK_LABEL_KEYS: Record<keyof ProfileFormValues["links"], "linkWebsite" | 
 
 export function ProfileSection() {
   const t = useTranslations("Settings.profile");
-  const { data: user } = useSessionQuery();
-  if (!user) return <PageSkeleton label={t("loading")} />;
+  const { data: user, isError, error } = useSessionQuery();
+  const sessionExpired = useSessionExpiredRedirect(isError ? error : null);
+  if (!user || (isError && sessionExpired)) return <PageSkeleton label={t("loading")} />;
   return <ProfileForm user={user} />;
 }
 
@@ -46,6 +48,8 @@ function ProfileForm({ user }: { user: User }) {
   const translate = useValidationMessage();
   const [form, setForm] = useState<ProfileFormValues>(() => profileFormFromUser(user));
   const [error, setError] = useState<string | null>(null);
+  const [authError, setAuthError] = useState<unknown>(null);
+  useSessionExpiredRedirect(authError);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [debouncedUsername, setDebouncedUsername] = useState(form.username);
   const update = useUpdateProfileMutation();
@@ -89,6 +93,7 @@ function ProfileForm({ user }: { user: User }) {
       setForm(profileFormFromUser(result.user));
       toast.success(t("saved"));
     } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 401) setAuthError(cause);
       toast.error(errorMessage(cause, t("saveError")));
     }
   }
@@ -112,6 +117,7 @@ function ProfileForm({ user }: { user: User }) {
       toast.success(t("avatarUpdated"));
       setAvatarFile(null);
     } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 401) setAuthError(cause);
       toast.error(errorMessage(cause, t("uploadError")));
     }
   }
@@ -121,6 +127,7 @@ function ProfileForm({ user }: { user: User }) {
       await remove.mutateAsync();
       toast.success(t("avatarRemoved"));
     } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 401) setAuthError(cause);
       toast.error(errorMessage(cause, t("removeError")));
     }
   }
@@ -171,7 +178,7 @@ function ProfileForm({ user }: { user: User }) {
       <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2">
         <p className="eyebrow sm:col-span-2">{t("links")}</p>
         {LINK_KEYS.map((key) => (
-          <TextField key={key} label={t(LINK_LABEL_KEYS[key])} type="url" dir="ltr" value={form.links[key]} onChange={(event) => setLink(key, event.target.value)} placeholder="https://" />
+          <TextField key={key} label={t(LINK_LABEL_KEYS[key])} type="url" dir="ltr" value={form.links[key]} maxLength={300} onChange={(event) => setLink(key, event.target.value)} placeholder="https://" />
         ))}
       </div>
 

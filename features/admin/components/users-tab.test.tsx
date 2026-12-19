@@ -80,6 +80,7 @@ describe("UsersTab", () => {
     expect(screen.getByText("Student One")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "View detail" }));
     expect(screen.getByRole("heading", { name: "Student One" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Student One" })).toHaveFocus();
 
     await user.selectOptions(screen.getByRole("combobox", { name: "Change role" }), "coach");
     await user.click(screen.getByRole("button", { name: "Apply role" }));

@@ -797,6 +797,7 @@
       "confirmEmail": "تأكيد البريد",
       "googleUnlinked": "تم فصل حساب Google.",
       "googleUnlinkError": "تعذر فصل Google.",
+      "localPasswordRequired": "عيّن كلمة مرور قبل فصل Google عن حساب يعتمد على Google فقط.",
       "linkedTitle": "الحسابات المرتبطة",
       "linkedDescription": "يمكن إزالة تسجيل الدخول عبر Google بعد تأكيد كلمة المرور.",
       "loadingLinked": "جارٍ تحميل الحسابات المرتبطة",

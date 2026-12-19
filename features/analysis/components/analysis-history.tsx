@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/state-panel";
 import { errorMessage } from "@/lib/utils";
+import { useSessionExpiredRedirect } from "@/features/auth/hooks";
 import { useAnalysisHistory } from "../hooks";
 import { AnalysisHistoryItem } from "./history-item";
 import {
@@ -50,6 +51,7 @@ export function AnalysisHistory() {
       (data?.pages.flatMap((page) => page.analyses) ?? []).map((item) => [item.id, item]),
     ).values(),
   );
+  const sessionExpired = useSessionExpiredRedirect(isError ? error : null);
   const hasActiveFilters = Boolean(filters.status || filters.handle);
 
   function applyFilters(next: HistoryFilterState) {
@@ -78,15 +80,16 @@ export function AnalysisHistory() {
         pending={isFetching && !isFetchingNextPage}
       />
 
-      {isLoading ? (
+      {isLoading || (isError && sessionExpired) ? (
         <div className="grid gap-3" role="status" aria-label={t("loading")}>
           <span className="sr-only">{t("loading")}</span>
           <Skeleton className="h-[86px]" />
           <Skeleton className="h-[86px]" />
           <Skeleton className="h-[86px]" />
         </div>
-      ) : isError ? (
+      ) : isError && items.length === 0 ? (
         <ErrorState
+          headingLevel={3}
           title={t("loadError")}
           description={errorMessage(error, tCommon("somethingWentWrong"))}
           onRetry={() => void refetch()}
@@ -95,6 +98,7 @@ export function AnalysisHistory() {
         />
       ) : items.length === 0 ? (
         <EmptyState
+          headingLevel={3}
           title={hasActiveFilters ? tFilters("emptyFilteredTitle") : t("emptyTitle")}
           description={hasActiveFilters ? tFilters("emptyFilteredDescription") : t("emptyDescription")}
           action={

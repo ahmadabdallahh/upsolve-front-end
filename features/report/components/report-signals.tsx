@@ -106,6 +106,7 @@ export function ReportSignals({
     >
       {allEmpty ? (
         <EmptyState
+          headingLevel={3}
           title={t("emptyTitle")}
           description={t("emptyDescription")}
         />

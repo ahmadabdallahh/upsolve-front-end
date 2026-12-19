@@ -51,6 +51,7 @@ export function ForgotPasswordForm() {
       await forgotMutation.mutateAsync(toForgotPasswordPayload(values));
       const message = t("sent");
       setSentMessage(message);
+      setCooldown(60);
       toast.success(message);
     } catch (error) {
       const retryAfter = error instanceof ApiError ? Number(error.retryAfter) : NaN;
