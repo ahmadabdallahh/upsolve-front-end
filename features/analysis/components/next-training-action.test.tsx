@@ -35,6 +35,7 @@ const plan: TrainingPlanResult = {
     weekStart: "2026-12-14",
     summary: "Focus on DP.",
     createdAt: "2026-12-14T10:00:00.000Z",
+    lastSyncedAt: null,
     archivedAt: null,
     items: [
       {

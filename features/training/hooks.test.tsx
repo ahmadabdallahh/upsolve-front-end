@@ -4,10 +4,15 @@ import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { queryKeys } from "@/lib/api/query-keys";
 import type { TrainingPlanResult } from "@/lib/api/contracts";
-import { useRegenerateTrainingPlanMutation, useUpdateTrainingItemMutation } from "./hooks";
+import {
+  useRegenerateTrainingPlanMutation,
+  useSyncTrainingPlanMutation,
+  useUpdateTrainingItemMutation,
+} from "./hooks";
 
 const mocks = vi.hoisted(() => ({
   regenerateTrainingPlan: vi.fn(),
+  syncTrainingPlan: vi.fn(),
   updateTrainingItem: vi.fn(),
 }));
 
@@ -33,6 +38,7 @@ function setup() {
 describe("training hooks", () => {
   afterEach(() => {
     mocks.regenerateTrainingPlan.mockReset();
+    mocks.syncTrainingPlan.mockReset();
     mocks.updateTrainingItem.mockReset();
   });
 
@@ -54,6 +60,19 @@ describe("training hooks", () => {
 
     await hook.current.mutateAsync().catch(() => undefined);
 
+    await waitFor(() => expect(queryClient.getQueryState(queryKeys.trainingPlan)?.isInvalidated).toBe(true));
+  });
+
+  it("caches the synced plan and invalidates on error", async () => {
+    const { queryClient, wrapper } = setup();
+    mocks.syncTrainingPlan.mockResolvedValueOnce(result);
+    const { result: hook } = renderHook(() => useSyncTrainingPlanMutation(), { wrapper });
+
+    await hook.current.mutateAsync();
+    expect(queryClient.getQueryData(queryKeys.trainingPlan)).toEqual(result);
+
+    mocks.syncTrainingPlan.mockRejectedValueOnce(new Error("boom"));
+    await hook.current.mutateAsync().catch(() => undefined);
     await waitFor(() => expect(queryClient.getQueryState(queryKeys.trainingPlan)?.isInvalidated).toBe(true));
   });
 

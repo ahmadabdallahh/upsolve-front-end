@@ -8,6 +8,7 @@ import { EmptyState, ErrorState } from "@/components/ui/state-panel";
 import { useSessionExpiredRedirect } from "@/features/auth/hooks";
 import {
   useRegenerateTrainingPlanMutation,
+  useSyncTrainingPlanMutation,
   useTrainingPlanQuery,
   useUpdateTrainingItemMutation,
 } from "../hooks";
@@ -22,6 +23,7 @@ export function TrainingView() {
   const locale = useLocale();
   const query = useTrainingPlanQuery();
   const regenerate = useRegenerateTrainingPlanMutation();
+  const sync = useSyncTrainingPlanMutation();
   const updateItem = useUpdateTrainingItemMutation();
   const sessionExpired = useSessionExpiredRedirect(query.error);
 
@@ -79,7 +81,7 @@ export function TrainingView() {
         </>
       ) : (
         <>
-          <TrainingPlanHeader plan={data.plan} locale={locale} regenerate={regenerate} />
+          <TrainingPlanHeader plan={data.plan} locale={locale} regenerate={regenerate} sync={sync} />
           <TrainingProgress stats={data.stats} />
           <TrainingItems plan={data.plan} stats={data.stats} updateItem={updateItem} />
           <TrainingHistory history={data.history} locale={locale} />

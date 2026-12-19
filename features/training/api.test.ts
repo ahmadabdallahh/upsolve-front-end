@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetCsrfToken } from "@/lib/api/client";
-import { getTrainingPlan, regenerateTrainingPlan, updateTrainingItem } from "./api";
+import { getTrainingPlan, regenerateTrainingPlan, syncTrainingPlan, updateTrainingItem } from "./api";
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -24,6 +24,7 @@ const result = {
     weekStart: "2026-12-14",
     summary: "Focus on dp.",
     createdAt: "2026-12-14T00:00:00.000Z",
+    lastSyncedAt: "2026-12-14T01:00:00.000Z",
     archivedAt: null,
     items: [
       {
@@ -81,6 +82,24 @@ describe("training api", () => {
     expect((call[1] as RequestInit).method).toBe("POST");
     expect(headers(call).get("Accept")).toBe("application/json");
     expect(headers(call).get("X-CSRF-Token")).toBe("token-1");
+    expect(parsed).toEqual(result);
+  });
+
+  it("syncs the plan with POST and CSRF", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json({ data: { csrfToken: "token-sync" } }))
+      .mockResolvedValueOnce(json({ data: result }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const parsed = await syncTrainingPlan();
+
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8000/api/v1/auth/csrf");
+    const call = fetchMock.mock.calls[1];
+    expect(call[0]).toBe("http://localhost:8000/api/v1/training/plan/sync");
+    expect((call[1] as RequestInit).method).toBe("POST");
+    expect(headers(call).get("Accept")).toBe("application/json");
+    expect(headers(call).get("X-CSRF-Token")).toBe("token-sync");
     expect(parsed).toEqual(result);
   });
 

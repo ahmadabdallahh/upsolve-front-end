@@ -36,7 +36,7 @@ Every API request uses `credentials: "include"`. CORS must allow credentials and
 | `/reset-password` | Public | Consumes `{email,token,newPassword}` through `POST /auth/password/reset`; optional `?email=&token=` query prefill survives reload, confirms password match, and redirects to login on success. |
 | `/auth/callback` | Public | Google OAuth callback landing (`status=success|linked|error&code=`): refreshes the session and redirects to `/dashboard`/`/settings`, or shows stable mapped errors with retry. |
 | `/dashboard` | Authenticated | Combines the Codeforces handle form, inline analysis progress, and owned history. Creates analyses, consumes SSE, polls after disconnect, and uses cursor-based **Load more**. History supports URL-backed status/handle filters (`GET /analyses?status=&handle=`) and inline **Confirm delete** / **Cancel** removal through `DELETE /analyses/:analysisId`. |
-| `/settings` | Authenticated | Account & security tab: profile fields, username availability, avatar upload/remove, preferences, sessions, security activity, password/email changes, email-OTP two-factor enable/confirm/disable (`/users/me/two-factor*`), linked Google accounts, export, deactivation/reactivation through `GET/PATCH /users/me`, `/users/username-available`, `/users/me/avatar`, `/users/me/preferences`, `/users/me/sessions`, `/users/me/activity`, `/users/me/export`, `/users/me/{password,email,deactivate,oauth-accounts}`, and `/auth/reactivate`. AI providers tab keeps BYOK keys via `GET /ai/settings`, `PUT/DELETE /ai/keys/:provider`, and `PUT /ai/preference`. |
+| `/settings` | Authenticated | Account & security tab: profile fields, username availability, avatar upload/remove, preferences, sessions, security activity, password/email changes, email-OTP two-factor enable/confirm/disable (`/users/me/two-factor*`), linked Google accounts, export, deactivation/reactivation through `GET/PATCH /users/me`, `/users/username-available`, `/users/me/avatar`, `/users/me/preferences`, `/users/me/sessions`, `/users/me/activity`, `/users/me/export`, `/users/me/{password,email,deactivate,oauth-accounts}`, and `/auth/reactivate`. AI providers tab keeps BYOK keys via `GET /ai/settings`, `PUT/DELETE /ai/keys/:provider`, and `PUT /ai/preference`. `?tab=ai` deep-links directly to the AI providers tab; any other value opens the account tab. |
 | `/reports/[analysisId]` | Authenticated owner | Loads `GET /analyses/:analysisId` and presents one comprehensive report from `fullContent`, including deterministic metrics, AI interpretations, and Recharts visualizations. Completed reports expose Markdown/CSV/PDF export and public share create/copy/revoke controls (`POST/DELETE /analyses/:analysisId/share`). |
 | `/shared/[token]` | Public | Read-only shared completed report from `GET /shared/:token`; handles loading, not-found/revoked, and API error states without authentication. |
 | `/login` / `/signup` | Public deep links | Standalone forms shared with the landing modal; include **Continue with Google** (`GET /auth/google`) and forgot-password link. Login handles email-OTP two-factor challenges (`POST /auth/login/two-factor`, resend) after `202 {twoFactorRequired,email}`. |
@@ -47,7 +47,7 @@ Every API request uses `credentials: "include"`. CORS must allow credentials and
 | `/coach/students/[studentId]/analyses/[analysisId]` | Coach role | Scoped read-only report and Markdown/CSV/PDF export. |
 | `/contests` | Authenticated | Saved profile handle or `?handle=` override; `GET /contests` list with summary metrics, window confidence badge, and cursor **Load more**. |
 | `/contests/[contestId]` | Authenticated | `GET /contests/:contestId` full deterministic analysis: summary, missed opportunities, problem table, verdicts, timing, solve durations, and `windowSource` confidence. |
-| `/training` | Authenticated (`AppHeader` + `RequireAuth`) | Active weekly training plan from `GET /training/plan`: handle, week, source report link, AI-summary fallback, progress ratio, weekly streak, recommended problem cards (external Codeforces link, rating/tags/reason, **Done**/**Skip**), regenerate plan (`POST /training/plan/regenerate`), and archived history summaries. Item updates use `PATCH /training/items/:itemId`. |
+| `/training` | Authenticated (`AppHeader` + `RequireAuth`) | Active weekly training plan from `GET /training/plan`: handle, week, source report link, AI-summary fallback, last-synced status, progress ratio, weekly streak, recommended problem cards (external Codeforces link, rating/tags/reason, **Done**/**Skip**), regenerate plan (`POST /training/plan/regenerate`), **Sync now** (`POST /training/plan/sync`), and archived history summaries. Item updates use `PATCH /training/items/:itemId`. |
 
 `/settings` also shows the account role and a **Coaches** section for `user` accounts backed by `GET /users/me/coaches`. Header navigation is role-aware and includes a **Training** link on authenticated app pages; wrong-role direct visits render a `403` forbidden panel linking to the account home.
 
@@ -100,19 +100,53 @@ Recharts renders chart data in the browser from this report. The backend `/visua
 
 ## Training plan
 
-Milestone 2 adds a deterministic, report-derived weekly training loop; automatic problem-done detection is not implemented yet (M3), so progress changes only through explicit item actions on `/training`.
+The weekly training loop is deterministic and report-derived. Milestone 3 adds automatic problem-done sync from accepted Codeforces submissions after the plan's `createdAt`; skipped items stay skipped.
 
 | Contract | Purpose |
 |---|---|
-| `GET /training/plan` | Active weekly plan and archived history summaries. |
+| `GET /training/plan` | Active weekly plan (including `lastSyncedAt`) and archived history summaries. |
 | `POST /training/plan/regenerate` | Replace the active weekly plan; sends CSRF. |
+| `POST /training/plan/sync` | Idempotently mark matching pending items done from accepted Codeforces submissions; sends CSRF. Returns `{ data: TrainingPlanResult }`. |
 | `PATCH /training/items/:itemId` | Update one item's status (**Done** / **Skip**); sends CSRF. Returns `{ data: TrainingPlanResult }`. |
 
-- `/training` is protected by `AppHeader` and `RequireAuth`. It renders the active weekly plan with handle, week, source report link, AI summary with fallback copy when absent, progress ratio, weekly streak, and recommended problem cards (external Codeforces link, rating, tags, reason, **Done** / **Skip** actions).
+- `/training` is protected by `AppHeader` and `RequireAuth`. It renders the active weekly plan with handle, week, source report link, AI summary with fallback copy when absent, last-synced status (localized timestamp or **Not synced yet**), progress ratio, weekly streak, and recommended problem cards (external Codeforces link, rating, tags, reason, **Done** / **Skip** actions).
+- `lastSyncedAt` is nullable and optional in the frontend schema for safe rollout; treat a missing value as `null` (**Not synced yet**).
+- Auto-sync runs once per active plan ID on mount/load and after regenerate with a per-plan duplicate guard; no plan means no sync. The cache update replaces items and stats, and a failed auto-sync must not block the header or items.
+- **Sync now** is always available in the plan header (subject to mutation pending/disabled state). Show pending feedback on the button, and an inline `role="alert"` with **Retry sync** when sync fails.
 - Skipped items are hidden from the current plan. Render loading, error, empty, and all-skipped states. Archived history summaries stay visible below the active plan.
 - Regenerate is a guarded user action with its own pending/error feedback; do not regenerate automatically on load.
 - `/dashboard` shows a next-action card with the next pending item, progress, and a CTA to `/training`. It handles loading, error, and all-done states; its empty state links to the dashboard analyze form.
 - The owner report **Export PDF** action remains available on `/reports/[analysisId]`; `/training` does not change export behavior.
+
+## AI provider keys (BYOK)
+
+- Dashboard mounts a non-blocking `ByokPrompt`. When the authenticated user has zero saved AI credentials, show one Sonner toast per browser session (keyed in `sessionStorage` by `upsolve:byok-toast:<userId>`) explaining that the server default still works and offering **Add AI key**, which navigates to `/settings?tab=ai`. Loading or failed AI settings fetches show no toast.
+- `RunAiPicker` links **Manage keys** to `/settings?tab=ai`. When no credentials are saved, it also shows a persistent inline hint beneath the selectors that the run uses the server default and a key can be added in Settings → AI.
+- `/settings` reads `?tab=ai` on the server and passes `initialTab` to `SettingsScreen`; other values default to `account`. Manual tab buttons keep working.
+
+## Google OAuth setup
+
+Configure the OAuth 2.0 Web application client in Google Cloud Console with these exact values.
+
+Authorized redirect URIs:
+
+- Production: `https://upsolve-backend.vercel.app/api/v1/auth/google/callback`
+- Local: `http://localhost:8000/api/v1/auth/google/callback`
+
+Authorized JavaScript origins:
+
+- `https://upsolve.xyz`
+- `https://upsolve-front-end.vercel.app`
+- `http://localhost:3001`
+
+Environment consistency:
+
+- Backend production: `FRONTEND_URL=https://upsolve.xyz` and `GOOGLE_OAUTH_REDIRECT_URL=https://upsolve-backend.vercel.app/api/v1/auth/google/callback`.
+- Backend local `.env`: `FRONTEND_URL=http://localhost:3001` and `GOOGLE_OAUTH_REDIRECT_URL=http://localhost:8000/api/v1/auth/google/callback`.
+- Frontend local `.env.local`: `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api/v1`.
+- `GOOGLE_OAUTH_CLIENT_SECRET` stays on the backend only; never expose the client secret to the frontend.
+
+Chrome redirect flow: **Continue with Google** navigates the browser to `GET /auth/google`; the backend redirects to Google, and Google returns to the exact backend `redirect_uri` (`/api/v1/auth/google/callback`). The backend completes login, sets the session cookie, and redirects to `FRONTEND_URL/auth/callback?status=...`; the frontend callback refreshes the session and routes to `/dashboard` or `/settings`. Production check: confirm the deployed backend origin, `upsolve.xyz`, and the Vercel frontend origin are all listed above, then sign in from `https://upsolve.xyz`. Local check: run Express on `8000` and Next on `3001` with the matching env values above, then sign in from `http://localhost:3001`. `redirect_uri_mismatch` means the callback URI is not an exact Google Console match; login loops usually mean `FRONTEND_URL` or CORS origin mismatch.
 
 ## MVP boundary
 
