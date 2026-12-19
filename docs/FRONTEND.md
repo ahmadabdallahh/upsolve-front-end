@@ -130,8 +130,9 @@ Configure the OAuth 2.0 Web application client in Google Cloud Console with thes
 
 Authorized redirect URIs:
 
-- Production: `https://upsolve-backend.vercel.app/api/v1/auth/google/callback`
-- Local: `http://localhost:8000/api/v1/auth/google/callback`
+- Production: `https://upsolve.xyz/api/v1/auth/google/callback`
+- Local: `http://localhost:3001/api/v1/auth/google/callback`
+- Legacy/direct backend (keep during migration): `https://upsolve-backend.vercel.app/api/v1/auth/google/callback` and `http://localhost:8000/api/v1/auth/google/callback`
 
 Authorized JavaScript origins:
 
@@ -141,12 +142,12 @@ Authorized JavaScript origins:
 
 Environment consistency:
 
-- Backend production: `FRONTEND_URL=https://upsolve.xyz` and `GOOGLE_OAUTH_REDIRECT_URL=https://upsolve-backend.vercel.app/api/v1/auth/google/callback`.
-- Backend local `.env`: `FRONTEND_URL=http://localhost:3001` and `GOOGLE_OAUTH_REDIRECT_URL=http://localhost:8000/api/v1/auth/google/callback`.
-- Frontend local `.env.local`: `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api/v1`.
+- Backend production: `FRONTEND_URL=https://upsolve.xyz` and `GOOGLE_OAUTH_REDIRECT_URL=https://upsolve.xyz/api/v1/auth/google/callback`.
+- Backend local `.env`: `FRONTEND_URL=http://localhost:3001` and `GOOGLE_OAUTH_REDIRECT_URL=http://localhost:3001/api/v1/auth/google/callback`.
+- Frontend `.env.local`: `NEXT_PUBLIC_API_BASE_URL=/api/v1` and `API_PROXY_TARGET=https://upsolve-backend.vercel.app` (or local backend `http://localhost:8000`) — Next.js rewrites `/api/v1/*` to backend so session cookies are first-party on the frontend domain and browsers with third-party-cookie blocking work.
 - `GOOGLE_OAUTH_CLIENT_SECRET` stays on the backend only; never expose the client secret to the frontend.
 
-Chrome redirect flow: **Continue with Google** navigates the browser to `GET /auth/google`; the backend redirects to Google, and Google returns to the exact backend `redirect_uri` (`/api/v1/auth/google/callback`). The backend completes login, sets the session cookie, and redirects to `FRONTEND_URL/auth/callback?status=...`; the frontend callback refreshes the session and routes to `/dashboard` or `/settings`. Production check: confirm the deployed backend origin, `upsolve.xyz`, and the Vercel frontend origin are all listed above, then sign in from `https://upsolve.xyz`. Local check: run Express on `8000` and Next on `3001` with the matching env values above, then sign in from `http://localhost:3001`. `redirect_uri_mismatch` means the callback URI is not an exact Google Console match; login loops usually mean `FRONTEND_URL` or CORS origin mismatch.
+Chrome redirect flow: **Continue with Google** navigates the browser to `/api/v1/auth/google` (proxied to the backend); the backend redirects to Google, and Google returns to the exact same-origin `redirect_uri` (`/api/v1/auth/google/callback`, proxied through Next.js). The backend completes login, sets a first-party session cookie, and redirects to `FRONTEND_URL/auth/callback?status=...`; the frontend callback refreshes the session and routes to `/dashboard` or `/settings`. Production check: confirm `https://upsolve.xyz/api/v1/auth/google/callback` is listed above, then sign in from `https://upsolve.xyz`. Local check: run Express on `8000` and Next on `3001` with matching env values, then sign in from `http://localhost:3001`. `redirect_uri_mismatch` means the callback URI is not an exact Google Console match; login loops usually mean cookie/session origin mismatch or `FRONTEND_URL` mismatch.
 
 ## MVP boundary
 
