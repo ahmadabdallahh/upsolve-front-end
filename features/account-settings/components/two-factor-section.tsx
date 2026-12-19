@@ -11,11 +11,18 @@ import { useValidationMessage } from "@/components/use-validation-message";
 import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/utils";
 import { useSessionQuery } from "@/features/auth/hooks";
-import { useConfirmTwoFactorMutation, useDisableTwoFactorMutation, useEnableTwoFactorMutation } from "../hooks";
+import {
+  useConfirmTwoFactorMutation,
+  useDisableTwoFactorMutation,
+  useEnableTwoFactorMutation,
+} from "../hooks";
 import { twoFactorConfirmFormSchema, twoFactorPasswordFormSchema } from "../schemas";
 import { FormSection } from "./fields";
 
-function validationMessage(result: { success: boolean; error?: { issues: { message?: string }[] } }, fallback: string): string {
+function validationMessage(
+  result: { success: boolean; error?: { issues: { message?: string }[] } },
+  fallback: string,
+): string {
   return result.error?.issues[0]?.message ?? fallback;
 }
 
@@ -58,11 +65,16 @@ export function TwoFactorSection() {
   function localizedError(cause: unknown, fallback: string): string {
     if (cause instanceof ApiError) {
       switch (cause.code) {
-        case "REAUTH_REQUIRED": return t("reauthRequired");
-        case "INVALID_CURRENT_PASSWORD": return t("invalidCurrentPassword");
-        case "TWO_FACTOR_ALREADY_ENABLED": return t("alreadyEnabled");
-        case "INVALID_VERIFICATION_CODE": return t("invalidCode");
-        case "RATE_LIMITED": return t("rateLimited");
+        case "REAUTH_REQUIRED":
+          return t("reauthRequired");
+        case "INVALID_CURRENT_PASSWORD":
+          return t("invalidCurrentPassword");
+        case "TWO_FACTOR_ALREADY_ENABLED":
+          return t("alreadyEnabled");
+        case "INVALID_VERIFICATION_CODE":
+          return t("invalidCode");
+        case "RATE_LIMITED":
+          return t("rateLimited");
       }
     }
     return errorMessage(cause, fallback);
@@ -126,13 +138,22 @@ export function TwoFactorSection() {
   if (isPending && !user) {
     return (
       <FormSection title={t("title")} description={t("description")}>
-        <div role="status" aria-label={t("title")}><Skeleton className="h-16 w-full" /></div>
+        <div role="status" aria-label={t("title")}>
+          <Skeleton className="h-16 w-full" />
+        </div>
       </FormSection>
     );
   }
-  if (isError) return (
-    <ErrorState headingLevel={3} title={t("loadError")} description={t("loadErrorDescription")} onRetry={() => void refetch()} pending={isFetching} />
-  );
+  if (isError)
+    return (
+      <ErrorState
+        headingLevel={3}
+        title={t("loadError")}
+        description={t("loadErrorDescription")}
+        onRetry={() => void refetch()}
+        pending={isFetching}
+      />
+    );
 
   return (
     <FormSection title={t("title")} description={t("description")}>
@@ -140,28 +161,58 @@ export function TwoFactorSection() {
         <span
           role="status"
           aria-label={t("statusLabel")}
-          className={`border px-2 py-1 font-mono text-[10px] uppercase tracking-[0.1em] ${
-            enabled ? "border-[var(--ok)] text-[var(--ok)]" : "border-[var(--line-2)] text-[var(--text-2)]"
+          className={`border px-2 py-1 font-mono text-label-strong uppercase tracking-[0.1em] ${
+            enabled
+              ? "border-[var(--ok)] text-[var(--ok)]"
+              : "border-[var(--line-2)] text-[var(--text-2)]"
           }`}
         >
           {enabled ? t("statusEnabled") : t("statusDisabled")}
         </span>
         {step === "idle" ? (
           enabled ? (
-            <Button id="two-factor-action" variant="secondary" compact onClick={() => setStep("disable")}>{t("disable")}</Button>
+            <Button
+              id="two-factor-action"
+              variant="secondary"
+              compact
+              onClick={() => setStep("disable")}
+            >
+              {t("disable")}
+            </Button>
           ) : (
-            <Button id="two-factor-action" compact onClick={() => setStep("enable")}>{t("enable")}</Button>
+            <Button id="two-factor-action" compact onClick={() => setStep("enable")}>
+              {t("enable")}
+            </Button>
           )
         ) : null}
       </div>
       {step === "enable" || step === "disable" ? (
         <div className="grid gap-3 border border-[var(--line-2)] bg-[var(--surface-2)] p-3">
-          <TextField id="two-factor-password" ref={passwordRef} label={t("passwordLabel")} placeholder={t("passwordPlaceholder")} description={t("passwordDescription")} type="password" autoComplete="current-password" dir="ltr" value={password} onChange={(event) => setPassword(event.target.value)} />
+          <TextField
+            id="two-factor-password"
+            ref={passwordRef}
+            label={t("passwordLabel")}
+            placeholder={t("passwordPlaceholder")}
+            description={t("passwordDescription")}
+            type="password"
+            autoComplete="current-password"
+            dir="ltr"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
           <div className="flex flex-wrap gap-3">
-            <Button compact variant={step === "disable" ? "danger" : "primary"} pending={step === "enable" ? enable.isPending : disable.isPending} pendingLabel={step === "enable" ? t("enabling") : t("disabling")} onClick={() => void (step === "enable" ? handleEnable() : handleDisable())}>
+            <Button
+              compact
+              variant={step === "disable" ? "danger" : "primary"}
+              pending={step === "enable" ? enable.isPending : disable.isPending}
+              pendingLabel={step === "enable" ? t("enabling") : t("disabling")}
+              onClick={() => void (step === "enable" ? handleEnable() : handleDisable())}
+            >
               {step === "enable" ? t("enable") : t("disable")}
             </Button>
-            <Button compact variant="ghost" onClick={resetFlow}>{t("cancel")}</Button>
+            <Button compact variant="ghost" onClick={resetFlow}>
+              {t("cancel")}
+            </Button>
           </div>
         </div>
       ) : null}
@@ -171,14 +222,38 @@ export function TwoFactorSection() {
             <h3 className="text-sm font-bold uppercase tracking-[-0.01em]">{t("confirmTitle")}</h3>
             <p className="text-xs leading-5 text-[var(--muted)]">{t("confirmDescription")}</p>
           </div>
-          <TextField id="two-factor-confirm-code" ref={codeRef} label={t("codeLabel")} placeholder={t("codePlaceholder")} inputMode="numeric" autoComplete="one-time-code" dir="ltr" maxLength={6} value={code} onChange={(event) => setCode(event.target.value)} />
+          <TextField
+            id="two-factor-confirm-code"
+            ref={codeRef}
+            label={t("codeLabel")}
+            placeholder={t("codePlaceholder")}
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            dir="ltr"
+            maxLength={6}
+            value={code}
+            onChange={(event) => setCode(event.target.value)}
+          />
           <div className="flex flex-wrap gap-3">
-            <Button compact pending={confirm.isPending} pendingLabel={t("confirming")} onClick={() => void handleConfirm()}>{t("confirm")}</Button>
-            <Button compact variant="ghost" onClick={resetFlow}>{t("cancel")}</Button>
+            <Button
+              compact
+              pending={confirm.isPending}
+              pendingLabel={t("confirming")}
+              onClick={() => void handleConfirm()}
+            >
+              {t("confirm")}
+            </Button>
+            <Button compact variant="ghost" onClick={resetFlow}>
+              {t("cancel")}
+            </Button>
           </div>
         </div>
       ) : null}
-      {error ? <p role="alert" className="text-xs text-[var(--danger)]">{translate(error)}</p> : null}
+      {error ? (
+        <p role="alert" className="text-xs text-[var(--danger)]">
+          {translate(error)}
+        </p>
+      ) : null}
     </FormSection>
   );
 }

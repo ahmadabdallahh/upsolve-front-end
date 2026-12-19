@@ -1,0 +1,60 @@
+type AnalyticsEvent =
+  | "landing_view"
+  | "signup_started"
+  | "signup_submitted"
+  | "email_verified"
+  | "analysis_started"
+  | "first_analysis_started"
+  | "analysis_completed"
+  | "plan_created"
+  | "week2_return"
+  | "report_useful"
+  | "training_item_feedback";
+
+const STORAGE_KEY = "upsolve:analytics";
+
+export function track(event: AnalyticsEvent, properties: Record<string, unknown> = {}) {
+  if (typeof window === "undefined") return;
+  const payload = { event, properties, at: new Date().toISOString() };
+  try {
+    const queue = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "[]") as unknown[];
+    queue.push(payload);
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(queue.slice(-200)));
+  } catch {
+    // Storage can be blocked.
+  }
+  const dataLayer = (window as unknown as { dataLayer?: unknown[] }).dataLayer;
+  if (Array.isArray(dataLayer)) dataLayer.push({ event, ...properties });
+  window.dispatchEvent(new CustomEvent("upsolve:analytics", { detail: payload }));
+}
+
+export function trackReturnVisit() {
+  if (typeof window === "undefined") return;
+  const key = "upsolve:last-visit";
+  try {
+    const previous = Number(window.localStorage.getItem(key));
+    if (previous && Date.now() - previous >= 7 * 24 * 60 * 60 * 1000) {
+      track("week2_return");
+    }
+    window.localStorage.setItem(key, String(Date.now()));
+  } catch {
+    // Storage can be blocked.
+  }
+}
+
+export function recordFeedback(
+  kind: "report_useful" | "training_item_feedback",
+  value: string,
+  id?: string,
+) {
+  if (typeof window === "undefined") return;
+  try {
+    const key = "upsolve:feedback";
+    const list = JSON.parse(window.localStorage.getItem(key) ?? "[]") as unknown[];
+    list.push({ kind, value, id, at: new Date().toISOString() });
+    window.localStorage.setItem(key, JSON.stringify(list.slice(-200)));
+  } catch {
+    // Storage can be blocked.
+  }
+  track(kind, { value, id });
+}

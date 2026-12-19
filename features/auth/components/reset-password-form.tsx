@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { useValidationMessage } from "@/components/use-validation-message";
@@ -47,7 +46,12 @@ export function ResetPasswordForm({
     formState: { errors, isSubmitting },
   } = useForm<ResetPasswordFormValues>({
     resolver: zodResolver(resetPasswordFormSchema),
-    defaultValues: { email: initialEmail, token: initialToken, newPassword: "", confirmPassword: "" },
+    defaultValues: {
+      email: initialEmail,
+      token: initialToken,
+      newPassword: "",
+      confirmPassword: "",
+    },
     mode: "onTouched",
   });
 
@@ -56,18 +60,14 @@ export function ResetPasswordForm({
     try {
       await resetMutation.mutateAsync(toResetPasswordPayload(values));
       setDone(true);
-      toast.success(t("success"));
       router.replace("/login");
     } catch (error) {
       if (error instanceof ApiError && error.code === "INVALID_RESET_TOKEN") {
         const message = t("invalidToken");
         setError("root", { message });
-        toast.error(message);
         return;
       }
-      const message = errorMessage(error, t("error"));
-      setError("root", { message });
-      toast.error(message);
+      setError("root", { message: errorMessage(error, t("error")) });
     }
   });
 
@@ -95,6 +95,7 @@ export function ResetPasswordForm({
         placeholder={tForgot("emailPlaceholder")}
         dir="ltr"
         autoComplete="email"
+        required
         autoCapitalize="none"
         spellCheck={false}
         maxLength={254}
@@ -108,6 +109,7 @@ export function ResetPasswordForm({
         description={t("tokenDescription")}
         dir="ltr"
         autoComplete="one-time-code"
+        required
         autoCapitalize="none"
         spellCheck={false}
         error={tokenError}
@@ -119,6 +121,7 @@ export function ResetPasswordForm({
         placeholder={t("newPasswordPlaceholder")}
         description={t("newPasswordDescription")}
         autoComplete="new-password"
+        required
         error={errors.newPassword?.message}
         {...register("newPassword")}
       />
@@ -127,11 +130,15 @@ export function ResetPasswordForm({
         label={t("confirmLabel")}
         placeholder={t("confirmPlaceholder")}
         autoComplete="new-password"
+        required
         error={errors.confirmPassword?.message}
         {...register("confirmPassword")}
       />
       {errors.root?.message ? (
-        <p role="alert" className="border border-[var(--danger)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3 py-2 font-mono text-[11.5px] leading-5 text-[var(--danger)]">
+        <p
+          role="alert"
+          className="border border-[var(--danger)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3 py-2 font-mono text-label-strong leading-5 text-[var(--danger)]"
+        >
           {translate(errors.root.message)}
         </p>
       ) : null}

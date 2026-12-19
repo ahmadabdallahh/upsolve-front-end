@@ -1,17 +1,24 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import { queryKeys } from "@/lib/api/query-keys";
 import { OAuthCallback } from "./oauth-callback";
-import { CALLBACK_COPY_KEYS, OAUTH_LINK_INTENT_KEY, callbackKind, setOAuthLinkIntent } from "../oauth-callback-status";
+import {
+  CALLBACK_COPY_KEYS,
+  OAUTH_LINK_INTENT_KEY,
+  callbackKind,
+  setOAuthLinkIntent,
+} from "../oauth-callback-status";
+import en from "@/messages/en.json";
 
 const mocks = vi.hoisted(() => ({
   replace: vi.fn(),
   getSessionUser: vi.fn(),
-  assign: vi.fn(),
   verify: vi.fn(),
+  googleLoginUrl: vi.fn(() => "#google-login"),
+  googleLinkUrl: vi.fn(() => "#google-link"),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -44,18 +51,29 @@ vi.mock("@/features/account-settings/api", async (importOriginal) => {
 });
 vi.mock("../api", async () => {
   const actual = await vi.importActual<typeof import("../api")>("../api");
-  return { ...actual, getSessionUser: mocks.getSessionUser };
+  return {
+    ...actual,
+    getSessionUser: mocks.getSessionUser,
+    googleLoginUrl: mocks.googleLoginUrl,
+    googleLinkUrl: mocks.googleLinkUrl,
+  };
 });
 vi.mock("../hooks", () => ({
   useVerifyTwoFactorMutation: () => ({ mutateAsync: mocks.verify, isPending: false }),
   useResendTwoFactorMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
+async function flushPromises() {
+  await act(async () => {
+    for (let i = 0; i < 20; i += 1) await Promise.resolve();
+  });
+}
+
 function renderCallback(status: string, code?: string, email?: string, challengeToken?: string) {
   const queryClient = new QueryClient();
   const view = render(
     <QueryClientProvider client={queryClient}>
-      <I18nProvider initialLocale="en">
+      <I18nProvider initialLocale="en" initialMessages={en}>
         <OAuthCallback status={status} code={code} email={email} challengeToken={challengeToken} />
       </I18nProvider>
     </QueryClientProvider>,
@@ -77,8 +95,10 @@ describe("OAuthCallback", () => {
     mocks.replace.mockReset();
     mocks.getSessionUser.mockReset();
     mocks.verify.mockReset();
-    mocks.assign.mockReset();
+    mocks.googleLoginUrl.mockClear();
+    mocks.googleLinkUrl.mockClear();
     window.sessionStorage.clear();
+    window.history.replaceState(null, "", "/");
     vi.useRealTimers();
   });
 
@@ -99,7 +119,7 @@ describe("OAuthCallback", () => {
 
   it.each([
     ["ACCOUNT_LINK_REQUIRED", "An account with this email already exists."],
-    ["AUTH_REQUIRED", "Sign in first, then link Google."],
+    ["AUTH_REQUIRED", "Log in first, then link Google."],
   ])("shows a Log in action for %s instead of retrying", (code, expected) => {
     renderCallback("error", code);
     expect(screen.getByRole("alert")).toHaveTextContent(expected);
@@ -108,46 +128,38 @@ describe("OAuthCallback", () => {
   });
 
   it("retries verified login errors through the Google login URL", () => {
-    const original = window.location;
-    Object.defineProperty(window, "location", { configurable: true, value: { ...original, assign: mocks.assign } });
-    try {
-      renderCallback("error", "EMAIL_VERIFICATION_REQUIRED");
-      fireEvent.click(screen.getByRole("button", { name: "Try Google again" }));
-      expect(mocks.assign).toHaveBeenCalledWith("http://localhost:8000/api/v1/auth/google");
-    } finally {
-      Object.defineProperty(window, "location", { configurable: true, value: original });
-    }
+    renderCallback("error", "EMAIL_VERIFICATION_REQUIRED");
+    fireEvent.click(screen.getByRole("button", { name: "Try Google again" }));
+    expect(mocks.googleLoginUrl).toHaveBeenCalled();
+    expect(mocks.googleLinkUrl).not.toHaveBeenCalled();
+    expect(window.location.hash).toBe("#google-login");
   });
 
   it("retries link-only callback errors through the Google link URL only for link intent", () => {
-    const original = window.location;
-    Object.defineProperty(window, "location", { configurable: true, value: { ...original, assign: mocks.assign } });
-    try {
-      setOAuthLinkIntent();
-      renderCallback("error", "OAUTH_EMAIL_MISMATCH");
-      fireEvent.click(screen.getByRole("button", { name: "Try Google again" }));
-      expect(mocks.assign).toHaveBeenCalledWith("http://localhost:8000/api/v1/auth/google/link");
-      expect(window.sessionStorage.getItem(OAUTH_LINK_INTENT_KEY)).toBeNull();
-    } finally {
-      Object.defineProperty(window, "location", { configurable: true, value: original });
-    }
+    setOAuthLinkIntent();
+    renderCallback("error", "OAUTH_EMAIL_MISMATCH");
+    fireEvent.click(screen.getByRole("button", { name: "Try Google again" }));
+    expect(mocks.googleLinkUrl).toHaveBeenCalled();
+    expect(mocks.googleLoginUrl).not.toHaveBeenCalled();
+    expect(window.location.hash).toBe("#google-link");
+    expect(window.sessionStorage.getItem(OAUTH_LINK_INTENT_KEY)).toBeNull();
   });
 
   it("uses the Google link URL for EMAIL_VERIFICATION_REQUIRED when linking with intent", () => {
-    const original = window.location;
-    Object.defineProperty(window, "location", { configurable: true, value: { ...original, assign: mocks.assign } });
-    try {
-      setOAuthLinkIntent();
-      renderCallback("error", "EMAIL_VERIFICATION_REQUIRED");
-      fireEvent.click(screen.getByRole("button", { name: "Try Google again" }));
-      expect(mocks.assign).toHaveBeenCalledWith("http://localhost:8000/api/v1/auth/google/link");
-    } finally {
-      Object.defineProperty(window, "location", { configurable: true, value: original });
-    }
+    setOAuthLinkIntent();
+    renderCallback("error", "EMAIL_VERIFICATION_REQUIRED");
+    fireEvent.click(screen.getByRole("button", { name: "Try Google again" }));
+    expect(mocks.googleLinkUrl).toHaveBeenCalled();
+    expect(mocks.googleLoginUrl).not.toHaveBeenCalled();
+    expect(window.location.hash).toBe("#google-link");
   });
 
   it("clears previous account caches before storing the OAuth session and strips secret query params", async () => {
-    window.history.replaceState(null, "", "/auth/callback?status=success&email=coder@example.com&challengeToken=secret-token");
+    window.history.replaceState(
+      null,
+      "",
+      "/auth/callback?status=success&email=coder@example.com&challengeToken=secret-token",
+    );
     mocks.getSessionUser.mockResolvedValue(sessionUser);
     const { queryClient } = renderCallback("success");
     queryClient.setQueryData(["analyses", "history"], { pages: [] });
@@ -171,10 +183,11 @@ describe("OAuthCallback", () => {
     mocks.getSessionUser.mockResolvedValue(sessionUser);
     vi.useFakeTimers();
     renderCallback("success");
-    expect(screen.getByRole("button", { name: "Continue" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Checking session" })).toBeDisabled();
+    await flushPromises();
+    expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
     expect(mocks.replace).not.toHaveBeenCalled();
     await act(async () => {
-      await Promise.resolve();
       vi.advanceTimersByTime(2_000);
     });
     expect(mocks.replace).not.toHaveBeenCalled();
@@ -183,9 +196,10 @@ describe("OAuthCallback", () => {
     expect(mocks.replace).toHaveBeenCalledWith("/dashboard");
   });
 
-  it("shows the linked state and continues to settings", () => {
+  it("shows the linked state and continues to settings", async () => {
     mocks.getSessionUser.mockResolvedValue(sessionUser);
     renderCallback("linked");
+    await flushPromises();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(mocks.replace).toHaveBeenCalledWith("/settings");
   });
@@ -197,13 +211,14 @@ describe("OAuthCallback", () => {
     expect(screen.getByRole("heading", { name: "Check your email" })).toBeInTheDocument();
     expect(screen.getByLabelText("Verification code")).toHaveFocus();
     await user.type(screen.getByLabelText("Verification code"), "038451");
-    await user.click(screen.getByRole("button", { name: "Verify and sign in" }));
-    expect(mocks.verify).toHaveBeenCalledWith({
-      email: "coder@example.com",
-      code: "038451",
-      challengeToken: "challenge-1",
-    });
-    expect(mocks.replace).toHaveBeenCalledWith("/dashboard");
+    await waitFor(() =>
+      expect(mocks.verify).toHaveBeenCalledWith({
+        email: "coder@example.com",
+        code: "038451",
+        challengeToken: "challenge-1",
+      }),
+    );
+    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/dashboard"));
     expect(CALLBACK_COPY_KEYS[callbackKind("two_factor")]).toEqual({
       title: "titleTwoFactor",
       body: "bodyTwoFactor",

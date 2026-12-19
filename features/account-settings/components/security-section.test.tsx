@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import { ApiError } from "@/lib/api/client";
 import { SecuritySection } from "./security-section";
+import en from "@/messages/en.json";
 
 const mocks = vi.hoisted(() => ({
   session: {
@@ -55,7 +56,7 @@ function renderSection() {
   const queryClient = new QueryClient();
   return render(
     <QueryClientProvider client={queryClient}>
-      <I18nProvider initialLocale="en">
+      <I18nProvider initialLocale="en" initialMessages={en}>
         <SecuritySection />
       </I18nProvider>
     </QueryClientProvider>,
@@ -70,17 +71,24 @@ describe("SecuritySection two-factor settings", () => {
     mocks.disable.mockReset();
     mocks.googleLinkUrl.mockImplementation(() => "http://localhost:8000/api/v1/auth/google/link");
   });
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    window.history.replaceState(null, "", "/");
+  });
 
   it("enables two-factor through password and code confirmation steps", async () => {
     const user = userEvent.setup();
     mocks.enable.mockResolvedValueOnce({ message: "Verification code sent." });
-    mocks.confirm.mockResolvedValueOnce({ user: { ...mocks.session.data, twoFactorEnabled: true } });
+    mocks.confirm.mockResolvedValueOnce({
+      user: { ...mocks.session.data, twoFactorEnabled: true },
+    });
     renderSection();
 
     expect(screen.getByText("Disabled")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Enable two-factor" }));
-    const section = within(screen.getByRole("heading", { name: "Two-factor authentication" }).closest("section")!);
+    const section = within(
+      screen.getByRole("heading", { name: "Two-factor authentication" }).closest("section")!,
+    );
     expect(section.getByLabelText("Current password")).toHaveFocus();
     await user.type(section.getByLabelText("Current password"), "secret-password");
     await user.click(screen.getByRole("button", { name: "Enable two-factor" }));
@@ -109,7 +117,9 @@ describe("SecuritySection two-factor settings", () => {
   it("disables two-factor when enabled", async () => {
     const user = userEvent.setup();
     mocks.session.data.twoFactorEnabled = true;
-    mocks.disable.mockResolvedValueOnce({ user: { ...mocks.session.data, twoFactorEnabled: false } });
+    mocks.disable.mockResolvedValueOnce({
+      user: { ...mocks.session.data, twoFactorEnabled: false },
+    });
     renderSection();
 
     expect(screen.getByText("Enabled")).toBeInTheDocument();
@@ -121,7 +131,10 @@ describe("SecuritySection two-factor settings", () => {
 
   it.each([
     ["REAUTH_REQUIRED", "Re-enter your password or sign in with Google again, then retry."],
-    ["INVALID_CURRENT_PASSWORD", "Current password is incorrect. Local accounts need their password."],
+    [
+      "INVALID_CURRENT_PASSWORD",
+      "Current password is incorrect. Local accounts need their password.",
+    ],
     ["TWO_FACTOR_ALREADY_ENABLED", "Two-factor authentication is already enabled."],
   ])("maps %s to a localized settings error", async (code, expected) => {
     const user = userEvent.setup();
@@ -136,21 +149,24 @@ describe("SecuritySection two-factor settings", () => {
 
   it("navigates to the Google link URL and shows an error if the URL is missing", async () => {
     const user = userEvent.setup();
-    const assign = vi.fn();
-    const original = window.location;
-    Object.defineProperty(window, "location", { configurable: true, value: { ...original, assign } });
+    mocks.googleLinkUrl.mockImplementation(() => "#google-link");
     window.sessionStorage.clear();
     renderSection();
     await user.click(screen.getByRole("button", { name: "Link Google account" }));
-    expect(assign).toHaveBeenCalledWith("http://localhost:8000/api/v1/auth/google/link");
+    expect(mocks.googleLinkUrl).toHaveBeenCalled();
+    expect(window.location.hash).toBe("#google-link");
     expect(window.sessionStorage.getItem("oauthIntent")).toBe("link");
     cleanup();
-    mocks.googleLinkUrl.mockImplementation(() => { throw new Error("missing base URL"); });
+    window.history.replaceState(null, "", "/");
+    mocks.googleLinkUrl.mockImplementation(() => {
+      throw new Error("missing base URL");
+    });
     renderSection();
     await user.click(screen.getByRole("button", { name: "Link Google account" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Could not start Google linking. Try again.");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Could not start Google linking. Try again.",
+    );
     expect(window.sessionStorage.getItem("oauthIntent")).toBeNull();
-    Object.defineProperty(window, "location", { configurable: true, value: original });
   });
 
   it("focuses the first field and returns focus to the action on cancel", async () => {
@@ -158,7 +174,9 @@ describe("SecuritySection two-factor settings", () => {
     renderSection();
     const action = screen.getByRole("button", { name: "Enable two-factor" });
     await user.click(action);
-    const section = within(screen.getByRole("heading", { name: "Two-factor authentication" }).closest("section")!);
+    const section = within(
+      screen.getByRole("heading", { name: "Two-factor authentication" }).closest("section")!,
+    );
     expect(section.getByLabelText("Current password")).toHaveFocus();
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(await screen.findByRole("button", { name: "Enable two-factor" })).toHaveFocus();

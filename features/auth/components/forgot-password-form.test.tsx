@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import { ApiError } from "@/lib/api/client";
 import { ForgotPasswordForm } from "./forgot-password-form";
+import en from "@/messages/en.json";
 
 const mocks = vi.hoisted(() => ({
   forgot: vi.fn(),
@@ -18,7 +19,7 @@ vi.mock("../hooks", () => ({
 function renderForm() {
   return render(
     <QueryClientProvider client={new QueryClient()}>
-      <I18nProvider initialLocale="en">
+      <I18nProvider initialLocale="en" initialMessages={en}>
         <ForgotPasswordForm />
       </I18nProvider>
     </QueryClientProvider>,
@@ -53,11 +54,15 @@ describe("ForgotPasswordForm", () => {
 
   it("handles 429 Retry-After cooldown with a localized error", async () => {
     const user = userEvent.setup();
-    mocks.forgot.mockRejectedValueOnce(new ApiError("Too many", 429, "RATE_LIMITED", undefined, "5"));
+    mocks.forgot.mockRejectedValueOnce(
+      new ApiError("Too many", 429, "RATE_LIMITED", undefined, "5"),
+    );
     renderForm();
     await user.type(screen.getByLabelText("Email"), "coder@example.com");
     await user.click(screen.getByRole("button", { name: "Send reset token" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Too many attempts. Wait and try again.");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Too many attempts. Wait and try again.",
+    );
     expect(screen.getByRole("button", { name: "Try again in 5s" })).toBeDisabled();
   });
 });

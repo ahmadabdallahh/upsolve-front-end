@@ -19,11 +19,8 @@ export function SettingsScreen({ initialTab = "account" }: { initialTab?: Settin
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const tabParam = searchParams?.get("tab");
-  const tab: SettingsTab = tabParam === "ai"
-    ? "ai"
-    : searchParams?.has("tab")
-      ? "account"
-      : initialTab;
+  const tab: SettingsTab =
+    tabParam === "ai" ? "ai" : searchParams?.has("tab") ? "account" : initialTab;
 
   function selectTab(next: SettingsTab) {
     router.replace(next === "ai" ? `${pathname}?tab=ai` : pathname, { scroll: false });
@@ -40,7 +37,7 @@ export function SettingsScreen({ initialTab = "account" }: { initialTab?: Settin
                 aria-current={tab === item.id ? "true" : undefined}
                 onClick={() => selectTab(item.id)}
                 className={cn(
-                  "min-h-11 border-b-2 px-3 py-3 font-mono text-[11px] uppercase tracking-[0.08em] transition",
+                  "min-h-11 border-b-2 px-3 py-3 font-mono text-label-strong uppercase tracking-[0.08em] transition",
                   tab === item.id
                     ? "border-[var(--accent)] text-[var(--accent)]"
                     : "border-transparent text-[var(--text-2)] hover:text-[var(--text)]",

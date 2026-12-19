@@ -24,7 +24,9 @@
     "switchToEnglish": "Switch language to English"
   },
   "ThemeToggle": {
-    "switchTheme": "Switch color theme"
+    "switchTheme": "Switch color theme",
+    "switchToLight": "Switch to light theme",
+    "switchToDark": "Switch to dark theme"
   },
   "AppHeader": {
     "primaryNav": "Primary",
@@ -62,93 +64,95 @@
     "openMenu": "Open menu",
     "mobileMenu": "Mobile menu",
     "primaryNav": "Primary",
-    "mobilePrimaryNav": "Mobile primary"
+    "mobilePrimaryNav": "Mobile primary",
+    "help": "Help"
   },
   "Landing": {
-    "metaTitle": "Upsolve — Codeforces AI Performance Analyzer",
-    "metaDescription": "Turn your Codeforces submissions and contest history into clear, evidence-backed coaching.",
+    "metaTitle": "Upsolve — Codeforces Training Loop",
+    "metaDescription": "Turn each Codeforces contest into next week’s training plan: missed opportunities, evidence-backed coaching, and Arabic/RTL support.",
     "hero": {
-      "kicker": "Built for competitive programmers",
+      "kicker": "Built for competitive programmers · Arabic & RTL ready",
       "titleBefore": "Train ",
       "titleAccent": "Smarter",
       "titleAfter": ".",
       "titleSecondLine": "Compete Better.",
-      "lead": "Understand your Codeforces performance, discover your weaknesses, and make every practice session count.",
+      "lead": "After every contest, see what was left on the table, get this week’s 7-problem plan, and track solves automatically. Arabic and RTL included.",
       "getStarted": "Get Started",
       "exploreFeatures": "Explore Features",
-      "metaSeason": "Season 04 — ",
-      "metaWeek": "Week 12",
-      "metaStatus": "Status — ",
-      "metaActive": "Active"
+      "metaSeason": "Report — ",
+      "metaWeek": "5 coaching sections",
+      "metaStatus": "Weekly plan — ",
+      "metaActive": "7 problems",
+      "handleLabel": "Codeforces handle",
+      "handlePlaceholder": "tourist",
+      "trySample": "See sample report",
+      "sampleReport": "Sample report"
     },
     "snapshot": {
-      "ariaLabel": "Season snapshot with rating 1842, up 124, weekly activity, weekly goal, and topic proficiency",
-      "seasonSnapshot": "season_snapshot",
-      "sample": "sample",
+      "ariaLabel": "Sample report snapshot with rating 1842, up 124, weekly activity, weekly goal, and topic proficiency",
+      "seasonSnapshot": "Sample report",
+      "sample": "Sample",
       "activity": "Activity",
       "weeklyGoal": "weekly goal",
       "dp": "DP",
       "graphs": "Graphs",
-      "days": [
-        "M",
-        "T",
-        "W",
-        "T",
-        "F",
-        "S",
-        "S"
-      ]
+      "days": ["M", "T", "W", "T", "F", "S", "S"]
     },
     "features": {
-      "title": "Everything you need to improve",
-      "subtitle": "Four tools, one loop. Hover any card to see what it is for.",
-      "analyticsTitle": "Performance Analytics",
-      "analyticsBody": "Understand your solving patterns and track rating progress over time.",
-      "trackingTitle": "Smart Problem Tracking",
-      "trackingBody": "Organize problems, monitor your activity, and stay consistent.",
-      "intelligenceTitle": "Skill Intelligence",
-      "intelligenceBody": "Discover your strengths and identify topics that need improvement.",
-      "insightsTitle": "Training Insights",
-      "insightsBody": "Turn your practice history into actionable next moves."
+      "title": "The upsolve loop, not another stats dashboard",
+      "subtitle": "From contest review to the next week’s plan, with coach visibility and Arabic/RTL support built in.",
+      "analyticsTitle": "Contest missed opportunities",
+      "analyticsBody": "See which problems you attempted but left unsolved, ranked by priority after every rated contest.",
+      "trackingTitle": "Weekly training plan with auto-sync",
+      "trackingBody": "Get 5–7 targeted problems each week; solved submissions are detected automatically and streaks keep you accountable.",
+      "intelligenceTitle": "Evidence-backed coaching & compare",
+      "intelligenceBody": "Deterministic metrics with provenance, AI interpretation sections, and side-by-side compare over time.",
+      "insightsTitle": "Coach portal & Arabic/RTL",
+      "insightsBody": "Coaches can review assigned students read-only. The full product works right-to-left in Arabic or English."
     },
     "steps": {
       "title": "How it works",
-      "subtitle": "Three moves, repeated",
+      "subtitle": "Enter a handle · Review the contest · Follow the weekly plan",
       "scrollHint": "scroll to advance",
-      "connectLabel": "Connect",
-      "connectTitle": "Connect Your Profile",
-      "connectBody": "Add your Codeforces handle to start your training loop.",
-      "analyzeLabel": "Analyze",
-      "analyzeTitle": "Analyze Your Progress",
-      "analyzeBody": "Review activity, topic strengths, and difficulty patterns from real submissions.",
-      "improveLabel": "Improve",
-      "improveTitle": "Improve Consistently",
-      "improveBody": "Follow evidence-backed insights and make better training decisions."
+      "connectLabel": "1 · Handle",
+      "connectTitle": "Enter your Codeforces handle",
+      "connectBody": "Type any public handle to analyze yourself or scout another competitor.",
+      "analyzeLabel": "2 · Review",
+      "analyzeTitle": "Review the contest and gaps",
+      "analyzeBody": "See missed opportunities, topic gaps, and deterministic metrics with provenance.",
+      "improveLabel": "3 · Train",
+      "improveTitle": "Train this week’s plan",
+      "improveBody": "Work through the generated plan; solves sync automatically and progress is visible to your coach."
     },
     "stats": {
-      "problemsSolved": "Problems solved",
-      "activeCompetitors": "Active competitors",
-      "trainingSessions": "Training sessions",
-      "topicsTracked": "Topics tracked",
-      "note": "Illustrative sample data shown for design preview."
+      "aiSections": "AI coaching sections per report",
+      "weeklyPlan": "Problem weekly training plan",
+      "metrics": "Deterministic metrics with provenance",
+      "languages": "Arabic and English with RTL",
+      "note": "Product capabilities, not user counts."
     },
     "cta": {
-      "kicker": "Final step",
-      "title": "Your next contest starts with better preparation.",
-      "body": "Take control of your competitive programming journey.",
-      "button": "Start Improving"
+      "kicker": "The loop",
+      "title": "Your next contest starts with this week’s plan.",
+      "body": "Join with your handle, review what was missed, and train with direction.",
+      "button": "Start improving"
     },
     "footer": {
-      "description": "A training loop for competitive programmers. Connect once, then practice with direction.",
+      "description": "A contest-to-training loop for competitive programmers. For self-training and coaching, in Arabic or English.",
       "product": "Product",
       "features": "Features",
       "howItWorks": "How It Works",
+      "sample": "Sample report",
       "getStarted": "Get Started",
       "company": "Company",
       "about": "About",
+      "help": "Help & Methodology",
+      "privacy": "Privacy",
+      "terms": "Terms",
+      "support": "Support",
       "login": "Log in",
-      "copyright": "© 2026 Upsolve. All rights reserved.",
-      "designDirection": "Design direction 07, Editorial Brutalist."
+      "copyright": "© {year} Upsolve. All rights reserved.",
+      "tagline": "Analyze · Fix · Train weekly"
     },
     "marquee": {
       "ariaLabel": "Tracked topics",
@@ -165,7 +169,9 @@
         "Bitmasking",
         "Data structures",
         "Game theory"
-      ]
+      ],
+      "pause": "Pause topic ticker",
+      "play": "Play topic ticker"
     }
   },
   "Pages": {
@@ -233,7 +239,10 @@
       "passwordLabel": "Password",
       "passwordPlaceholder": "Your password",
       "loggingIn": "Logging in",
-      "submit": "Log in"
+      "submit": "Log in",
+      "verifiedNotice": "Email verified. Log in to continue.",
+      "sessionExpiredNotice": "Your session expired. Log in to continue where you left off.",
+      "loginRequiredNotice": "Log in to continue to that page."
     },
     "signupForm": {
       "success": "If registration can proceed, verification instructions will be sent.",
@@ -243,12 +252,15 @@
       "usernameDescription": "3–32 letters, digits, or underscores.",
       "emailLabel": "Email",
       "passwordLabel": "Password",
-      "passwordPlaceholder": "12–72 UTF-8 bytes",
-      "passwordDescription": "12–72 UTF-8 bytes.",
+      "passwordPlaceholder": "At least 12 characters",
+      "passwordDescription": "At least 12 characters (max 72 UTF-8 bytes).",
       "confirmLabel": "Confirm password",
       "confirmPlaceholder": "Repeat password",
       "creating": "Creating account",
-      "submit": "Create account"
+      "submit": "Create account",
+      "handleLabel": "Codeforces handle (optional)",
+      "handlePlaceholder": "tourist",
+      "handleDescription": "Prefills your first analysis; you can change it later."
     },
     "verifyForm": {
       "verifiedToast": "Email verified. You can now log in.",
@@ -261,7 +273,7 @@
       "verifiedNotice": "Email verified. You can now log in.",
       "emailLabel": "Email",
       "codeLabel": "Verification code",
-      "codePlaceholder": "038451",
+      "codePlaceholder": "Enter 6 digits",
       "codeDescription": "Exactly six digits.",
       "verifying": "Verifying",
       "verifySubmit": "Verify email",
@@ -288,7 +300,7 @@
       "newHere": "New here?",
       "createAccount": "Create an account",
       "alreadyHave": "Already have an account?",
-      "note": "Accounts require email verification before login. Confirm password is never stored."
+      "note": "Accounts require email verification before login."
     },
     "requireAuth": {
       "redirectingLogin": "Redirecting to login",
@@ -317,14 +329,22 @@
       "titleAfter": " edge.",
       "description": "Start a fresh performance analysis and watch validated sections stream in. Close the tab and the run keeps going.",
       "newAnalysis": "New analysis",
-      "handleHeading": "Codeforces handle"
+      "handleHeading": "Codeforces handle",
+      "fixScope": "Fix analysis scope to run.",
+      "fixAiSelection": "Choose an AI model or server default to run.",
+      "serverDefaultSummary": "Server default AI · full history",
+      "advancedOptions": "Advanced options",
+      "loadingAi": "Loading AI settings",
+      "aiLoadError": "Could not load AI settings. Using server default.",
+      "retry": "Retry"
     },
     "handleForm": {
       "label": "Codeforces handle",
       "placeholder": "tourist",
       "description": "3–24 letters, numbers, underscores, or hyphens.",
       "analyzing": "Analyzing",
-      "run": "Run analysis"
+      "run": "Run analysis",
+      "scoutingNote": "Scouting mode: analyzing another handle ({handle}). Your own weekly plan stays on your saved handle."
     },
     "history": {
       "eyebrow": "Archive",
@@ -356,8 +376,8 @@
       "removed": "Analysis removed.",
       "removeError": "Could not remove that analysis.",
       "created": "Created",
-      "remove": "Remove",
-      "removeAria": "Remove analysis for {handle}",
+      "remove": "Delete",
+      "removeAria": "Delete analysis for {handle}",
       "removing": "Removing",
       "confirmDelete": "Confirm delete",
       "cancel": "Cancel",
@@ -368,7 +388,11 @@
       "statusCancelled": "cancelled",
       "selectAria": "Select analysis for {handle}",
       "scopeDateRange": "Scoped: {from} → {to}",
-      "scopeContests": "Scoped: {count} contests"
+      "scopeContests": "Scoped: {count} contests",
+      "removedUndo": "Analysis removed. Undo within 5 seconds.",
+      "undo": "Undo",
+      "restored": "Restored.",
+      "compare": "Compare"
     },
     "progress": {
       "connecting": "Connecting",
@@ -401,7 +425,8 @@
         "ai_section_started": "Generating AI section",
         "ai_section_completed": "AI section completed",
         "validating_report": "Validating report",
-        "persisting": "Saving report"
+        "persisting": "Saving report",
+        "unknown": "Working…"
       },
       "sections": {
         "performance": "Performance",
@@ -412,10 +437,7 @@
       },
       "errors": {
         "AI_INVALID_OUTPUT": "The AI returned an invalid response. Try again.",
-        "AI_PROVIDER_ERROR": "The AI provider failed to respond. Try again.",
-        "AI_UNAVAILABLE": "The AI service is temporarily unavailable. Try again.",
         "AI_RATE_LIMITED": "The AI provider is receiving too many requests. Wait and try again.",
-        "AI_TIMEOUT": "The AI request timed out. Try again.",
         "AI_BUDGET_EXCEEDED": "The daily AI request budget was reached. Try again tomorrow.",
         "AI_CONFIGURATION_ERROR": "The AI service is not configured correctly.",
         "CODEFORCES_HANDLE_REQUIRED": "Enter a Codeforces handle first.",
@@ -450,8 +472,6 @@
         "ACCOUNT_NOT_DEACTIVATED": "This account is not deactivated.",
         "EMAIL_VERIFICATION_REQUIRED": "Verify your email address first.",
         "INVALID_CREDENTIALS": "Incorrect username/email or password.",
-        "EMAIL_TAKEN": "This email address is already in use.",
-        "USERNAME_TAKEN": "This username is already taken.",
         "INVALID_VERIFICATION_CODE": "The verification code is invalid or expired.",
         "INVALID_TWO_FACTOR_CHALLENGE": "The two-factor challenge expired. Log in again.",
         "TWO_FACTOR_ALREADY_ENABLED": "Two-factor authentication is already enabled.",
@@ -464,14 +484,25 @@
         "AVATAR_TOO_LARGE": "The image is larger than 2 MB.",
         "AVATAR_INVALID_TYPE": "Choose a JPEG, PNG, or WebP image.",
         "TRAINING_ANALYSIS_REQUIRED": "Complete an analysis before generating a training plan.",
-        "CSRF_INVALID": "Session token expired. Try again."
+        "CSRF_INVALID": "Session token expired. Try again.",
+        "AI_KEY_INVALID": "The API key was rejected by the provider.",
+        "AI_MODEL_INVALID": "The selected AI model is not available.",
+        "AI_BASE_URL_INVALID": "The custom AI base URL is invalid.",
+        "AI_BASE_URL_REQUIRED": "Enter a base URL for the custom AI provider.",
+        "ANALYSIS_SELECTION_EMPTY": "Choose at least one contest or a date range.",
+        "TIMEOUT": "The request timed out. Try again."
       },
       "cancelAnalysis": "Cancel analysis",
       "cancelling": "Cancelling",
       "cancelError": "Could not cancel the analysis. Try again.",
       "cancelSuccess": "Analysis cancelled.",
       "checkStatus": "Check status",
-      "pollTimeout": "Status check timed out. Retry or start a new analysis."
+      "pollTimeout": "Status check timed out. Retry or start a new analysis.",
+      "elapsed": "{seconds}s elapsed",
+      "timeExpectation": "Typically 1–3 minutes. Safe to leave — analysis continues and is saved to history.",
+      "errorHeading": "Analysis failed",
+      "technicalDetails": "Technical details",
+      "retryHint": "Retry reuses the original handle and scope."
     },
     "scope": {
       "legend": "Analysis scope",
@@ -493,6 +524,19 @@
         "contestInvalid": "Use positive whole-number contest IDs only.",
         "contestTooMany": "Enter at most 100 contest IDs."
       }
+    },
+    "onboarding": {
+      "eyebrow": "First-time setup",
+      "title": "Tell us your Codeforces goal",
+      "skip": "Skip",
+      "handle": "Your Codeforces handle",
+      "currentRating": "Current rating",
+      "targetRating": "Target rating",
+      "weeklyBudget": "Problems per week",
+      "save": "Save setup",
+      "saved": "Setup saved.",
+      "saveError": "Could not save setup. Try again.",
+      "invalidHandle": "Enter a valid Codeforces handle."
     }
   },
   "Report": {
@@ -515,7 +559,9 @@
       "maxRating": "Max rating",
       "contribution": "Contribution",
       "friends": "Friends",
-      "analysisId": "Analysis ID"
+      "analysisId": "Analysis ID",
+      "solveRate": "Solve rate",
+      "topGrowth": "Top growth area"
     },
     "statuses": {
       "pending": "pending",
@@ -666,7 +712,8 @@
       "classificationStrength": "strength",
       "classificationGrowth": "growth area",
       "classificationMixed": "mixed",
-      "classificationInsufficient": "insufficient data"
+      "classificationInsufficient": "insufficient data",
+      "ppUnit": "pp"
     },
     "topicStrength": {
       "eyebrow": "Topic strength map",
@@ -754,7 +801,10 @@
       "solvedProblems": "Solved problems",
       "language": "Language",
       "uniqueProblemsSolved": "Unique problems solved",
-      "acceptanceRate": "Acceptance rate"
+      "acceptanceRate": "Acceptance rate",
+      "pageOf": "Page {page} of {pages}",
+      "previous": "Previous",
+      "next": "Next"
     },
     "provenance": {
       "eyebrow": "Report metadata",
@@ -798,6 +848,50 @@
       "noAttempted": "No attempted problems for this group.",
       "details": "View solve-rate data table",
       "group": "Group"
+    },
+    "toc": {
+      "label": "Report sections",
+      "metrics": "Metrics",
+      "recommendations": "Recommendations",
+      "signals": "Strengths & gaps",
+      "topicStrength": "Topic map",
+      "recommendedProblems": "Problems",
+      "rating": "Rating",
+      "topics": "Topics",
+      "difficulty": "Difficulty",
+      "statistics": "Statistics",
+      "interpretations": "AI readings",
+      "provenance": "Provenance"
+    },
+    "verdict": {
+      "eyebrow": "Verdict",
+      "title": "What to do next",
+      "noRecommendation": "No AI recommendation was generated; review the metrics below.",
+      "growthArea": "Top growth area: {tag}",
+      "noGrowthArea": "No growth area was flagged in this window.",
+      "usefulQuestion": "Was this report useful?",
+      "usefulYes": "Yes",
+      "usefulNo": "No",
+      "feedbackThanks": "Thanks for the feedback."
+    },
+    "chartBoundary": {
+      "title": "Could not render this chart",
+      "description": "The rest of the report is still available below.",
+      "retry": "Reload report"
+    },
+    "ranksNote": "Codeforces rank names remain in English; topic and tag labels use Codeforces canonical English tags.",
+    "ranks": {
+      "newbie": "Newbie",
+      "pupil": "Pupil",
+      "specialist": "Specialist",
+      "expert": "Expert",
+      "candidate master": "Candidate Master",
+      "master": "Master",
+      "international master": "International Master",
+      "grandmaster": "Grandmaster",
+      "international grandmaster": "International Grandmaster",
+      "legendary grandmaster": "Legendary Grandmaster",
+      "unrated": "Unrated"
     }
   },
   "Settings": {
@@ -864,7 +958,10 @@
       "linkCodeforces": "Codeforces",
       "fileType": "Choose a JPEG, PNG, or WebP image.",
       "fileSize": "Image must be 2 MB or smaller.",
-      "role": "Account role"
+      "role": "Account role",
+      "chooseAvatar": "Choose image",
+      "confirmRemoveAvatar": "Confirm remove avatar",
+      "cancel": "Cancel"
     },
     "preferences": {
       "loading": "Loading preferences",
@@ -899,7 +996,7 @@
       "failed": "Failed",
       "cancelled": "Cancelled",
       "notificationsTitle": "Notifications",
-      "notificationsDescription": "Analysis emails follow these settings; other digests are stored for future delivery.",
+      "notificationsDescription": "Only delivered notification emails are shown here.",
       "resetting": "Resetting",
       "resetDefaults": "Reset to defaults",
       "securityAlerts": "Security alerts",
@@ -911,14 +1008,18 @@
       "productUpdates": "Product updates",
       "productUpdatesDesc": "Saved for future release news.",
       "mentions": "Mentions",
-      "mentionsDesc": "Saved for future mention notifications."
+      "mentionsDesc": "Saved for future mention notifications.",
+      "resetTitle": "Reset preferences",
+      "resetDescription": "Return theme, language, timezone, and analysis defaults to their defaults.",
+      "confirmReset": "Confirm reset all preferences",
+      "cancel": "Cancel"
     },
     "security": {
       "validationFallback": "Check the fields and try again.",
       "passwordChanged": "Password changed.",
       "passwordChangeError": "Could not change your password.",
       "passwordTitle": "Password",
-      "passwordDescription": "Use 12–72 bytes. Leave the current password blank if you signed in recently with Google.",
+      "passwordDescription": "Use at least 12 characters (max 72 UTF-8 bytes). Leave the current password blank if you signed in recently with Google.",
       "currentPassword": "Current password",
       "newPassword": "New password",
       "confirmPassword": "Confirm password",
@@ -1004,10 +1105,10 @@
       "downloadCsv": "Download CSV",
       "checkPassword": "Check your password.",
       "confirmDeactivate": "Confirm that you want to deactivate your account.",
-      "deactivated": "Account deactivated. Sign in to reactivate it.",
+      "deactivated": "Account deactivated. Log in to reactivate it.",
       "deactivateError": "Could not deactivate your account.",
       "deactivateTitle": "Deactivate account",
-      "deactivateDescription": "Hides your account and signs out every session. You can reactivate it by signing in again.",
+      "deactivateDescription": "Keeps all your data and hides the account until you sign in to reactivate.",
       "password": "Password",
       "understand": "I understand my sessions will be signed out.",
       "deactivating": "Deactivating",
@@ -1019,7 +1120,17 @@
       "email": "Email",
       "reactivating": "Reactivating",
       "reactivate": "Reactivate account",
-      "reactivated": "Account reactivated."
+      "reactivated": "Account reactivated.",
+      "deleteTitle": "Delete account permanently",
+      "deleteDescription": "Permanently deletes your account, analyses, settings, and sessions. This cannot be undone.",
+      "deleteExportPrompt": "Export your data first from above — deletion removes reports permanently.",
+      "deleteTypeLabel": "Type DELETE to confirm",
+      "deletePasswordRequired": "Enter your password to delete the account.",
+      "deleteConfirmRequired": "Type DELETE to confirm permanent deletion.",
+      "deleteAccount": "Delete account",
+      "deleting": "Deleting",
+      "deleted": "Account deleted.",
+      "deleteError": "Could not delete your account. Try again."
     },
     "coaches": {
       "title": "Assigned coaches",
@@ -1057,7 +1168,12 @@
       "nativeGemini": "Native Gemini SDK",
       "customBaseUrl": "Custom OpenAI-compatible base URL",
       "savedKey": "Saved key ••••{last4} · {status}",
-      "models": "Models: {models}"
+      "models": "Models: {models}",
+      "statusValid": "valid",
+      "statusInvalid": "invalid",
+      "confirmDeleteKey": "Delete {provider} key?",
+      "cancel": "Cancel",
+      "recommendedNote": "Recommended default: Gemini 2.5 Flash for quick drafts, or a reasoning model for deeper coaching. Quality varies by provider and model."
     },
     "defaultModel": {
       "saved": "Default model saved.",
@@ -1098,7 +1214,8 @@
       "modelsHelp": "One model per line: model-id | label | free or paid | fast,reasoning,coding. Only model-id is required.",
       "validating": "Validating",
       "replaceKey": "Replace key",
-      "saveKey": "Save key"
+      "saveKey": "Save key",
+      "keyHandlingNote": "Keys are encrypted at rest in the backend, only the last 4 characters are shown to you, and analysis context is sent directly to your selected provider."
     },
     "runPicker": {
       "label": "AI provider and model (this run only)",
@@ -1113,7 +1230,8 @@
       "modelAria": "AI model for this run",
       "serverDefaultShort": "Server default",
       "addModels": "Add model IDs for this custom provider in Settings.",
-      "noKeysHint": "Using server default. Add your AI API key in Settings → AI to use your own models."
+      "noKeysHint": "Using server default. Add your AI API key in Settings → AI to use your own models.",
+      "recommendedNote": "Recommended: server default or Gemini Flash (fast, free tier). Reasoning models give deeper coaching."
     },
     "byokPrompt": {
       "message": "Add your AI API key to use your own or custom models. The server default still works.",
@@ -1126,7 +1244,7 @@
     "emailInvalid": "Enter a valid email address.",
     "emailMax": "Email must be 254 characters or fewer.",
     "codeInvalid": "Enter the 6-digit verification code.",
-    "passwordBytes": "Password must be between 12 and 72 UTF-8 bytes.",
+    "passwordBytes": "Password must be at least 12 characters (max 72 UTF-8 bytes).",
     "passwordRequired": "Password is required.",
     "passwordMax": "Password must not exceed 72 UTF-8 bytes.",
     "confirmPassword": "Confirm your password.",
@@ -1139,7 +1257,7 @@
     "handleMin": "Enter at least 3 characters.",
     "handleMax": "Use at most 24 characters.",
     "handleChars": "Use letters, numbers, underscores, or hyphens.",
-    "apiKeyRequired": "Enter an API key.",
+    "apiKeyRequired": "API key must be at least 4 characters.",
     "max512": "Use at most 512 characters.",
     "max500": "Use at most 500 characters.",
     "max80": "Use at most 80 characters.",
@@ -1151,7 +1269,9 @@
     "max100": "Use at most 100 characters.",
     "max300": "Use at most 300 characters.",
     "avatarFileType": "Choose a JPEG, PNG, or WebP image.",
-    "avatarFileSize": "Image must be 2 MB or smaller."
+    "avatarFileSize": "Image must be 2 MB or smaller.",
+    "apiKeyMin": "API key must be at least 4 characters.",
+    "customModelsMax": "Use at most 50 custom models."
   },
   "Rbac": {
     "forbiddenEyebrow": "403 · Forbidden",
@@ -1252,7 +1372,10 @@
       "verified": "Verified",
       "unverified": "Unverified",
       "eligibilityHint": "Changing a role requires a verified, active account.",
-      "roleNotEligible": "This account must be verified and active before changing role."
+      "roleNotEligible": "This account must be verified and active before changing role.",
+      "confirmDeactivate": "Confirm deactivate {user}",
+      "confirmRevokeSessions": "Confirm revoke all sessions for {user}",
+      "cancel": "Cancel"
     },
     "coachLinks": {
       "title": "Coach-student links",
@@ -1286,7 +1409,9 @@
       "loadMoreStudents": "Load more students",
       "unverified": "Unverified (not eligible)",
       "unverifiedHint": "Unverified accounts are listed but cannot be linked until they verify their email.",
-      "notEligible": "Choose a verified, active student to link."
+      "notEligible": "Choose a verified, active student to link.",
+      "confirmRemove": "Confirm remove {user}",
+      "cancel": "Cancel"
     },
     "analyses": {
       "title": "Analyses",
@@ -1446,7 +1571,15 @@
       "colSubmissions": "Subs/failed",
       "colWindow": "Window",
       "colActions": "Actions",
-      "viewAnalysis": "View analysis"
+      "viewAnalysis": "View analysis",
+      "sortLabel": "Sort by",
+      "sortDate": "Newest first",
+      "sortRatingChange": "Rating change",
+      "sortMissed": "Missed opportunities",
+      "solvedAttempted": "{solved} solved / {attempted} attempted",
+      "missedCount": "{count} missed ({high} high / {medium} medium)",
+      "prioritySplit": "High/Medium: {high}/{medium}",
+      "submissionsFailed": "{submissions} submissions / {failed} failed"
     },
     "windowContestMetadata": "Exact window",
     "windowRatingCutoff": "Approximate window",
@@ -1564,7 +1697,9 @@
       "panelTitle": "Reset password",
       "panelSub": "Existing sessions are signed out after a reset.",
       "switchText": "Ready to log in?",
-      "switchLink": "Go to login"
+      "switchLink": "Go to login",
+      "newPasswordPlaceholder": "At least 12 characters",
+      "newPasswordDescription": "At least 12 characters (max 72 UTF-8 bytes)."
     },
     "callback": {
       "metaTitle": "Google sign-in",
@@ -1578,7 +1713,8 @@
       "bodyError": "The Google sign-in could not be completed. Try again.",
       "continueLabel": "Continue",
       "retryLabel": "Try Google again",
-      "loginLabel": "Log in"
+      "loginLabel": "Log in",
+      "checkingSession": "Checking session"
     }
   },
   "AuthExtra": {
@@ -1596,8 +1732,8 @@
     },
     "resetForm": {
       "newPasswordLabel": "New password",
-      "newPasswordPlaceholder": "12–72 UTF-8 bytes",
-      "newPasswordDescription": "12–72 UTF-8 bytes.",
+      "newPasswordPlaceholder": "At least 12 characters",
+      "newPasswordDescription": "At least 12 characters (max 72 UTF-8 bytes).",
       "confirmLabel": "Confirm new password",
       "confirmPlaceholder": "Repeat new password",
       "tokenLabel": "Reset token",
@@ -1622,16 +1758,17 @@
       "callbackVerificationRequired": "Verify your email before linking Google.",
       "callbackMismatch": "Use the Google account with the same verified email.",
       "callbackAlreadyLinked": "A Google account is already linked to this account.",
-      "callbackAuthRequired": "Sign in first, then link Google.",
+      "callbackAuthRequired": "Log in first, then link Google.",
       "callbackBadRequest": "The Google sign-in request was invalid or expired. Try again.",
       "callbackRateLimited": "Too many Google attempts. Wait and try again.",
-      "callbackGeneric": "Google sign-in failed. Try again."
+      "callbackGeneric": "Google sign-in failed. Try again.",
+      "callbackSessionError": "Could not confirm your session. Try again."
     },
     "twoFactor": {
       "title": "Two-factor verification",
       "description": "Enter the 6-digit code sent to your email to finish signing in.",
       "codeLabel": "Verification code",
-      "codePlaceholder": "038451",
+      "codePlaceholder": "Enter 6 digits",
       "codeDescription": "Exactly six digits.",
       "submit": "Verify and sign in",
       "submitting": "Verifying",
@@ -1702,7 +1839,9 @@
       "retrySync": "Retry sync",
       "lastSynced": "Last synced {date}",
       "notSynced": "Not synced yet",
-      "summaryFallback": "Follow the plan below to turn your analysis into deliberate practice."
+      "summaryFallback": "Follow the plan below to turn your analysis into deliberate practice.",
+      "confirmRegenerate": "Confirm regenerate (archives progress)",
+      "cancel": "Cancel"
     },
     "progress": {
       "label": "Weekly progress",
@@ -1735,7 +1874,17 @@
       "allSkippedTitle": "All problems skipped",
       "allSkippedDescription": "Regenerate the plan to get fresh recommendations.",
       "emptyTitle": "No problems in this plan",
-      "emptyDescription": "Regenerate the plan to pull fresh problems for your current rating and weak topics."
+      "emptyDescription": "Regenerate the plan to pull fresh problems for your current rating and weak topics.",
+      "restoring": "Restoring",
+      "restore": "Restore",
+      "restoreAll": "Restore all",
+      "regenerate": "Regenerate plan",
+      "skippedSection": "Skipped ({count})",
+      "feedbackQuestion": "Was this problem:",
+      "feedbackThanks": "Saved.",
+      "feedback_easy": "Too easy",
+      "feedback_hard": "Too hard",
+      "feedback_irrelevant": "Not relevant"
     },
     "history": {
       "eyebrow": "Plan history",
@@ -1787,7 +1936,11 @@
       "revoked": "Share link revoked.",
       "closeLabel": "Close share dialog",
       "unavailable": "Sharing is available after the analysis completes.",
-      "publicLinkLabel": "Public share link"
+      "publicLinkLabel": "Public share link",
+      "notSharedYet": "Not shared yet. Creating a link makes it readable by anyone with the URL.",
+      "createdOn": "Created {date}",
+      "noExpiry": "No expiry",
+      "badgeLabel": "README badge (Markdown)"
     },
     "ownerActions": {
       "label": "Report actions"
@@ -1803,7 +1956,9 @@
     "title": "Read-only Codeforces report",
     "description": "Shared via Upsolve. Create your own account to analyze your Codeforces history.",
     "sharedBadge": "Public read-only link",
-    "privateNote": "Personal identifiers are limited to the report content shown here."
+    "privateNote": "Personal identifiers are limited to the report content shown here.",
+    "signupCta": "Create free account to save & train",
+    "analyzeCta": "Analyze your handle"
   },
   "TwoFactor": {
     "title": "Two-factor authentication",
@@ -1822,7 +1977,7 @@
     "confirmTitle": "Confirm two-factor setup",
     "confirmDescription": "Enter the 6-digit code sent to your email.",
     "codeLabel": "Verification code",
-    "codePlaceholder": "038451",
+    "codePlaceholder": "Enter 6 digits",
     "confirm": "Confirm setup",
     "confirming": "Confirming",
     "cancel": "Cancel",
@@ -1843,7 +1998,8 @@
     "title": "This page went off-script.",
     "description": "The page you requested does not exist or has moved. Go back home or open your dashboard.",
     "home": "Back to home",
-    "dashboard": "Open dashboard"
+    "dashboard": "Open dashboard",
+    "metaTitle": "Not found"
   },
   "Compare": {
     "eyebrow": "Analysis comparison",
@@ -1876,7 +2032,7 @@
       "handleMismatch": "Both analyses must use the same Codeforces handle.",
       "incompatible": "These analyses use incompatible report versions.",
       "notCompleted": "Both analyses must be completed before comparison.",
-      "notFound": "One of the analyses could not be found or is not owned by you.",
+      "notFound": "One analysis in the link was not found.",
       "validation": "Check the selected analyses and try again.",
       "generic": "Could not compare these analyses. Try again."
     },
@@ -1951,6 +2107,88 @@
       "dateRange": "{from} → {to}",
       "contests": "Contests: {ids}",
       "contestsMore": "{count} contests ({first}, …)"
-    }
+    },
+    "unresolvedDeepLink": "One of the analyses in this link could not be found. Check the URL or pick analyses below.",
+    "loadMoreAnalyses": "Load older analyses"
+  },
+  "ErrorPage": {
+    "eyebrow": "Upsolve · Error",
+    "title": "This page hit a snag.",
+    "description": "Something went wrong while rendering this page. Retry, or head back to your dashboard.",
+    "retry": "Try again",
+    "dashboard": "Dashboard",
+    "home": "Home"
+  },
+  "StaticPages": {
+    "about": {
+      "eyebrow": "About",
+      "title": "Upsolve turns every contest into next week’s training.",
+      "lead": "Upsolve is an independent Codeforces coaching tool built around one loop: review what a contest exposed, fix the biggest gap, and follow a weekly training plan.",
+      "whatTitle": "What it does",
+      "whatBody": "It computes deterministic metrics from your public Codeforces submissions and rating history, adds evidence-backed AI interpretation, and turns the gaps into a practical weekly plan with automatic solve sync.",
+      "whoTitle": "Who runs it",
+      "whoBody": "Upsolve is maintained by a small independent team of competitive-programming enthusiasts. Contact us at support@upsolve.xyz."
+    },
+    "privacy": {
+      "eyebrow": "Privacy policy",
+      "title": "Privacy policy",
+      "lead": "Upsolve stores only what it needs to run your account and coaching loop.",
+      "dataTitle": "Account, Codeforces, and device data",
+      "dataBody": "We store your username, email, optional profile fields/avatar, and preferences. Analyses use public Codeforces handles, submissions, and rating history. Security sessions and activity logs store IP address and user-agent.",
+      "aiTitle": "AI provider data flow",
+      "aiBody": "Server-key analyses send submission and metric context to the configured AI provider. If you bring your own key (BYOK), it is encrypted at rest in the backend, only the last four characters are shown back to you, and requests use your selected provider directly. Reports record the provider and model used.",
+      "retentionTitle": "Retention and deletion",
+      "retentionBody": "Deactivating keeps your data so you can reactivate. Deleting your account permanently removes it with password re-authentication. Export JSON or CSV from Settings at any time.",
+      "rightsTitle": "Contact",
+      "rightsBody": "Questions or deletion requests: support@upsolve.xyz. We never sell personal data."
+    },
+    "terms": {
+      "eyebrow": "Terms of use",
+      "title": "Terms of use",
+      "lead": "By using Upsolve you agree to use it fairly and keep your account credentials safe.",
+      "useTitle": "Using the service",
+      "useBody": "Upsolve provides Codeforces analytics and training suggestions for informational and coaching purposes. Results depend on public Codeforces data and may have delays or errors.",
+      "aiTitle": "AI content",
+      "aiBody": "AI interpretation and generated plans are suggestions, not guarantees. Review recommendations before relying on them, and follow your AI provider’s terms when using BYOK keys.",
+      "accountTitle": "Accounts",
+      "accountBody": "One account per person; keep your email verified. You may deactivate or permanently delete your account from Settings at any time."
+    },
+    "help": {
+      "eyebrow": "Help & methodology",
+      "title": "How Upsolve computes your report",
+      "lead": "Upsolve separates deterministic metrics from AI interpretation so you can trust the numbers and judge the advice.",
+      "metricsTitle": "Metrics and provenance",
+      "metricsBody": "Submission counts, solve rates, topic/difficulty breakdowns, consistency, and rating progression are computed from your public Codeforces data. Topic strength compares recent versus earlier acceptance rates and labels strong/improving/weak states. Provenance records schema and metric versions. Codeforces topic and tag labels stay in English.",
+      "aiTitle": "AI interpretation and limits",
+      "aiBody": "Five AI sections summarize performance, topics, difficulty, consistency, and recommendations. They can be wrong or generic, depend on the chosen provider/model, and are not official Codeforces data.",
+      "freshnessTitle": "Data freshness",
+      "freshnessBody": "Each analysis uses the snapshot fetched when it runs. Contests and training sync fetch fresh public data. Windows may use rating-update cutoffs when contest metadata is unavailable.",
+      "supportTitle": "Support",
+      "supportBody": "Email support@upsolve.xyz with your username and analysis ID if something looks wrong."
+    },
+    "support": {
+      "eyebrow": "Support",
+      "title": "We are here to help",
+      "lead": "Questions, bugs, or privacy requests go to a real inbox.",
+      "body": "Email support@upsolve.xyz and include your username and, for report issues, the analysis ID. We usually reply within a few business days.",
+      "helpLink": "Read the help & methodology page"
+    },
+    "demo": {
+      "eyebrow": "Sample report",
+      "title": "A sample Codeforces report",
+      "lead": "This is a limited sample preview of the deterministic metrics and weekly plan (one handle, capped AI). Create a free account to run full analyses and save or claim reports.",
+      "handleLabel": "Handle",
+      "rows": {
+        "rating": "Current rating",
+        "solveRate": "Solve rate",
+        "topGap": "Top growth area",
+        "weeklyPlan": "Weekly training plan"
+      },
+      "loopTitle": "From report to weekly plan",
+      "loopBody": "The report flags missed contest opportunities, ranks topic gaps, and feeds a 7-problem weekly plan. Solving on Codeforces is detected automatically.",
+      "cta": "Analyze your handle",
+      "back": "Back to home"
+    },
+    "home": "Home"
   }
 }

@@ -11,11 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("reportTitle") };
 }
 
-export default async function ReportPage({
-  params,
-}: {
-  params: Promise<{ analysisId: string }>;
-}) {
+export default async function ReportPage({ params }: { params: Promise<{ analysisId: string }> }) {
   const { analysisId } = await params;
   return (
     <RequireAuth>

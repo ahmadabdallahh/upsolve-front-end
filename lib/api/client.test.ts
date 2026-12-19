@@ -79,7 +79,9 @@ describe("apiFetch", () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(json({ data: { csrfToken: "token-1" } }))
-      .mockResolvedValueOnce(json({ error: { code: "CSRF_INVALID", message: "CSRF token expired." } }, 403))
+      .mockResolvedValueOnce(
+        json({ error: { code: "CSRF_INVALID", message: "CSRF token expired." } }, 403),
+      )
       .mockResolvedValueOnce(json({ data: { csrfToken: "token-2" } }))
       .mockResolvedValueOnce(json({ data: { value: 4 } }));
     vi.stubGlobal("fetch", fetchMock);
@@ -106,14 +108,15 @@ describe("apiFetch", () => {
       .mockResolvedValueOnce(json({ error: { code: "FORBIDDEN", message: "Not allowed." } }, 403));
     vi.stubGlobal("fetch", fetchMock);
 
-    const error = await apiFetch("/thing", okSchema, { method: "POST" }).catch((reason: unknown) => reason);
+    const error = await apiFetch("/thing", okSchema, { method: "POST" }).catch(
+      (reason: unknown) => reason,
+    );
 
     expect(error).toBeInstanceOf(ApiError);
     expect(error).toMatchObject({ status: 403, code: "FORBIDDEN", message: "Not allowed." });
     expect(fetchMock).toHaveBeenCalledTimes(2);
     await expect(getCsrfToken()).resolves.toBe("token-1");
   });
-
 
   it("keeps a newer CSRF token when a stale fetch later rejects", async () => {
     let rejectOld!: (error: unknown) => void;
@@ -146,7 +149,10 @@ describe("apiFetch", () => {
     const second = getCsrfToken(true);
     resolveRefresh(json({ data: { csrfToken: "token-refreshed" } }));
 
-    await expect(Promise.all([first, second])).resolves.toEqual(["token-refreshed", "token-refreshed"]);
+    await expect(Promise.all([first, second])).resolves.toEqual([
+      "token-refreshed",
+      "token-refreshed",
+    ]);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 

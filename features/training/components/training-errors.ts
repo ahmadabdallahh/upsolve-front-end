@@ -18,7 +18,9 @@ function isAnalysisRequired(error: unknown) {
 }
 
 export function loadErrorDescription(error: unknown, t: TrainingT) {
-  return isRateLimited(error) ? t("errors.rateLimited") : errorMessage(error, t("errors.loadDescription"));
+  return isRateLimited(error)
+    ? t("errors.rateLimited")
+    : errorMessage(error, t("errors.loadDescription"));
 }
 
 export function regenerateError(error: unknown, t: TrainingT): ActionError {
@@ -35,5 +37,7 @@ export function itemUpdateError(error: unknown, t: TrainingT) {
 }
 
 export function syncError(error: unknown, t: TrainingT) {
-  return isRateLimited(error) ? t("errors.rateLimited") : errorMessage(error, t("errors.syncDescription"));
+  return isRateLimited(error)
+    ? t("errors.rateLimited")
+    : errorMessage(error, t("errors.syncDescription"));
 }

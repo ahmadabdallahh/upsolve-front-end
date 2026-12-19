@@ -2,7 +2,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { getAnalysis, getAnalysisHistory } from "./api";
 
 function json(body: unknown) {
-  return new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
+  return new Response(JSON.stringify(body), {
+    status: 200,
+    headers: { "Content-Type": "application/json" },
+  });
 }
 
 describe("analysis API", () => {
@@ -28,7 +31,9 @@ describe("analysis API", () => {
   });
 
   it("passes status and trimmed handle filters", async () => {
-    const fetchMock = vi.fn().mockResolvedValueOnce(json({ data: { analyses: [], nextCursor: null } }));
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json({ data: { analyses: [], nextCursor: null } }));
     vi.stubGlobal("fetch", fetchMock);
 
     await getAnalysisHistory({ status: "completed", handle: "  tourist  " }, "next");
@@ -41,7 +46,9 @@ describe("analysis API", () => {
   });
 
   it("omits empty filters", async () => {
-    const fetchMock = vi.fn().mockResolvedValueOnce(json({ data: { analyses: [], nextCursor: null } }));
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json({ data: { analyses: [], nextCursor: null } }));
     vi.stubGlobal("fetch", fetchMock);
 
     await getAnalysisHistory({ status: undefined, handle: "   " });

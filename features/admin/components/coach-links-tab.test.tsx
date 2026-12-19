@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import { ApiError } from "@/lib/api/client";
 import { CoachLinksTab } from "./coach-links-tab";
+import en from "@/messages/en.json";
 
 const coach = {
   id: "0f8c7a2e-9d6f-4b3a-b2d1-9d5e6f1a2b3c",
@@ -50,7 +51,11 @@ vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/features/rbac/hooks", () => ({
   useSessionExpiredRedirect: () => false,
   useAdminUserOptionsQuery: (role: "coach" | "user") => ({
-    data: { pages: [{ users: role === "coach" ? [coach] : (state.students ?? [student]), nextCursor: null }] },
+    data: {
+      pages: [
+        { users: role === "coach" ? [coach] : (state.students ?? [student]), nextCursor: null },
+      ],
+    },
     isPending: false,
     isError: Boolean(state.optionsError),
     error: state.optionsError,
@@ -74,12 +79,16 @@ vi.mock("@/features/rbac/hooks", () => ({
     isFetchNextPageError: false,
   }),
   useAssignCoachStudentMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
-  useRemoveCoachStudentMutation: () => ({ mutateAsync: vi.fn(), isPending: false, variables: undefined }),
+  useRemoveCoachStudentMutation: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+    variables: undefined,
+  }),
 }));
 
 function renderTab() {
   return render(
-    <I18nProvider initialLocale="en">
+    <I18nProvider initialLocale="en" initialMessages={en}>
       <CoachLinksTab />
     </I18nProvider>,
   );
@@ -114,9 +123,15 @@ describe("CoachLinksTab", () => {
     renderTab();
 
     const select = screen.getByRole("combobox", { name: "Student" });
-    const option = screen.getByRole("option", { name: /unverified_student.*Unverified \(not eligible\)/ });
+    const option = screen.getByRole("option", {
+      name: /unverified_student.*Unverified \(not eligible\)/,
+    });
     expect(option).toBeDisabled();
-    expect(screen.getByText("Unverified accounts are listed but cannot be linked until they verify their email.")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Unverified accounts are listed but cannot be linked until they verify their email.",
+      ),
+    ).toBeInTheDocument();
     expect(select).toBeInTheDocument();
   });
 

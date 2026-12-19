@@ -92,7 +92,10 @@ describe("auth session cache lifecycle", () => {
     const { result } = renderHook(() => useLoginMutation(), { wrapper: wrapper(queryClient) });
 
     await act(async () => {
-      await result.current.mutateAsync({ identifier: "coder_17", password: "correct horse battery" });
+      await result.current.mutateAsync({
+        identifier: "coder_17",
+        password: "correct horse battery",
+      });
     });
 
     expectCachesCleared(queryClient);
@@ -102,7 +105,9 @@ describe("auth session cache lifecycle", () => {
   it("clears other account caches before caching a two-factor session user", async () => {
     const queryClient = seededQueryClient();
     mocks.verifyTwoFactor.mockResolvedValueOnce(user);
-    const { result } = renderHook(() => useVerifyTwoFactorMutation(), { wrapper: wrapper(queryClient) });
+    const { result } = renderHook(() => useVerifyTwoFactorMutation(), {
+      wrapper: wrapper(queryClient),
+    });
 
     await act(async () => {
       await result.current.mutateAsync({
@@ -133,7 +138,9 @@ describe("auth session cache lifecycle", () => {
   it("clears CSRF and all cached account data after a successful reset", async () => {
     const queryClient = seededQueryClient();
     mocks.resetPassword.mockResolvedValueOnce(undefined);
-    const { result } = renderHook(() => useResetPasswordMutation(), { wrapper: wrapper(queryClient) });
+    const { result } = renderHook(() => useResetPasswordMutation(), {
+      wrapper: wrapper(queryClient),
+    });
 
     await act(async () => {
       await result.current.mutateAsync({

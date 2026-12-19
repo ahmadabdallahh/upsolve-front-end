@@ -27,7 +27,11 @@ export function PageSkeleton({ label, embedded = false }: { label?: string; embe
   const className = "mx-auto grid w-full max-w-7xl gap-8 px-5 py-12 sm:px-8";
   const ariaLabel = label ?? t("loadingPage");
   if (embedded) {
-    return <div className={className} role="status" aria-label={ariaLabel}>{content}</div>;
+    return (
+      <div className={className} role="status" aria-label={ariaLabel}>
+        {content}
+      </div>
+    );
   }
   return (
     <main id="main-content" className={className} role="status" aria-label={ariaLabel}>

@@ -8,7 +8,8 @@ export function useContestsQuery(handle: string | undefined, enabled = true) {
   return useInfiniteQuery({
     queryKey: queryKeys.contests(handle),
     initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam }) => listContests({ handle, limit: 20, cursor: pageParam }),
+    queryFn: ({ pageParam, signal }) =>
+      listContests({ handle, limit: 20, cursor: pageParam }, signal),
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     enabled,
     retry: false,
@@ -18,7 +19,7 @@ export function useContestsQuery(handle: string | undefined, enabled = true) {
 export function useContestQuery(contestId: number | string, handle: string | undefined) {
   return useQuery({
     queryKey: queryKeys.contest(String(contestId), handle),
-    queryFn: () => getContest(contestId, handle),
+    queryFn: ({ signal }) => getContest(contestId, handle, signal),
     enabled: Boolean(contestId),
     retry: false,
   });

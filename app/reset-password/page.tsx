@@ -17,18 +17,18 @@ type ResetSearchParams = Promise<{
   token?: string | string[] | undefined;
 }>;
 
-export default async function ResetPasswordPage({ searchParams }: { searchParams: ResetSearchParams }) {
+export default async function ResetPasswordPage({
+  searchParams,
+}: {
+  searchParams: ResetSearchParams;
+}) {
   const t = await getTranslations("AuthPagesExtra.resetPassword");
   const params = await searchParams;
   const email = Array.isArray(params.email) ? params.email[0] : params.email;
   const token = Array.isArray(params.token) ? params.token[0] : params.token;
 
   return (
-    <AuthPageShell
-      eyebrow={t("eyebrow")}
-      title={t("title")}
-      description={t("description")}
-    >
+    <AuthPageShell eyebrow={t("eyebrow")} title={t("title")} description={t("description")}>
       <div className="ups-auth-panel">
         <h2>{t("panelTitle")}</h2>
         <p className="ups-auth-sub">{t("panelSub")}</p>

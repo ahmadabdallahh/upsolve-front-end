@@ -7,8 +7,11 @@ import { PREFERENCES_STORAGE_KEY } from "@/lib/preferences";
 import { ApiError } from "@/lib/api/client";
 import { AnalysisHistory } from "./analysis-history";
 import { useAnalysisHistory } from "../hooks";
+import en from "@/messages/en.json";
 
-const sessionExpired = vi.hoisted(() => vi.fn((error: unknown) => error instanceof ApiError && error.status === 401));
+const sessionExpired = vi.hoisted(() =>
+  vi.fn((error: unknown) => error instanceof ApiError && error.status === 401),
+);
 
 const bulkDeleteMock = vi.hoisted(() => ({
   mutateAsync: vi.fn(async (ids: string[]) => ({ deletedIds: ids })),
@@ -44,7 +47,7 @@ function renderHistory() {
   const queryClient = new QueryClient();
   return render(
     <QueryClientProvider client={queryClient}>
-      <I18nProvider initialLocale="en">
+      <I18nProvider initialLocale="en" initialMessages={en}>
         <AnalysisHistory />
       </I18nProvider>
     </QueryClientProvider>,
@@ -74,15 +77,18 @@ describe("AnalysisHistory filters", () => {
   });
 
   it("uses the saved defaultAnalysisStatus when the URL has no status", () => {
-    window.localStorage.setItem(PREFERENCES_STORAGE_KEY, JSON.stringify({
-      theme: "dark",
-      language: "en",
-      timezone: "UTC",
-      dateFormat: "mdy",
-      defaultLandingPage: "dashboard",
-      tableDensity: "comfortable",
-      defaultAnalysisStatus: "failed",
-    }));
+    window.localStorage.setItem(
+      PREFERENCES_STORAGE_KEY,
+      JSON.stringify({
+        theme: "dark",
+        language: "en",
+        timezone: "UTC",
+        dateFormat: "mdy",
+        defaultLandingPage: "dashboard",
+        tableDensity: "comfortable",
+        defaultAnalysisStatus: "failed",
+      }),
+    );
     renderHistory();
     expect(mockHistory.mock.calls[0][0]).toEqual({ status: "failed", handle: undefined });
     window.localStorage.removeItem(PREFERENCES_STORAGE_KEY);
@@ -92,7 +98,9 @@ describe("AnalysisHistory filters", () => {
     window.history.replaceState(null, "", "/dashboard?status=completed&handle=ab");
     renderHistory();
 
-    await waitFor(() => expect(mockHistory).toHaveBeenLastCalledWith({ status: "completed", handle: undefined }));
+    await waitFor(() =>
+      expect(mockHistory).toHaveBeenLastCalledWith({ status: "completed", handle: undefined }),
+    );
     expect(screen.getByLabelText("Codeforces handle")).toHaveValue("");
   });
 
@@ -103,7 +111,9 @@ describe("AnalysisHistory filters", () => {
     window.history.replaceState(null, "", "/dashboard?status=failed&handle=tourist");
     window.dispatchEvent(new PopStateEvent("popstate"));
 
-    await waitFor(() => expect(mockHistory).toHaveBeenLastCalledWith({ status: "failed", handle: "tourist" }));
+    await waitFor(() =>
+      expect(mockHistory).toHaveBeenLastCalledWith({ status: "failed", handle: "tourist" }),
+    );
     expect(screen.getByLabelText("Status")).toHaveValue("failed");
     expect(screen.getByLabelText("Codeforces handle")).toHaveValue("tourist");
   });
@@ -118,7 +128,9 @@ describe("AnalysisHistory filters", () => {
     await user.type(screen.getByLabelText("Codeforces handle"), "tourist");
     await user.click(screen.getByRole("button", { name: "Apply filters" }));
 
-    await waitFor(() => expect(mockHistory).toHaveBeenLastCalledWith({ status: "failed", handle: "tourist" }));
+    await waitFor(() =>
+      expect(mockHistory).toHaveBeenLastCalledWith({ status: "failed", handle: "tourist" }),
+    );
     expect(window.location.search).toBe("?status=failed&handle=tourist");
     expect(pushSpy).toHaveBeenCalled();
   });
@@ -139,7 +151,9 @@ describe("AnalysisHistory filters", () => {
     window.history.replaceState(null, "", "/dashboard?status=completed");
     renderHistory();
 
-    await waitFor(() => expect(mockHistory).toHaveBeenLastCalledWith({ status: "completed", handle: undefined }));
+    await waitFor(() =>
+      expect(mockHistory).toHaveBeenLastCalledWith({ status: "completed", handle: undefined }),
+    );
     expect(screen.getByText("No matching analyses")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Reset" }));
@@ -177,7 +191,9 @@ describe("AnalysisHistory filters", () => {
     expect(screen.getByRole("heading", { name: "tourist" })).toBeInTheDocument();
     expect(screen.getByRole("alert")).toHaveTextContent("Could not load more analyses.");
     expect(screen.getByRole("button", { name: "Load more" })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Could not load analysis history" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Could not load analysis history" }),
+    ).not.toBeInTheDocument();
   });
 
   it("hands a 401 error to the session-expired redirect hook", () => {
@@ -214,7 +230,9 @@ describe("AnalysisHistory bulk delete", () => {
 
   beforeEach(() => {
     window.history.replaceState(null, "", "/dashboard");
-    bulkDeleteMock.mutateAsync.mockReset().mockImplementation(async (ids: string[]) => ({ deletedIds: ids }));
+    bulkDeleteMock.mutateAsync
+      .mockReset()
+      .mockImplementation(async (ids: string[]) => ({ deletedIds: ids }));
     mockHistory.mockReturnValue({
       ...baseQuery,
       data: { pages: [{ analyses: twoItems, nextCursor: null }] },

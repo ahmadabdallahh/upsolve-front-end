@@ -3,14 +3,26 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import { ApiError } from "@/lib/api/client";
-import { contestSummaryFixture } from "../fixtures";
+import { contestSummaryFixture } from "@/test/fixtures/contests";
 import { ContestsView } from "./contests-view";
+import en from "@/messages/en.json";
 
 const routerPush = vi.fn();
 const state = vi.hoisted(() => ({
-  session: { data: { codeforcesHandle: "tourist" } as { codeforcesHandle?: string | null } | undefined, isPending: false },
+  session: {
+    data: { codeforcesHandle: "tourist" } as { codeforcesHandle?: string | null } | undefined,
+    isPending: false,
+  },
   query: {
-    data: undefined as undefined | { pages: Array<{ handle: string; contests: typeof contestSummaryFixture[]; nextCursor: string | null }> },
+    data: undefined as
+      | undefined
+      | {
+          pages: Array<{
+            handle: string;
+            contests: (typeof contestSummaryFixture)[];
+            nextCursor: string | null;
+          }>;
+        },
     isPending: false,
     isError: false,
     error: null as unknown,
@@ -37,7 +49,7 @@ vi.mock("../hooks", () => ({
 
 function renderView(handleParam?: string) {
   return render(
-    <I18nProvider initialLocale="en">
+    <I18nProvider initialLocale="en" initialMessages={en}>
       <ContestsView handleParam={handleParam} />
     </I18nProvider>,
   );
@@ -56,13 +68,18 @@ describe("ContestsView", () => {
   });
 
   it("prefills the URL handle, lists contests, and preserves handle in detail links", () => {
-    state.query.data = { pages: [{ handle: "tourist", contests: [contestSummaryFixture], nextCursor: null }] };
+    state.query.data = {
+      pages: [{ handle: "tourist", contests: [contestSummaryFixture], nextCursor: null }],
+    };
     renderView("tourist");
 
     expect(screen.getByRole("textbox", { name: "Codeforces handle" })).toHaveValue("tourist");
     expect(screen.getByText("Codeforces Round 900 (Div. 1)")).toBeInTheDocument();
     expect(screen.getByText("Handle: tourist")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "View analysis" })).toHaveAttribute("href", "/contests/1900?handle=tourist");
+    expect(screen.getByRole("link", { name: "View analysis" })).toHaveAttribute(
+      "href",
+      "/contests/1900?handle=tourist",
+    );
   });
 
   it("validates and submits a handle override to the URL", async () => {
@@ -90,7 +107,9 @@ describe("ContestsView", () => {
     state.query.error = new ApiError("timed out", 504, "CODEFORCES_TIMEOUT");
     renderView("tourist");
 
-    expect(screen.getByRole("heading", { name: "Codeforces request timed out" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Codeforces request timed out" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
   });
 });

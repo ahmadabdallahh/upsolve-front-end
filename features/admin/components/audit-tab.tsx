@@ -36,9 +36,19 @@ export function AuditTab() {
   const t = useTranslations("Admin.audit");
   const locale = useLocale();
   const translate = useValidationMessage();
-  const [draft, setDraft] = useState<AuditFilters>({ action: "", actorUserId: "", targetUserId: "" });
-  const [filters, setFilters] = useState<AuditFilters>({ action: "", actorUserId: "", targetUserId: "" });
-  const [fieldErrors, setFieldErrors] = useState<{ actorUserId?: string; targetUserId?: string }>({});
+  const [draft, setDraft] = useState<AuditFilters>({
+    action: "",
+    actorUserId: "",
+    targetUserId: "",
+  });
+  const [filters, setFilters] = useState<AuditFilters>({
+    action: "",
+    actorUserId: "",
+    targetUserId: "",
+  });
+  const [fieldErrors, setFieldErrors] = useState<{ actorUserId?: string; targetUserId?: string }>(
+    {},
+  );
   const {
     data,
     isPending,
@@ -86,44 +96,67 @@ export function AuditTab() {
         <p className="text-sm leading-6 text-[var(--text-2)]">{t("description")}</p>
       </header>
 
-      <form onSubmit={submit} className="grid items-end gap-3 border border-[var(--line)] bg-[var(--surface)] p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <form
+        onSubmit={submit}
+        className="grid items-end gap-3 border border-[var(--line)] bg-[var(--surface)] p-4 sm:grid-cols-2 lg:grid-cols-4"
+      >
         <SelectField
           label={t("actionLabel")}
           value={draft.action}
-          onChange={(value) => setDraft((current) => ({ ...current, action: value as AuditAction | "" }))}
+          onChange={(value) =>
+            setDraft((current) => ({ ...current, action: value as AuditAction | "" }))
+          }
           options={[
             { value: "", label: t("allActions") },
             ...ACTIONS.map((action) => ({ value: action, label: t(`actions.${action}`) })),
           ]}
         />
         <label className="grid gap-2">
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">{t("actorLabel")}</span>
+          <span className="font-mono text-label-strong font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">
+            {t("actorLabel")}
+          </span>
           <input
             value={draft.actorUserId}
-            onChange={(event) => setDraft((current) => ({ ...current, actorUserId: event.target.value }))}
+            onChange={(event) =>
+              setDraft((current) => ({ ...current, actorUserId: event.target.value }))
+            }
             placeholder={t("userPlaceholder")}
             dir="ltr"
             aria-invalid={fieldErrors.actorUserId ? true : undefined}
             aria-describedby={fieldErrors.actorUserId ? "admin-audit-actor-error" : undefined}
             className="h-12 w-full border border-[var(--line-2)] bg-[var(--surface)] px-3 font-mono text-xs outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]"
           />
-          {fieldErrors.actorUserId ? <p id="admin-audit-actor-error" role="alert" className="text-xs text-[var(--danger)]">{fieldErrors.actorUserId}</p> : null}
+          {fieldErrors.actorUserId ? (
+            <p id="admin-audit-actor-error" role="alert" className="text-xs text-[var(--danger)]">
+              {fieldErrors.actorUserId}
+            </p>
+          ) : null}
         </label>
         <label className="grid gap-2">
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">{t("targetLabel")}</span>
+          <span className="font-mono text-label-strong font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">
+            {t("targetLabel")}
+          </span>
           <input
             value={draft.targetUserId}
-            onChange={(event) => setDraft((current) => ({ ...current, targetUserId: event.target.value }))}
+            onChange={(event) =>
+              setDraft((current) => ({ ...current, targetUserId: event.target.value }))
+            }
             placeholder={t("userPlaceholder")}
             dir="ltr"
             aria-invalid={fieldErrors.targetUserId ? true : undefined}
             aria-describedby={fieldErrors.targetUserId ? "admin-audit-target-error" : undefined}
             className="h-12 w-full border border-[var(--line-2)] bg-[var(--surface)] px-3 font-mono text-xs outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]"
           />
-          {fieldErrors.targetUserId ? <p id="admin-audit-target-error" role="alert" className="text-xs text-[var(--danger)]">{fieldErrors.targetUserId}</p> : null}
+          {fieldErrors.targetUserId ? (
+            <p id="admin-audit-target-error" role="alert" className="text-xs text-[var(--danger)]">
+              {fieldErrors.targetUserId}
+            </p>
+          ) : null}
         </label>
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" compact>{t("filter")}</Button>
+          <Button type="submit" compact>
+            {t("filter")}
+          </Button>
           <Button
             type="button"
             variant="secondary"
@@ -156,32 +189,57 @@ export function AuditTab() {
         <>
           <ul className="grid gap-3" role="list">
             {events.map((event) => (
-              <li key={event.id} className="grid gap-3 border border-[var(--line)] bg-[var(--surface)] p-4">
+              <li
+                key={event.id}
+                className="grid gap-3 border border-[var(--line)] bg-[var(--surface)] p-4"
+              >
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <span className="inline-flex border border-[var(--line-2)] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--accent)]">
+                  <span className="inline-flex border border-[var(--line-2)] px-2 py-0.5 font-mono text-label-strong font-semibold uppercase tracking-[0.08em] text-[var(--accent)]">
                     {t(`actions.${event.action}`)}
                   </span>
-                  <time className="font-mono text-[11px] text-[var(--text-2)]" dir="ltr" dateTime={event.createdAt}>
+                  <time
+                    className="font-mono text-label-strong text-[var(--text-2)]"
+                    dir="ltr"
+                    dateTime={event.createdAt}
+                  >
                     {formatDate(event.createdAt, undefined, locale)}
                   </time>
                 </div>
                 <dl className="grid gap-3 text-xs sm:grid-cols-3">
                   <div className="grid gap-1">
-                    <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">{t("colActor")}</dt>
-                    <dd className="break-all font-mono" dir="ltr">{event.actorUserId ?? "—"}</dd>
+                    <dt className="font-mono text-label-strong uppercase tracking-[0.08em] text-[var(--muted)]">
+                      {t("colActor")}
+                    </dt>
+                    <dd className="break-all font-mono" dir="ltr">
+                      {event.actorUserId ?? "—"}
+                    </dd>
                   </div>
                   <div className="grid gap-1">
-                    <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">{t("colTarget")}</dt>
-                    <dd className="break-all font-mono" dir="ltr">{event.targetUserId ?? "—"}</dd>
+                    <dt className="font-mono text-label-strong uppercase tracking-[0.08em] text-[var(--muted)]">
+                      {t("colTarget")}
+                    </dt>
+                    <dd className="break-all font-mono" dir="ltr">
+                      {event.targetUserId ?? "—"}
+                    </dd>
                   </div>
                   <div className="grid gap-1">
-                    <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">{t("colRequest")}</dt>
-                    <dd className="break-all">{event.ip ?? "—"}{event.userAgent ? ` · ${event.userAgent}` : ""}</dd>
+                    <dt className="font-mono text-label-strong uppercase tracking-[0.08em] text-[var(--muted)]">
+                      {t("colRequest")}
+                    </dt>
+                    <dd className="break-all">
+                      {event.ip ?? "—"}
+                      {event.userAgent ? ` · ${event.userAgent}` : ""}
+                    </dd>
                   </div>
                 </dl>
                 <details className="text-xs">
-                  <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-2)]">{t("metadata")}</summary>
-                  <pre className="mt-2 overflow-x-auto border border-[var(--line)] bg-[var(--surface-2)] p-3 font-mono text-[11px]" dir="ltr">
+                  <summary className="cursor-pointer font-mono text-label-strong uppercase tracking-[0.08em] text-[var(--text-2)]">
+                    {t("metadata")}
+                  </summary>
+                  <pre
+                    className="mt-2 overflow-x-auto border border-[var(--line)] bg-[var(--surface-2)] p-3 font-mono text-label-strong"
+                    dir="ltr"
+                  >
                     {JSON.stringify(event.metadata, null, 2)}
                   </pre>
                 </details>

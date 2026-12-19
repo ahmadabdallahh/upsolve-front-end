@@ -4,7 +4,13 @@ import type { User } from "@/lib/api/contracts";
 import type { ProfileUpdate } from "./api";
 import type { ProfileFormValues } from "./schemas";
 
-const LINK_KEYS: (keyof ProfileFormValues["links"])[] = ["website", "github", "linkedin", "twitter", "codeforces"];
+const LINK_KEYS: (keyof ProfileFormValues["links"])[] = [
+  "website",
+  "github",
+  "linkedin",
+  "twitter",
+  "codeforces",
+];
 
 export function profileFormFromUser(user: User): ProfileFormValues {
   return {
@@ -12,7 +18,9 @@ export function profileFormFromUser(user: User): ProfileFormValues {
     codeforcesHandle: user.codeforcesHandle ?? "",
     displayName: user.displayName ?? "",
     bio: user.bio ?? "",
-    links: Object.fromEntries(LINK_KEYS.map((key) => [key, user.links?.[key] ?? ""])) as ProfileFormValues["links"],
+    links: Object.fromEntries(
+      LINK_KEYS.map((key) => [key, user.links?.[key] ?? ""]),
+    ) as ProfileFormValues["links"],
   };
 }
 

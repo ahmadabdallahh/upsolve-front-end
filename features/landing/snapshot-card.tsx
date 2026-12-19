@@ -9,11 +9,7 @@ export function SnapshotCard() {
   const days = t.raw("days") as string[];
 
   return (
-    <div
-      className="kcard"
-      role="img"
-      aria-label={t("ariaLabel")}
-    >
+    <div className="kcard" role="img" aria-label={t("ariaLabel")}>
       <div className="kcard-core">
         <div className="khead">
           <span>{t("seasonSnapshot")}</span>

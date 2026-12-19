@@ -8,6 +8,7 @@ import { PageSkeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/utils";
 import { applyPreferences } from "@/lib/preferences";
+import { currentPathWithSearch, loginPath } from "@/lib/return-to";
 import { usePreferencesQuery } from "@/features/account-settings/hooks";
 import { useSessionQuery } from "../hooks";
 
@@ -15,7 +16,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   const t = useTranslations("Auth.requireAuth");
   const router = useRouter();
   const { data: user, isPending, isError, error, refetch, isFetching } = useSessionQuery();
-  const { data: preferences } = usePreferencesQuery();
+  const { data: preferences } = usePreferencesQuery(Boolean(user));
 
   useEffect(() => {
     if (preferences) applyPreferences(preferences.preferences);
@@ -23,11 +24,12 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (isError && error instanceof ApiError && error.status === 401) {
-      router.replace("/login");
+      router.replace(loginPath(currentPathWithSearch(), "required"));
       return;
     }
     if (user && !user.isVerified) {
-      router.replace(`/verify-email?email=${encodeURIComponent(user.email)}`);
+      const params = new URLSearchParams({ email: user.email, next: currentPathWithSearch() });
+      router.replace(`/verify-email?${params.toString()}`);
     }
   }, [error, isError, router, user]);
 

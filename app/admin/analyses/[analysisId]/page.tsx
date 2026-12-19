@@ -12,7 +12,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("adminReportTitle") };
 }
 
-export default async function AdminReportPage({ params }: { params: Promise<{ analysisId: string }> }) {
+export default async function AdminReportPage({
+  params,
+}: {
+  params: Promise<{ analysisId: string }>;
+}) {
   const { analysisId } = await params;
   return (
     <>

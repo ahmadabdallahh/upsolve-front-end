@@ -2,8 +2,9 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import { ApiError } from "@/lib/api/client";
-import { contestDetailFixture } from "../fixtures";
+import { contestDetailFixture } from "@/test/fixtures/contests";
 import { ContestDetailView } from "./contest-detail-view";
+import en from "@/messages/en.json";
 
 const state = vi.hoisted(() => ({
   query: {
@@ -23,7 +24,7 @@ vi.mock("../hooks", () => ({
 
 function renderView(handleParam?: string) {
   return render(
-    <I18nProvider initialLocale="en">
+    <I18nProvider initialLocale="en" initialMessages={en}>
       <ContestDetailView contestId="1900" handleParam={handleParam} />
     </I18nProvider>,
   );
@@ -42,14 +43,23 @@ describe("ContestDetailView", () => {
     state.query.data = { handle: "tourist", contest: contestDetailFixture };
     renderView("tourist");
 
-    expect(screen.getByRole("heading", { name: "Codeforces Round 900 (Div. 1)" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Back to contests" })).toHaveAttribute("href", "/contests?handle=tourist");
+    expect(
+      screen.getByRole("heading", { name: "Codeforces Round 900 (Div. 1)" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back to contests" })).toHaveAttribute(
+      "href",
+      "/contests?handle=tourist",
+    );
     expect(screen.getByText("Approximate window")).toBeInTheDocument();
-    expect(screen.getByText(/Approximate window: contest metadata was unavailable/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Approximate window: contest metadata was unavailable/),
+    ).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Contest performance" })).toBeInTheDocument();
     expect(screen.getByText("33%")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Problems left on the table" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Problem-by-problem breakdown" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Problem-by-problem breakdown" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Contest problems table" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Missed opportunities table" })).toBeInTheDocument();
     expect(screen.getByText("1900:A")).toBeInTheDocument();
@@ -64,7 +74,10 @@ describe("ContestDetailView", () => {
     renderView();
 
     expect(screen.getByRole("heading", { name: "Contest not found" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Back to contests" })).toHaveAttribute("href", "/contests");
+    expect(screen.getByRole("link", { name: "Back to contests" })).toHaveAttribute(
+      "href",
+      "/contests",
+    );
     expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
   });
 });

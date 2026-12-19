@@ -4,6 +4,7 @@ import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import { AuthDialog } from "./auth-dialog";
+import en from "@/messages/en.json";
 
 vi.mock("./login-form", () => ({ LoginForm: () => <input aria-label="Identifier" /> }));
 vi.mock("./signup-form", () => ({ SignupForm: () => <input aria-label="Username" /> }));
@@ -15,7 +16,15 @@ function Harness({ onClose }: { onClose: () => void }) {
       <button type="button" onClick={() => setOpen(true)}>
         Open auth
       </button>
-      {open ? <AuthDialog initialMode="login" onClose={() => { onClose(); setOpen(false); }} /> : null}
+      {open ? (
+        <AuthDialog
+          initialMode="login"
+          onClose={() => {
+            onClose();
+            setOpen(false);
+          }}
+        />
+      ) : null}
     </>
   );
 }
@@ -25,7 +34,11 @@ describe("AuthDialog", () => {
 
   it("opens with an accessible name", async () => {
     const user = userEvent.setup();
-    render(<I18nProvider initialLocale="en"><Harness onClose={vi.fn()} /></I18nProvider>);
+    render(
+      <I18nProvider initialLocale="en" initialMessages={en}>
+        <Harness onClose={vi.fn()} />
+      </I18nProvider>,
+    );
 
     await user.click(screen.getByRole("button", { name: "Open auth" }));
 
@@ -35,7 +48,11 @@ describe("AuthDialog", () => {
   it("calls onClose on Escape", async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
-    render(<I18nProvider initialLocale="en"><Harness onClose={onClose} /></I18nProvider>);
+    render(
+      <I18nProvider initialLocale="en" initialMessages={en}>
+        <Harness onClose={onClose} />
+      </I18nProvider>,
+    );
     await user.click(screen.getByRole("button", { name: "Open auth" }));
 
     await user.keyboard("{Escape}");
@@ -45,7 +62,11 @@ describe("AuthDialog", () => {
 
   it("wraps Tab focus inside the dialog", async () => {
     const user = userEvent.setup();
-    render(<I18nProvider initialLocale="en"><Harness onClose={vi.fn()} /></I18nProvider>);
+    render(
+      <I18nProvider initialLocale="en" initialMessages={en}>
+        <Harness onClose={vi.fn()} />
+      </I18nProvider>,
+    );
     await user.click(screen.getByRole("button", { name: "Open auth" }));
     const close = screen.getByRole("button", { name: "Close dialog" });
 
@@ -57,7 +78,11 @@ describe("AuthDialog", () => {
 
   it("switches tabs and moves focus on ArrowRight", async () => {
     const user = userEvent.setup();
-    render(<I18nProvider initialLocale="en"><Harness onClose={vi.fn()} /></I18nProvider>);
+    render(
+      <I18nProvider initialLocale="en" initialMessages={en}>
+        <Harness onClose={vi.fn()} />
+      </I18nProvider>,
+    );
     await user.click(screen.getByRole("button", { name: "Open auth" }));
     screen.getByRole("tab", { name: "Log in" }).focus();
 
@@ -70,7 +95,11 @@ describe("AuthDialog", () => {
 
   it("returns focus to the trigger on close", async () => {
     const user = userEvent.setup();
-    render(<I18nProvider initialLocale="en"><Harness onClose={vi.fn()} /></I18nProvider>);
+    render(
+      <I18nProvider initialLocale="en" initialMessages={en}>
+        <Harness onClose={vi.fn()} />
+      </I18nProvider>,
+    );
     const trigger = screen.getByRole("button", { name: "Open auth" });
     trigger.focus();
     await user.click(trigger);

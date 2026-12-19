@@ -28,15 +28,4 @@ export function uniqueById<T extends { id: string }>(items: T[]) {
   return uniqueBy(items, (item) => item.id);
 }
 
-export function downloadBlob(blob: Blob, filename: string) {
-  if (typeof document === "undefined") return;
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = filename;
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  // Defer revocation so large downloads do not cancel while the browser starts reading the URL.
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
+export { downloadBlob } from "@/lib/api/http";

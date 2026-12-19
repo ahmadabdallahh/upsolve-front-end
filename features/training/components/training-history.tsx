@@ -37,13 +37,16 @@ export function TrainingHistory({
           {t("history.empty")}
         </p>
       ) : (
-        <ul aria-label={t("history.title")} className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul
+          aria-label={t("history.title")}
+          className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        >
           {history.map((entry) => (
             <li
               key={entry.id}
               className="grid min-w-0 gap-2 border border-[var(--line)] bg-[var(--surface)] p-4"
             >
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--text)]">
+              <p className="font-mono text-label-strong font-semibold uppercase tracking-[0.1em] text-[var(--text)]">
                 {t("history.week", {
                   week: formatWeekStart(entry.weekStart, locale),
                 })}
@@ -52,7 +55,7 @@ export function TrainingHistory({
                 {t("history.doneOfTotal", { done: entry.doneItems, total: entry.totalItems })}
               </p>
               {entry.archivedAt ? (
-                <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">
+                <p className="font-mono text-label-strong uppercase tracking-[0.08em] text-[var(--muted)]">
                   {t("history.archived", {
                     date: formatDate(entry.archivedAt, { dateStyle: "medium" }, locale),
                   })}

@@ -97,9 +97,14 @@ export function UsersTab() {
 
       {selectedId ? <UserDetailPanel key={selectedId} userId={selectedId} /> : null}
 
-      <form onSubmit={submit} className="grid items-end gap-3 border border-[var(--line)] bg-[var(--surface)] p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <form
+        onSubmit={submit}
+        className="grid items-end gap-3 border border-[var(--line)] bg-[var(--surface)] p-4 sm:grid-cols-2 lg:grid-cols-4"
+      >
         <label className="grid gap-2 sm:col-span-2">
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">{t("searchLabel")}</span>
+          <span className="font-mono text-label-strong font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">
+            {t("searchLabel")}
+          </span>
           <input
             value={draft.query}
             onChange={(event) => setDraft((current) => ({ ...current, query: event.target.value }))}
@@ -108,12 +113,18 @@ export function UsersTab() {
             aria-describedby={queryError ? "admin-users-query-error" : undefined}
             className="h-12 w-full border border-[var(--line-2)] bg-[var(--surface)] px-3 text-sm outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]"
           />
-          {queryError ? <p id="admin-users-query-error" role="alert" className="text-xs text-[var(--danger)]">{queryError}</p> : null}
+          {queryError ? (
+            <p id="admin-users-query-error" role="alert" className="text-xs text-[var(--danger)]">
+              {queryError}
+            </p>
+          ) : null}
         </label>
         <SelectField
           label={t("roleLabel")}
           value={draft.role}
-          onChange={(value) => setDraft((current) => ({ ...current, role: value as UserFilters["role"] }))}
+          onChange={(value) =>
+            setDraft((current) => ({ ...current, role: value as UserFilters["role"] }))
+          }
           options={[
             { value: "", label: t("allRoles") },
             { value: "user", label: tRbac("roleUser") },
@@ -124,7 +135,9 @@ export function UsersTab() {
         <SelectField
           label={t("statusLabel")}
           value={draft.status}
-          onChange={(value) => setDraft((current) => ({ ...current, status: value as UserFilters["status"] }))}
+          onChange={(value) =>
+            setDraft((current) => ({ ...current, status: value as UserFilters["status"] }))
+          }
           options={[
             { value: "", label: t("allStatuses") },
             { value: "active", label: t("active") },
@@ -132,8 +145,12 @@ export function UsersTab() {
           ]}
         />
         <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-4">
-          <Button type="submit" compact>{t("search")}</Button>
-          <Button type="button" variant="secondary" compact onClick={reset}>{t("reset")}</Button>
+          <Button type="submit" compact>
+            {t("search")}
+          </Button>
+          <Button type="button" variant="secondary" compact onClick={reset}>
+            {t("reset")}
+          </Button>
         </div>
       </form>
 
@@ -151,17 +168,36 @@ export function UsersTab() {
         <EmptyState headingLevel={3} title={t("emptyTitle")} description={t("emptyDescription")} />
       ) : (
         <>
-          <div role="region" tabIndex={0} aria-label={t("tableLabel")} className="overflow-x-auto border border-[var(--line)]">
+          <div
+            role="region"
+            tabIndex={0}
+            aria-label={t("tableLabel")}
+            className="overflow-x-auto border border-[var(--line)]"
+          >
             <table className="w-full min-w-[640px] border-collapse text-start text-sm">
-              <thead className="bg-[var(--surface-2)] font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--text-2)]">
+              <thead className="bg-[var(--surface-2)] font-mono text-label-strong uppercase tracking-[0.1em] text-[var(--text-2)]">
                 <tr>
-                  <th scope="col" className="px-3 py-3">{t("colUser")}</th>
-                  <th scope="col" className="px-3 py-3">{t("colEmail")}</th>
-                  <th scope="col" className="px-3 py-3">{t("colRole")}</th>
-                  <th scope="col" className="px-3 py-3">{t("colVerified")}</th>
-                  <th scope="col" className="px-3 py-3">{t("colStatus")}</th>
-                  <th scope="col" className="px-3 py-3">{t("colCreated")}</th>
-                  <th scope="col" className="px-3 py-3"><span className="sr-only">{t("colActions")}</span></th>
+                  <th scope="col" className="px-3 py-3">
+                    {t("colUser")}
+                  </th>
+                  <th scope="col" className="px-3 py-3">
+                    {t("colEmail")}
+                  </th>
+                  <th scope="col" className="px-3 py-3">
+                    {t("colRole")}
+                  </th>
+                  <th scope="col" className="px-3 py-3">
+                    {t("colVerified")}
+                  </th>
+                  <th scope="col" className="px-3 py-3">
+                    {t("colStatus")}
+                  </th>
+                  <th scope="col" className="px-3 py-3">
+                    {t("colCreated")}
+                  </th>
+                  <th scope="col" className="px-3 py-3">
+                    <span className="sr-only">{t("colActions")}</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -169,21 +205,38 @@ export function UsersTab() {
                   <tr key={user.id} className="border-t border-[var(--line)] align-top">
                     <td className="px-3 py-3">
                       <p className="font-semibold">{user.displayName || user.username}</p>
-                      <p className="font-mono text-[11px] text-[var(--muted)]" dir="ltr">@{user.username}</p>
+                      <p className="font-mono text-label-strong text-[var(--muted)]" dir="ltr">
+                        @{user.username}
+                      </p>
                     </td>
-                    <td className="px-3 py-3 break-all" dir="ltr">{user.email}</td>
+                    <td className="px-3 py-3 break-all" dir="ltr">
+                      {user.email}
+                    </td>
                     <td className="px-3 py-3">{tRbac(ROLE_KEYS[user.role])}</td>
                     <td className="px-3 py-3">
                       <VerificationBadge verified={user.isVerified} />
                     </td>
                     <td className="px-3 py-3">
-                      <span className={cn("inline-flex border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]", user.deactivatedAt ? "border-[var(--danger)] text-[var(--danger)]" : "border-[var(--ok)] text-[var(--ok)]")}>
+                      <span
+                        className={cn(
+                          "inline-flex border px-2 py-0.5 font-mono text-label-strong uppercase tracking-[0.08em]",
+                          user.deactivatedAt
+                            ? "border-[var(--danger)] text-[var(--danger)]"
+                            : "border-[var(--ok)] text-[var(--ok)]",
+                        )}
+                      >
                         {user.deactivatedAt ? t("deactivated") : t("active")}
                       </span>
                     </td>
-                    <td className="px-3 py-3 whitespace-nowrap font-mono text-[11px] text-[var(--text-2)]">{formatDate(user.createdAt, undefined, locale)}</td>
+                    <td className="px-3 py-3 whitespace-nowrap font-mono text-label-strong text-[var(--text-2)]">
+                      {formatDate(user.createdAt, undefined, locale)}
+                    </td>
                     <td className="px-3 py-3">
-                      <Button variant={selectedId === user.id ? "primary" : "secondary"} compact onClick={() => setSelectedId(user.id)}>
+                      <Button
+                        variant={selectedId === user.id ? "primary" : "secondary"}
+                        compact
+                        onClick={() => setSelectedId(user.id)}
+                      >
                         {t("viewDetail")}
                       </Button>
                     </td>
@@ -208,10 +261,14 @@ export function UsersTab() {
 function VerificationBadge({ verified }: { verified: boolean }) {
   const t = useTranslations("Admin.users");
   return (
-    <span className={cn(
-      "inline-flex border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]",
-      verified ? "border-[var(--ok)] text-[var(--ok)]" : "border-[var(--warn)] text-[var(--warn)]",
-    )}>
+    <span
+      className={cn(
+        "inline-flex border px-2 py-0.5 font-mono text-label-strong uppercase tracking-[0.08em]",
+        verified
+          ? "border-[var(--ok)] text-[var(--ok)]"
+          : "border-[var(--warn)] text-[var(--warn)]",
+      )}
+    >
       {verified ? t("verified") : t("unverified")}
     </span>
   );
@@ -247,7 +304,9 @@ function UserDetailContent({ user }: { user: AdminUserDetail }) {
   const locale = useLocale();
   const { data: session } = useSessionQuery();
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const confirmRef = useRef<HTMLButtonElement>(null);
   const [role, setRole] = useState<UserRole>(user.role);
+  const [confirmAction, setConfirmAction] = useState<"deactivate" | "revoke" | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [authError, setAuthError] = useState<unknown>(null);
   useSessionExpiredRedirect(authError);
@@ -262,6 +321,10 @@ function UserDetailContent({ user }: { user: AdminUserDetail }) {
     headingRef.current?.focus();
     headingRef.current?.scrollIntoView?.({ block: "start" });
   }, []);
+
+  useEffect(() => {
+    if (confirmAction) confirmRef.current?.focus();
+  }, [confirmAction]);
 
   async function handleRoleChange() {
     setFeedback(null);
@@ -281,6 +344,7 @@ function UserDetailContent({ user }: { user: AdminUserDetail }) {
   }
 
   async function handleDeactivate() {
+    setConfirmAction(null);
     setFeedback(null);
     try {
       await deactivate.mutateAsync();
@@ -309,6 +373,7 @@ function UserDetailContent({ user }: { user: AdminUserDetail }) {
   }
 
   async function handleRevokeSessions() {
+    setConfirmAction(null);
     setFeedback(null);
     try {
       const result = await revokeSessions.mutateAsync();
@@ -328,46 +393,105 @@ function UserDetailContent({ user }: { user: AdminUserDetail }) {
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--line)] pb-4">
         <div className="grid gap-1">
           <p className="eyebrow">{t("detailEyebrow")}</p>
-          <h3 id="admin-user-detail" ref={headingRef} tabIndex={-1} className="text-xl font-extrabold uppercase tracking-[-0.02em]">
+          <h3
+            id="admin-user-detail"
+            ref={headingRef}
+            tabIndex={-1}
+            className="text-xl font-extrabold uppercase tracking-[-0.02em]"
+          >
             {user.displayName || user.username}
           </h3>
-          <p className="font-mono text-[11px] text-[var(--muted)] break-all" dir="ltr">{user.email}</p>
+          <p className="font-mono text-label-strong text-[var(--muted)] break-all" dir="ltr">
+            {user.email}
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           {user.deactivatedAt ? (
-            <Button compact variant="secondary" pending={reactivate.isPending} pendingLabel={t("reactivating")} onClick={() => void handleReactivate()}>
+            <Button
+              compact
+              variant="secondary"
+              pending={reactivate.isPending}
+              pendingLabel={t("reactivating")}
+              onClick={() => void handleReactivate()}
+            >
               {t("reactivate")}
             </Button>
+          ) : confirmAction === "deactivate" ? (
+            <>
+              <Button
+                ref={confirmRef}
+                compact
+                variant="danger"
+                pending={deactivate.isPending}
+                pendingLabel={t("deactivating")}
+                onClick={() => void handleDeactivate()}
+              >
+                {t("confirmDeactivate", { user: user.displayName || user.username })}
+              </Button>
+              <Button compact variant="ghost" onClick={() => setConfirmAction(null)}>
+                {t("cancel")}
+              </Button>
+            </>
           ) : (
-            <Button compact variant="danger" pending={deactivate.isPending} pendingLabel={t("deactivating")} onClick={() => void handleDeactivate()}>
+            <Button compact variant="danger" onClick={() => setConfirmAction("deactivate")}>
               {t("deactivate")}
             </Button>
           )}
-          <Button compact variant="secondary" pending={revokeSessions.isPending} pendingLabel={t("revoking")} onClick={() => void handleRevokeSessions()}>
-            {t("revokeSessions")}
-          </Button>
+          {confirmAction === "revoke" ? (
+            <>
+              <Button
+                ref={confirmRef}
+                compact
+                variant="danger"
+                pending={revokeSessions.isPending}
+                pendingLabel={t("revoking")}
+                onClick={() => void handleRevokeSessions()}
+              >
+                {t("confirmRevokeSessions", { user: user.displayName || user.username })}
+              </Button>
+              <Button compact variant="ghost" onClick={() => setConfirmAction(null)}>
+                {t("cancel")}
+              </Button>
+            </>
+          ) : (
+            <Button compact variant="secondary" onClick={() => setConfirmAction("revoke")}>
+              {t("revokeSessions")}
+            </Button>
+          )}
         </div>
       </header>
 
       <dl className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
         <div className="grid gap-1">
-          <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">{t("colRole")}</dt>
+          <dt className="font-mono text-label-strong uppercase tracking-[0.1em] text-[var(--muted)]">
+            {t("colRole")}
+          </dt>
           <dd>{tRbac(ROLE_KEYS[user.role])}</dd>
         </div>
         <div className="grid gap-1">
-          <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">{t("colStatus")}</dt>
+          <dt className="font-mono text-label-strong uppercase tracking-[0.1em] text-[var(--muted)]">
+            {t("colStatus")}
+          </dt>
           <dd>{user.deactivatedAt ? t("deactivated") : t("active")}</dd>
         </div>
         <div className="grid gap-1">
-          <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">{t("colVerified")}</dt>
-          <dd><VerificationBadge verified={user.isVerified} /></dd>
+          <dt className="font-mono text-label-strong uppercase tracking-[0.1em] text-[var(--muted)]">
+            {t("colVerified")}
+          </dt>
+          <dd>
+            <VerificationBadge verified={user.isVerified} />
+          </dd>
         </div>
         <div className="grid gap-1">
-          <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">{t("colCreated")}</dt>
+          <dt className="font-mono text-label-strong uppercase tracking-[0.1em] text-[var(--muted)]">
+            {t("colCreated")}
+          </dt>
           <dd>{formatDate(user.createdAt, undefined, locale)}</dd>
         </div>
         <div className="grid gap-1">
-          <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">{t("deactivatedAt")}</dt>
+          <dt className="font-mono text-label-strong uppercase tracking-[0.1em] text-[var(--muted)]">
+            {t("deactivatedAt")}
+          </dt>
           <dd>{formatDate(user.deactivatedAt ?? null, undefined, locale)}</dd>
         </div>
       </dl>
@@ -383,17 +507,41 @@ function UserDetailContent({ user }: { user: AdminUserDetail }) {
             { value: "coach", label: tRbac("roleCoach") },
           ]}
         />
-        <Button compact pending={updateRole.isPending} pendingLabel={t("applyingRole")} disabled={role === user.role || !eligible} onClick={() => void handleRoleChange()}>
+        <Button
+          compact
+          pending={updateRole.isPending}
+          pendingLabel={t("applyingRole")}
+          disabled={role === user.role || !eligible}
+          onClick={() => void handleRoleChange()}
+        >
           {t("applyRole")}
         </Button>
-        {!eligible ? <p className="text-xs leading-5 text-[var(--warn)] sm:col-span-2">{t("eligibilityHint")}</p> : null}
-        {isSelf ? <p className="text-xs leading-5 text-[var(--muted)] sm:col-span-2">{t("selfHint")}</p> : null}
-        {feedback ? <p role="status" className="text-xs text-[var(--text-2)] sm:col-span-2">{feedback}</p> : null}
+        {!eligible ? (
+          <p className="text-xs leading-5 text-[var(--warn)] sm:col-span-2">
+            {t("eligibilityHint")}
+          </p>
+        ) : null}
+        {isSelf ? (
+          <p className="text-xs leading-5 text-[var(--muted)] sm:col-span-2">{t("selfHint")}</p>
+        ) : null}
+        {feedback ? (
+          <p role="status" className="text-xs text-[var(--text-2)] sm:col-span-2">
+            {feedback}
+          </p>
+        ) : null}
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <LinkList title={t("linkedStudents")} empty={t("noLinkedStudents")} users={user.coachLinks.students} />
-        <LinkList title={t("linkedCoaches")} empty={t("noLinkedCoaches")} users={user.coachLinks.coaches} />
+        <LinkList
+          title={t("linkedStudents")}
+          empty={t("noLinkedStudents")}
+          users={user.coachLinks.students}
+        />
+        <LinkList
+          title={t("linkedCoaches")}
+          empty={t("noLinkedCoaches")}
+          users={user.coachLinks.coaches}
+        />
       </div>
     </section>
   );
@@ -408,8 +556,9 @@ function LinkList({ title, empty, users }: { title: string; empty: string; users
       ) : (
         <ul className="grid gap-2" role="list">
           {users.map((user) => (
-            <li key={user.id} className="font-mono text-[11px] text-[var(--text-2)]">
-              <span className="text-[var(--text)]">{user.username}</span> <span dir="ltr">{user.email}</span>
+            <li key={user.id} className="font-mono text-label-strong text-[var(--text-2)]">
+              <span className="text-[var(--text)]">{user.username}</span>{" "}
+              <span dir="ltr">{user.email}</span>
             </li>
           ))}
         </ul>

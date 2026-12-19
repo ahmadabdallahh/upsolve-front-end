@@ -39,15 +39,22 @@ export function formatMetricValue(key: string, value: number | null, locale?: st
   if (value === null) return "—";
   if (isRateKey(key)) return formatPercent(value);
   if (key.endsWith("DurationSeconds")) return formatDuration(value);
-  return new Intl.NumberFormat(formattingLocale(locale), { maximumFractionDigits: 2 }).format(value);
+  return new Intl.NumberFormat(formattingLocale(locale), { maximumFractionDigits: 2 }).format(
+    value,
+  );
 }
 
 export function formatMetricDelta(key: string, scalar: CompareScalar) {
   if (scalar.delta === null) return "—";
   const sign = scalar.delta > 0 ? "+" : "";
-  if (isRateKey(key)) return `${sign}${(scalar.delta * 100).toFixed(1)} pp`;
+  if (isRateKey(key)) {
+    const unit = formattingLocale() === "ar-u-nu-latn" ? "نقطة" : "pp";
+    return `${sign}${(scalar.delta * 100).toFixed(1)} ${unit}`;
+  }
   if (key.endsWith("DurationSeconds")) return `${sign}${formatDuration(Math.abs(scalar.delta))}`;
-  const rounded = new Intl.NumberFormat("en", { maximumFractionDigits: 2 }).format(Math.abs(scalar.delta));
+  const rounded = new Intl.NumberFormat("en", { maximumFractionDigits: 2 }).format(
+    Math.abs(scalar.delta),
+  );
   return `${sign}${rounded}`;
 }
 

@@ -20,21 +20,18 @@ const STATE_KEY = {
 const STATE_TONE: Record<TopicStrengthState, string> = {
   strong: "border-[var(--ok)] text-[var(--ok)]",
   improving: "border-[var(--accent)] text-[var(--accent)]",
-  weak: "border-[var(--warn)] text-[var(--warn)]",
+  weak: "border-[var(--danger)] text-[var(--danger)]",
 };
 
 const STATE_DOT: Record<TopicStrengthState, string> = {
   strong: "bg-[var(--ok)]",
   improving: "bg-[var(--accent)]",
-  weak: "bg-[var(--warn)]",
+  weak: "bg-[var(--danger)]",
 };
 
-export function ReportTopicStrengthMap({
-  items,
-}: {
-  items?: AnalysisReport["topicStrengthMap"];
-}) {
+export function ReportTopicStrengthMap({ items }: { items?: AnalysisReport["topicStrengthMap"] }) {
   const t = useTranslations("Report.topicStrength");
+  const tReport = useTranslations("Report");
   const topics = items ?? [];
   const isLegacy = items === undefined;
   const grouped: Record<TopicStrengthState, TopicStrength[]> = {
@@ -78,22 +75,29 @@ export function ReportTopicStrengthMap({
             {STATE_ORDER.filter((state) => grouped[state].length > 0).map((state) => {
               const stateLabel = t(STATE_KEY[state]);
               return (
-                <section key={state} aria-labelledby={`topic-strength-${state}`} className="grid min-w-0 gap-3">
+                <section
+                  key={state}
+                  aria-labelledby={`topic-strength-${state}`}
+                  className="grid min-w-0 gap-3"
+                >
                   <h3
                     id={`topic-strength-${state}`}
-                    className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-2)]"
+                    className="font-mono text-label-strong font-semibold uppercase tracking-[0.12em] text-[var(--text-2)]"
                   >
                     {t("groupLabel", { state: stateLabel, count: grouped[state].length })}
                   </h3>
                   <ul className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                    {grouped[state].map((item, index) => {
+                    {grouped[state].map((item) => {
                       const tag = item.tag || t("tagFallback");
                       const metrics = [
                         { label: t("solveRate"), value: formatPercent(item.solveRate) },
                         { label: t("attempted"), value: formatNumber(item.attemptedProblems) },
                         { label: t("solved"), value: formatNumber(item.solvedProblems) },
                         { label: t("recentRate"), value: formatPercent(item.recentAcceptanceRate) },
-                        { label: t("earlierRate"), value: formatPercent(item.earlierAcceptanceRate) },
+                        {
+                          label: t("earlierRate"),
+                          value: formatPercent(item.earlierAcceptanceRate),
+                        },
                         {
                           label: t("trend"),
                           value: formatPercentagePointDifference(item.trendDelta, t("ppUnit")),
@@ -101,18 +105,21 @@ export function ReportTopicStrengthMap({
                       ];
                       return (
                         <li
-                          key={`${state}-${item.tag}-${index}`}
+                          key={`${state}-${item.tag}`}
                           className="min-w-0"
                           aria-label={t("cardLabel", { tag, state: stateLabel })}
                         >
                           <Panel as="article" className="grid min-w-0 gap-4 p-4">
                             <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
-                              <h4 dir="ltr" className="min-w-0 max-w-full break-words font-semibold">
+                              <h4
+                                dir="ltr"
+                                className="min-w-0 max-w-full break-words font-semibold"
+                              >
                                 {tag}
                               </h4>
                               <span
                                 className={cn(
-                                  "inline-flex border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em]",
+                                  "inline-flex border px-2 py-0.5 font-mono text-label-strong uppercase tracking-[0.1em]",
                                   STATE_TONE[state],
                                 )}
                               >
@@ -122,10 +129,13 @@ export function ReportTopicStrengthMap({
                             <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-xs">
                               {metrics.map((metric) => (
                                 <div key={metric.label} className="grid min-w-0 gap-0.5">
-                                  <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">
+                                  <dt className="font-mono text-label-strong uppercase tracking-[0.08em] text-[var(--muted)]">
                                     {metric.label}
                                   </dt>
-                                  <dd dir="ltr" className="mono-number min-w-0 max-w-full break-words text-sm">
+                                  <dd
+                                    dir="ltr"
+                                    className="mono-number min-w-0 max-w-full break-words text-sm"
+                                  >
                                     {metric.value}
                                   </dd>
                                 </div>
@@ -140,6 +150,7 @@ export function ReportTopicStrengthMap({
               );
             })}
           </div>
+          <p className="text-xs leading-5 text-[var(--muted)]">{tReport("ranksNote")}</p>
         </>
       )}
     </ReportSection>

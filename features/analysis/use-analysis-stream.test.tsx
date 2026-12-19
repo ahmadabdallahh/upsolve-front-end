@@ -19,7 +19,7 @@ const mocks = vi.hoisted(() => ({
     isFetching: false,
     refetch: vi.fn(async () => undefined),
   },
-  pollArgs: { id: "", options: undefined as { enabled?: boolean; pollInterval?: boolean } | undefined },
+  pollArgs: { id: "", enabled: false },
   openAnalysisStream: vi.fn(),
   readAnalysisStream: vi.fn(),
 }));
@@ -34,8 +34,8 @@ vi.mock("./api", async (importOriginal) => {
 });
 
 vi.mock("./hooks", () => ({
-  useAnalysis: (id: string, options?: { enabled?: boolean; pollInterval?: boolean }) => {
-    mocks.pollArgs = { id, options };
+  useAnalysisStatus: (id: string, enabled: boolean) => {
+    mocks.pollArgs = { id, enabled };
     return mocks.poll;
   },
 }));
@@ -91,17 +91,16 @@ describe("useAnalysisStream", () => {
   });
 
   it("polls a dropped stream to completion and opens the report", async () => {
-    const { result, rerender } = renderHook(() => useAnalysisStream(), { wrapper: wrapper(newQueryClient()) });
+    const { result, rerender } = renderHook(() => useAnalysisStream(), {
+      wrapper: wrapper(newQueryClient()),
+    });
 
     await act(async () => {
       result.current.start("tourist");
     });
     await waitFor(() => expect(result.current.state.phase).toBe("disconnected"));
     expect(result.current.state.analysisId).toBe(analysisId);
-    expect(mocks.pollArgs).toEqual({
-      id: analysisId,
-      options: { enabled: true, pollInterval: false },
-    });
+    expect(mocks.pollArgs).toEqual({ id: analysisId, enabled: true });
 
     mocks.poll.data = { id: analysisId, status: "completed" };
     rerender();
@@ -120,7 +119,9 @@ describe("useAnalysisStream", () => {
 
     for (const [code, status, retryable] of cases) {
       mocks.poll.data = { id: analysisId, status, errorCode: code };
-      const { result, unmount } = renderHook(() => useAnalysisStream(), { wrapper: wrapper(newQueryClient()) });
+      const { result, unmount } = renderHook(() => useAnalysisStream(), {
+        wrapper: wrapper(newQueryClient()),
+      });
 
       await act(async () => {
         result.current.start("tourist");
@@ -132,7 +133,9 @@ describe("useAnalysisStream", () => {
   });
 
   it("reschedules poll retries after each failure without spinning", async () => {
-    const { result, rerender } = renderHook(() => useAnalysisStream(), { wrapper: wrapper(newQueryClient()) });
+    const { result, rerender } = renderHook(() => useAnalysisStream(), {
+      wrapper: wrapper(newQueryClient()),
+    });
 
     await act(async () => {
       result.current.start("tourist");
@@ -175,7 +178,9 @@ describe("useAnalysisStream", () => {
 
   it("cancels an active analysis and surfaces the cancelled terminal state", async () => {
     mocks.cancelAnalysis.mockResolvedValueOnce({ analysisId, status: "cancelled" });
-    const { result } = renderHook(() => useAnalysisStream(), { wrapper: wrapper(newQueryClient()) });
+    const { result } = renderHook(() => useAnalysisStream(), {
+      wrapper: wrapper(newQueryClient()),
+    });
 
     await act(async () => {
       result.current.start("tourist");
@@ -188,13 +193,20 @@ describe("useAnalysisStream", () => {
 
     await waitFor(() => expect(result.current.state.phase).toBe("failed"));
     expect(mocks.cancelAnalysis).toHaveBeenCalledWith(analysisId);
-    expect(result.current.state.error).toMatchObject({ code: "ANALYSIS_CANCELLED", retryable: false });
+    expect(result.current.state.error).toMatchObject({
+      code: "ANALYSIS_CANCELLED",
+      retryable: false,
+    });
   });
 
   it("treats 409 ANALYSIS_NOT_ACTIVE as already finished during cancel", async () => {
-    mocks.cancelAnalysis.mockRejectedValueOnce(new ApiError("Not active", 409, "ANALYSIS_NOT_ACTIVE"));
+    mocks.cancelAnalysis.mockRejectedValueOnce(
+      new ApiError("Not active", 409, "ANALYSIS_NOT_ACTIVE"),
+    );
     mocks.getAnalysis.mockResolvedValueOnce({ id: analysisId, status: "completed" });
-    const { result } = renderHook(() => useAnalysisStream(), { wrapper: wrapper(newQueryClient()) });
+    const { result } = renderHook(() => useAnalysisStream(), {
+      wrapper: wrapper(newQueryClient()),
+    });
 
     await act(async () => {
       result.current.start("tourist");
@@ -207,7 +219,9 @@ describe("useAnalysisStream", () => {
   });
 
   it("turns a 404 poll error into a terminal failure", async () => {
-    const { result, rerender } = renderHook(() => useAnalysisStream(), { wrapper: wrapper(newQueryClient()) });
+    const { result, rerender } = renderHook(() => useAnalysisStream(), {
+      wrapper: wrapper(newQueryClient()),
+    });
     await act(async () => {
       result.current.start("tourist");
     });
@@ -223,7 +237,9 @@ describe("useAnalysisStream", () => {
 
   it("redirects to login when disconnected polling returns 401", async () => {
     const queryClient = newQueryClient();
-    const { result, rerender } = renderHook(() => useAnalysisStream(), { wrapper: wrapper(queryClient) });
+    const { result, rerender } = renderHook(() => useAnalysisStream(), {
+      wrapper: wrapper(queryClient),
+    });
     await act(async () => {
       result.current.start("tourist");
     });
@@ -233,12 +249,16 @@ describe("useAnalysisStream", () => {
     mocks.poll.error = new ApiError("Expired", 401, "AUTH_REQUIRED");
     rerender();
 
-    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/login"));
+    await waitFor(() =>
+      expect(mocks.replace).toHaveBeenCalledWith(expect.stringContaining("/login")),
+    );
     expect(result.current.state.phase).toBe("failed");
   });
 
   it("bounds repeated poll failures into a retryable failure", async () => {
-    const { result, rerender } = renderHook(() => useAnalysisStream(), { wrapper: wrapper(newQueryClient()) });
+    const { result, rerender } = renderHook(() => useAnalysisStream(), {
+      wrapper: wrapper(newQueryClient()),
+    });
     await act(async () => {
       result.current.start("tourist");
     });
@@ -258,7 +278,9 @@ describe("useAnalysisStream", () => {
   });
 
   it("reuses the in-flight idempotency key and mints a fresh one after reset", async () => {
-    const { result } = renderHook(() => useAnalysisStream(), { wrapper: wrapper(newQueryClient()) });
+    const { result } = renderHook(() => useAnalysisStream(), {
+      wrapper: wrapper(newQueryClient()),
+    });
 
     await act(async () => {
       result.current.start("tourist");

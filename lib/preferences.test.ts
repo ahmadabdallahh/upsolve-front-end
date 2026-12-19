@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Preferences } from "@/lib/api/contracts";
-import { applyPreferences, getRuntimePreferences, PREFERENCES_STORAGE_KEY, preferredLandingPath } from "./preferences";
+import {
+  applyPreferences,
+  getRuntimePreferences,
+  PREFERENCES_STORAGE_KEY,
+  preferredLandingPath,
+} from "./preferences";
 import { formatDate } from "./utils";
 
 const preferences: Preferences = {
@@ -41,7 +46,9 @@ describe("runtime preferences", () => {
     expect(document.documentElement.dataset.tableDensity).toBe("compact");
     expect(document.documentElement.lang).toBe("ar");
     expect(document.documentElement.dir).toBe("rtl");
-    expect(window.localStorage.getItem(PREFERENCES_STORAGE_KEY)).toContain("\"defaultLandingPage\":\"settings\"");
+    expect(window.localStorage.getItem(PREFERENCES_STORAGE_KEY)).toContain(
+      '"defaultLandingPage":"settings"',
+    );
     expect(getRuntimePreferences()?.defaultAnalysisStatus).toBe("failed");
     expect(preferredLandingPath()).toBe("/settings");
   });
@@ -50,6 +57,8 @@ describe("runtime preferences", () => {
     applyPreferences(preferences);
 
     expect(formatDate("2026-01-03T10:15:00.000Z", undefined, "en")).toMatch(/^2026-01-03, 5:15/);
-    expect(formatDate("2026-01-03T10:15:00.000Z", { dateStyle: "medium" }, "en")).toBe("2026-01-03");
+    expect(formatDate("2026-01-03T10:15:00.000Z", { dateStyle: "medium" }, "en")).toBe(
+      "2026-01-03",
+    );
   });
 });

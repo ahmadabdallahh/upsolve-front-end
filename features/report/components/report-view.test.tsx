@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import { ReportView } from "./report-view";
+import en from "@/messages/en.json";
 
 const analysisId = "c4721c7d-5b90-4743-8db9-7ab3dfd95754";
 const mocks = vi.hoisted(() => ({
@@ -14,7 +15,9 @@ const mocks = vi.hoisted(() => ({
   toastInfo: vi.fn(),
 }));
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: mocks.replace, push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: mocks.replace, push: vi.fn() }),
+}));
 vi.mock("sonner", () => ({
   toast: { success: mocks.toastSuccess, error: mocks.toastError, info: mocks.toastInfo },
 }));
@@ -44,7 +47,7 @@ vi.mock("@/features/analysis/api", () => ({ cancelAnalysis: mocks.cancelAnalysis
 
 function renderView() {
   return render(
-    <I18nProvider initialLocale="en">
+    <I18nProvider initialLocale="en" initialMessages={en}>
       <ReportView analysisId={analysisId} />
     </I18nProvider>,
   );
@@ -76,7 +79,9 @@ describe("ReportView cancel", () => {
   it("handles 409 ANALYSIS_NOT_ACTIVE by refreshing the terminal report", async () => {
     const user = userEvent.setup();
     const { ApiError } = await import("@/lib/api/client");
-    mocks.cancelAnalysis.mockRejectedValueOnce(new ApiError("Not active", 409, "ANALYSIS_NOT_ACTIVE"));
+    mocks.cancelAnalysis.mockRejectedValueOnce(
+      new ApiError("Not active", 409, "ANALYSIS_NOT_ACTIVE"),
+    );
     renderView();
 
     await user.click(screen.getByRole("button", { name: "Cancel analysis" }));

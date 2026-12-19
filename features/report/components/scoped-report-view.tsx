@@ -4,12 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import { WarningCircle } from "@phosphor-icons/react";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/state-panel";
 import { ApiError } from "@/lib/api/client";
+import { currentPathWithSearch, loginPath } from "@/lib/return-to";
 import type { Analysis, UserRole } from "@/lib/api/contracts";
 import { errorMessage } from "@/lib/utils";
 import { useSessionQuery } from "@/features/auth/hooks";
@@ -51,14 +51,16 @@ export function ScopedReportView({
   const router = useRouter();
   const { refetch: refetchSession } = useSessionQuery();
   const [exporting, setExporting] = useState<"markdown" | "csv" | "pdf" | null>(null);
-  const [exportStatus, setExportStatus] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  const [exportStatus, setExportStatus] = useState<{ kind: "ok" | "error"; text: string } | null>(
+    null,
+  );
   const status = error instanceof ApiError ? error.status : undefined;
   const sessionExpired = isError && status === 401;
 
   useEffect(() => {
     if (!sessionExpired) return;
     void refetchSession();
-    router.replace("/login");
+    router.replace(loginPath(currentPathWithSearch(), "expired"));
   }, [refetchSession, router, sessionExpired]);
 
   async function handleExport(format: "markdown" | "csv" | "pdf") {
@@ -69,14 +71,12 @@ export function ScopedReportView({
       const extension = format === "csv" ? "csv" : format === "pdf" ? "pdf" : "md";
       downloadBlob(blob, `analysis-${analysis?.id ?? "report"}.${extension}`);
       setExportStatus({ kind: "ok", text: tRbac("exported") });
-      toast.success(tRbac("exported"));
     } catch (cause) {
       const message = errorMessage(cause, tRbac("exportError"));
       setExportStatus({ kind: "error", text: message });
-      toast.error(message);
       if (cause instanceof ApiError && cause.status === 401) {
         void refetchSession();
-        router.replace("/login");
+        router.replace(loginPath(currentPathWithSearch(), "expired"));
       }
     } finally {
       setExporting(null);
@@ -92,7 +92,10 @@ export function ScopedReportView({
       const invalid = status === 422;
       return (
         <main id="main-content" className="mx-auto grid w-full max-w-3xl gap-6 px-5 py-12 sm:px-8">
-          <div className="grid justify-items-start gap-4 border border-[var(--line-2)] bg-[var(--surface)] p-8" role="alert">
+          <div
+            className="grid justify-items-start gap-4 border border-[var(--line-2)] bg-[var(--surface)] p-8"
+            role="alert"
+          >
             <WarningCircle size={30} weight="light" className="text-[var(--accent)]" aria-hidden />
             <p className="eyebrow">{tRbac(invalid ? "invalidEyebrow" : "notFoundEyebrow")}</p>
             <h1 className="text-3xl font-extrabold uppercase leading-none tracking-[-0.04em] sm:text-4xl">
@@ -101,7 +104,9 @@ export function ScopedReportView({
             <p className="max-w-xl text-sm leading-6 text-[var(--text-2)]">
               {tRbac(invalid ? "invalidDescription" : "notFoundDescription")}
             </p>
-            <Link href={backHref} className={buttonStyles({ variant: "primary" })}>{backLabel}</Link>
+            <Link href={backHref} className={buttonStyles({ variant: "primary" })}>
+              {backLabel}
+            </Link>
           </div>
         </main>
       );
@@ -123,10 +128,22 @@ export function ScopedReportView({
   const state = resolveReportState(analysis);
   if (state.kind === "loading") return <PageSkeleton label={t("loadingReport")} />;
   if (state.kind === "in-progress") {
-    return <ReportInProgressPanel analysis={analysis} backHref={backHref} backLabel={customBack ? backLabel : undefined} />;
+    return (
+      <ReportInProgressPanel
+        analysis={analysis}
+        backHref={backHref}
+        backLabel={customBack ? backLabel : undefined}
+      />
+    );
   }
   if (state.kind === "terminated") {
-    return <ReportTerminatedPanel analysis={analysis} backHref={backHref} backLabel={customBack ? backLabel : undefined} />;
+    return (
+      <ReportTerminatedPanel
+        analysis={analysis}
+        backHref={backHref}
+        backLabel={customBack ? backLabel : undefined}
+      />
+    );
   }
   if (state.kind === "missing-content") {
     return (
@@ -147,13 +164,34 @@ export function ScopedReportView({
             {backLabel}
           </Link>
           <div className="flex flex-wrap gap-2">
-            <Button compact variant="secondary" disabled={exporting !== null} pending={exporting === "markdown"} pendingLabel={tRbac("exporting")} onClick={() => void handleExport("markdown")}>
+            <Button
+              compact
+              variant="secondary"
+              disabled={exporting !== null}
+              pending={exporting === "markdown"}
+              pendingLabel={tRbac("exporting")}
+              onClick={() => void handleExport("markdown")}
+            >
               {tRbac("exportMarkdown")}
             </Button>
-            <Button compact variant="secondary" disabled={exporting !== null} pending={exporting === "csv"} pendingLabel={tRbac("exporting")} onClick={() => void handleExport("csv")}>
+            <Button
+              compact
+              variant="secondary"
+              disabled={exporting !== null}
+              pending={exporting === "csv"}
+              pendingLabel={tRbac("exporting")}
+              onClick={() => void handleExport("csv")}
+            >
               {tRbac("exportCsv")}
             </Button>
-            <Button compact variant="secondary" disabled={exporting !== null} pending={exporting === "pdf"} pendingLabel={tRbac("exporting")} onClick={() => void handleExport("pdf")}>
+            <Button
+              compact
+              variant="secondary"
+              disabled={exporting !== null}
+              pending={exporting === "pdf"}
+              pendingLabel={tRbac("exporting")}
+              onClick={() => void handleExport("pdf")}
+            >
               {tRbac("exportPdf")}
             </Button>
           </div>
@@ -161,7 +199,11 @@ export function ScopedReportView({
         {exportStatus ? (
           <p
             role={exportStatus.kind === "error" ? "alert" : "status"}
-            className={exportStatus.kind === "error" ? "border border-[var(--danger)] bg-[var(--surface)] p-2 text-xs text-[var(--danger)]" : "text-xs text-[var(--text-2)]"}
+            className={
+              exportStatus.kind === "error"
+                ? "border border-[var(--danger)] bg-[var(--surface)] p-2 text-xs text-[var(--danger)]"
+                : "text-xs text-[var(--text-2)]"
+            }
           >
             {exportStatus.text}
           </p>

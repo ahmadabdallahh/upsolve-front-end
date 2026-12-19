@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import { ResetPasswordForm } from "./reset-password-form";
+import en from "@/messages/en.json";
 
 const mocks = vi.hoisted(() => ({
   reset: vi.fn(),
@@ -33,7 +34,7 @@ describe("ResetPasswordForm", () => {
     const queryClient = new QueryClient();
     render(
       <QueryClientProvider client={queryClient}>
-        <I18nProvider initialLocale="en">
+        <I18nProvider initialLocale="en" initialMessages={en}>
           <ResetPasswordForm initialEmail="coder@example.com" initialToken={`  ${token}  `} />
         </I18nProvider>
       </QueryClientProvider>,
@@ -43,22 +44,30 @@ describe("ResetPasswordForm", () => {
     await user.type(screen.getByLabelText("Confirm new password"), "a".repeat(12));
     await user.click(screen.getByRole("button", { name: "Reset password" }));
 
-    await waitFor(() => expect(mocks.reset).toHaveBeenCalledWith({
-      email: "coder@example.com",
-      token,
-      newPassword: "a".repeat(12),
-    }));
-    expect(await screen.findByRole("status")).toHaveTextContent("Password reset. Log in with your new password.");
+    await waitFor(() =>
+      expect(mocks.reset).toHaveBeenCalledWith({
+        email: "coder@example.com",
+        token,
+        newPassword: "a".repeat(12),
+      }),
+    );
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Password reset. Log in with your new password.",
+    );
     expect(screen.getByRole("link", { name: "Go to login" })).toHaveAttribute("href", "/login");
     expect(mocks.replace).toHaveBeenCalledWith("/login");
     expect(screen.queryByRole("button", { name: "Reset password" })).not.toBeInTheDocument();
   });
 
   it("strips email and token query params from the URL after reading them", async () => {
-    window.history.replaceState(null, "", "/reset-password?email=coder%40example.com&token=secret&next=1");
+    window.history.replaceState(
+      null,
+      "",
+      "/reset-password?email=coder%40example.com&token=secret&next=1",
+    );
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <I18nProvider initialLocale="en">
+        <I18nProvider initialLocale="en" initialMessages={en}>
           <ResetPasswordForm initialEmail="coder@example.com" initialToken="secret" />
         </I18nProvider>
       </QueryClientProvider>,
@@ -71,7 +80,7 @@ describe("ResetPasswordForm", () => {
     const user = userEvent.setup();
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <I18nProvider initialLocale="en">
+        <I18nProvider initialLocale="en" initialMessages={en}>
           <ResetPasswordForm initialEmail="coder@example.com" initialToken="short" />
         </I18nProvider>
       </QueryClientProvider>,

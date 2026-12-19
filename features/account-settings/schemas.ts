@@ -1,6 +1,12 @@
 import { z } from "zod";
 import { preferenceSchema } from "@/lib/api/contracts";
-import { emailSchema, loginPasswordSchema, usernameSchema, utf8ByteLength, verificationCodeSchema } from "@/features/auth/schemas";
+import {
+  emailSchema,
+  loginPasswordSchema,
+  usernameSchema,
+  utf8ByteLength,
+  verificationCodeSchema,
+} from "@/features/auth/schemas";
 
 const httpUrl = z
   .string()
@@ -64,14 +70,21 @@ export const changePasswordFormSchema = z
     newPassword: z.string().superRefine((password, context) => {
       const bytes = utf8ByteLength(password);
       if (bytes < 12 || bytes > 72) {
-        context.addIssue({ code: "custom", message: "Password must be between 12 and 72 UTF-8 bytes." });
+        context.addIssue({
+          code: "custom",
+          message: "Password must be at least 12 characters (max 72 UTF-8 bytes).",
+        });
       }
     }),
     confirmPassword: z.string().min(1, "Confirm your password."),
   })
   .superRefine((values, context) => {
     if (values.newPassword !== values.confirmPassword) {
-      context.addIssue({ code: "custom", path: ["confirmPassword"], message: "Passwords do not match." });
+      context.addIssue({
+        code: "custom",
+        path: ["confirmPassword"],
+        message: "Passwords do not match.",
+      });
     }
   });
 
@@ -85,10 +98,16 @@ export const emailConfirmFormSchema = z.object({
   password: z.string().min(1, "Password is required.").optional(),
 });
 
-export const deactivateFormSchema = z.object({ password: z.string().min(1, "Password is required.").optional() });
+export const deactivateFormSchema = z.object({
+  password: z.string().min(1, "Password is required.").optional(),
+});
 export const reactivateFormSchema = z.object({ email: emailSchema, password: loginPasswordSchema });
-export const unlinkGoogleFormSchema = z.object({ password: z.string().min(1, "Password is required.") });
-export const twoFactorPasswordFormSchema = z.object({ password: z.string().min(1, "Password is required.").optional() });
+export const unlinkGoogleFormSchema = z.object({
+  password: z.string().min(1, "Password is required."),
+});
+export const twoFactorPasswordFormSchema = z.object({
+  password: z.string().min(1, "Password is required.").optional(),
+});
 export const twoFactorConfirmFormSchema = z.object({ code: verificationCodeSchema });
 
 export const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
@@ -99,13 +118,6 @@ export type AvatarFileError = "fileType" | "fileSize";
 export function validateAvatarFileKey(file: File): AvatarFileError | null {
   if (!AVATAR_TYPES.has(file.type)) return "fileType";
   if (file.size > AVATAR_MAX_BYTES) return "fileSize";
-  return null;
-}
-
-export function validateAvatarFile(file: File): string | null {
-  const error = validateAvatarFileKey(file);
-  if (error === "fileType") return "Choose a JPEG, PNG, or WebP image.";
-  if (error === "fileSize") return "Image must be 2 MB or smaller.";
   return null;
 }
 

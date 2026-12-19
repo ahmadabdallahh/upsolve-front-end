@@ -6,7 +6,8 @@ import { ApiError } from "@/lib/api/client";
 import type { TrainingPlanResult } from "@/lib/api/contracts";
 import { formatDate } from "@/lib/utils";
 import { TrainingView } from "./training-view";
-import { baseStats, makeItem, makePlan, makeResult } from "./training-test-fixtures";
+import { baseStats, makeItem, makePlan, makeResult } from "@/test/fixtures/training";
+import en from "@/messages/en.json";
 
 const state = vi.hoisted(() => ({
   query: {
@@ -17,15 +18,28 @@ const state = vi.hoisted(() => ({
     isFetching: false,
     refetch: vi.fn(),
   },
-  regenerate: { mutateAsync: vi.fn(), mutate: vi.fn(), isPending: false, variables: undefined as unknown },
-  sync: { mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false, variables: undefined as unknown },
+  regenerate: {
+    mutateAsync: vi.fn(),
+    mutate: vi.fn(),
+    isPending: false,
+    variables: undefined as unknown,
+  },
+  sync: {
+    mutate: vi.fn(),
+    mutateAsync: vi.fn(),
+    isPending: false,
+    variables: undefined as unknown,
+  },
   updateItem: {
     mutate: vi.fn(),
     mutateAsync: vi.fn(),
     isPending: false,
     variables: undefined as { itemId: string; status: "done" | "skipped" } | undefined,
   },
-  sessionExpired: vi.fn((error: unknown) => { void error; return false; }),
+  sessionExpired: vi.fn((error: unknown) => {
+    void error;
+    return false;
+  }),
 }));
 
 vi.mock("../hooks", () => ({
@@ -40,7 +54,7 @@ vi.mock("@/features/auth/hooks", () => ({
 
 function renderView() {
   return render(
-    <I18nProvider initialLocale="en">
+    <I18nProvider initialLocale="en" initialMessages={en}>
       <TrainingView />
     </I18nProvider>,
   );
@@ -56,10 +70,23 @@ describe("TrainingView", () => {
       isFetching: false,
       refetch: vi.fn(),
     };
-    state.regenerate = { mutateAsync: vi.fn(), mutate: vi.fn(), isPending: false, variables: undefined };
+    state.regenerate = {
+      mutateAsync: vi.fn(),
+      mutate: vi.fn(),
+      isPending: false,
+      variables: undefined,
+    };
     state.sync = { mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false, variables: undefined };
-    state.updateItem = { mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false, variables: undefined };
-    state.sessionExpired = vi.fn((error: unknown) => { void error; return false; });
+    state.updateItem = {
+      mutate: vi.fn(),
+      mutateAsync: vi.fn(),
+      isPending: false,
+      variables: undefined,
+    };
+    state.sessionExpired = vi.fn((error: unknown) => {
+      void error;
+      return false;
+    });
   });
 
   afterEach(() => cleanup());
@@ -75,9 +102,14 @@ describe("TrainingView", () => {
     state.query.data = makeResult({ plan: null, stats: baseStats, history: [] });
     renderView();
 
-    expect(screen.getByRole("heading", { level: 1, name: "Train with intent." })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Train with intent." }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "No training plan yet" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Start an analysis" })).toHaveAttribute("href", "/dashboard");
+    expect(screen.getByRole("link", { name: "Start an analysis" })).toHaveAttribute(
+      "href",
+      "/dashboard",
+    );
   });
 
   it("renders header, progress, streak, item link and reason", () => {
@@ -108,7 +140,10 @@ describe("TrainingView", () => {
     expect(screen.getByText(`Week of ${week}`)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Your weekly training plan" })).toBeInTheDocument();
     expect(screen.getByText("Handle: tourist")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "View source report" })).toHaveAttribute("href", "/reports/analysis-1");
+    expect(screen.getByRole("link", { name: "View source report" })).toHaveAttribute(
+      "href",
+      "/reports/analysis-1",
+    );
     expect(screen.getByText("Focus on DP and graphs.")).toBeInTheDocument();
 
     const progressbar = screen.getByRole("progressbar", { name: "Training plan completion" });
@@ -134,7 +169,9 @@ describe("TrainingView", () => {
     state.query.error = new ApiError("Service down", 500, "INTERNAL_ERROR");
     renderView();
 
-    expect(screen.getByRole("heading", { name: "Could not load your training plan" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Could not load your training plan" }),
+    ).toBeInTheDocument();
     expect(screen.getByText("Service down")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Try again" }));
     await waitFor(() => expect(state.query.refetch).toHaveBeenCalledTimes(1));

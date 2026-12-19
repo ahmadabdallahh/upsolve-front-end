@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import { ApiError } from "@/lib/api/client";
 import { TwoFactorSection } from "./two-factor-section";
+import en from "@/messages/en.json";
 
 const mocks = vi.hoisted(() => ({
   session: {
@@ -34,7 +35,7 @@ vi.mock("../hooks", () => ({
 function renderSection() {
   return render(
     <QueryClientProvider client={new QueryClient()}>
-      <I18nProvider initialLocale="en">
+      <I18nProvider initialLocale="en" initialMessages={en}>
         <TwoFactorSection />
       </I18nProvider>
     </QueryClientProvider>,
@@ -51,7 +52,10 @@ describe("TwoFactorSection errors and focus", () => {
 
   it.each([
     ["REAUTH_REQUIRED", "Re-enter your password or sign in with Google again, then retry."],
-    ["INVALID_CURRENT_PASSWORD", "Current password is incorrect. Local accounts need their password."],
+    [
+      "INVALID_CURRENT_PASSWORD",
+      "Current password is incorrect. Local accounts need their password.",
+    ],
     ["TWO_FACTOR_ALREADY_ENABLED", "Two-factor authentication is already enabled."],
   ])("maps %s to a localized message", async (code, expected) => {
     const user = userEvent.setup();
@@ -65,16 +69,24 @@ describe("TwoFactorSection errors and focus", () => {
   it("maps INVALID_VERIFICATION_CODE during confirmation", async () => {
     const user = userEvent.setup();
     mocks.enable.mockResolvedValueOnce({ message: "Sent." });
-    mocks.confirm.mockRejectedValueOnce(new ApiError("English backend message", 422, "INVALID_VERIFICATION_CODE"));
+    mocks.confirm.mockRejectedValueOnce(
+      new ApiError("English backend message", 422, "INVALID_VERIFICATION_CODE"),
+    );
     renderSection();
     await user.click(screen.getByRole("button", { name: "Enable two-factor" }));
     await user.click(screen.getByRole("button", { name: "Enable two-factor" }));
     await screen.findByText("Confirm two-factor setup");
-    const section = within(screen.getByRole("heading", { name: "Two-factor authentication" }).closest("section")!);
+    const section = within(
+      screen.getByRole("heading", { name: "Two-factor authentication" }).closest("section")!,
+    );
     expect(section.getByLabelText("Verification code")).toHaveFocus();
     await user.type(section.getByLabelText("Verification code"), "038451");
     await user.click(screen.getByRole("button", { name: "Confirm setup" }));
-    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("The verification code is invalid or expired."));
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "The verification code is invalid or expired.",
+      ),
+    );
   });
 
   it("moves focus on step change and returns it on cancel", async () => {

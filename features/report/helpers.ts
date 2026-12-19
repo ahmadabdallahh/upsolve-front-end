@@ -63,52 +63,44 @@ export type RatingChartDatum = {
   change: number;
 };
 
-export function mapRatingProgression(rows: AnalysisReport["ratingProgression"], locale?: string): RatingChartDatum[] {
-  return [...rows]
-    .sort((a, b) => Date.parse(a.date) - Date.parse(b.date) || a.contestId - b.contestId)
-    .map((row) => ({
-      ...row,
-      timestamp: Date.parse(row.date),
-      dateLabel: new Date(row.date).toLocaleDateString(formattingLocale(locale), {
-        month: "short",
-        day: "numeric",
-        year: "2-digit",
-        timeZone: "UTC",
-      }),
-    }));
-}
+const MAX_CHART_POINTS = 200;
 
-export function buildRatingSummary(rows: RatingChartDatum[]) {
-  if (rows.length === 0) return "No rated contests in this analysis window.";
-  const first = rows[0];
-  const last = rows[rows.length - 1];
-  const peak = Math.max(...rows.map((row) => row.ratingAfter));
-  const net = last.ratingAfter - first.ratingBefore;
-  const sign = net > 0 ? "+" : "";
-  return `${rows.length} rated contest${rows.length === 1 ? "" : "s"} from ${first.dateLabel} to ${last.dateLabel}. Peak rating ${peak}. Latest rating ${last.ratingAfter} (net ${sign}${net}).`;
-}
-
-export function buildRateSummary(scope: string, rows: RateBarDatum[]) {
-  if (rows.length === 0) return `No ${scope} data in this analysis.`;
-  const rated = rows.filter((row) => row.rawRate !== null);
-  if (rated.length === 0) {
-    return `${rows.length} ${scope}${rows.length === 1 ? "" : "s"} shown; solve rate is unavailable for all of them.`;
+export function downsample<T>(rows: T[], maxPoints = MAX_CHART_POINTS): T[] {
+  if (rows.length <= maxPoints) return rows;
+  const step = (rows.length - 1) / (maxPoints - 1);
+  const result: T[] = [];
+  for (let index = 0; index < maxPoints; index += 1) {
+    result.push(rows[Math.round(index * step)]);
   }
-  const highest = rated[0];
-  const lowest = rated[rated.length - 1];
-  if (rated.length === 1) {
-    return `${rows.length} ${scope} shown. ${highest.label}: ${highest.rateLabel}.`;
-  }
-  return `${rows.length} ${scope}${rows.length === 1 ? "" : "s"} shown. Highest: ${highest.label} at ${highest.rateLabel}. Lowest: ${lowest.label} at ${lowest.rateLabel}.`;
+  return result;
 }
 
-export function formatNumber(value: number | null, options?: Intl.NumberFormatOptions, locale?: string) {
+export function mapRatingProgression(
+  rows: AnalysisReport["ratingProgression"],
+  locale?: string,
+): RatingChartDatum[] {
+  const sorted = [...rows].sort(
+    (a, b) => Date.parse(a.date) - Date.parse(b.date) || a.contestId - b.contestId,
+  );
+  return downsample(sorted).map((row) => ({
+    ...row,
+    timestamp: Date.parse(row.date),
+    dateLabel: new Date(row.date).toLocaleDateString(formattingLocale(locale), {
+      month: "short",
+      day: "numeric",
+      year: "2-digit",
+      timeZone: "UTC",
+    }),
+  }));
+}
+
+export function formatNumber(
+  value: number | null,
+  options?: Intl.NumberFormatOptions,
+  locale?: string,
+) {
   if (value === null) return "—";
   return new Intl.NumberFormat(formattingLocale(locale), options).format(value);
-}
-
-export function formatRatio(value: number | null) {
-  return formatPercent(value);
 }
 
 export function formatSigned(value: number | null) {
@@ -116,16 +108,10 @@ export function formatSigned(value: number | null) {
   return value > 0 ? `+${value}` : String(value);
 }
 
-export function formatPercentagePointDifference(value: number | null, unit = "pp") {
+export function formatPercentagePointDifference(value: number | null, unit?: string) {
   if (value === null) return "—";
+  const resolvedUnit = unit ?? (formattingLocale() === "ar-u-nu-latn" ? "نقطة" : "pp");
   const points = value * 100;
   const sign = points > 0 ? "+" : "";
-  return `${sign}${points.toFixed(1)} ${unit}`;
-}
-
-export function formatContestDate(value: string, locale?: string) {
-  return new Date(value).toLocaleDateString(formattingLocale(locale), {
-    dateStyle: "medium",
-    timeZone: "UTC",
-  });
+  return `${sign}${points.toFixed(1)} ${resolvedUnit}`;
 }

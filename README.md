@@ -1,83 +1,73 @@
 # Upsolve
 
-Codeforces AI Performance Analyzer frontend. Upsolve turns a public Codeforces profile, submissions, and rating history into deterministic metrics, charts, and prioritized coaching.
-
-## Demo
+Codeforces coaching loop frontend. Upsolve turns public Codeforces submissions and rating history into deterministic metrics, missed-opportunity reviews, a weekly training plan, and evidence-backed AI coaching — in English and Arabic (RTL).
 
 - Frontend: <https://upsolve-front-end.vercel.app>
 - Backend API: <https://upsolve-backend.vercel.app>
-- Both Vercel projects are linked to their GitHub repositories (`main` auto-deploys).
+- Sibling backend repo: `upsolve-backend` (routes, OpenAPI, and backend contracts live there)
 
 ## Quick start
 
-Requirements: Bun and the sibling `custom-code-force-backend` Express/PostgreSQL API.
+Requirements: Bun 1.4.5 and Node >= 22 (pinned in `.nvmrc`). The sibling `upsolve-backend` API is required.
 
 ```sh
 bun install
-cp .env.example .env.local
+cp .env.example .env.local   # defaults to a local backend
 bun dev
 ```
 
 - Frontend: `http://localhost:3001`
-- API default: `http://localhost:8000/api/v1`
-- Set the backend `FRONTEND_URL=http://localhost:3001` so CORS, credentials, and CSRF origins match.
-- The browser calls Express directly with the session cookie and CSRF token. No Next.js proxy is used.
-- Production cross-site deployments require backend cookie settings compatible with credentialed requests (`SameSite=None; Secure` when hosts differ).
+- API proxy: `/api/v1/*` rewrites to `API_PROXY_TARGET` (default local `http://localhost:8000`).
+- `API_PROXY_TARGET` is required; startup fails if it is missing. Production sets the production backend explicitly in Vercel Production only.
+- `NEXT_PUBLIC_API_BASE_URL` must be `/api/v1` (proxy mode) or `http(s)://origin/api/v1` (direct mode); startup validates the shape.
+- Bun-only `trustedDependencies` (`unrs-resolver`) allowlist native install scripts. Tailwind v4 uses the `@tailwindcss/turbopack` loader configured in `next.config.ts`.
 
 ## Commands
 
 ```sh
-bun dev          # Next.js on port 3001
-bun run build    # release / requested checks only
-bun start        # production server on port 3001
+bun dev                 # Next.js on port 3001
+bun run build           # production build
+bun start               # production server
 bun run lint
-bun run typecheck
-bun run test     # focused Vitest suite
+bun run typecheck       # works on a clean clone without .next
+bun run test
+bun run test:coverage   # coverage with configured threshold
+bun run test:e2e        # Playwright smoke suite
+bun run format          # Prettier write
+bun run format:check
+bun run check:bundle    # static bundle budget check after build
 ```
 
 ## Routes
 
-| Route | Purpose |
-| --- | --- |
-| `/` | Public Direction 07 landing page and auth dialog |
-| `/login`, `/signup` | Dedicated auth pages using shared forms (Google + forgot password) |
-| `/verify-email` | Six-digit email verification and resend |
-| `/forgot-password` | Request password-reset token |
-| `/reset-password` | Consume reset token and set a new password |
-| `/auth/callback` | Google OAuth callback (success/linked/two-factor/error) |
-| `/dashboard` | Codeforces handle form, AI provider/model per-run picker, live analysis progress, cursor history with status/handle filters and inline remove |
-| `/settings` | Account tab (profile, preferences, security including 2FA, sessions, data) and AI providers tab (encrypted BYOK keys, default model) |
-| `/reports/[analysisId]` | Complete report, Recharts visualizations, topic strength map, recommended problems, AI coaching, Markdown/CSV/PDF export, public sharing |
-| `/shared/[token]` | Public read-only shared report |
-| `/admin` | User search/detail, role changes, deactivate/reactivate, session revocation, coach-student links, read-only analyses, audit events |
-| `/admin/analyses/[analysisId]` | Read-only full report with Markdown/CSV/PDF export |
-| `/coach` | Assigned active eligible students with cursor pagination |
-| `/coach/students/[studentId]` | Student profile (email hidden), analysis history, contest history linked to shared analysis |
-| `/coach/students/[studentId]/analyses/[analysisId]` | Read-only student report with Markdown/CSV/PDF export |
-| `/contests` | Rated contest history for saved profile handle or `?handle=` override, with rating changes, solve/upsolve/missed counts, window confidence, and cursor pagination |
-| `/contests/[contestId]` | Authenticated | Full deterministic contest analysis: summary metrics, missed opportunities, problem breakdown with verdicts/timing/solve duration, and `windowSource` confidence |
-| `/training` | Weekly training plan with handle, progress, streak, recommended problem cards (**Done**/**Skip**), regenerate control, archived histories, and loading/error/empty/all-skipped states |
+| Route                                                                                        | Purpose                                                                          |
+| -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `/`                                                                                          | Public landing page, handle-to-sample entry, and auth dialog                     |
+| `/demo`                                                                                      | Public sample report                                                             |
+| `/about`, `/help`, `/privacy`, `/terms`, `/support`                                          | Product, methodology, legal, and support pages                                   |
+| `/login`, `/signup`                                                                          | Dedicated auth pages (Google + forgot password)                                  |
+| `/verify-email`                                                                              | Six-digit email verification and resend                                          |
+| `/forgot-password`, `/reset-password`                                                        | Password reset flow                                                              |
+| `/auth/callback`                                                                             | Google OAuth callback (success/linked/two-factor/error)                          |
+| `/dashboard`                                                                                 | Handle-first analysis flow, SSE progress, history with filters/undo/multi-select |
+| `/compare`                                                                                   | Compare two completed analyses for the same handle                               |
+| `/settings`                                                                                  | Account sections (URL-addressable) and AI providers tab (`?tab=ai`)              |
+| `/reports/[analysisId]`                                                                      | Full report with section nav, charts, tables, AI coaching, export, share         |
+| `/shared/[token]`                                                                            | Public read-only shared report with signup CTA                                   |
+| `/contests`, `/contests/[contestId]`                                                         | Rated contest history/detail, missed opportunities, mobile cards                 |
+| `/training`                                                                                  | Weekly training plan with skipped restore, sync, regenerate confirmation         |
+| `/admin`, `/admin/analyses/[analysisId]`                                                     | Admin console with URL-backed tabs and report view                               |
+| `/coach`, `/coach/students/[studentId]`, `/coach/students/[studentId]/analyses/[analysisId]` | Coach portal and read-only student reports                                       |
 
-Signup requires email verification before login. The backend owns sessions and CSRF. An SSE disconnect does not cancel work: the client keeps the analysis ID and polls it until completion or failure.
-
-## Architecture
-
-Interactive diagram: [Upsolve system architecture](.archify/architecture-upsolve-overview-20261217-171540/upsolve-architecture.html).
-
-Key pieces: Next.js App Router shell with `RequireAuth`, TanStack Query hooks, a credentialed CSRF/Zod API client, SSE streaming with disconnect polling, Express API, PostgreSQL, BYOK AI providers with server Gemini fallback, and Vercel hosting with GitHub auto-deploy.
+Signup requires email verification before login. An SSE disconnect does not cancel work: the client polls `GET /analyses/:id/status` until completion. Authenticated deep links preserve `?next=` through login/2FA/OAuth.
 
 ## Source of truth
 
-- `design-system/design-system.md` and `design-system/direction-07.html` — canonical Editorial Brutalist visual system.
 - `docs/FRONTEND.md` — frontend routes, API integration, and verification contract.
-- `docs/` — backend API, SSE, report data, and security contracts.
-- `AGENTS.md` — project instructions and subagent routing.
-- `.agents/skills/` + `skills-lock.json` — committed project-local agent skills.
-
-## Current MVP scope
-
-Included: email/password signup, verification, login, logout, session guards, email-OTP two-factor authentication, password reset, Google OAuth login/callback, analysis creation with inline SSE progress, manual retry and disconnect polling, cursor history with status/handle filters, inline analysis deletion, full report with charts and Markdown/CSV/PDF export, public report sharing (`/shared/[token]`), Codeforces-rated contest performance list/detail with missed opportunities, weekly training plan (`/training`) with dashboard next-action card, account settings (profile, preferences, sessions, security, export, deactivate/reactivate), RBAC admin/coach portals with student coach visibility, BYOK AI providers with per-run override, English/Arabic with RTL, and light/dark themes.
+- `docs/DECISIONS.md` — architecture/product decisions and bootstrap notes.
+- `design-system/design-system.md` — visual system (checked in for local reference; see `docs/DECISIONS.md` for bootstrap).
+- Backend contracts/docs/OpenAPI: the sibling `upsolve-backend` repository.
 
 ## BYOK AI providers
 
-Settings at `/settings` let a user save encrypted provider keys (Gemini, xAI Grok, DeepSeek, OpenCode Zen, or a custom OpenAI-compatible endpoint), validate them, choose a default model, and override provider/model per analysis. The backend stores keys encrypted at rest and returns only masked tails; reports record the actual provider/model used.
+Settings at `/settings?tab=ai` let a user save encrypted provider keys (Gemini, xAI Grok, DeepSeek, OpenCode Zen, or custom OpenAI-compatible), validate them, choose a default model, and override per analysis. Keys are encrypted at rest in the backend; only the last four characters are shown; reports record the provider and model used.

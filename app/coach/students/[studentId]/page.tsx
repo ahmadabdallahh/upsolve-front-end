@@ -12,7 +12,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("coachStudentTitle") };
 }
 
-export default async function CoachStudentPage({ params }: { params: Promise<{ studentId: string }> }) {
+export default async function CoachStudentPage({
+  params,
+}: {
+  params: Promise<{ studentId: string }>;
+}) {
   const { studentId } = await params;
   return (
     <>

@@ -11,10 +11,7 @@ import { avatarSrc, safeExternalUrl } from "@/features/account-settings/helpers"
 import { buttonStyles } from "@/components/ui/button";
 import { LoadMore } from "@/features/rbac/components/load-more";
 import { ForbiddenPanel } from "@/features/rbac/components/role-gate";
-import {
-  ANALYSIS_STATUS_BADGE,
-  uniqueBy,
-} from "@/features/rbac/helpers";
+import { ANALYSIS_STATUS_BADGE, uniqueBy } from "@/features/rbac/helpers";
 import {
   useCoachContestsQuery,
   useCoachStudentAnalysesQuery,
@@ -26,7 +23,10 @@ import type { PublicProfile } from "@/lib/api/contracts";
 import { ContestSummaryTable } from "@/features/contests/components/contest-summary-table";
 import { cn, errorMessage, formatDate } from "@/lib/utils";
 
-const LINK_LABEL_KEYS: Record<string, "linkWebsite" | "linkGithub" | "linkLinkedin" | "linkTwitter" | "linkCodeforces"> = {
+const LINK_LABEL_KEYS: Record<
+  string,
+  "linkWebsite" | "linkGithub" | "linkLinkedin" | "linkTwitter" | "linkCodeforces"
+> = {
   website: "linkWebsite",
   github: "linkGithub",
   linkedin: "linkLinkedin",
@@ -52,12 +52,21 @@ export function CoachStudentView({ studentId }: { studentId: string }) {
     if (query.error instanceof ApiError && query.error.status === 404) {
       return (
         <main id="main-content" className="mx-auto grid w-full max-w-3xl gap-6 px-5 py-12 sm:px-8">
-          <div className="grid justify-items-start gap-4 border border-[var(--line-2)] bg-[var(--surface)] p-8" role="alert">
+          <div
+            className="grid justify-items-start gap-4 border border-[var(--line-2)] bg-[var(--surface)] p-8"
+            role="alert"
+          >
             <WarningCircle size={30} weight="light" className="text-[var(--accent)]" aria-hidden />
             <p className="eyebrow">{t("notFoundEyebrow")}</p>
-            <h1 className="text-3xl font-extrabold uppercase leading-none tracking-[-0.04em] sm:text-4xl">{t("notFoundTitle")}</h1>
-            <p className="max-w-xl text-sm leading-6 text-[var(--text-2)]">{t("notFoundDescription")}</p>
-            <Link href="/coach" className={buttonStyles({ variant: "primary" })}>{t("backToStudents")}</Link>
+            <h1 className="text-3xl font-extrabold uppercase leading-none tracking-[-0.04em] sm:text-4xl">
+              {t("notFoundTitle")}
+            </h1>
+            <p className="max-w-xl text-sm leading-6 text-[var(--text-2)]">
+              {t("notFoundDescription")}
+            </p>
+            <Link href="/coach" className={buttonStyles({ variant: "primary" })}>
+              {t("backToStudents")}
+            </Link>
           </div>
         </main>
       );
@@ -90,7 +99,10 @@ export function CoachStudentView({ studentId }: { studentId: string }) {
   }
 
   return (
-    <main id="main-content" className="mx-auto grid w-full max-w-6xl gap-8 px-5 py-10 sm:px-8 sm:py-14">
+    <main
+      id="main-content"
+      className="mx-auto grid w-full max-w-6xl gap-8 px-5 py-10 sm:px-8 sm:py-14"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/coach" className={buttonStyles({ variant: "secondary", compact: true })}>
           {t("backToStudents")}
@@ -98,7 +110,11 @@ export function CoachStudentView({ studentId }: { studentId: string }) {
       </div>
       <StudentProfileCard student={student} />
       <section className="grid gap-4">
-        <div className="flex flex-wrap gap-2 border-b border-[var(--line-2)] pb-3" role="tablist" aria-label={t("tabsLabel")}>
+        <div
+          className="flex flex-wrap gap-2 border-b border-[var(--line-2)] pb-3"
+          role="tablist"
+          aria-label={t("tabsLabel")}
+        >
           {tabs.map((item) => {
             const selected = tab === item;
             return (
@@ -113,7 +129,7 @@ export function CoachStudentView({ studentId }: { studentId: string }) {
                 onClick={() => setTab(item)}
                 onKeyDown={handleTabKeyDown}
                 className={cn(
-                  "min-h-10 border px-4 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] transition",
+                  "min-h-control border px-4 font-mono text-label-strong font-semibold uppercase tracking-[0.08em] transition",
                   selected
                     ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
                     : "border-[var(--line-2)] text-[var(--text-2)] hover:border-[var(--accent)] hover:text-[var(--accent)]",
@@ -157,29 +173,50 @@ function StudentProfileCard({ student }: { student: PublicProfile }) {
     <section className="panel-elevated grid gap-4 p-6" aria-label={t("profileLabel")}>
       <div className="flex flex-wrap items-start gap-4">
         {src ? (
-          <Image src={src} alt="" width={72} height={72} unoptimized className="size-18 border border-[var(--line-2)] object-cover" />
+          <Image
+            src={src}
+            alt=""
+            width={72}
+            height={72}
+            unoptimized
+            className="size-18 border border-[var(--line-2)] object-cover"
+          />
         ) : (
-          <div className="grid size-18 place-items-center border border-dashed border-[var(--line-2)] font-mono text-[10px] uppercase text-[var(--muted)]">
+          <div className="grid size-18 place-items-center border border-dashed border-[var(--line-2)] font-mono text-label-strong uppercase text-[var(--muted)]">
             {t("studentBadge")}
           </div>
         )}
         <div className="grid min-w-0 gap-1">
           <p className="eyebrow">{t("profileEyebrow")}</p>
-          <h1 className="text-3xl font-extrabold uppercase leading-none tracking-[-0.04em]">{student.displayName || student.username}</h1>
-          <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-2)]" dir="ltr">@{student.username}</p>
+          <h1 className="text-3xl font-extrabold uppercase leading-none tracking-[-0.04em]">
+            {student.displayName || student.username}
+          </h1>
+          <p
+            className="font-mono text-label-strong uppercase tracking-[0.08em] text-[var(--text-2)]"
+            dir="ltr"
+          >
+            @{student.username}
+          </p>
           {student.codeforcesHandle ? (
-            <p className="font-mono text-[11px] text-[var(--text-2)]">
+            <p className="font-mono text-label-strong text-[var(--text-2)]">
               {t("codeforces")}: <span dir="ltr">{student.codeforcesHandle}</span>
             </p>
           ) : null}
         </div>
       </div>
-      {student.bio ? <p className="max-w-3xl text-sm leading-6 text-[var(--text-2)]">{student.bio}</p> : null}
+      {student.bio ? (
+        <p className="max-w-3xl text-sm leading-6 text-[var(--text-2)]">{student.bio}</p>
+      ) : null}
       {links.length > 0 ? (
         <ul className="flex flex-wrap gap-2" role="list">
           {links.map(([label, href]) => (
             <li key={label}>
-              <a href={href} target="_blank" rel="noreferrer" className="inline-flex border border-[var(--line-2)] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-2)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]">
+              <a
+                href={href}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-control items-center border border-[var(--line-2)] px-2 py-1 font-mono text-label-strong uppercase tracking-[0.08em] text-[var(--text-2)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
                 {LINK_LABEL_KEYS[label] ? tProfile(LINK_LABEL_KEYS[label]) : label}
               </a>
             </li>
@@ -228,25 +265,45 @@ function StudentAnalyses({ studentId }: { studentId: string }) {
     );
   }
   if (analyses.length === 0) {
-    return <EmptyState title={t("analysesEmptyTitle")} description={t("analysesEmptyDescription")} />;
+    return (
+      <EmptyState title={t("analysesEmptyTitle")} description={t("analysesEmptyDescription")} />
+    );
   }
   return (
     <>
       <ul className="grid gap-3" role="list">
         {analyses.map((analysis) => (
-          <li key={analysis.id} className="flex flex-col gap-3 border border-[var(--line)] bg-[var(--surface)] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <li
+            key={analysis.id}
+            className="flex flex-col gap-3 border border-[var(--line)] bg-[var(--surface)] p-4 sm:flex-row sm:items-center sm:justify-between"
+          >
             <div className="grid gap-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="font-bold">{analysis.codeforcesUsername}</h3>
-                <span className={cn("inline-flex border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em]", ANALYSIS_STATUS_BADGE[analysis.status])}>
+                <span
+                  className={cn(
+                    "inline-flex border px-2 py-0.5 font-mono text-label-strong font-semibold uppercase tracking-[0.08em]",
+                    ANALYSIS_STATUS_BADGE[analysis.status],
+                  )}
+                >
                   {tStatus(analysis.status)}
                 </span>
               </div>
-              <time className="font-mono text-[11px] text-[var(--muted)]" dir="ltr" dateTime={analysis.createdAt}>{formatDate(analysis.createdAt, undefined, locale)}</time>
+              <time
+                className="font-mono text-label-strong text-[var(--muted)]"
+                dir="ltr"
+                dateTime={analysis.createdAt}
+              >
+                {formatDate(analysis.createdAt, undefined, locale)}
+              </time>
             </div>
             <Link
               href={`/coach/students/${encodeURIComponent(studentId)}/analyses/${encodeURIComponent(analysis.id)}`}
-              className={buttonStyles({ variant: "secondary", compact: true, className: "shrink-0" })}
+              className={buttonStyles({
+                variant: "secondary",
+                compact: true,
+                className: "shrink-0",
+              })}
             >
               {t("viewAnalysis")}
             </Link>
@@ -263,7 +320,13 @@ function StudentAnalyses({ studentId }: { studentId: string }) {
   );
 }
 
-function StudentContests({ handle, active }: { handle: string | null | undefined; active: boolean }) {
+function StudentContests({
+  handle,
+  active,
+}: {
+  handle: string | null | undefined;
+  active: boolean;
+}) {
   const t = useTranslations("Coach.student");
   const {
     data,
@@ -303,7 +366,9 @@ function StudentContests({ handle, active }: { handle: string | null | undefined
     );
   }
   if (contests.length === 0) {
-    return <EmptyState title={t("contestsEmptyTitle")} description={t("contestsEmptyDescription")} />;
+    return (
+      <EmptyState title={t("contestsEmptyTitle")} description={t("contestsEmptyDescription")} />
+    );
   }
   return (
     <>

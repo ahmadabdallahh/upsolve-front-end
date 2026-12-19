@@ -28,7 +28,7 @@ export function AuthPageShell({
           <div className="ms-auto flex items-center gap-3">
             <Link
               href="/"
-              className="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--text-2)] transition hover:text-[var(--accent)]"
+              className="font-mono text-label-strong font-medium uppercase tracking-[0.1em] text-[var(--text-2)] transition hover:text-[var(--accent)]"
             >
               {t("backToHome")}
             </Link>

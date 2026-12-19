@@ -2,6 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import { CoachesSection } from "./coaches-section";
+import en from "@/messages/en.json";
 
 const coachesQuery = vi.hoisted(() => ({
   data: undefined as undefined | { coaches: Array<Record<string, unknown>> },
@@ -34,13 +35,19 @@ describe("CoachesSection", () => {
           createdAt: "2026-01-02T10:15:00.000Z",
           displayName: "Coach One",
           bio: "Helps students",
-          links: { website: null, github: "https://github.com/coach_1", linkedin: null, twitter: null, codeforces: null },
+          links: {
+            website: null,
+            github: "https://github.com/coach_1",
+            linkedin: null,
+            twitter: null,
+            codeforces: null,
+          },
           avatarUrl: null,
         },
       ],
     };
     render(
-      <I18nProvider initialLocale="en">
+      <I18nProvider initialLocale="en" initialMessages={en}>
         <CoachesSection />
       </I18nProvider>,
     );
@@ -49,13 +56,16 @@ describe("CoachesSection", () => {
     expect(screen.getByText("Coach One")).toBeInTheDocument();
     expect(screen.getByText("@coach_1")).toBeInTheDocument();
     expect(screen.getByText("coach_cf")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/coach_1");
+    expect(screen.getByRole("link", { name: "GitHub" })).toHaveAttribute(
+      "href",
+      "https://github.com/coach_1",
+    );
   });
 
   it("shows an empty state when no coach is assigned", () => {
     coachesQuery.data = { coaches: [] };
     render(
-      <I18nProvider initialLocale="en">
+      <I18nProvider initialLocale="en" initialMessages={en}>
         <CoachesSection />
       </I18nProvider>,
     );

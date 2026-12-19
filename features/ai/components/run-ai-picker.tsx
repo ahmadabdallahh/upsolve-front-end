@@ -4,7 +4,13 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { AiModelCapability, AiSettings } from "@/lib/api/contracts";
-import { CAPABILITY_KEYS, credentialModels, filterModels, modelOptionLabel, providerCatalog } from "../helpers";
+import {
+  CAPABILITY_KEYS,
+  credentialModels,
+  filterModels,
+  modelOptionLabel,
+  providerCatalog,
+} from "../helpers";
 
 export interface RunAiSelectionValue {
   provider: string;
@@ -33,7 +39,7 @@ export function RunAiPicker({
   const filtered = filterModels(models, category);
   const visibleModelId = filtered.some((model) => model.id === selection?.model)
     ? (selection?.model ?? "")
-    : filtered[0]?.id ?? "";
+    : (filtered[0]?.id ?? "");
 
   function selectProvider(nextId: string) {
     setCategory("all");
@@ -55,25 +61,30 @@ export function RunAiPicker({
     const nextFiltered = filterModels(models, nextCategory);
     const nextModel = nextFiltered.some((model) => model.id === selection?.model)
       ? (selection?.model ?? "")
-      : nextFiltered[0]?.id ?? "";
+      : (nextFiltered[0]?.id ?? "");
     onChange({ provider: providerId, model: nextModel });
   }
 
   return (
     <div className="grid gap-3 border border-[var(--line)] bg-[var(--surface-2)] p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">
+        <p className="font-mono text-label-strong font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">
           {t("label")}
         </p>
-        <Link href="/settings?tab=ai" className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--accent)] underline-offset-2 hover:underline">
+        <Link
+          href="/settings?tab=ai"
+          className="font-mono text-label-strong uppercase tracking-[0.08em] text-[var(--accent)] underline-offset-2 hover:underline"
+        >
           {t("manageKeys")}
         </Link>
       </div>
       <div className="grid min-w-0 gap-3 sm:grid-cols-3">
         <label className="grid gap-1.5">
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">{t("provider")}</span>
+          <span className="font-mono text-label-strong font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">
+            {t("provider")}
+          </span>
           <select
-            aria-label={t("providerAria")}
+            aria-label={t("provider")}
             value={providerId}
             disabled={disabled || !settings}
             onChange={(event) => selectProvider(event.target.value)}
@@ -91,9 +102,11 @@ export function RunAiPicker({
           </select>
         </label>
         <label className="grid gap-1.5">
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">{t("category")}</span>
+          <span className="font-mono text-label-strong font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">
+            {t("category")}
+          </span>
           <select
-            aria-label={t("categoryAria")}
+            aria-label={t("category")}
             value={category}
             disabled={disabled || !provider || models.length === 0}
             onChange={(event) => selectCategory(event.target.value as AiModelCapability | "all")}
@@ -101,14 +114,18 @@ export function RunAiPicker({
           >
             <option value="all">{t("allCategories")}</option>
             {(settings?.catalog.capabilities ?? []).map((capability) => (
-              <option key={capability} value={capability}>{tCap(CAPABILITY_KEYS[capability])}</option>
+              <option key={capability} value={capability}>
+                {tCap(CAPABILITY_KEYS[capability])}
+              </option>
             ))}
           </select>
         </label>
         <label className="grid gap-1.5">
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">{t("model")}</span>
+          <span className="font-mono text-label-strong font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">
+            {t("model")}
+          </span>
           <select
-            aria-label={t("modelAria")}
+            aria-label={t("model")}
             value={visibleModelId}
             disabled={disabled || !provider || filtered.length === 0}
             onChange={(event) => {
@@ -120,7 +137,9 @@ export function RunAiPicker({
             {!provider ? <option value="">{t("serverDefaultShort")}</option> : null}
             {provider && filtered.length === 0 ? <option value="">—</option> : null}
             {filtered.map((model) => (
-              <option key={model.id} value={model.id}>{modelOptionLabel(model)}</option>
+              <option key={model.id} value={model.id}>
+                {modelOptionLabel(model)}
+              </option>
             ))}
           </select>
         </label>
@@ -131,6 +150,7 @@ export function RunAiPicker({
       {provider && models.length === 0 ? (
         <p className="text-xs text-[var(--danger)]">{t("addModels")}</p>
       ) : null}
+      <p className="text-xs leading-5 text-[var(--muted)]">{t("recommendedNote")}</p>
     </div>
   );
 }

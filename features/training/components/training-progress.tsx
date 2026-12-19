@@ -7,7 +7,7 @@ export function TrainingProgress({ stats }: { stats: TrainingStats }) {
   const t = useTranslations("Training");
   const percent = Math.round(stats.completionRatio * 100);
   const statClass = "grid min-w-0 gap-1 border border-[var(--line)] bg-[var(--surface)] p-3";
-  const dtClass = "font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]";
+  const dtClass = "font-mono text-label-strong uppercase tracking-[0.1em] text-[var(--muted)]";
   const ddClass = "mono-number text-lg font-bold text-[var(--text)]";
 
   return (
@@ -19,7 +19,7 @@ export function TrainingProgress({ stats }: { stats: TrainingStats }) {
         <h2 id="training-progress-heading" className="eyebrow text-[var(--text)]">
           {t("progress.label")}
         </h2>
-        <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--muted)]">
+        <p className="font-mono text-label-strong uppercase tracking-[0.1em] text-[var(--muted)]">
           {t("progress.doneOfTotal", { done: stats.doneItems, total: stats.totalItems })} ·{" "}
           {t("progress.percent", { percent })}
         </p>

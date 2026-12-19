@@ -11,7 +11,10 @@ import { errorMessage } from "@/lib/utils";
 import { useMyCoachesQuery } from "../hooks";
 import { useSessionExpiredRedirect } from "@/features/auth/hooks";
 
-const LINK_LABEL_KEYS: Record<string, "linkWebsite" | "linkGithub" | "linkLinkedin" | "linkTwitter" | "linkCodeforces"> = {
+const LINK_LABEL_KEYS: Record<
+  string,
+  "linkWebsite" | "linkGithub" | "linkLinkedin" | "linkTwitter" | "linkCodeforces"
+> = {
   website: "linkWebsite",
   github: "linkGithub",
   linkedin: "linkLinkedin",
@@ -31,17 +34,31 @@ function CoachCard({ coach }: { coach: PublicProfile }) {
     <li className="grid gap-3 border border-[var(--line)] bg-[var(--surface-2)] p-4">
       <div className="flex flex-wrap items-start gap-3">
         {src ? (
-          <Image src={src} alt="" width={48} height={48} unoptimized className="size-12 border border-[var(--line-2)] object-cover" />
+          <Image
+            src={src}
+            alt=""
+            width={48}
+            height={48}
+            unoptimized
+            className="size-12 border border-[var(--line-2)] object-cover"
+          />
         ) : (
-          <div className="grid size-12 place-items-center border border-dashed border-[var(--line-2)] font-mono text-[10px] uppercase text-[var(--muted)]">
+          <div className="grid size-12 place-items-center border border-dashed border-[var(--line-2)] font-mono text-label-strong uppercase text-[var(--muted)]">
             {t("coachBadge")}
           </div>
         )}
         <div className="grid min-w-0 gap-1">
-          <h3 className="text-base font-bold leading-tight">{coach.displayName || coach.username}</h3>
-          <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-2)]" dir="ltr">@{coach.username}</p>
+          <h3 className="text-base font-bold leading-tight">
+            {coach.displayName || coach.username}
+          </h3>
+          <p
+            className="font-mono text-label-strong uppercase tracking-[0.08em] text-[var(--text-2)]"
+            dir="ltr"
+          >
+            @{coach.username}
+          </p>
           {coach.codeforcesHandle ? (
-            <p className="font-mono text-[11px] text-[var(--text-2)]">
+            <p className="font-mono text-label-strong text-[var(--text-2)]">
               {t("codeforces")}: <span dir="ltr">{coach.codeforcesHandle}</span>
             </p>
           ) : null}
@@ -56,7 +73,7 @@ function CoachCard({ coach }: { coach: PublicProfile }) {
                 href={href}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex border border-[var(--line-2)] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-2)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                className="inline-flex min-h-control items-center border border-[var(--line-2)] px-2 py-1 font-mono text-label-strong uppercase tracking-[0.08em] text-[var(--text-2)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
               >
                 {LINK_LABEL_KEYS[label] ? tProfile(LINK_LABEL_KEYS[label]) : label}
               </a>

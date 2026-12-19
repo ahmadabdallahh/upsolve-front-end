@@ -85,7 +85,9 @@ export function NextTrainingAction() {
           {pendingItem ? t("title") : t("completedTitle")}
         </h2>
         {pendingItem ? null : (
-          <p className="max-w-2xl text-sm leading-6 text-[var(--text-2)]">{t("completedDescription")}</p>
+          <p className="max-w-2xl text-sm leading-6 text-[var(--text-2)]">
+            {t("completedDescription")}
+          </p>
         )}
       </div>
 
@@ -93,12 +95,13 @@ export function NextTrainingAction() {
         <div className="grid gap-3 border border-[var(--line-2)] bg-[var(--bg)] p-4">
           <a
             href={`https://codeforces.com/contest/${pendingItem.contestId}/problem/${pendingItem.problemIndex}`}
-            target="_blank" rel="noopener noreferrer"
+            target="_blank"
+            rel="noopener noreferrer"
             className="justify-self-start font-bold underline decoration-[var(--line-2)] underline-offset-4 transition hover:text-[var(--accent)]"
           >
             {pendingItem.title}
           </a>
-          <p className="flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-2)]">
+          <p className="flex flex-wrap gap-x-3 gap-y-1 font-mono text-label-strong uppercase tracking-[0.08em] text-[var(--text-2)]">
             <span>
               {pendingItem.contestId}
               {pendingItem.problemIndex}
@@ -117,7 +120,7 @@ export function NextTrainingAction() {
       ) : null}
 
       <div className="grid gap-2">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-2)]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-label-strong uppercase tracking-[0.08em] text-[var(--text-2)]">
           <span>{t("progress", { done: stats.doneItems, total: stats.totalItems })}</span>
           <span>{t("streak", { count: stats.weeklyStreak })}</span>
         </div>

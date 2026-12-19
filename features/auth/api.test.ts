@@ -40,9 +40,14 @@ describe("auth api", () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(json({ data: { csrfToken: "token-1" } }))
-      .mockResolvedValueOnce(json({
-        data: { message: "If an account matches, password-reset instructions will be sent." },
-      }, 202));
+      .mockResolvedValueOnce(
+        json(
+          {
+            data: { message: "If an account matches, password-reset instructions will be sent." },
+          },
+          202,
+        ),
+      );
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(forgotPassword({ email: "coder@example.com" })).resolves.toEqual({
@@ -63,11 +68,13 @@ describe("auth api", () => {
       .mockResolvedValueOnce(new Response(null, { status: 204 }));
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(resetPassword({
-      email: "coder@example.com",
-      token,
-      newPassword: "a".repeat(12),
-    })).resolves.toBeUndefined();
+    await expect(
+      resetPassword({
+        email: "coder@example.com",
+        token,
+        newPassword: "a".repeat(12),
+      }),
+    ).resolves.toBeUndefined();
     const init = fetchMock.mock.calls[1][1] as RequestInit;
     expect(fetchMock.mock.calls[1][0]).toBe("http://localhost:8000/api/v1/auth/password/reset");
     expect(JSON.parse(init.body as string)).toEqual({
@@ -81,15 +88,26 @@ describe("auth api", () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(json({ data: { csrfToken: "token-1" } }))
-      .mockResolvedValueOnce(json({
-        data: { twoFactorRequired: true, email: "coder@example.com", challengeToken: "challenge-1" },
-      }, 202));
+      .mockResolvedValueOnce(
+        json(
+          {
+            data: {
+              twoFactorRequired: true,
+              email: "coder@example.com",
+              challengeToken: "challenge-1",
+            },
+          },
+          202,
+        ),
+      );
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(login({
-      identifier: "coder_17",
-      password: "correct horse battery",
-    })).resolves.toEqual({
+    await expect(
+      login({
+        identifier: "coder_17",
+        password: "correct horse battery",
+      }),
+    ).resolves.toEqual({
       twoFactorRequired: true,
       email: "coder@example.com",
       challengeToken: "challenge-1",
@@ -103,10 +121,12 @@ describe("auth api", () => {
       .mockResolvedValueOnce(json({ data: { user } }));
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(login({
-      identifier: "coder_17",
-      password: "correct horse battery",
-    })).resolves.toEqual({ user: { ...user, twoFactorEnabled: false } });
+    await expect(
+      login({
+        identifier: "coder_17",
+        password: "correct horse battery",
+      }),
+    ).resolves.toEqual({ user: { ...user, twoFactorEnabled: false } });
   });
 
   it("verifies and resends two-factor email codes", async () => {
@@ -117,11 +137,13 @@ describe("auth api", () => {
       .mockResolvedValueOnce(json({ data: { message: "Code resent." } }, 202));
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(verifyTwoFactor({
-      email: "coder@example.com",
-      code: "038451",
-      challengeToken: "challenge-1",
-    })).resolves.toEqual({
+    await expect(
+      verifyTwoFactor({
+        email: "coder@example.com",
+        code: "038451",
+        challengeToken: "challenge-1",
+      }),
+    ).resolves.toEqual({
       ...user,
       twoFactorEnabled: false,
     });
@@ -132,8 +154,12 @@ describe("auth api", () => {
       challengeToken: "challenge-1",
     });
 
-    await expect(resendTwoFactor({ email: "coder@example.com", challengeToken: "challenge-1" })).resolves.toEqual({ message: "Code resent." });
-    expect(fetchMock.mock.calls[2][0]).toBe("http://localhost:8000/api/v1/auth/login/two-factor/resend");
+    await expect(
+      resendTwoFactor({ email: "coder@example.com", challengeToken: "challenge-1" }),
+    ).resolves.toEqual({ message: "Code resent." });
+    expect(fetchMock.mock.calls[2][0]).toBe(
+      "http://localhost:8000/api/v1/auth/login/two-factor/resend",
+    );
     expect(JSON.parse((fetchMock.mock.calls[2][1] as RequestInit).body as string)).toEqual({
       email: "coder@example.com",
       challengeToken: "challenge-1",
@@ -162,8 +188,9 @@ describe("auth api", () => {
       .mockResolvedValueOnce(json({ data: { user, message: "Account reactivated." } }));
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(reactivateAccount({ email: "coder@example.com", password: "correct horse battery" }))
-      .resolves.toMatchObject({ message: "Account reactivated." });
+    await expect(
+      reactivateAccount({ email: "coder@example.com", password: "correct horse battery" }),
+    ).resolves.toMatchObject({ message: "Account reactivated." });
     expect(fetchMock.mock.calls[1][0]).toBe("http://localhost:8000/api/v1/auth/reactivate");
     expect(JSON.parse((fetchMock.mock.calls[1][1] as RequestInit).body as string)).toEqual({
       email: "coder@example.com",

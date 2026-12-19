@@ -7,10 +7,22 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/state-panel";
-import type { AiCatalogProvider, AiCredential, AiModelCapability, AiProviderId, AiSettings } from "@/lib/api/contracts";
+import type {
+  AiCatalogProvider,
+  AiCredential,
+  AiModelCapability,
+  AiProviderId,
+  AiSettings,
+} from "@/lib/api/contracts";
 import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/utils";
-import { CAPABILITY_KEYS, credentialModels, filterModels, modelOptionLabel, providerCatalog } from "../helpers";
+import {
+  CAPABILITY_KEYS,
+  credentialModels,
+  filterModels,
+  modelOptionLabel,
+  providerCatalog,
+} from "../helpers";
 import { useAiSettingsQuery, useDeleteAiKeyMutation, useSetAiPreferenceMutation } from "../hooks";
 import { ProviderKeyForm } from "./provider-key-form";
 
@@ -35,14 +47,19 @@ export function SettingsView() {
   }
 
   return (
-    <main id="main-content" className="mx-auto grid w-full max-w-6xl gap-12 px-5 py-10 sm:px-8 sm:py-14">
+    <main
+      id="main-content"
+      className="mx-auto grid w-full max-w-6xl gap-12 px-5 py-10 sm:px-8 sm:py-14"
+    >
       <header className="grid gap-3">
         <p className="eyebrow flex items-center gap-2.5">
           <span className="size-2.5 bg-[var(--accent)]" aria-hidden />
           {t("eyebrow")}
         </p>
         <h1 className="display-title max-w-4xl">
-          {t("titleBefore")}<span className="text-[var(--accent)]">{t("titleAccent")}</span>{t("titleAfter")}
+          {t("titleBefore")}
+          <span className="text-[var(--accent)]">{t("titleAccent")}</span>
+          {t("titleAfter")}
         </h1>
         <p className="max-w-2xl text-sm leading-6 text-[var(--text-2)] sm:text-base">
           {t("description")}
@@ -52,7 +69,10 @@ export function SettingsView() {
       <section aria-labelledby="provider-keys-heading" className="grid gap-5">
         <div className="grid gap-2">
           <p className="eyebrow">{t("providerKeysEyebrow")}</p>
-          <h2 id="provider-keys-heading" className="text-xl font-extrabold uppercase tracking-[-0.02em] sm:text-2xl">
+          <h2
+            id="provider-keys-heading"
+            className="text-xl font-extrabold uppercase tracking-[-0.02em] sm:text-2xl"
+          >
             {t("connectProviders")}
           </h2>
         </div>
@@ -72,13 +92,21 @@ export function SettingsView() {
   );
 }
 
-function ProviderCard({ provider, credential }: { provider: AiCatalogProvider; credential?: AiCredential }) {
+function ProviderCard({
+  provider,
+  credential,
+}: {
+  provider: AiCatalogProvider;
+  credential?: AiCredential;
+}) {
   const t = useTranslations("Ai.settings");
   const deleteMutation = useDeleteAiKeyMutation();
   const [authError, setAuthError] = useState<unknown>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   useSessionExpiredRedirect(authError);
 
   async function handleDelete() {
+    setConfirmDelete(false);
     try {
       await deleteMutation.mutateAsync(provider.id);
       toast.success(t("keyDeleted", { provider: provider.label }));
@@ -92,32 +120,53 @@ function ProviderCard({ provider, credential }: { provider: AiCatalogProvider; c
     <article className="panel-elevated grid gap-5 p-5">
       <header className="grid gap-1">
         <h3 className="text-lg font-extrabold uppercase tracking-[-0.01em]">{provider.label}</h3>
-        <p className="break-all font-mono text-[10.5px] text-[var(--muted)]">
-          {provider.kind === "gemini" ? t("nativeGemini") : provider.baseUrl ?? t("customBaseUrl")}
+        <p className="break-all font-mono text-label-strong text-[var(--muted)]">
+          {provider.kind === "gemini"
+            ? t("nativeGemini")
+            : (provider.baseUrl ?? t("customBaseUrl"))}
         </p>
       </header>
 
       {credential ? (
         <div className="grid gap-3 border border-[var(--line-2)] bg-[var(--surface-2)] p-3">
-          <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--text-2)]">
+          <p className="font-mono text-label-strong uppercase tracking-[0.06em] text-[var(--text-2)]">
             {t("savedKey", { last4: credential.keyLast4, status: credential.status })}
           </p>
-          {credential.baseUrl ? <p className="break-all text-xs text-[var(--muted)]">{credential.baseUrl}</p> : null}
+          {credential.baseUrl ? (
+            <p className="break-all text-xs text-[var(--muted)]">{credential.baseUrl}</p>
+          ) : null}
           {credential.provider === "custom" && credential.customModels.length > 0 ? (
             <p className="text-xs text-[var(--muted)]">
-              {t("models", { models: credential.customModels.map((model) => model.label ?? model.id).join(", ") })}
+              {t("models", {
+                models: credential.customModels.map((model) => model.label ?? model.id).join(", "),
+              })}
             </p>
           ) : null}
-          <div>
-            <Button
-              variant="danger"
-              className="min-h-10 px-3 text-[11px]"
-              pending={deleteMutation.isPending}
-              pendingLabel={t("deleting")}
-              onClick={() => void handleDelete()}
-            >
-              {t("deleteKey")}
-            </Button>
+          <div className="flex flex-wrap gap-2">
+            {confirmDelete ? (
+              <>
+                <Button
+                  variant="danger"
+                  className="min-h-control px-3 text-label"
+                  pending={deleteMutation.isPending}
+                  pendingLabel={t("deleting")}
+                  onClick={() => void handleDelete()}
+                >
+                  {t("confirmDeleteKey", { provider: provider.label })}
+                </Button>
+                <Button variant="ghost" compact onClick={() => setConfirmDelete(false)}>
+                  {t("cancel")}
+                </Button>
+              </>
+            ) : (
+              <Button
+                variant="danger"
+                className="min-h-control px-3 text-label"
+                onClick={() => setConfirmDelete(true)}
+              >
+                {t("deleteKey")}
+              </Button>
+            )}
           </div>
         </div>
       ) : null}
@@ -142,21 +191,26 @@ function DefaultModelSection({ settings }: { settings: AiSettings }) {
 
   const effectiveProviderId = savedProviders.some((provider) => provider.id === providerId)
     ? providerId
-    : settings.preference && savedProviders.some((provider) => provider.id === settings.preference?.provider)
+    : settings.preference &&
+        savedProviders.some((provider) => provider.id === settings.preference?.provider)
       ? settings.preference.provider
-      : savedProviders[0]?.id ?? "";
+      : (savedProviders[0]?.id ?? "");
   const activeProvider = savedProviders.find((provider) => provider.id === effectiveProviderId);
-  const activeCredential = settings.credentials.find((credential) => credential.provider === effectiveProviderId);
+  const activeCredential = settings.credentials.find(
+    (credential) => credential.provider === effectiveProviderId,
+  );
   const models = activeProvider ? credentialModels(activeProvider, activeCredential) : [];
   const filtered = filterModels(models, category);
-  const effectiveModelId = modelId && models.some((model) => model.id === modelId)
-    ? modelId
-    : settings.preference?.provider === effectiveProviderId && models.some((model) => model.id === settings.preference?.model)
-      ? settings.preference.model
-      : models[0]?.id ?? "";
+  const effectiveModelId =
+    modelId && models.some((model) => model.id === modelId)
+      ? modelId
+      : settings.preference?.provider === effectiveProviderId &&
+          models.some((model) => model.id === settings.preference?.model)
+        ? settings.preference.model
+        : (models[0]?.id ?? "");
   const visibleModelId = filtered.some((model) => model.id === effectiveModelId)
     ? effectiveModelId
-    : filtered[0]?.id ?? "";
+    : (filtered[0]?.id ?? "");
 
   function changeProvider(value: string) {
     const nextProvider = savedProviders.find((provider) => provider.id === value);
@@ -166,7 +220,9 @@ function DefaultModelSection({ settings }: { settings: AiSettings }) {
       setModelId("");
       return;
     }
-    const nextCredential = settings.credentials.find((credential) => credential.provider === nextProvider.id);
+    const nextCredential = settings.credentials.find(
+      (credential) => credential.provider === nextProvider.id,
+    );
     setModelId(credentialModels(nextProvider, nextCredential)[0]?.id ?? "");
   }
 
@@ -184,7 +240,10 @@ function DefaultModelSection({ settings }: { settings: AiSettings }) {
     <section aria-labelledby="default-model-heading" className="grid gap-5">
       <div className="grid gap-2">
         <p className="eyebrow">{t("eyebrow")}</p>
-        <h2 id="default-model-heading" className="text-xl font-extrabold uppercase tracking-[-0.02em] sm:text-2xl">
+        <h2
+          id="default-model-heading"
+          className="text-xl font-extrabold uppercase tracking-[-0.02em] sm:text-2xl"
+        >
           {t("title")}
         </h2>
       </div>
@@ -199,15 +258,19 @@ function DefaultModelSection({ settings }: { settings: AiSettings }) {
         <div className="panel-elevated grid gap-4 p-5">
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="grid gap-1.5">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">{t("provider")}</span>
+              <span className="font-mono text-label-strong font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">
+                {t("provider")}
+              </span>
               <select
-                aria-label={t("providerAria")}
+                aria-label={t("provider")}
                 value={effectiveProviderId}
                 onChange={(event) => changeProvider(event.target.value)}
                 className="h-11 w-full border border-[var(--line-2)] bg-[var(--surface)] px-2 text-sm text-[var(--text)] outline-none focus:border-[var(--accent)]"
               >
                 {savedProviders.map((provider) => {
-                  const credential = settings.credentials.find((entry) => entry.provider === provider.id);
+                  const credential = settings.credentials.find(
+                    (entry) => entry.provider === provider.id,
+                  );
                   return (
                     <option key={provider.id} value={provider.id}>
                       {credential?.customName || provider.label}
@@ -217,9 +280,11 @@ function DefaultModelSection({ settings }: { settings: AiSettings }) {
               </select>
             </label>
             <label className="grid gap-1.5">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">{t("category")}</span>
+              <span className="font-mono text-label-strong font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">
+                {t("category")}
+              </span>
               <select
-                aria-label={t("categoryAria")}
+                aria-label={t("category")}
                 value={category}
                 disabled={models.length === 0}
                 onChange={(event) => setCategory(event.target.value as AiModelCapability | "all")}
@@ -227,33 +292,37 @@ function DefaultModelSection({ settings }: { settings: AiSettings }) {
               >
                 <option value="all">{t("allCategories")}</option>
                 {settings.catalog.capabilities.map((capability) => (
-                  <option key={capability} value={capability}>{tCap(CAPABILITY_KEYS[capability])}</option>
+                  <option key={capability} value={capability}>
+                    {tCap(CAPABILITY_KEYS[capability])}
+                  </option>
                 ))}
               </select>
             </label>
             <label className="grid gap-1.5">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">{t("model")}</span>
+              <span className="font-mono text-label-strong font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">
+                {t("model")}
+              </span>
               <select
-                aria-label={t("modelAria")}
+                aria-label={t("model")}
                 value={visibleModelId}
                 disabled={filtered.length === 0}
                 onChange={(event) => setModelId(event.target.value)}
                 className="h-11 w-full border border-[var(--line-2)] bg-[var(--surface)] px-2 text-sm text-[var(--text)] outline-none focus:border-[var(--accent)]"
               >
                 {filtered.map((model) => (
-                  <option key={model.id} value={model.id}>{modelOptionLabel(model)}</option>
+                  <option key={model.id} value={model.id}>
+                    {modelOptionLabel(model)}
+                  </option>
                 ))}
               </select>
             </label>
           </div>
           {activeProvider && models.length === 0 ? (
-            <p className="text-xs text-[var(--danger)]">
-              {t("noModels")}
-            </p>
+            <p className="text-xs text-[var(--danger)]">{t("noModels")}</p>
           ) : null}
           <div className="flex flex-wrap items-center gap-3">
             <Button
-              className="min-h-11 px-4 text-[11px]"
+              className="min-h-11 px-4 text-label"
               pending={preferenceMutation.isPending}
               pendingLabel={t("saving")}
               disabled={!activeProvider || !visibleModelId || filtered.length === 0}
@@ -261,6 +330,7 @@ function DefaultModelSection({ settings }: { settings: AiSettings }) {
             >
               {t("save")}
             </Button>
+            <p className="max-w-xl text-xs leading-5 text-[var(--muted)]">{t("recommendedNote")}</p>
             <p className="text-xs text-[var(--muted)]">
               {t("savedDefault", {
                 value: settings.preference

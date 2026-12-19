@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import { DataSection } from "./data-section";
+import en from "@/messages/en.json";
 
 const mocks = vi.hoisted(() => ({
   exportAccountData: vi.fn(),
@@ -19,6 +20,7 @@ vi.mock("../api", () => ({
 vi.mock("../hooks", () => ({
   useDeactivateMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useReactivateMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useDeleteMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 vi.mock("@/features/rbac/helpers", () => ({
   downloadBlob: mocks.downloadBlob,
@@ -36,7 +38,7 @@ describe("DataSection export", () => {
     mocks.exportAccountData.mockResolvedValueOnce(blob);
     const user = userEvent.setup();
     render(
-      <I18nProvider initialLocale="en">
+      <I18nProvider initialLocale="en" initialMessages={en}>
         <DataSection />
       </I18nProvider>,
     );

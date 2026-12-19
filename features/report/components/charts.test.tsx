@@ -6,9 +6,14 @@ import type { RatingChartDatum } from "../helpers";
 import { toRateBarDatum } from "../helpers";
 import { RateBarChart } from "./rate-bar-chart";
 import { RatingProgressionChart } from "./rating-chart";
+import en from "@/messages/en.json";
 
 function renderIntl(ui: ReactElement) {
-  return render(<I18nProvider initialLocale="en">{ui}</I18nProvider>);
+  return render(
+    <I18nProvider initialLocale="en" initialMessages={en}>
+      {ui}
+    </I18nProvider>,
+  );
 }
 
 const ratingDatum: RatingChartDatum = {
@@ -26,7 +31,9 @@ describe("report charts", () => {
   afterEach(cleanup);
 
   it("shows an empty state when rating data is empty", () => {
-    renderIntl(<RatingProgressionChart data={[]} summary="No rated contests in this analysis window." />);
+    renderIntl(
+      <RatingProgressionChart data={[]} summary="No rated contests in this analysis window." />,
+    );
     expect(screen.getByRole("status")).toHaveTextContent("No rating progression");
   });
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -80,7 +80,8 @@ export function AnalysisHistory() {
   useSessionExpiredRedirect(bulkError);
 
   const selectableItems = items.filter((item) => item.status !== "processing");
-  const allSelected = selectableItems.length > 0 && selectableItems.every((item) => selectedIds.has(item.id));
+  const allSelected =
+    selectableItems.length > 0 && selectableItems.every((item) => selectedIds.has(item.id));
   const selectedCount = selectedIds.size;
 
   function applyFilters(next: HistoryFilterState) {
@@ -109,7 +110,11 @@ export function AnalysisHistory() {
     if (selectedCount === 0 || bulkDelete.isPending) return;
     try {
       const result = await bulkDelete.mutateAsync([...selectedIds]);
-      toast.success(t(result.deletedIds.length === 1 ? "bulkRemovedOne" : "bulkRemoved", { count: result.deletedIds.length }));
+      toast.success(
+        t(result.deletedIds.length === 1 ? "bulkRemovedOne" : "bulkRemoved", {
+          count: result.deletedIds.length,
+        }),
+      );
       setSelectedIds(new Set());
       setConfirmingBulk(false);
     } catch (cause) {
@@ -124,11 +129,15 @@ export function AnalysisHistory() {
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--line-2)] pb-4">
         <div className="grid gap-2">
           <p className="eyebrow">{t("eyebrow")}</p>
-          <h2 id="history-heading" className="text-2xl font-extrabold uppercase leading-none tracking-[-0.03em] sm:text-3xl">
+          <h2
+            id="history-heading"
+            tabIndex={-1}
+            className="text-2xl font-extrabold uppercase leading-none tracking-[-0.03em] sm:text-3xl"
+          >
             {t("title")}
           </h2>
         </div>
-        <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--muted)]">
+        <p className="font-mono text-label-strong uppercase tracking-[0.1em] text-[var(--muted)]">
           {t("newestFirst")}
         </p>
       </div>
@@ -160,7 +169,9 @@ export function AnalysisHistory() {
         <EmptyState
           headingLevel={3}
           title={hasActiveFilters ? tFilters("emptyFilteredTitle") : t("emptyTitle")}
-          description={hasActiveFilters ? tFilters("emptyFilteredDescription") : t("emptyDescription")}
+          description={
+            hasActiveFilters ? tFilters("emptyFilteredDescription") : t("emptyDescription")
+          }
           action={
             hasActiveFilters ? (
               <Button
@@ -177,24 +188,26 @@ export function AnalysisHistory() {
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-3 border border-[var(--line)] bg-[var(--surface)] px-3 py-2">
-            <label className="inline-flex cursor-pointer items-center gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-2)]">
-              <input
-                type="checkbox"
+            <label className="inline-flex min-h-control cursor-pointer items-center gap-2 font-mono text-label-strong uppercase tracking-[0.08em] text-[var(--text-2)]">
+              <SelectAllCheckbox
                 checked={allSelected}
-                onChange={toggleAll}
+                indeterminate={selectedCount > 0 && !allSelected}
                 disabled={selectableItems.length === 0 || bulkDelete.isPending}
-                aria-label={t("selectAll")}
-                className="size-4 accent-[var(--accent)] disabled:opacity-50"
+                onChange={toggleAll}
+                label={t("selectAll")}
               />
               {t("selectAll")}
             </label>
             {selectedCount > 0 ? (
-              <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--accent)]" role="status">
+              <span
+                className="font-mono text-label-strong uppercase tracking-[0.08em] text-[var(--accent)]"
+                role="status"
+              >
                 {t("selectedCount", { count: selectedCount })}
               </span>
             ) : null}
             <div className="ms-auto flex flex-wrap items-center gap-2">
-              {confirmingBulk ? (
+              {selectedCount === 0 ? null : confirmingBulk ? (
                 <>
                   <Button
                     compact
@@ -255,7 +268,7 @@ export function AnalysisHistory() {
                 {t("loadMore")}
               </Button>
             ) : (
-              <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--muted)]">
+              <p className="font-mono text-label-strong uppercase tracking-[0.1em] text-[var(--muted)]">
                 {t("noMore")}
               </p>
             )}
@@ -263,5 +276,35 @@ export function AnalysisHistory() {
         </>
       )}
     </section>
+  );
+}
+
+function SelectAllCheckbox({
+  checked,
+  indeterminate,
+  disabled,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  indeterminate: boolean;
+  disabled: boolean;
+  onChange: () => void;
+  label: string;
+}) {
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (ref.current) ref.current.indeterminate = indeterminate;
+  }, [indeterminate]);
+  return (
+    <input
+      ref={ref}
+      type="checkbox"
+      checked={checked}
+      onChange={onChange}
+      disabled={disabled}
+      aria-label={label}
+      className="size-5 accent-[var(--accent)] disabled:opacity-50"
+    />
   );
 }

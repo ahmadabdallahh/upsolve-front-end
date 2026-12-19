@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { AnalysesTab } from "./analyses-tab";
 import { AuditTab } from "./audit-tab";
@@ -19,21 +19,39 @@ type TabId = (typeof TABS)[number]["id"];
 
 export function AdminConsole() {
   const t = useTranslations("Admin");
-  const [activeId, setActiveId] = useState<TabId>("users");
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const requested = searchParams?.get("tab") as TabId | null;
+  const activeId: TabId = TABS.some((tab) => tab.id === requested) ? (requested as TabId) : "users";
   const active = TABS.find((tab) => tab.id === activeId) ?? TABS[0];
   const Active = active.Component;
 
+  function selectTab(id: TabId) {
+    const params = new URLSearchParams(searchParams?.toString() ?? "");
+    if (id === "users") params.delete("tab");
+    else params.set("tab", id);
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }
+
   return (
-    <main id="main-content" className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-10 sm:px-8 sm:py-14">
+    <main
+      id="main-content"
+      className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-10 sm:px-8 sm:py-14"
+    >
       <header className="grid gap-3">
         <p className="eyebrow flex items-center gap-2.5">
           <span className="size-2.5 bg-[var(--accent)]" aria-hidden />
           {t("eyebrow")}
         </p>
         <h1 className="display-title max-w-4xl">
-          {t("titleBefore")}<span className="text-[var(--accent)]">{t("titleAccent")}</span>
+          {t("titleBefore")}
+          <span className="text-[var(--accent)]">{t("titleAccent")}</span>
         </h1>
-        <p className="max-w-2xl text-sm leading-6 text-[var(--text-2)] sm:text-base">{t("description")}</p>
+        <p className="max-w-2xl text-sm leading-6 text-[var(--text-2)] sm:text-base">
+          {t("description")}
+        </p>
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(170px,220px)_minmax(0,1fr)]">
@@ -44,9 +62,9 @@ export function AdminConsole() {
                 <button
                   type="button"
                   aria-current={activeId === tab.id ? "true" : undefined}
-                  onClick={() => setActiveId(tab.id)}
+                  onClick={() => selectTab(tab.id)}
                   className={cn(
-                    "min-h-11 w-full border-s-2 px-3 py-2 text-start font-mono text-[11px] uppercase tracking-[0.08em] transition",
+                    "min-h-11 w-full border-s-2 px-3 py-2 text-start font-mono text-label-strong uppercase tracking-[0.08em] transition",
                     activeId === tab.id
                       ? "border-[var(--accent)] bg-[var(--surface-2)] text-[var(--accent)]"
                       : "border-[var(--line)] text-[var(--text-2)] hover:border-[var(--line-2)] hover:text-[var(--text)]",

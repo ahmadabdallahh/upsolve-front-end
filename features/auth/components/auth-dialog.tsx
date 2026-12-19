@@ -9,7 +9,13 @@ import { SignupForm } from "./signup-form";
 
 export type AuthMode = "login" | "signup";
 
-export function AuthDialog({ initialMode, onClose }: { initialMode: AuthMode; onClose: () => void }) {
+export function AuthDialog({
+  initialMode,
+  onClose,
+}: {
+  initialMode: AuthMode;
+  onClose: () => void;
+}) {
   const t = useTranslations("Auth.dialog");
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const modalRef = useRef<HTMLDivElement>(null);
@@ -20,6 +26,14 @@ export function AuthDialog({ initialMode, onClose }: { initialMode: AuthMode; on
     previousFocusRef.current = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const container = modalRef.current?.parentElement;
+    const siblings = container
+      ? Array.from(container.children).filter((child) => child !== container)
+      : [];
+    const previousInert = siblings.map((element) => (element as HTMLElement).inert);
+    siblings.forEach((element) => {
+      (element as HTMLElement).inert = true;
+    });
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -30,6 +44,9 @@ export function AuthDialog({ initialMode, onClose }: { initialMode: AuthMode; on
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
+      siblings.forEach((element, index) => {
+        (element as HTMLElement).inert = previousInert[index];
+      });
       const previous = previousFocusRef.current;
       if (previous?.isConnected) previous.focus();
     };
@@ -53,7 +70,9 @@ export function AuthDialog({ initialMode, onClose }: { initialMode: AuthMode; on
       modalRef.current?.querySelectorAll<HTMLElement>(
         'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
       ) ?? [],
-    ).filter((element) => !element.closest("[hidden]") && element.getAttribute("aria-hidden") !== "true");
+    ).filter(
+      (element) => !element.closest("[hidden]") && element.getAttribute("aria-hidden") !== "true",
+    );
     if (focusables.length === 0) return;
     const first = focusables[0];
     const last = focusables[focusables.length - 1];
@@ -93,7 +112,12 @@ export function AuthDialog({ initialMode, onClose }: { initialMode: AuthMode; on
         onKeyDown={handleTabKeyDown}
       >
         <div className="ups-auth-core">
-          <button type="button" className="ups-auth-close" onClick={onClose} aria-label={t("closeLabel")}>
+          <button
+            type="button"
+            className="ups-auth-close"
+            onClick={onClose}
+            aria-label={t("closeLabel")}
+          >
             <X size={18} weight="light" aria-hidden />
           </button>
           <span className="ups-auth-brand">
@@ -134,9 +158,7 @@ export function AuthDialog({ initialMode, onClose }: { initialMode: AuthMode; on
             className="ups-auth-panel"
           >
             <h2 id={titleId}>{mode === "login" ? t("loginTitle") : t("signupTitle")}</h2>
-            <p className="ups-auth-sub">
-              {mode === "login" ? t("loginSub") : t("signupSub")}
-            </p>
+            <p className="ups-auth-sub">{mode === "login" ? t("loginSub") : t("signupSub")}</p>
             {mode === "login" ? <LoginForm /> : <SignupForm />}
             <p className="ups-auth-switch">
               {mode === "login" ? (

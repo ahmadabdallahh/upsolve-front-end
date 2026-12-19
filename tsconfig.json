@@ -24,11 +24,32 @@
   },
   "include": [
     "next-env.d.ts",
-    "**/*.ts",
-    "**/*.tsx",
+    "app/**/*.ts",
+    "app/**/*.tsx",
+    "components/**/*.ts",
+    "components/**/*.tsx",
+    "features/**/*.ts",
+    "features/**/*.tsx",
+    "lib/**/*.ts",
+    "lib/**/*.tsx",
+    "i18n/**/*.ts",
+    "messages/*.json",
+    "e2e/**/*.ts",
+    "test/**/*.ts",
+    "next.config.ts",
+    "next.config.test.ts",
+    "vitest.config.mts",
+    "vitest.setup.ts",
     ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts",
-    "**/*.mts"
+    ".next/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": [
+    "node_modules",
+    ".agents",
+    ".hillclimb",
+    ".archify",
+    "design-system",
+    "docs",
+    "reviews"
+  ]
 }

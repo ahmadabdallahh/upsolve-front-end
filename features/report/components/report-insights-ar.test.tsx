@@ -61,7 +61,10 @@ describe("report insights Arabic and RTL", () => {
     const link = within(card).getByRole("link", {
       name: "فتح المسألة: Partitioning the Array (يفتح في تبويب جديد)",
     });
-    expect(link).toHaveAttribute("title", "فتح المسألة: Partitioning the Array (يفتح في تبويب جديد)");
+    expect(link).toHaveAttribute(
+      "title",
+      "فتح المسألة: Partitioning the Array (يفتح في تبويب جديد)",
+    );
     expect(link).toHaveTextContent("فتح المسألة");
   });
 });

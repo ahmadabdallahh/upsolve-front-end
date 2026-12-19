@@ -14,7 +14,10 @@ import {
 } from "./api";
 
 function json(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
 }
 
 function headers(call: unknown[]) {
@@ -58,10 +61,18 @@ describe("rbac api", () => {
   });
 
   it("builds strict admin user filters as query parameters", async () => {
-    const fetchMock = vi.fn().mockResolvedValueOnce(json({ data: { users: [], nextCursor: null } }));
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json({ data: { users: [], nextCursor: null } }));
     vi.stubGlobal("fetch", fetchMock);
 
-    await listAdminUsers({ query: "ali ahmed", role: "coach", status: "active", limit: 20, cursor: "next" });
+    await listAdminUsers({
+      query: "ali ahmed",
+      role: "coach",
+      status: "active",
+      limit: 20,
+      cursor: "next",
+    });
 
     const url = new URL(fetchMock.mock.calls[0][0] as string);
     expect(url.pathname).toBe("/api/v1/admin/users");
@@ -83,7 +94,9 @@ describe("rbac api", () => {
     await updateAdminUserRole(coachId, "admin");
 
     const init = fetchMock.mock.calls[1][1] as RequestInit;
-    expect(fetchMock.mock.calls[1][0]).toBe(`http://localhost:8000/api/v1/admin/users/${coachId}/role`);
+    expect(fetchMock.mock.calls[1][0]).toBe(
+      `http://localhost:8000/api/v1/admin/users/${coachId}/role`,
+    );
     expect(init.method).toBe("PATCH");
     expect(headers(fetchMock.mock.calls[1]).get("X-CSRF-Token")).toBe("token-1");
     expect(JSON.parse(init.body as string)).toEqual({ role: "admin" });
@@ -99,11 +112,15 @@ describe("rbac api", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(assignCoachStudent(coachId, studentId)).resolves.toEqual({ link });
-    expect(fetchMock.mock.calls[1][0]).toBe(`http://localhost:8000/api/v1/admin/coaches/${coachId}/students/${studentId}`);
+    expect(fetchMock.mock.calls[1][0]).toBe(
+      `http://localhost:8000/api/v1/admin/coaches/${coachId}/students/${studentId}`,
+    );
     expect((fetchMock.mock.calls[1][1] as RequestInit).method).toBe("PUT");
 
     await expect(removeCoachStudent(coachId, studentId)).resolves.toBeUndefined();
-    expect(fetchMock.mock.calls[2][0]).toBe(`http://localhost:8000/api/v1/admin/coaches/${coachId}/students/${studentId}`);
+    expect(fetchMock.mock.calls[2][0]).toBe(
+      `http://localhost:8000/api/v1/admin/coaches/${coachId}/students/${studentId}`,
+    );
     expect((fetchMock.mock.calls[2][1] as RequestInit).method).toBe("DELETE");
     expect(headers(fetchMock.mock.calls[2]).get("X-CSRF-Token")).toBe("token-1");
   });
@@ -118,12 +135,16 @@ describe("rbac api", () => {
     const blob = await fetchAdminAnalysisExport(analysisId, "csv");
 
     expect(await blob.text()).toContain("col,value");
-    expect(fetchMock.mock.calls[0][0]).toBe(`http://localhost:8000/api/v1/admin/analyses/${analysisId}/export?format=csv`);
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      `http://localhost:8000/api/v1/admin/analyses/${analysisId}/export?format=csv`,
+    );
     expect(headers(fetchMock.mock.calls[0]).get("Accept")).toBe("text/csv");
     expect((fetchMock.mock.calls[0][1] as RequestInit).credentials).toBe("include");
 
     await fetchAdminAnalysisExport(analysisId, "pdf");
-    expect(fetchMock.mock.calls[1][0]).toBe(`http://localhost:8000/api/v1/admin/analyses/${analysisId}/export?format=pdf`);
+    expect(fetchMock.mock.calls[1][0]).toBe(
+      `http://localhost:8000/api/v1/admin/analyses/${analysisId}/export?format=pdf`,
+    );
     expect(headers(fetchMock.mock.calls[1]).get("Accept")).toBe("application/pdf");
   });
 
@@ -131,9 +152,13 @@ describe("rbac api", () => {
     const adminUser = { ...coach, role: "coach" };
     const fetchMock = vi
       .fn()
-      .mockResolvedValueOnce(json({ data: { user: { ...adminUser, coachLinks: { students: [], coaches: [] } } } }))
+      .mockResolvedValueOnce(
+        json({ data: { user: { ...adminUser, coachLinks: { students: [], coaches: [] } } } }),
+      )
       .mockResolvedValueOnce(json({ data: { csrfToken: "token-1" } }))
-      .mockResolvedValueOnce(json({ data: { user: { ...adminUser, deactivatedAt: "2026-01-04T10:00:00.000Z" } } }))
+      .mockResolvedValueOnce(
+        json({ data: { user: { ...adminUser, deactivatedAt: "2026-01-04T10:00:00.000Z" } } }),
+      )
       .mockResolvedValueOnce(json({ data: { user: { ...adminUser, deactivatedAt: null } } }))
       .mockResolvedValueOnce(json({ data: { userId: coachId, revokedSessions: 2 } }));
     vi.stubGlobal("fetch", fetchMock);
@@ -154,10 +179,15 @@ describe("rbac api", () => {
 
     expect(fetchMock.mock.calls[0][0]).toBe(`http://localhost:8000/api/v1/admin/users/${coachId}`);
     expect((fetchMock.mock.calls[2][1] as RequestInit).method).toBe("POST");
-    expect(fetchMock.mock.calls[2][0]).toBe(`http://localhost:8000/api/v1/admin/users/${coachId}/deactivate`);
-    expect(fetchMock.mock.calls[3][0]).toBe(`http://localhost:8000/api/v1/admin/users/${coachId}/reactivate`);
-    expect(fetchMock.mock.calls[4][0]).toBe(`http://localhost:8000/api/v1/admin/users/${coachId}/sessions`);
+    expect(fetchMock.mock.calls[2][0]).toBe(
+      `http://localhost:8000/api/v1/admin/users/${coachId}/deactivate`,
+    );
+    expect(fetchMock.mock.calls[3][0]).toBe(
+      `http://localhost:8000/api/v1/admin/users/${coachId}/reactivate`,
+    );
+    expect(fetchMock.mock.calls[4][0]).toBe(
+      `http://localhost:8000/api/v1/admin/users/${coachId}/sessions`,
+    );
     expect((fetchMock.mock.calls[4][1] as RequestInit).method).toBe("DELETE");
   });
-
 });

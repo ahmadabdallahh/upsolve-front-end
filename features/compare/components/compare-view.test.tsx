@@ -6,6 +6,7 @@ import { I18nProvider } from "@/components/i18n-provider";
 import { ApiError } from "@/lib/api/client";
 import { CompareView } from "./compare-view";
 import { useCompareAnalysesQuery, useCompletedAnalysesQuery } from "../hooks";
+import en from "@/messages/en.json";
 
 vi.mock("../hooks", () => ({
   useCompletedAnalysesQuery: vi.fn(),
@@ -13,6 +14,7 @@ vi.mock("../hooks", () => ({
 }));
 vi.mock("@/features/auth/hooks", () => ({
   useSessionExpiredRedirect: vi.fn(() => false),
+  useSessionQuery: vi.fn(() => ({ data: undefined })),
 }));
 
 const optionsMock = vi.mocked(useCompletedAnalysesQuery);
@@ -64,14 +66,35 @@ const compareData = {
     topicStatistics: [
       {
         key: "dp",
-        base: { tag: "dp", submissionCount: 10, acceptedSubmissionCount: 5, uniqueProblemsAttempted: 5, uniqueProblemsSolved: 3, solveRate: 0.6 },
-        target: { tag: "dp", submissionCount: 12, acceptedSubmissionCount: 8, uniqueProblemsAttempted: 6, uniqueProblemsSolved: 5, solveRate: 0.833 },
+        base: {
+          tag: "dp",
+          submissionCount: 10,
+          acceptedSubmissionCount: 5,
+          uniqueProblemsAttempted: 5,
+          uniqueProblemsSolved: 3,
+          solveRate: 0.6,
+        },
+        target: {
+          tag: "dp",
+          submissionCount: 12,
+          acceptedSubmissionCount: 8,
+          uniqueProblemsAttempted: 6,
+          uniqueProblemsSolved: 5,
+          solveRate: 0.833,
+        },
         status: "changed" as const,
       },
       {
         key: "math",
         base: null,
-        target: { tag: "math", submissionCount: 5, acceptedSubmissionCount: 4, uniqueProblemsAttempted: 2, uniqueProblemsSolved: 2, solveRate: 1 },
+        target: {
+          tag: "math",
+          submissionCount: 5,
+          acceptedSubmissionCount: 4,
+          uniqueProblemsAttempted: 2,
+          uniqueProblemsSolved: 2,
+          solveRate: 1,
+        },
         status: "added" as const,
       },
     ],
@@ -85,7 +108,7 @@ function renderView() {
   const queryClient = new QueryClient();
   return render(
     <QueryClientProvider client={queryClient}>
-      <I18nProvider initialLocale="en">
+      <I18nProvider initialLocale="en" initialMessages={en}>
         <CompareView />
       </I18nProvider>
     </QueryClientProvider>,
@@ -103,15 +126,21 @@ describe("CompareView", () => {
   });
 
   it("shows an empty state when fewer than two comparisons exist", () => {
-    optionsMock.mockReturnValue(queryResult({ analyses: [summaries[0]], nextCursor: null }) as never);
+    optionsMock.mockReturnValue(
+      queryResult({ analyses: [summaries[0]], nextCursor: null }) as never,
+    );
     compareMock.mockReturnValue({ ...queryResult(undefined), isPending: true } as never);
     renderView();
-    expect(screen.getByRole("heading", { name: "Need two completed analyses" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Need two completed analyses" }),
+    ).toBeInTheDocument();
   });
 
   it("renders comparison metrics and filters unchanged collections", async () => {
     const user = userEvent.setup();
-    optionsMock.mockReturnValue(queryResult({ analyses: [summaries[1], summaries[0]], nextCursor: null }) as never);
+    optionsMock.mockReturnValue(
+      queryResult({ analyses: [summaries[1], summaries[0]], nextCursor: null }) as never,
+    );
     compareMock.mockReturnValue(queryResult(compareData) as never);
     renderView();
 
@@ -125,18 +154,26 @@ describe("CompareView", () => {
     const baseSelect = screen.getByLabelText("Base analysis (before)");
     await user.selectOptions(baseSelect, summaries[1].id);
     await user.selectOptions(screen.getByLabelText("Target analysis (after)"), summaries[1].id);
-    expect(await screen.findByRole("alert")).toHaveTextContent("Choose two different analyses to compare.");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Choose two different analyses to compare.",
+    );
   });
 
   it("maps compare errors to readable copy", async () => {
-    optionsMock.mockReturnValue(queryResult({ analyses: [summaries[1], summaries[0]], nextCursor: null }) as never);
+    optionsMock.mockReturnValue(
+      queryResult({ analyses: [summaries[1], summaries[0]], nextCursor: null }) as never,
+    );
     compareMock.mockReturnValue({
       ...queryResult(undefined),
       isError: true,
       error: new ApiError("Handle mismatch", 422, "COMPARE_HANDLE_MISMATCH"),
     } as never);
     renderView();
-    expect(await screen.findByRole("heading", { name: "Could not compare analyses" })).toBeInTheDocument();
-    expect(screen.getByText("Both analyses must use the same Codeforces handle.")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Could not compare analyses" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Both analyses must use the same Codeforces handle."),
+    ).toBeInTheDocument();
   });
 });

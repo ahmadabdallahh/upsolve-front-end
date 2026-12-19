@@ -40,11 +40,18 @@ describe("account settings api", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("checks username availability without CSRF", async () => {
-    const fetchMock = vi.fn().mockResolvedValueOnce(json({ data: { username: "free name", available: true } }));
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json({ data: { username: "free name", available: true } }));
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(checkUsernameAvailability("free name")).resolves.toEqual({ username: "free name", available: true });
-    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8000/api/v1/users/username-available?username=free%20name");
+    await expect(checkUsernameAvailability("free name")).resolves.toEqual({
+      username: "free name",
+      available: true,
+    });
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      "http://localhost:8000/api/v1/users/username-available?username=free%20name",
+    );
     expect(headers(fetchMock.mock.calls[0]).has("X-CSRF-Token")).toBe(false);
   });
 
@@ -80,12 +87,16 @@ describe("account settings api", () => {
   });
 
   it("builds paginated activity queries", async () => {
-    const fetchMock = vi.fn().mockResolvedValueOnce(json({ data: { events: [], nextCursor: null } }));
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json({ data: { events: [], nextCursor: null } }));
     vi.stubGlobal("fetch", fetchMock);
 
     await listActivity(10, "cursor-value");
 
-    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8000/api/v1/users/me/activity?limit=10&cursor=cursor-value");
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      "http://localhost:8000/api/v1/users/me/activity?limit=10&cursor=cursor-value",
+    );
   });
 
   it("handles 204 responses for session revocation", async () => {
@@ -96,17 +107,25 @@ describe("account settings api", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(revokeSession("session-1")).resolves.toBeUndefined();
-    expect(fetchMock.mock.calls[1][0]).toBe("http://localhost:8000/api/v1/users/me/sessions/session-1");
+    expect(fetchMock.mock.calls[1][0]).toBe(
+      "http://localhost:8000/api/v1/users/me/sessions/session-1",
+    );
   });
 
   it("returns a blob for CSV exports", async () => {
-    const fetchMock = vi.fn().mockResolvedValueOnce(new Response("record_type,username\nprofile,coder_17", { status: 200 }));
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response("record_type,username\nprofile,coder_17", { status: 200 }),
+      );
     vi.stubGlobal("fetch", fetchMock);
 
     const blob = await exportAccountData("csv");
 
     expect(await blob.text()).toContain("record_type,username");
-    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8000/api/v1/users/me/export?format=csv");
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      "http://localhost:8000/api/v1/users/me/export?format=csv",
+    );
   });
 
   it("unwraps avatar deletion and preference updates", async () => {
@@ -135,13 +154,19 @@ describe("account settings api", () => {
     });
     expect(fetchMock.mock.calls[1][0]).toBe("http://localhost:8000/api/v1/users/me/two-factor");
     expect((fetchMock.mock.calls[1][1] as RequestInit).method).toBe("POST");
-    expect(JSON.parse((fetchMock.mock.calls[1][1] as RequestInit).body as string)).toEqual({ password: "secret" });
+    expect(JSON.parse((fetchMock.mock.calls[1][1] as RequestInit).body as string)).toEqual({
+      password: "secret",
+    });
 
     await expect(confirmTwoFactor({ code: "038451" })).resolves.toEqual({
       user: { ...user, twoFactorEnabled: true },
     });
-    expect(fetchMock.mock.calls[2][0]).toBe("http://localhost:8000/api/v1/users/me/two-factor/confirm");
-    expect(JSON.parse((fetchMock.mock.calls[2][1] as RequestInit).body as string)).toEqual({ code: "038451" });
+    expect(fetchMock.mock.calls[2][0]).toBe(
+      "http://localhost:8000/api/v1/users/me/two-factor/confirm",
+    );
+    expect(JSON.parse((fetchMock.mock.calls[2][1] as RequestInit).body as string)).toEqual({
+      code: "038451",
+    });
 
     await expect(disableTwoFactor({})).resolves.toEqual({ user });
     expect(fetchMock.mock.calls[3][0]).toBe("http://localhost:8000/api/v1/users/me/two-factor");

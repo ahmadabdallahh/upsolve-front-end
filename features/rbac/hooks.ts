@@ -4,7 +4,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tansta
 import { queryKeys } from "@/lib/api/query-keys";
 import type { AdminAnalysisSummary, AuditAction, UserRole } from "@/lib/api/contracts";
 import { useSessionExpiredRedirect } from "@/features/auth/hooks";
-import { listContests } from "@/features/contests/api";
+import { listCoachContests } from "./coach-api";
 
 export { useSessionExpiredRedirect };
 import {
@@ -181,7 +181,12 @@ export function useAdminAuditQuery(filters: Omit<AdminAuditQuery, "cursor" | "li
     queryKey: queryKeys.adminAuditEvents(filters),
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) =>
-      listAdminAuditEvents({ ...filters, action: filters.action as AuditAction | "", limit: 20, cursor: pageParam }),
+      listAdminAuditEvents({
+        ...filters,
+        action: filters.action as AuditAction | "",
+        limit: 20,
+        cursor: pageParam,
+      }),
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
   });
 }
@@ -208,7 +213,8 @@ export function useCoachStudentAnalysesQuery(studentId: string) {
   return useInfiniteQuery({
     queryKey: queryKeys.coachStudentAnalyses(studentId),
     initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam }) => listCoachStudentAnalyses(studentId, { limit: 20, cursor: pageParam }),
+    queryFn: ({ pageParam }) =>
+      listCoachStudentAnalyses(studentId, { limit: 20, cursor: pageParam }),
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     enabled: Boolean(studentId),
   });
@@ -240,7 +246,7 @@ export function useCoachContestsQuery(handle: string | null | undefined) {
   return useInfiniteQuery({
     queryKey: queryKeys.coachContests(handle),
     initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam }) => listContests({ handle: handle ?? undefined, limit: 20, cursor: pageParam }),
+    queryFn: ({ pageParam }) => listCoachContests(handle, { limit: 20, cursor: pageParam }),
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     enabled: Boolean(handle),
     retry: false,

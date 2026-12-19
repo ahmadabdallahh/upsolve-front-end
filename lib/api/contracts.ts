@@ -5,14 +5,14 @@ const count = z.number().int().nonnegative();
 
 export const profileLinksSchema = z.record(z.string(), z.string().nullable());
 
-export const roleSchema = z.enum(["user", "admin", "coach"]);
+// Unknown roles degrade to least-privilege "user" instead of failing the whole response.
+export const roleSchema = z.enum(["user", "admin", "coach"]).catch("user");
 
 export const userSchema = z.object({
   id: z.string().uuid(),
   username: z.string(),
   email: z.string().email(),
   role: roleSchema.default("user"),
-  coachIds: z.array(z.string().uuid()).optional(),
   codeforcesHandle: z.string().nullable().optional(),
   isVerified: z.boolean(),
   createdAt: z.string(),
@@ -48,14 +48,19 @@ export const loginResponseSchema = z.union([authResponseSchema, twoFactorRequire
 export type LoginResponse = z.infer<typeof loginResponseSchema>;
 export const meResponseSchema = z.object({
   user: userSchema,
-  coachIds: z.array(z.string().uuid()).default([]),
 });
 export const coachesResponseSchema = z.object({ coaches: z.array(publicProfileSchema) });
 export const messageResponseSchema = z.object({ message: z.string() });
 export const csrfResponseSchema = z.object({ csrfToken: z.string().min(1) });
 
 export const aiProviderIdSchema = z.enum(["gemini", "xai", "deepseek", "opencode", "custom"]);
-export const aiReportProviderSchema = z.enum(["google-genai", "xai", "deepseek", "opencode", "custom"]);
+export const aiReportProviderSchema = z.enum([
+  "google-genai",
+  "xai",
+  "deepseek",
+  "opencode",
+  "custom",
+]);
 export const aiModelTierSchema = z.enum(["free", "paid"]);
 export const aiModelCapabilitySchema = z.enum(["fast", "reasoning", "coding"]);
 
@@ -128,9 +133,9 @@ function isRealCalendarDate(value: string) {
   const date = new Date(0);
   date.setUTCHours(0, 0, 0, 0);
   date.setUTCFullYear(year, month - 1, day);
-  return date.getUTCFullYear() === year
-    && date.getUTCMonth() === month - 1
-    && date.getUTCDate() === day;
+  return (
+    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+  );
 }
 
 const calendarDateSchema = z
@@ -139,40 +144,27 @@ const calendarDateSchema = z
   .refine(isRealCalendarDate, "Must be a real UTC calendar date.");
 
 export const analysisSelectionSchema = z.union([
+  z
+    .strictObject({
+      contestIds: z
+        .array(z.number().int().positive().max(Number.MAX_SAFE_INTEGER))
+        .min(1)
+        .max(100)
+        .refine((ids) => new Set(ids).size === ids.length, "contestIds must be unique."),
+    })
+    .transform(({ contestIds }) => ({
+      contestIds: [...contestIds].sort((left, right) => left - right),
+    })),
   z.strictObject({
-    contestIds: z
-      .array(z.number().int().positive().max(Number.MAX_SAFE_INTEGER))
-      .min(1)
-      .max(100)
-      .refine((ids) => new Set(ids).size === ids.length, "contestIds must be unique."),
-  }).transform(({ contestIds }) => ({ contestIds: [...contestIds].sort((left, right) => left - right) })),
-  z.strictObject({
-    dateRange: z.strictObject({
-      from: calendarDateSchema,
-      to: calendarDateSchema,
-    }).refine((range) => range.from <= range.to, {
-      message: "from must be before or equal to to.",
-      path: ["to"],
-    }),
-  }),
-]);
-
-export const analysisSelectionInputSchema = z.union([
-  z.strictObject({
-    contestIds: z
-      .array(z.number().int().positive().max(Number.MAX_SAFE_INTEGER))
-      .min(1)
-      .max(100)
-      .refine((ids) => new Set(ids).size === ids.length, "contestIds must be unique."),
-  }),
-  z.strictObject({
-    dateRange: z.strictObject({
-      from: calendarDateSchema,
-      to: calendarDateSchema,
-    }).refine((range) => range.from <= range.to, {
-      message: "from must be before or equal to to.",
-      path: ["to"],
-    }),
+    dateRange: z
+      .strictObject({
+        from: calendarDateSchema,
+        to: calendarDateSchema,
+      })
+      .refine((range) => range.from <= range.to, {
+        message: "from must be before or equal to to.",
+        path: ["to"],
+      }),
   }),
 ]);
 
@@ -288,23 +280,27 @@ export const analysisReportSchema = z.object({
     averageSolveDurationSeconds: z.number().finite().nullable(),
     contestCount: count,
   }),
-  topicStatistics: z.array(z.object({
-    tag: z.string(),
-    submissionCount: count,
-    acceptedSubmissionCount: count,
-    uniqueProblemsAttempted: count,
-    uniqueProblemsSolved: count,
-    solveRate: nullableRatio,
-  })),
-  difficultyStatistics: z.array(z.object({
-    label: z.string(),
-    minRating: count.nullable(),
-    maxRatingExclusive: count.nullable(),
-    isUnrated: z.boolean(),
-    attemptedProblems: count,
-    solvedProblems: count,
-    solveRate: nullableRatio,
-  })),
+  topicStatistics: z.array(
+    z.object({
+      tag: z.string(),
+      submissionCount: count,
+      acceptedSubmissionCount: count,
+      uniqueProblemsAttempted: count,
+      uniqueProblemsSolved: count,
+      solveRate: nullableRatio,
+    }),
+  ),
+  difficultyStatistics: z.array(
+    z.object({
+      label: z.string(),
+      minRating: count.nullable(),
+      maxRatingExclusive: count.nullable(),
+      isUnrated: z.boolean(),
+      attemptedProblems: count,
+      solvedProblems: count,
+      solveRate: nullableRatio,
+    }),
+  ),
   consistencyMetrics: z.object({
     activeDays: count,
     observedDays: count,
@@ -313,41 +309,49 @@ export const analysisReportSchema = z.object({
     averageSubmissionsPerActiveDay: z.number().finite().nullable(),
     medianDaysBetweenActiveDays: z.number().finite().nullable(),
   }),
-  languageStatistics: z.array(z.object({
-    language: z.string(),
-    submissionCount: count,
-    acceptedSubmissionCount: count,
-    uniqueProblemsSolved: count,
-    submissionAcceptanceRate: nullableRatio,
-  })),
-  ratingProgression: z.array(z.object({
-    contestId: count,
-    contestName: z.string(),
-    date: z.string(),
-    ratingBefore: count,
-    ratingAfter: count,
-    change: z.number().int(),
-  })),
-  strengths: z.array(z.object({
-    tag: z.string(),
-    classification: z.literal("relative_strength"),
-    evidence: z.object({
-      attemptedProblems: count,
-      topicSolveRate: z.number().finite().min(0).max(1),
-      overallSolveRate: nullableRatio,
-      differenceFromOverall: z.number().finite().nullable(),
+  languageStatistics: z.array(
+    z.object({
+      language: z.string(),
+      submissionCount: count,
+      acceptedSubmissionCount: count,
+      uniqueProblemsSolved: count,
+      submissionAcceptanceRate: nullableRatio,
     }),
-  })),
-  weaknesses: z.array(z.object({
-    tag: z.string(),
-    classification: z.literal("growth_area"),
-    evidence: z.object({
-      attemptedProblems: count,
-      topicSolveRate: z.number().finite().min(0).max(1),
-      overallSolveRate: nullableRatio,
-      differenceFromOverall: z.number().finite().nullable(),
+  ),
+  ratingProgression: z.array(
+    z.object({
+      contestId: count,
+      contestName: z.string(),
+      date: z.string(),
+      ratingBefore: count,
+      ratingAfter: count,
+      change: z.number().int(),
     }),
-  })),
+  ),
+  strengths: z.array(
+    z.object({
+      tag: z.string(),
+      classification: z.literal("relative_strength"),
+      evidence: z.object({
+        attemptedProblems: count,
+        topicSolveRate: z.number().finite().min(0).max(1),
+        overallSolveRate: nullableRatio,
+        differenceFromOverall: z.number().finite().nullable(),
+      }),
+    }),
+  ),
+  weaknesses: z.array(
+    z.object({
+      tag: z.string(),
+      classification: z.literal("growth_area"),
+      evidence: z.object({
+        attemptedProblems: count,
+        topicSolveRate: z.number().finite().min(0).max(1),
+        overallSolveRate: nullableRatio,
+        differenceFromOverall: z.number().finite().nullable(),
+      }),
+    }),
+  ),
   topicStrengthMap: z.array(topicStrengthSchema).optional(),
   recommendedProblems: z.array(recommendedProblemSchema).max(6).optional(),
   interpretations: z.object({
@@ -357,32 +361,38 @@ export const analysisReportSchema = z.object({
     }),
     topics: z.object({
       summary: z.string(),
-      insights: z.array(z.object({
-        tag: z.string(),
-        classification: insightClassificationSchema,
-        explanation: z.string(),
-      })),
+      insights: z.array(
+        z.object({
+          tag: z.string(),
+          classification: insightClassificationSchema,
+          explanation: z.string(),
+        }),
+      ),
     }),
     difficulty: z.object({
       summary: z.string(),
-      insights: z.array(z.object({
-        bucket: z.string(),
-        classification: insightClassificationSchema,
-        explanation: z.string(),
-      })),
+      insights: z.array(
+        z.object({
+          bucket: z.string(),
+          classification: insightClassificationSchema,
+          explanation: z.string(),
+        }),
+      ),
     }),
     consistency: z.object({
       summary: z.string(),
       observations: z.array(observationSchema),
     }),
     recommendations: z.object({
-      items: z.array(z.object({
-        title: z.string(),
-        action: z.string(),
-        rationale: z.string(),
-        priority: z.enum(["low", "medium", "high"]),
-        evidenceMetricPaths: z.array(z.string()),
-      })),
+      items: z.array(
+        z.object({
+          title: z.string(),
+          action: z.string(),
+          rationale: z.string(),
+          priority: z.enum(["low", "medium", "high"]),
+          evidenceMetricPaths: z.array(z.string()),
+        }),
+      ),
     }),
   }),
 });
@@ -485,8 +495,6 @@ export const analysisCompareSchema = z.object({
   }),
 });
 
-export const analysisCompareResponseSchema = analysisCompareSchema;
-
 export const adminUserSchema = userSchema;
 export const adminUserDetailSchema = adminUserSchema.extend({
   coachLinks: z.object({
@@ -512,12 +520,14 @@ export const coachStudentLinkSchema = z.object({
 });
 export const adminCoachLinkStudentsResponseSchema = z.object({
   coachId: z.string().uuid(),
-  students: z.array(z.object({
-    student: adminUserSchema,
-    eligible: z.boolean(),
-    createdAt: z.string(),
-    createdBy: z.string().uuid().nullable(),
-  })),
+  students: z.array(
+    z.object({
+      student: adminUserSchema,
+      eligible: z.boolean(),
+      createdAt: z.string(),
+      createdBy: z.string().uuid().nullable(),
+    }),
+  ),
   nextCursor: z.string().nullable(),
 });
 export const coachLinkResponseSchema = z.object({ link: coachStudentLinkSchema });
@@ -553,30 +563,6 @@ export const analysisStatusViewSchema = z.object({
   createdAt: z.string(),
 });
 export const analysisStatusResponseSchema = z.object({ analysis: analysisStatusViewSchema });
-
-export const analysisVisualizationsSchema = z.object({
-  analysisId: z.string().uuid(),
-  ratingProgression: z.array(z.object({
-    contestId: count,
-    contestName: z.string(),
-    date: z.string(),
-    ratingBefore: count,
-    ratingAfter: count,
-    change: z.number().int(),
-  })),
-  topicSolveRates: z.array(z.object({
-    tag: z.string(),
-    attemptedProblems: count,
-    solvedProblems: count,
-    solveRate: nullableRatio,
-  })),
-  difficultySolveRates: z.array(z.object({
-    label: z.string(),
-    attemptedProblems: count,
-    solvedProblems: count,
-    solveRate: nullableRatio,
-  })),
-});
 
 export const auditActionSchema = z.enum([
   "admin_bootstrapped",
@@ -866,11 +852,12 @@ export type AdminUserDetail = z.infer<typeof adminUserDetailSchema>;
 export type AdminAnalysisSummary = z.infer<typeof adminAnalysisSummarySchema>;
 export type AdminAnalysis = z.infer<typeof adminAnalysisSchema>;
 export type AnalysisStatusView = z.infer<typeof analysisStatusViewSchema>;
-export type AnalysisVisualizations = z.infer<typeof analysisVisualizationsSchema>;
 export type AuditAction = z.infer<typeof auditActionSchema>;
 export type AuditEvent = z.infer<typeof auditEventSchema>;
 export type CoachStudentLink = z.infer<typeof coachStudentLinkSchema>;
-export type CoachLinkStudent = z.infer<typeof adminCoachLinkStudentsResponseSchema>["students"][number];
+export type CoachLinkStudent = z.infer<
+  typeof adminCoachLinkStudentsResponseSchema
+>["students"][number];
 export type ContestSummary = z.infer<typeof contestSummarySchema>;
 export type ContestWindowSource = z.infer<typeof contestWindowSourceSchema>;
 export type ContestProblemStatus = z.infer<typeof contestProblemStatusSchema>;
@@ -885,3 +872,26 @@ export type TrainingPlan = z.infer<typeof trainingPlanSchema>;
 export type TrainingHistoryEntry = z.infer<typeof trainingHistoryEntrySchema>;
 export type TrainingStats = z.infer<typeof trainingStatsSchema>;
 export type TrainingPlanResult = z.infer<typeof trainingPlanResultSchema>;
+
+export interface AdminUsersQuery {
+  query?: string;
+  role?: UserRole | "";
+  status?: "active" | "deactivated" | "";
+  limit?: number;
+  cursor?: string;
+}
+
+export interface AdminAnalysesQuery {
+  userId?: string;
+  status?: AnalysisStatus | "";
+  limit?: number;
+  cursor?: string;
+}
+
+export interface AdminAuditQuery {
+  actorUserId?: string;
+  targetUserId?: string;
+  action?: AuditAction | "";
+  limit?: number;
+  cursor?: string;
+}

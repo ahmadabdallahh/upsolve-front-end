@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import ar from "@/messages/ar.json";
 import { SignupForm } from "./signup-form";
+import en from "@/messages/en.json";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
@@ -17,15 +18,16 @@ vi.mock("../hooks", () => ({
 describe("SignupForm", () => {
   afterEach(cleanup);
 
-  it("renders a forgot-password link", () => {
+  it("renders an optional Codeforces handle field and no forgot-password link", () => {
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <I18nProvider initialLocale="en">
+        <I18nProvider initialLocale="en" initialMessages={en}>
           <SignupForm />
         </I18nProvider>
       </QueryClientProvider>,
     );
-    expect(screen.getByRole("link", { name: "Forgot password" })).toHaveAttribute("href", "/forgot-password");
+    expect(screen.getByLabelText("Codeforces handle (optional)")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Forgot password" })).not.toBeInTheDocument();
   });
 
   it("renders Arabic labels without English UI copy", () => {
@@ -40,8 +42,9 @@ describe("SignupForm", () => {
     expect(screen.getByLabelText("البريد الإلكتروني")).toBeInTheDocument();
     expect(screen.getByLabelText("كلمة المرور")).toBeInTheDocument();
     expect(screen.getByLabelText("تأكيد كلمة المرور")).toBeInTheDocument();
+    expect(screen.getByLabelText("حساب Codeforces (اختياري)")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "إنشاء حساب" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "نسيت كلمة المرور" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "نسيت كلمة المرور" })).not.toBeInTheDocument();
     expect(screen.queryByText("Username")).not.toBeInTheDocument();
     expect(screen.queryByText("Password")).not.toBeInTheDocument();
     expect(screen.queryByText("Confirm password")).not.toBeInTheDocument();

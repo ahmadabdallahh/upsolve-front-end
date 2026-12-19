@@ -11,19 +11,22 @@ function wrapper(queryClient: QueryClient) {
 }
 
 function page(ids: string[], nextCursor: string | null) {
-  return new Response(JSON.stringify({
-    data: {
-      analyses: ids.map((id, index) => ({
-        id,
-        codeforcesUsername: "tourist",
-        status: "completed",
-        startedAt: "2026-01-03T10:15:01.000Z",
-        completedAt: "2026-01-03T10:16:00.000Z",
-        createdAt: `2026-01-03T10:1${index}:00.000Z`,
-      })),
-      nextCursor,
-    },
-  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  return new Response(
+    JSON.stringify({
+      data: {
+        analyses: ids.map((id, index) => ({
+          id,
+          codeforcesUsername: "tourist",
+          status: "completed",
+          startedAt: "2026-01-03T10:15:01.000Z",
+          completedAt: "2026-01-03T10:16:00.000Z",
+          createdAt: `2026-01-03T10:1${index}:00.000Z`,
+        })),
+        nextCursor,
+      },
+    }),
+    { status: 200, headers: { "Content-Type": "application/json" } },
+  );
 }
 
 const firstId = "c4721c7d-5b90-4743-8db9-7ab3dfd95754";
@@ -74,7 +77,8 @@ describe("useAnalysisHistory", () => {
     const url = new URL(fetchMock.mock.calls[0][0] as string);
     expect(url.searchParams.get("status")).toBe("failed");
     expect(url.searchParams.get("handle")).toBe("tourist");
-    expect(queryClient.getQueryCache().findAll({ queryKey: ["analyses", "history"] })).toHaveLength(1);
+    expect(queryClient.getQueryCache().findAll({ queryKey: ["analyses", "history"] })).toHaveLength(
+      1,
+    );
   });
-
 });

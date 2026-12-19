@@ -1,17 +1,16 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { useValidationMessage } from "@/components/use-validation-message";
 import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/utils";
+import { track } from "@/lib/analytics";
 import { useResendVerificationMutation, useVerifyEmailMutation } from "../hooks";
 import {
   resendVerificationSchema,
@@ -22,7 +21,13 @@ import {
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
-export function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }) {
+export function VerifyEmailForm({
+  initialEmail = "",
+  initialNext,
+}: {
+  initialEmail?: string;
+  initialNext?: string;
+}) {
   const t = useTranslations("Auth.verifyForm");
   const tCommon = useTranslations("Common");
   const translate = useValidationMessage();
@@ -31,9 +36,7 @@ export function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }
   const resendMutation = useResendVerificationMutation();
   const [resendMessage, setResendMessage] = useState<string | null>(null);
   const [resendKind, setResendKind] = useState<"success" | "error">("success");
-  const [verified, setVerified] = useState(false);
   const [cooldown, setCooldown] = useState(0);
-  const loginRef = useRef<HTMLAnchorElement>(null);
   const {
     register,
     handleSubmit,
@@ -54,10 +57,6 @@ export function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }
   }, [initialEmail, setValue]);
 
   useEffect(() => {
-    if (verified) loginRef.current?.focus();
-  }, [verified]);
-
-  useEffect(() => {
     if (cooldown <= 0) return;
     const timer = window.setInterval(() => {
       setCooldown((seconds) => Math.max(0, seconds - 1));
@@ -65,65 +64,50 @@ export function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }
     return () => window.clearInterval(timer);
   }, [cooldown]);
 
-  const onSubmit = handleSubmit(async (values) => {
+  const submitValues = async (values: VerifyEmailFormValues) => {
     clearErrors("root");
     setResendMessage(null);
     try {
       await verifyMutation.mutateAsync(toVerifyEmailPayload(values));
-      setVerified(true);
-      toast.success(t("verifiedToast"));
-      router.replace("/login");
+      track("email_verified");
+      const params = new URLSearchParams({ email: values.email, verified: "1" });
+      if (initialNext) params.set("next", initialNext);
+      router.replace(`/login?${params.toString()}`);
     } catch (error) {
-      const message = errorMessage(error, t("verifyError"));
-      setError("root", { message });
-      toast.error(message);
+      setError("root", { message: errorMessage(error, t("verifyError")) });
     }
-  });
+  };
+  const onSubmit = handleSubmit(submitValues);
 
   async function handleResend() {
-    if (cooldown > 0) return;
+    if (cooldown > 0 || resendMutation.isPending) return;
     clearErrors("root");
     setResendMessage(null);
     const valid = await trigger("email");
     if (!valid) return;
     const parsed = resendVerificationSchema.safeParse({ email: getValues("email") });
     if (!parsed.success) {
-      setError("email", { message: translate(parsed.error.issues[0]?.message) ?? t("invalidEmail") });
+      setError("email", {
+        message: translate(parsed.error.issues[0]?.message) ?? t("invalidEmail"),
+      });
       return;
     }
     try {
       await resendMutation.mutateAsync(parsed.data);
-      const message = t("resendFallback");
       setResendKind("success");
-      setResendMessage(message);
+      setResendMessage(t("resendFallback"));
       setCooldown(RESEND_COOLDOWN_SECONDS);
-      toast.success(message);
     } catch (error) {
-      const message = errorMessage(error, t("resendError"));
       const retryAfter = error instanceof ApiError ? Number(error.retryAfter) : NaN;
       if (Number.isFinite(retryAfter) && retryAfter > 0) setCooldown(Math.ceil(retryAfter));
       setResendKind("error");
-      setResendMessage(message);
-      toast.error(message);
+      setResendMessage(errorMessage(error, t("resendError")));
     }
   }
 
   const emailHint = initialEmail
     ? t("emailHintKnown", { email: initialEmail })
     : t("emailHintUnknown");
-
-  if (verified) {
-    return (
-      <div className="ups-otp-success">
-        <p className="ups-auth-sub" role="status" aria-live="polite">
-          {t("verifiedNotice")}
-        </p>
-        <Link ref={loginRef} href="/login" className="ups-auth-submit ups-auth-link">
-          {t("loginLink")}
-        </Link>
-      </div>
-    );
-  }
 
   return (
     <>
@@ -150,12 +134,18 @@ export function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }
           autoComplete="one-time-code"
           pattern="[0-9]{6}"
           required
-          maxLength={6}
           placeholder={t("codePlaceholder")}
           description={t("codeDescription")}
           className="ups-otp-input ups-otp-code"
           error={errors.code?.message}
-          {...register("code")}
+          {...register("code", {
+            onChange: (event) => {
+              const cleaned = event.target.value.replace(/[\s-]/g, "").slice(0, 6);
+              if (cleaned !== event.target.value)
+                setValue("code", cleaned, { shouldValidate: true });
+              if (cleaned.length === 6) void handleSubmit(submitValues)();
+            },
+          })}
         />
         {errors.root?.message ? (
           <p role="alert" className="ups-auth-err-banner">
@@ -175,7 +165,7 @@ export function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }
           variant="secondary"
           className="ups-auth-resend"
           onClick={handleResend}
-          disabled={cooldown > 0}
+          aria-disabled={cooldown > 0 || resendMutation.isPending || undefined}
           pending={resendMutation.isPending}
           pendingLabel={t("sending")}
         >

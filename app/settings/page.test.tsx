@@ -7,7 +7,9 @@ vi.mock("@/features/auth/components/require-auth", () => ({
   RequireAuth: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 vi.mock("./settings-screen", () => ({
-  SettingsScreen: ({ initialTab }: { initialTab?: string }) => <div data-testid="initial-tab">{initialTab}</div>,
+  SettingsScreen: ({ initialTab }: { initialTab?: string }) => (
+    <div data-testid="initial-tab">{initialTab}</div>
+  ),
 }));
 
 async function renderPage(tab?: string | string[]) {

@@ -1,9 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetCsrfToken } from "@/lib/api/client";
-import { getTrainingPlan, regenerateTrainingPlan, syncTrainingPlan, updateTrainingItem } from "./api";
+import {
+  getTrainingPlan,
+  regenerateTrainingPlan,
+  syncTrainingPlan,
+  updateTrainingItem,
+} from "./api";
 
 function json(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
 }
 
 function headers(call: unknown[]) {
@@ -44,7 +52,14 @@ const result = {
       },
     ],
   },
-  stats: { totalItems: 1, doneItems: 0, skippedItems: 0, pendingItems: 1, completionRatio: 0, weeklyStreak: 0 },
+  stats: {
+    totalItems: 1,
+    doneItems: 0,
+    skippedItems: 0,
+    pendingItems: 1,
+    completionRatio: 0,
+    weeklyStreak: 0,
+  },
   history: [],
 };
 

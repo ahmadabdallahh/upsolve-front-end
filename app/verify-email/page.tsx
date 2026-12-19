@@ -14,24 +14,28 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("metaTitle"), description: t("metaDescription") };
 }
 
-type VerifySearchParams = Promise<{ email?: string | string[] | undefined }>;
+type VerifySearchParams = Promise<{
+  email?: string | string[] | undefined;
+  next?: string | string[] | undefined;
+}>;
 
 async function VerifyEmailField({ searchParams }: { searchParams: VerifySearchParams }) {
   const params = await searchParams;
   const email = Array.isArray(params.email) ? params.email[0] : params.email;
-  return <VerifyEmailForm initialEmail={email ?? ""} />;
+  const next = Array.isArray(params.next) ? params.next[0] : params.next;
+  return <VerifyEmailForm initialEmail={email ?? ""} initialNext={next} />;
 }
 
-export default async function VerifyEmailPage({ searchParams }: { searchParams: VerifySearchParams }) {
+export default async function VerifyEmailPage({
+  searchParams,
+}: {
+  searchParams: VerifySearchParams;
+}) {
   const t = await getTranslations("AuthPages.verify");
   const tCommon = await getTranslations("Common");
 
   return (
-    <AuthPageShell
-      eyebrow={t("eyebrow")}
-      title={t("title")}
-      description={t("description")}
-    >
+    <AuthPageShell eyebrow={t("eyebrow")} title={t("title")} description={t("description")}>
       <div className="ups-auth-panel">
         <h2>{t("panelTitle")}</h2>
       </div>

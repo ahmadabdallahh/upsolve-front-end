@@ -3,8 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import { ApiError } from "@/lib/api/client";
-import { contestSummaryFixture } from "@/features/contests/fixtures";
+import { contestSummaryFixture } from "@/test/fixtures/contests";
 import { CoachStudentView } from "./coach-student-view";
+import en from "@/messages/en.json";
 
 const studentId = "1f8c7a2e-9d6f-4b3a-b2d1-9d5e6f1a2b3c";
 const studentQuery = vi.hoisted(() => ({
@@ -16,7 +17,15 @@ const studentQuery = vi.hoisted(() => ({
   isFetching: false,
 }));
 const contestQuery = vi.hoisted(() => ({
-  data: undefined as undefined | { pages: Array<{ handle: string; contests: typeof contestSummaryFixture[]; nextCursor: string | null }> },
+  data: undefined as
+    | undefined
+    | {
+        pages: Array<{
+          handle: string;
+          contests: (typeof contestSummaryFixture)[];
+          nextCursor: string | null;
+        }>;
+      },
   isPending: false,
   isError: false,
   error: null as unknown,
@@ -48,7 +57,7 @@ vi.mock("@/features/rbac/hooks", () => ({
 
 function renderView() {
   return render(
-    <I18nProvider initialLocale="en">
+    <I18nProvider initialLocale="en" initialMessages={en}>
       <CoachStudentView studentId={studentId} />
     </I18nProvider>,
   );
@@ -107,7 +116,9 @@ describe("CoachStudentView", () => {
         avatarUrl: null,
       },
     };
-    contestQuery.data = { pages: [{ handle: "student_cf", contests: [contestSummaryFixture], nextCursor: null }] };
+    contestQuery.data = {
+      pages: [{ handle: "student_cf", contests: [contestSummaryFixture], nextCursor: null }],
+    };
     const user = userEvent.setup();
     renderView();
     await user.click(screen.getByRole("tab", { name: "Contests" }));
@@ -124,7 +135,10 @@ describe("CoachStudentView", () => {
     renderView();
 
     expect(screen.getByRole("heading", { name: "Student not found" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Back to students" })).toHaveAttribute("href", "/coach");
+    expect(screen.getByRole("link", { name: "Back to students" })).toHaveAttribute(
+      "href",
+      "/coach",
+    );
   });
 
   it("shows a forbidden panel when coach access is rejected", () => {

@@ -8,6 +8,7 @@ import { useSessionQuery } from "@/features/auth/hooks";
 import { useAnalysis } from "@/features/analysis/hooks";
 import { cancelAnalysis } from "@/features/analysis/api";
 import { ApiError } from "@/lib/api/client";
+import { currentPathWithSearch, loginPath } from "@/lib/return-to";
 import { errorMessage } from "@/lib/utils";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/state-panel";
@@ -46,7 +47,7 @@ export function ReportView({ analysisId }: { analysisId: string }) {
         toast.info(tStatusPanel("alreadyInactive"));
       } else if (cause instanceof ApiError && cause.status === 401) {
         void refetchSession();
-        router.replace("/login");
+        router.replace(loginPath(currentPathWithSearch(), "expired"));
       } else {
         setCancelError(true);
         toast.error(tStatusPanel("cancelError"));
@@ -60,7 +61,7 @@ export function ReportView({ analysisId }: { analysisId: string }) {
   useEffect(() => {
     if (!sessionExpired) return;
     void refetchSession();
-    router.replace("/login");
+    router.replace(loginPath(currentPathWithSearch(), "expired"));
   }, [refetchSession, router, sessionExpired]);
 
   if (query.isPending) {

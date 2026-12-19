@@ -9,7 +9,10 @@ import {
 import { fetchCoachAnalysisExport } from "@/features/rbac/coach-api";
 
 function json(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
 }
 
 function headers(call: unknown[]) {
@@ -54,9 +57,11 @@ describe("report api", () => {
   });
 
   it("downloads coach PDF exports with encoded ids and preserved MIME", async () => {
-    const fetchMock = vi.fn().mockResolvedValueOnce(
-      new Response("%PDF-1.4", { status: 200, headers: { "Content-Type": "application/pdf" } }),
-    );
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response("%PDF-1.4", { status: 200, headers: { "Content-Type": "application/pdf" } }),
+      );
     vi.stubGlobal("fetch", fetchMock);
 
     const blob = await fetchCoachAnalysisExport("student/1", analysisId, "pdf");
@@ -79,13 +84,20 @@ describe("report api", () => {
       .mockResolvedValueOnce(new Response(null, { status: 204 }));
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(createAnalysisShare(analysisId)).resolves.toEqual(share);
-    expect(fetchMock.mock.calls[1][0]).toBe(`http://localhost:8000/api/v1/analyses/${analysisId}/share`);
+    await expect(createAnalysisShare(analysisId)).resolves.toEqual({
+      analysisId,
+      token: "base64url-token",
+    });
+    expect(fetchMock.mock.calls[1][0]).toBe(
+      `http://localhost:8000/api/v1/analyses/${analysisId}/share`,
+    );
     expect((fetchMock.mock.calls[1][1] as RequestInit).method).toBe("POST");
     expect(headers(fetchMock.mock.calls[1]).get("X-CSRF-Token")).toBe("token-1");
 
     await expect(revokeAnalysisShare(analysisId)).resolves.toBeUndefined();
-    expect(fetchMock.mock.calls[2][0]).toBe(`http://localhost:8000/api/v1/analyses/${analysisId}/share`);
+    expect(fetchMock.mock.calls[2][0]).toBe(
+      `http://localhost:8000/api/v1/analyses/${analysisId}/share`,
+    );
     expect((fetchMock.mock.calls[2][1] as RequestInit).method).toBe("DELETE");
     expect(headers(fetchMock.mock.calls[2]).get("X-CSRF-Token")).toBe("token-1");
   });

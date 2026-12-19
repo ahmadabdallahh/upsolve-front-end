@@ -6,6 +6,8 @@ import { buttonStyles } from "@/components/ui/button";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/state-panel";
 import { useSessionExpiredRedirect } from "@/features/auth/hooks";
+import { useEffect } from "react";
+import { track } from "@/lib/analytics";
 import {
   useRegenerateTrainingPlanMutation,
   useSyncTrainingPlanMutation,
@@ -27,6 +29,11 @@ export function TrainingView() {
   const updateItem = useUpdateTrainingItemMutation();
   const sessionExpired = useSessionExpiredRedirect(query.error);
   const mutationPending = regenerate.isPending || sync.isPending || updateItem.isPending;
+
+  const planId = query.data?.plan?.id;
+  useEffect(() => {
+    if (planId) track("plan_created");
+  }, [planId]);
 
   if (query.isPending) return <PageSkeleton label={t("loading")} />;
 
@@ -52,7 +59,10 @@ export function TrainingView() {
   if (!data) return <PageSkeleton label={t("loading")} />;
 
   return (
-    <main id="main-content" className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-10 sm:px-8 sm:py-14">
+    <main
+      id="main-content"
+      className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-10 sm:px-8 sm:py-14"
+    >
       <header className="grid gap-3">
         <p className="eyebrow flex items-center gap-2.5">
           <span className="size-2.5 bg-[var(--accent)]" aria-hidden />
@@ -82,9 +92,21 @@ export function TrainingView() {
         </>
       ) : (
         <>
-          <TrainingPlanHeader plan={data.plan} locale={locale} regenerate={regenerate} sync={sync} disabled={mutationPending} />
+          <TrainingPlanHeader
+            plan={data.plan}
+            locale={locale}
+            regenerate={regenerate}
+            sync={sync}
+            disabled={mutationPending}
+          />
           <TrainingProgress stats={data.stats} />
-          <TrainingItems plan={data.plan} stats={data.stats} updateItem={updateItem} disabled={mutationPending} />
+          <TrainingItems
+            plan={data.plan}
+            stats={data.stats}
+            updateItem={updateItem}
+            disabled={mutationPending}
+            onRegenerate={() => regenerate.mutate()}
+          />
           <TrainingHistory history={data.history} locale={locale} />
         </>
       )}

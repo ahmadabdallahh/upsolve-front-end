@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { analysisReportSchema, analysisResponseSchema, analysisStatusSchema, recommendedProblemSchema, trainingPlanItemSchema, trainingPlanResultSchema, trainingPlanSchema } from "./contracts";
+import {
+  analysisReportSchema,
+  analysisResponseSchema,
+  analysisStatusSchema,
+  recommendedProblemSchema,
+  trainingPlanItemSchema,
+  trainingPlanResultSchema,
+  trainingPlanSchema,
+} from "./contracts";
 
 const report = {
   schemaVersion: "1.0.0" as const,
@@ -7,9 +15,18 @@ const report = {
     analysisId: "c4721c7d-5b90-4743-8db9-7ab3dfd95754",
     generatedAt: "2026-01-03T10:16:00.000Z",
     analysisWindow: { startAt: null, endAt: null },
-    source: { provider: "codeforces" as const, handle: "tourist", submissionsFetched: 0, ratingChangesFetched: 0 },
+    source: {
+      provider: "codeforces" as const,
+      handle: "tourist",
+      submissionsFetched: 0,
+      ratingChangesFetched: 0,
+    },
     metricVersion: "1.0.0" as const,
-    ai: { provider: "google-genai" as const, model: "gemini-2.5-flash", promptVersion: "1.1.0" as const },
+    ai: {
+      provider: "google-genai" as const,
+      model: "gemini-2.5-flash",
+      promptVersion: "1.1.0" as const,
+    },
   },
   analysisWindow: { startAt: null, endAt: null },
   profile: {
@@ -128,7 +145,8 @@ describe("analysis contracts", () => {
 
   it("validates topic strength bounds, tag, and optional recentSubmissionCount", () => {
     const parseTopic = (patch: Partial<Record<keyof typeof topic, unknown>>) =>
-      analysisReportSchema.safeParse({ ...report, topicStrengthMap: [{ ...topic, ...patch }] }).success;
+      analysisReportSchema.safeParse({ ...report, topicStrengthMap: [{ ...topic, ...patch }] })
+        .success;
     expect(parseTopic({})).toBe(true);
     expect(parseTopic({ recentSubmissionCount: undefined })).toBe(true);
     expect(parseTopic({ recentSubmissionCount: -1 })).toBe(false);
@@ -142,21 +160,38 @@ describe("analysis contracts", () => {
 
   it("rejects invalid Codeforces URLs and non-positive problem values", () => {
     expect(recommendedProblemSchema.safeParse(problem).success).toBe(true);
-    for (const url of ["", "javascript:alert(1)", "http://codeforces.com/problemset/problem/1/A", "https://codeforces.com.evil.com/x", "https://example.com/x"]) {
+    for (const url of [
+      "",
+      "javascript:alert(1)",
+      "http://codeforces.com/problemset/problem/1/A",
+      "https://codeforces.com.evil.com/x",
+      "https://example.com/x",
+    ]) {
       expect(recommendedProblemSchema.safeParse({ ...problem, url }).success).toBe(false);
     }
     expect(recommendedProblemSchema.safeParse({ ...problem, contestId: 0 }).success).toBe(false);
     expect(recommendedProblemSchema.safeParse({ ...problem, rating: 0 }).success).toBe(false);
     expect(recommendedProblemSchema.safeParse({ ...problem, rating: null }).success).toBe(true);
-    expect(recommendedProblemSchema.safeParse({ ...problem, problemIndex: "" }).success).toBe(false);
+    expect(recommendedProblemSchema.safeParse({ ...problem, problemIndex: "" }).success).toBe(
+      false,
+    );
     expect(recommendedProblemSchema.safeParse({ ...problem, tags: [""] }).success).toBe(false);
-    expect(recommendedProblemSchema.safeParse({ ...problem, tags: Array.from({ length: 21 }, (_, i) => `t${i}`) }).success).toBe(false);
+    expect(
+      recommendedProblemSchema.safeParse({
+        ...problem,
+        tags: Array.from({ length: 21 }, (_, i) => `t${i}`),
+      }).success,
+    ).toBe(false);
   });
 
   it("caps recommendedProblems at six entries", () => {
     const six = Array.from({ length: 6 }, (_, i) => ({ ...problem, problemIdentity: `1920${i}` }));
-    expect(analysisReportSchema.safeParse({ ...report, recommendedProblems: six }).success).toBe(true);
-    expect(analysisReportSchema.safeParse({ ...report, recommendedProblems: [...six, problem] }).success).toBe(false);
+    expect(analysisReportSchema.safeParse({ ...report, recommendedProblems: six }).success).toBe(
+      true,
+    );
+    expect(
+      analysisReportSchema.safeParse({ ...report, recommendedProblems: [...six, problem] }).success,
+    ).toBe(false);
   });
 });
 
@@ -189,30 +224,56 @@ const plan = {
   archivedAt: null,
   items: [trainingItem],
 };
-const stats = { totalItems: 1, doneItems: 0, skippedItems: 0, pendingItems: 1, completionRatio: 0, weeklyStreak: 0 };
+const stats = {
+  totalItems: 1,
+  doneItems: 0,
+  skippedItems: 0,
+  pendingItems: 1,
+  completionRatio: 0,
+  weeklyStreak: 0,
+};
 const trainingResult = { plan, stats, history: [] };
 
 describe("training contracts", () => {
   it("accepts valid plan results with a plan, null plan, and history", () => {
     expect(trainingPlanSchema.parse(plan)).toEqual(plan);
     expect(trainingPlanResultSchema.parse(trainingResult)).toEqual(trainingResult);
-    expect(trainingPlanResultSchema.safeParse({ ...trainingResult, plan: null }).success).toBe(true);
-    expect(trainingPlanResultSchema.safeParse({
-      ...trainingResult,
-      history: [{ id: planId, weekStart: "2026-12-07", createdAt: "2026-12-07T00:00:00.000Z", archivedAt: "2026-12-14T00:00:00.000Z", totalItems: 1, doneItems: 1 }],
-    }).success).toBe(true);
+    expect(trainingPlanResultSchema.safeParse({ ...trainingResult, plan: null }).success).toBe(
+      true,
+    );
+    expect(
+      trainingPlanResultSchema.safeParse({
+        ...trainingResult,
+        history: [
+          {
+            id: planId,
+            weekStart: "2026-12-07",
+            createdAt: "2026-12-07T00:00:00.000Z",
+            archivedAt: "2026-12-14T00:00:00.000Z",
+            totalItems: 1,
+            doneItems: 1,
+          },
+        ],
+      }).success,
+    ).toBe(true);
   });
 
   it("rejects invalid statuses and malformed UUIDs", () => {
-    expect(trainingPlanItemSchema.safeParse({ ...trainingItem, status: "unknown" }).success).toBe(false);
+    expect(trainingPlanItemSchema.safeParse({ ...trainingItem, status: "unknown" }).success).toBe(
+      false,
+    );
     expect(trainingPlanSchema.safeParse({ ...plan, status: "closed" }).success).toBe(false);
     expect(trainingPlanSchema.safeParse({ ...plan, id: "not-a-uuid" }).success).toBe(false);
     expect(trainingPlanSchema.safeParse({ ...plan, analysisId: "bad" }).success).toBe(false);
-    expect(trainingPlanItemSchema.safeParse({ ...trainingItem, planId: "bad" }).success).toBe(false);
+    expect(trainingPlanItemSchema.safeParse({ ...trainingItem, planId: "bad" }).success).toBe(
+      false,
+    );
   });
 
   it("accepts lastSyncedAt as null, timestamp, or missing for rollout safety", () => {
-    expect(trainingPlanSchema.parse({ ...plan, lastSyncedAt: "2026-12-14T01:00:00.000Z" })).toMatchObject({
+    expect(
+      trainingPlanSchema.parse({ ...plan, lastSyncedAt: "2026-12-14T01:00:00.000Z" }),
+    ).toMatchObject({
       lastSyncedAt: "2026-12-14T01:00:00.000Z",
     });
     expect(trainingPlanSchema.parse({ ...plan, lastSyncedAt: null }).lastSyncedAt).toBeNull();
@@ -223,9 +284,27 @@ describe("training contracts", () => {
   });
 
   it("rejects negative counts and out-of-range completion ratios", () => {
-    expect(trainingPlanResultSchema.safeParse({ ...trainingResult, stats: { ...stats, totalItems: -1 } }).success).toBe(false);
-    expect(trainingPlanResultSchema.safeParse({ ...trainingResult, stats: { ...stats, weeklyStreak: -1 } }).success).toBe(false);
-    expect(trainingPlanResultSchema.safeParse({ ...trainingResult, stats: { ...stats, completionRatio: 1.01 } }).success).toBe(false);
-    expect(trainingPlanResultSchema.safeParse({ ...trainingResult, stats: { ...stats, completionRatio: 1 } }).success).toBe(true);
+    expect(
+      trainingPlanResultSchema.safeParse({ ...trainingResult, stats: { ...stats, totalItems: -1 } })
+        .success,
+    ).toBe(false);
+    expect(
+      trainingPlanResultSchema.safeParse({
+        ...trainingResult,
+        stats: { ...stats, weeklyStreak: -1 },
+      }).success,
+    ).toBe(false);
+    expect(
+      trainingPlanResultSchema.safeParse({
+        ...trainingResult,
+        stats: { ...stats, completionRatio: 1.01 },
+      }).success,
+    ).toBe(false);
+    expect(
+      trainingPlanResultSchema.safeParse({
+        ...trainingResult,
+        stats: { ...stats, completionRatio: 1 },
+      }).success,
+    ).toBe(true);
   });
 });

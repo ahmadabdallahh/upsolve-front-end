@@ -3,10 +3,20 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AiProviderId } from "@/lib/api/contracts";
 import { queryKeys } from "@/lib/api/query-keys";
-import { deleteAiKey, getAiSettings, saveAiKey, setAiPreference, type SaveAiKeyPayload } from "./api";
+import {
+  deleteAiKey,
+  getAiSettings,
+  saveAiKey,
+  setAiPreference,
+  type SaveAiKeyPayload,
+} from "./api";
 
 export function useAiSettingsQuery() {
-  return useQuery({ queryKey: queryKeys.aiSettings, queryFn: getAiSettings });
+  return useQuery({
+    queryKey: queryKeys.aiSettings,
+    queryFn: ({ signal }) => getAiSettings(signal),
+    retry: false,
+  });
 }
 
 export function useSaveAiKeyMutation() {

@@ -1,8 +1,0 @@
-council: feature, review-debate, review-main judging, each on a private copy
-review-main: finished in 25s (exit 0)
-feature: finished in 28s (exit 1)
-review-debate: finished in 448s (exit 1)
-review-debate: NO VERDICT (the judge did not finish (status "failed"))
-review-main: overall 9 | non_ai_look 10, brutalist_fidelity 10, readability_hierarchy 9, craft_consistency 9 | 2 findings (0 high)
-  "A strong, coherent brutalist design that successfully avoids AI-generated clichés by sticking to a disciplined grid, typography-first hierarchy, and sharp edges."
-feature: NO VERDICT (the judge did not finish (status "failed"))

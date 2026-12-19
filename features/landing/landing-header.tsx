@@ -9,7 +9,15 @@ import { Logo } from "@/components/logo";
 import type { User } from "@/lib/api/contracts";
 import type { OpenAuth } from "./types";
 
-export function LandingHeader({ user, onOpenAuth }: { user?: User; onOpenAuth: OpenAuth }) {
+export function LandingHeader({
+  user,
+  sessionPending = false,
+  onOpenAuth,
+}: {
+  user?: User;
+  sessionPending?: boolean;
+  onOpenAuth: OpenAuth;
+}) {
   const t = useTranslations("LandingHeader");
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -21,7 +29,9 @@ export function LandingHeader({ user, onOpenAuth }: { user?: User; onOpenAuth: O
     document.body.classList.add("menu-open");
 
     const background = Array.from(
-      document.querySelectorAll<HTMLElement>("header .brand, header .links, header .navr, main, footer"),
+      document.querySelectorAll<HTMLElement>(
+        "header .brand, header .links, header .navr, main, footer",
+      ),
     );
     const previousInert = background.map((element) => element.inert);
     background.forEach((element) => {
@@ -29,8 +39,12 @@ export function LandingHeader({ user, onOpenAuth }: { user?: User; onOpenAuth: O
     });
 
     const focusables = () => [
-      ...Array.from(menuRef.current?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])") ?? []),
-      ...Array.from(document.querySelectorAll<HTMLElement>(".nav-tools button:not([disabled]), #menu-btn")),
+      ...Array.from(
+        menuRef.current?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])") ?? [],
+      ),
+      ...Array.from(
+        document.querySelectorAll<HTMLElement>(".nav-tools button:not([disabled]), #menu-btn"),
+      ),
     ];
     focusables()[0]?.focus();
 
@@ -78,19 +92,30 @@ export function LandingHeader({ user, onOpenAuth }: { user?: User; onOpenAuth: O
             <a href="#v7">{t("home")}</a>
             <a href="#v7-features">{t("features")}</a>
             <a href="#v7-how">{t("howItWorks")}</a>
-            <a href="#v7-about">{t("about")}</a>
+            <Link href="/about">{t("about")}</Link>
+            <Link href="/help">{t("help")}</Link>
           </nav>
           <div className="navr">
             {user ? (
               <Link className="btn btn-p btn-s" href="/dashboard">
                 {t("openDashboard")}
               </Link>
+            ) : sessionPending ? (
+              <span className="h-8 w-28 opacity-0" aria-hidden />
             ) : (
               <>
-                <Link className="signin" href="/login" onClick={(event) => handleAuthClick("login", event)}>
+                <Link
+                  className="signin"
+                  href="/login"
+                  onClick={(event) => handleAuthClick("login", event)}
+                >
                   {t("login")}
                 </Link>
-                <Link className="btn btn-p btn-s" href="/signup" onClick={(event) => handleAuthClick("signup", event)}>
+                <Link
+                  className="btn btn-p btn-s"
+                  href="/signup"
+                  onClick={(event) => handleAuthClick("signup", event)}
+                >
                   {t("signup")}
                 </Link>
               </>
@@ -132,19 +157,30 @@ export function LandingHeader({ user, onOpenAuth }: { user?: User; onOpenAuth: O
           <a href="#v7-how" onClick={() => setMenuOpen(false)}>
             {t("howItWorks")}
           </a>
-          <a href="#v7-about" onClick={() => setMenuOpen(false)}>
+          <Link href="/about" onClick={() => setMenuOpen(false)}>
             {t("about")}
-          </a>
+          </Link>
+          <Link href="/help" onClick={() => setMenuOpen(false)}>
+            {t("help")}
+          </Link>
           {user ? (
             <Link className="small" href="/dashboard" onClick={() => setMenuOpen(false)}>
               {t("openDashboard")}
             </Link>
-          ) : (
+          ) : sessionPending ? null : (
             <>
-              <Link className="small" href="/login" onClick={(event) => handleAuthClick("login", event)}>
+              <Link
+                className="small"
+                href="/login"
+                onClick={(event) => handleAuthClick("login", event)}
+              >
                 {t("login")}
               </Link>
-              <Link className="small" href="/signup" onClick={(event) => handleAuthClick("signup", event)}>
+              <Link
+                className="small"
+                href="/signup"
+                onClick={(event) => handleAuthClick("signup", event)}
+              >
                 {t("signup")}
               </Link>
             </>

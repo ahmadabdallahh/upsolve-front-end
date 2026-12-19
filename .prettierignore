@@ -1,0 +1,15 @@
+node_modules
+.next
+out
+build
+coverage
+.agents
+.hillclimb
+.archify
+design-system
+docs
+reviews
+public
+bun.lock
+tsconfig.tsbuildinfo
+next-env.d.ts

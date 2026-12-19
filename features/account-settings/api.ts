@@ -1,23 +1,18 @@
 import { z } from "zod";
-import { apiErrorFromResponse, apiFetch, apiUrl } from "@/lib/api/client";
+import { apiFetch } from "@/lib/api/client";
+import { fetchBlob, json } from "@/lib/api/http";
 import {
   authResponseSchema,
   googleAccountsResponseSchema,
   messageResponseSchema,
   preferencesResponseSchema,
-  reactivateResponseSchema,
   revokedResponseSchema,
   sessionsResponseSchema,
   usernameAvailabilitySchema,
   activityResponseSchema,
   type Preferences,
 } from "@/lib/api/contracts";
-import type {
-  DeactivateValues,
-  EmailChangeValues,
-  EmailConfirmValues,
-  ReactivateValues,
-} from "./schemas";
+import type { DeactivateValues, EmailChangeValues, EmailConfirmValues } from "./schemas";
 
 export interface ProfileUpdate {
   username?: string;
@@ -27,22 +22,20 @@ export interface ProfileUpdate {
   links?: Record<string, string | null>;
 }
 
-const json = (method: string, body: unknown): RequestInit => ({
-  method,
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify(body),
-});
-
-export function checkUsernameAvailability(username: string) {
-  return apiFetch(`/users/username-available?username=${encodeURIComponent(username)}`, usernameAvailabilitySchema, { csrf: false });
+export function checkUsernameAvailability(username: string, signal?: AbortSignal) {
+  return apiFetch(
+    `/users/username-available?username=${encodeURIComponent(username)}`,
+    usernameAvailabilitySchema,
+    { csrf: false, signal },
+  );
 }
 
 export function updateProfile(payload: ProfileUpdate) {
   return apiFetch("/users/me", authResponseSchema, json("PATCH", payload));
 }
 
-export function getPreferences() {
-  return apiFetch("/users/me/preferences", preferencesResponseSchema, { csrf: false });
+export function getPreferences(signal?: AbortSignal) {
+  return apiFetch("/users/me/preferences", preferencesResponseSchema, { csrf: false, signal });
 }
 
 export function updatePreferences(payload: Partial<Preferences>) {
@@ -63,8 +56,8 @@ export function removeAvatar() {
   return apiFetch("/users/me/avatar", authResponseSchema, { method: "DELETE" });
 }
 
-export function listSessions() {
-  return apiFetch("/users/me/sessions", sessionsResponseSchema, { csrf: false });
+export function listSessions(signal?: AbortSignal) {
+  return apiFetch("/users/me/sessions", sessionsResponseSchema, { csrf: false, signal });
 }
 
 export function revokeOtherSessions() {
@@ -72,13 +65,15 @@ export function revokeOtherSessions() {
 }
 
 export function revokeSession(sessionId: string) {
-  return apiFetch(`/users/me/sessions/${encodeURIComponent(sessionId)}`, z.void(), { method: "DELETE" });
+  return apiFetch(`/users/me/sessions/${encodeURIComponent(sessionId)}`, z.void(), {
+    method: "DELETE",
+  });
 }
 
-export function listActivity(limit: number, cursor?: string) {
+export function listActivity(limit: number, cursor?: string, signal?: AbortSignal) {
   const query = new URLSearchParams({ limit: String(limit) });
   if (cursor) query.set("cursor", cursor);
-  return apiFetch(`/users/me/activity?${query}`, activityResponseSchema, { csrf: false });
+  return apiFetch(`/users/me/activity?${query}`, activityResponseSchema, { csrf: false, signal });
 }
 
 export function requestEmailChange(payload: EmailChangeValues) {
@@ -93,8 +88,11 @@ export function changePassword(payload: { currentPassword?: string; newPassword:
   return apiFetch("/users/me/password", z.void(), json("POST", payload));
 }
 
-export function listGoogleAccounts() {
-  return apiFetch("/users/me/oauth-accounts", googleAccountsResponseSchema, { csrf: false });
+export function listGoogleAccounts(signal?: AbortSignal) {
+  return apiFetch("/users/me/oauth-accounts", googleAccountsResponseSchema, {
+    csrf: false,
+    signal,
+  });
 }
 
 export function unlinkGoogle(password: string) {
@@ -105,8 +103,8 @@ export function deactivateAccount(payload: DeactivateValues) {
   return apiFetch("/users/me/deactivate", z.void(), json("POST", payload));
 }
 
-export function reactivateAccount(payload: ReactivateValues) {
-  return apiFetch("/auth/reactivate", reactivateResponseSchema, json("POST", payload));
+export function deleteAccount(payload: { password?: string }) {
+  return apiFetch("/users/me", z.void(), json("DELETE", payload));
 }
 
 export function enableTwoFactor(payload: { password?: string }) {
@@ -121,11 +119,9 @@ export function disableTwoFactor(payload: { password?: string }) {
   return apiFetch("/users/me/two-factor", authResponseSchema, json("DELETE", payload));
 }
 
-export async function exportAccountData(format: "json" | "csv"): Promise<Blob> {
-  const response = await fetch(apiUrl(`/users/me/export?format=${format}`), {
-    headers: { Accept: format === "csv" ? "text/csv" : "application/json" },
-    credentials: "include",
-  });
-  if (!response.ok) throw await apiErrorFromResponse(response);
-  return response.blob();
+export function exportAccountData(format: "json" | "csv"): Promise<Blob> {
+  return fetchBlob(
+    `/users/me/export?format=${format}`,
+    format === "csv" ? "text/csv" : "application/json",
+  );
 }

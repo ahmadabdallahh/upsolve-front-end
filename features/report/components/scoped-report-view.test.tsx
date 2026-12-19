@@ -5,6 +5,7 @@ import { I18nProvider } from "@/components/i18n-provider";
 import { ApiError } from "@/lib/api/client";
 import type { Analysis } from "@/lib/api/contracts";
 import { ScopedReportView } from "./scoped-report-view";
+import en from "@/messages/en.json";
 
 const downloadBlob = vi.hoisted(() => vi.fn());
 const router = vi.hoisted(() => ({ replace: vi.fn() }));
@@ -37,7 +38,7 @@ const baseProps = {
 
 function renderView(overrides: Partial<typeof baseProps> = {}) {
   return render(
-    <I18nProvider initialLocale="en">
+    <I18nProvider initialLocale="en" initialMessages={en}>
       <ScopedReportView {...baseProps} {...overrides} />
     </I18nProvider>,
   );
@@ -52,7 +53,10 @@ describe("ScopedReportView", () => {
   it("shows the hidden not-found panel with the scoped back link", () => {
     renderView({ error: new ApiError("Not found", 404, "NOT_FOUND") });
     expect(screen.getByRole("heading", { name: "Not found" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Back to admin console" })).toHaveAttribute("href", "/admin");
+    expect(screen.getByRole("link", { name: "Back to admin console" })).toHaveAttribute(
+      "href",
+      "/admin",
+    );
   });
 
   it("shows a forbidden panel when the API rejects the role", () => {
@@ -94,7 +98,10 @@ describe("ScopedReportView", () => {
     await user.click(screen.getByRole("button", { name: "Export PDF" }));
     await waitFor(() => expect(exportBlob).toHaveBeenCalledWith("pdf"));
     await waitFor(() =>
-      expect(downloadBlob).toHaveBeenCalledWith(expect.any(Blob), "analysis-3f8c7a2e-9d6f-4b3a-b2d1-9d5e6f1a2b3c.pdf"),
+      expect(downloadBlob).toHaveBeenCalledWith(
+        expect.any(Blob),
+        "analysis-3f8c7a2e-9d6f-4b3a-b2d1-9d5e6f1a2b3c.pdf",
+      ),
     );
     expect(await screen.findByRole("status")).toHaveTextContent("Report downloaded.");
   });
@@ -129,6 +136,8 @@ describe("ScopedReportView", () => {
     reject(new ApiError("Unauthorized", 401, "UNAUTHORIZED"));
     expect(await screen.findByRole("alert")).toHaveTextContent("Unauthorized");
     expect(screen.getByRole("button", { name: "Export PDF" })).toBeEnabled();
-    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/login"));
+    await waitFor(() =>
+      expect(router.replace).toHaveBeenCalledWith(expect.stringContaining("/login")),
+    );
   });
 });

@@ -84,25 +84,18 @@ export function openAnalysisStream(
 
 export function openRetryAnalysisStream(
   analysisId: string,
-  handle: string,
   options: StreamRequestOptions,
   ai?: AnalysisAiSelection | null,
-  selection?: AnalysisSelection | null,
 ) {
-  return postAnalysisStream(
-    `/analyses/${encodeURIComponent(analysisId)}/retry`,
-    analysisBody(handle, ai, selection),
-    options,
-  );
+  // Retry reuses the original handle and scope; only the AI selection can change.
+  const body: Record<string, unknown> = {
+    ...(ai ? { aiProvider: ai.provider, aiModel: ai.model } : {}),
+  };
+  return postAnalysisStream(`/analyses/${encodeURIComponent(analysisId)}/retry`, body, options);
 }
 
 export type StreamPhase =
-  | "idle"
-  | "connecting"
-  | "streaming"
-  | "completed"
-  | "failed"
-  | "disconnected";
+  "idle" | "connecting" | "streaming" | "completed" | "failed" | "disconnected";
 
 export interface AnalysisSectionSummary {
   section: AnalysisSectionName;

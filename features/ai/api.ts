@@ -1,4 +1,5 @@
 import { apiFetch } from "@/lib/api/client";
+import { json } from "@/lib/api/http";
 import {
   aiCredentialSchema,
   aiDeleteKeyResponseSchema,
@@ -18,18 +19,15 @@ export interface SaveAiKeyPayload {
   customModels?: CustomAiModel[];
 }
 
-const jsonPut = (body: unknown): RequestInit => ({
-  method: "PUT",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify(body),
-});
-
-export function getAiSettings(): Promise<AiSettings> {
-  return apiFetch("/ai/settings", aiSettingsSchema, { csrf: false });
+export function getAiSettings(signal?: AbortSignal): Promise<AiSettings> {
+  return apiFetch("/ai/settings", aiSettingsSchema, { csrf: false, signal });
 }
 
-export function saveAiKey(provider: AiProviderId, payload: SaveAiKeyPayload): Promise<AiCredential> {
-  return apiFetch(`/ai/keys/${provider}`, aiCredentialSchema, jsonPut(payload));
+export function saveAiKey(
+  provider: AiProviderId,
+  payload: SaveAiKeyPayload,
+): Promise<AiCredential> {
+  return apiFetch(`/ai/keys/${provider}`, aiCredentialSchema, json("PUT", payload));
 }
 
 export function deleteAiKey(provider: AiProviderId) {
@@ -37,5 +35,5 @@ export function deleteAiKey(provider: AiProviderId) {
 }
 
 export function setAiPreference(provider: AiProviderId, model: string): Promise<AiPreference> {
-  return apiFetch("/ai/preference", aiPreferenceSchema, jsonPut({ provider, model }));
+  return apiFetch("/ai/preference", aiPreferenceSchema, json("PUT", { provider, model }));
 }

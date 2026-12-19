@@ -3,7 +3,9 @@ import { parseCustomModelsText } from "./schemas";
 
 describe("parseCustomModelsText", () => {
   it("parses tagged model lines", () => {
-    const result = parseCustomModelsText("mock-fast | Mock Fast | free | fast,coding\nmock-reasoning");
+    const result = parseCustomModelsText(
+      "mock-fast | Mock Fast | free | fast,coding\nmock-reasoning",
+    );
     expect(result.error).toBeUndefined();
     expect(result.models).toEqual([
       { id: "mock-fast", label: "Mock Fast", tier: "free", capabilities: ["fast", "coding"] },

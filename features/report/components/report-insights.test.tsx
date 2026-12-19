@@ -5,9 +5,14 @@ import { I18nProvider } from "@/components/i18n-provider";
 import type { AnalysisReport } from "@/lib/api/contracts";
 import { ReportTopicStrengthMap } from "./report-topic-strength-map";
 import { ReportRecommendedProblems } from "./report-recommended-problems";
+import en from "@/messages/en.json";
 
 function renderIntl(ui: ReactElement) {
-  return render(<I18nProvider initialLocale="en">{ui}</I18nProvider>);
+  return render(
+    <I18nProvider initialLocale="en" initialMessages={en}>
+      {ui}
+    </I18nProvider>,
+  );
 }
 
 const topics: NonNullable<AnalysisReport["topicStrengthMap"]> = [

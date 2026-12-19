@@ -15,26 +15,30 @@ export function LanguageToggle() {
   const initialLocale = useLocale() as Language;
   const language = useSyncExternalStore(subscribeLanguage, currentLanguage, () => initialLocale);
   const queryClient = useContext(QueryClientContext);
-  const visible = language === "en" ? "EN" : "AR";
+  const target: Language = language === "en" ? "ar" : "en";
+  const visible = target === "ar" ? "عربي" : "EN";
 
   function toggleLanguage() {
-    const next = language === "en" ? "ar" : "en";
-    applyLanguage(next);
-    mergeStoredPreferences({ language: next });
+    applyLanguage(target);
+    mergeStoredPreferences({ language: target });
     if (queryClient?.getQueryData(queryKeys.session)) {
-      void updatePreferences({ language: next })
+      void updatePreferences({ language: target })
         .then(({ preferences }) => queryClient.setQueryData(queryKeys.preferences, { preferences }))
         .catch(() => undefined);
     }
     router.refresh();
   }
 
+  const label = language === "en" ? t("switchToArabic") : t("switchToEnglish");
   return (
     <button
       type="button"
       onClick={toggleLanguage}
-      className="inline-flex size-[46px] items-center justify-center border border-[var(--line-2)] bg-[var(--surface)] font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text)] transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:text-[var(--accent)] hover:shadow-[4px_4px_0_var(--shadow-color)] active:translate-0 active:shadow-none"
-      aria-label={`${visible} — ${language === "en" ? t("switchToArabic") : t("switchToEnglish")}`}
+      lang={target === "ar" ? "ar" : "en"}
+      className="inline-flex size-[46px] min-h-control min-w-control items-center justify-center border border-[var(--line-2)] bg-[var(--surface)] font-mono text-label font-semibold uppercase tracking-label text-[var(--text)] transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:text-[var(--accent)] hover:shadow-card-sm active:translate-0 active:shadow-none"
+      aria-label={label}
+      title={label}
+      aria-pressed={language === "ar"}
     >
       {visible}
     </button>

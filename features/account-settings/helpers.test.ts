@@ -47,7 +47,9 @@ describe("account settings helpers", () => {
   });
 
   it("maps backend avatar paths onto the configured API origin", () => {
-    expect(avatarSrc("/api/v1/avatars/user-1?v=key")).toBe("http://localhost:8000/api/v1/avatars/user-1?v=key");
+    expect(avatarSrc("/api/v1/avatars/user-1?v=key")).toBe(
+      "http://localhost:8000/api/v1/avatars/user-1?v=key",
+    );
     expect(avatarSrc(null)).toBeNull();
   });
 });

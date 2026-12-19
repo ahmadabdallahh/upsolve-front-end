@@ -15,7 +15,13 @@ const classificationTone: Record<Classification, string> = {
   insufficient_data: "border-[var(--line-2)] text-[var(--muted)]",
 };
 
-const CLASSIFICATION_KEYS: Record<Classification, "classificationStrength" | "classificationGrowth" | "classificationMixed" | "classificationInsufficient"> = {
+const CLASSIFICATION_KEYS: Record<
+  Classification,
+  | "classificationStrength"
+  | "classificationGrowth"
+  | "classificationMixed"
+  | "classificationInsufficient"
+> = {
   strength: "classificationStrength",
   growth_area: "classificationGrowth",
   mixed: "classificationMixed",
@@ -27,7 +33,7 @@ function ClassificationBadge({ value }: { value: Classification }) {
   return (
     <span
       className={cn(
-        "inline-flex border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em]",
+        "inline-flex border px-2 py-0.5 font-mono text-label-strong uppercase tracking-[0.1em]",
         classificationTone[value],
       )}
     >
@@ -49,21 +55,39 @@ function ObservationPanel({
 }) {
   return (
     <Panel as="article" className="grid min-w-0 content-start">
-      <h3 className="border-b border-[var(--line-2)] px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-2)]">
+      <h3 className="border-b border-[var(--line-2)] px-4 py-3 font-mono text-label-strong font-semibold uppercase tracking-[0.12em] text-[var(--text-2)]">
         {title}
       </h3>
       <div className="grid gap-4 p-4 sm:p-5">
-        <p dir="auto" className="min-w-0 break-words text-sm leading-6 [overflow-wrap:anywhere]">{summary}</p>
+        <p dir="auto" className="min-w-0 break-words text-sm leading-6 [overflow-wrap:anywhere]">
+          {summary}
+        </p>
         {observations.length === 0 ? (
-          <p dir="auto" className="min-w-0 break-words border-t border-[var(--line)] pt-4 text-sm text-[var(--text-2)] [overflow-wrap:anywhere]">{emptyText}</p>
+          <p
+            dir="auto"
+            className="min-w-0 break-words border-t border-[var(--line)] pt-4 text-sm text-[var(--text-2)] [overflow-wrap:anywhere]"
+          >
+            {emptyText}
+          </p>
         ) : (
           <ul className="grid gap-3 border-t border-[var(--line)] pt-4">
-            {observations.map((item, index) => (
-              <li key={`${item.metricPath}-${index}`} className="grid gap-1 border-s-2 border-[var(--accent)] ps-3">
-                <code dir="ltr" className="block text-start break-all font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--muted)]">
+            {observations.map((item) => (
+              <li
+                key={`${item.metricPath}-${item.observation}`}
+                className="grid gap-1 border-s-2 border-[var(--accent)] ps-3"
+              >
+                <code
+                  dir="ltr"
+                  className="block text-start break-all font-mono text-label-strong uppercase tracking-[0.06em] text-[var(--muted)]"
+                >
                   {item.metricPath}
                 </code>
-                <p dir="auto" className="min-w-0 break-words text-sm leading-6 text-[var(--text-2)] [overflow-wrap:anywhere]">{item.observation}</p>
+                <p
+                  dir="auto"
+                  className="min-w-0 break-words text-sm leading-6 text-[var(--text-2)] [overflow-wrap:anywhere]"
+                >
+                  {item.observation}
+                </p>
               </li>
             ))}
           </ul>
@@ -82,28 +106,53 @@ function InsightPanel({
 }: {
   title: string;
   summary: string;
-  insights: { classification: Classification; explanation: string; tag?: string; bucket?: string }[];
+  insights: {
+    classification: Classification;
+    explanation: string;
+    tag?: string;
+    bucket?: string;
+  }[];
   emptyText: string;
   getLabel: (insight: { tag?: string; bucket?: string }) => string;
 }) {
   return (
     <Panel as="article" className="grid min-w-0 content-start">
-      <h3 className="border-b border-[var(--line-2)] px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-2)]">
+      <h3 className="border-b border-[var(--line-2)] px-4 py-3 font-mono text-label-strong font-semibold uppercase tracking-[0.12em] text-[var(--text-2)]">
         {title}
       </h3>
       <div className="grid gap-4 p-4 sm:p-5">
-        <p dir="auto" className="min-w-0 break-words text-sm leading-6 [overflow-wrap:anywhere]">{summary}</p>
+        <p dir="auto" className="min-w-0 break-words text-sm leading-6 [overflow-wrap:anywhere]">
+          {summary}
+        </p>
         {insights.length === 0 ? (
-          <p dir="auto" className="min-w-0 break-words border-t border-[var(--line)] pt-4 text-sm text-[var(--text-2)] [overflow-wrap:anywhere]">{emptyText}</p>
+          <p
+            dir="auto"
+            className="min-w-0 break-words border-t border-[var(--line)] pt-4 text-sm text-[var(--text-2)] [overflow-wrap:anywhere]"
+          >
+            {emptyText}
+          </p>
         ) : (
           <ul className="grid gap-3 border-t border-[var(--line)] pt-4">
-            {insights.map((insight, index) => (
-              <li key={`${getLabel(insight)}-${index}`} className="grid min-w-0 gap-1.5">
+            {insights.map((insight) => (
+              <li
+                key={`${getLabel(insight)}-${insight.classification}-${insight.explanation}`}
+                className="grid min-w-0 gap-1.5"
+              >
                 <div className="flex min-w-0 flex-wrap items-center gap-2">
-                  <h4 dir="auto" className="min-w-0 break-words font-semibold [overflow-wrap:anywhere]">{getLabel(insight)}</h4>
+                  <h4
+                    dir="auto"
+                    className="min-w-0 break-words font-semibold [overflow-wrap:anywhere]"
+                  >
+                    {getLabel(insight)}
+                  </h4>
                   <ClassificationBadge value={insight.classification} />
                 </div>
-                <p dir="auto" className="min-w-0 break-words text-sm leading-6 text-[var(--text-2)] [overflow-wrap:anywhere]">{insight.explanation}</p>
+                <p
+                  dir="auto"
+                  className="min-w-0 break-words text-sm leading-6 text-[var(--text-2)] [overflow-wrap:anywhere]"
+                >
+                  {insight.explanation}
+                </p>
               </li>
             ))}
           </ul>

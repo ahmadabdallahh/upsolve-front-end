@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { useValidationMessage } from "@/components/use-validation-message";
@@ -39,6 +38,7 @@ export function TwoFactorForm({
     handleSubmit,
     setError,
     clearErrors,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<TwoFactorCodeFormValues>({
     resolver: zodResolver(twoFactorCodeFormSchema),
@@ -64,48 +64,47 @@ export function TwoFactorForm({
       if (error.code === "RATE_LIMITED" || error.status === 429) return t("rateLimited");
       if (error.code === "INVALID_VERIFICATION_CODE") return t("error");
       if (error.code === "ACCOUNT_DEACTIVATED") return tGoogle("callbackDeactivated");
-      if (error.code === "EMAIL_VERIFICATION_REQUIRED") return tGoogle("callbackVerificationRequired");
+      if (error.code === "EMAIL_VERIFICATION_REQUIRED")
+        return tGoogle("callbackVerificationRequired");
     }
     return t("error");
   }
 
-  const onSubmit = handleSubmit(async (values) => {
+  const submitValues = async (values: TwoFactorCodeFormValues) => {
     clearErrors("root");
     try {
       const user = await verifyMutation.mutateAsync({ email, code: values.code, challengeToken });
       onVerified(user);
     } catch (error) {
-      const message = localizedError(error);
-      setError("root", { message });
-      toast.error(message);
+      setError("root", { message: localizedError(error) });
     }
-  });
+  };
+  const onSubmit = handleSubmit(submitValues);
 
   async function handleResend() {
-    if (cooldown > 0) return;
+    if (cooldown > 0 || resendMutation.isPending) return;
     clearErrors("root");
     setResendMessage(null);
     try {
       await resendMutation.mutateAsync({ email, challengeToken });
-      const message = t("resendSent");
       setResendKind("success");
-      setResendMessage(message);
+      setResendMessage(t("resendSent"));
       setCooldown(RESEND_COOLDOWN_SECONDS);
-      toast.success(message);
     } catch (error) {
       const message = localizedError(error);
       const retryAfter = error instanceof ApiError ? Number(error.retryAfter) : NaN;
       if (Number.isFinite(retryAfter) && retryAfter > 0) setCooldown(Math.ceil(retryAfter));
       setResendKind("error");
       setResendMessage(message);
-      toast.error(message);
     }
   }
 
   return (
     <div className="mt-5 grid gap-4">
       <div className="grid gap-1">
-        <h2 className="text-xl font-extrabold uppercase tracking-[-0.02em]">{t("requiredTitle")}</h2>
+        <h2 className="text-xl font-extrabold uppercase tracking-[-0.02em]">
+          {t("requiredTitle")}
+        </h2>
         <p className="ups-auth-sub">
           {t.rich("requiredBody", {
             email,
@@ -118,18 +117,28 @@ export function TwoFactorForm({
         <TextField
           id="two-factor-code"
           label={t("codeLabel")}
+          required
           placeholder={t("codePlaceholder")}
           description={t("codeDescription")}
           inputMode="numeric"
           dir="ltr"
           autoComplete="one-time-code"
-          maxLength={6}
           className="ups-otp-input ups-otp-code"
           error={errors.code?.message}
-          {...register("code")}
+          {...register("code", {
+            onChange: (event) => {
+              const cleaned = event.target.value.replace(/[\s-]/g, "").slice(0, 6);
+              if (cleaned !== event.target.value)
+                setValue("code", cleaned, { shouldValidate: true });
+              if (cleaned.length === 6) void handleSubmit(submitValues)();
+            },
+          })}
         />
         {errors.root?.message ? (
-          <p role="alert" className="border border-[var(--danger)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3 py-2 font-mono text-[11.5px] leading-5 text-[var(--danger)]">
+          <p
+            role="alert"
+            className="border border-[var(--danger)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3 py-2 font-mono text-label leading-5 text-[var(--danger)]"
+          >
             {translate(errors.root.message)}
           </p>
         ) : null}
@@ -146,7 +155,7 @@ export function TwoFactorForm({
           variant="secondary"
           className="w-full"
           onClick={() => void handleResend()}
-          disabled={cooldown > 0}
+          aria-disabled={cooldown > 0 || resendMutation.isPending || undefined}
           pending={resendMutation.isPending}
           pendingLabel={t("resending")}
         >
@@ -159,7 +168,9 @@ export function TwoFactorForm({
         </div>
       ) : null}
       <p className="ups-auth-switch">
-        <button type="button" onClick={onBack}>{t("backToLogin")}</button>
+        <button type="button" onClick={onBack}>
+          {t("backToLogin")}
+        </button>
       </p>
     </div>
   );

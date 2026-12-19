@@ -43,7 +43,6 @@ export function ReactivateForm({
     } catch (cause) {
       const message = errorMessage(cause, t("error"));
       setError(message);
-      toast.error(message);
     }
   }
 
@@ -67,6 +66,7 @@ export function ReactivateForm({
           type="email"
           dir="ltr"
           autoComplete="email"
+          required
           maxLength={254}
           value={email}
           onChange={(event) => setEmail(event.target.value)}
@@ -75,11 +75,15 @@ export function ReactivateForm({
           id="reactivate-password"
           label={t("password")}
           autoComplete="current-password"
+          required
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
         {error ? (
-          <p role="alert" className="border border-[var(--danger)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3 py-2 font-mono text-[11.5px] leading-5 text-[var(--danger)]">
+          <p
+            role="alert"
+            className="border border-[var(--danger)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3 py-2 font-mono text-label-strong leading-5 text-[var(--danger)]"
+          >
             {translate(error)}
           </p>
         ) : null}

@@ -23,10 +23,20 @@ export function ForbiddenPanel({
 }) {
   const t = useTranslations("Rbac");
   const home = homeHref ?? roleHome(role);
-  const homeKey = home === "/dashboard" || homeHref ? "backHomeUser" : role === "admin" ? "backHomeAdmin" : role === "coach" ? "backHomeCoach" : "backHomeUser";
+  const homeKey =
+    home === "/dashboard" || homeHref
+      ? "backHomeUser"
+      : role === "admin"
+        ? "backHomeAdmin"
+        : role === "coach"
+          ? "backHomeCoach"
+          : "backHomeUser";
   const TitleTag = embedded ? "h2" : "h1";
   const panel = (
-    <div className="grid justify-items-start gap-4 border border-[var(--line-2)] bg-[var(--surface)] p-8 shadow-[8px_8px_0_var(--shadow-color)]" role="alert">
+    <div
+      className="grid justify-items-start gap-4 border border-[var(--line-2)] bg-[var(--surface)] p-8 shadow-card"
+      role="alert"
+    >
       <WarningCircle size={32} weight="light" className="text-[var(--danger)]" aria-hidden />
       <p className="eyebrow flex items-center gap-2">
         <span className="inline-block size-2.5 bg-[var(--danger)]" aria-hidden />
@@ -35,9 +45,7 @@ export function ForbiddenPanel({
       <TitleTag className="text-3xl font-extrabold uppercase leading-none tracking-[-0.04em] sm:text-4xl">
         {t("forbiddenTitle")}
       </TitleTag>
-      <p className="max-w-xl text-sm leading-6 text-[var(--text-2)]">
-        {t("forbiddenDescription")}
-      </p>
+      <p className="max-w-xl text-sm leading-6 text-[var(--text-2)]">{t("forbiddenDescription")}</p>
       <Link href={home} className={buttonStyles({ variant: "primary" })}>
         {t(homeKey)}
       </Link>

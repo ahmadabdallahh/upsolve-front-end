@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import type { Analysis, AnalysisReport } from "@/lib/api/contracts";
 import { ReportContent } from "./report-content";
+import en from "@/messages/en.json";
 
 const analysis: Analysis = {
   id: "c4721c7d-5b90-4743-8db9-7ab3dfd95754",
@@ -21,7 +22,12 @@ const report: AnalysisReport = {
     analysisId: analysis.id,
     generatedAt: "2026-01-03T10:16:00.000Z",
     analysisWindow: { startAt: null, endAt: null },
-    source: { provider: "codeforces", handle: "tourist", submissionsFetched: 0, ratingChangesFetched: 0 },
+    source: {
+      provider: "codeforces",
+      handle: "tourist",
+      submissionsFetched: 0,
+      ratingChangesFetched: 0,
+    },
     metricVersion: "1.0.0",
     ai: { provider: "google-genai", model: "gemini-2.5-flash", promptVersion: "1.1.0" },
   },
@@ -108,13 +114,16 @@ describe("ReportContent insights integration", () => {
 
   it("renders topic strength and recommended problems in a completed owner report", () => {
     render(
-      <I18nProvider initialLocale="en">
+      <I18nProvider initialLocale="en" initialMessages={en}>
         <ReportContent analysis={analysis} report={report} />
       </I18nProvider>,
     );
     expect(screen.getByRole("heading", { name: "Topic strength map" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Problems to solve next" })).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Topic strength map" })).toHaveAttribute("id", "topic-strength");
+    expect(screen.getByRole("region", { name: "Topic strength map" })).toHaveAttribute(
+      "id",
+      "topic-strength",
+    );
     expect(screen.getByRole("region", { name: "Problems to solve next" })).toHaveAttribute(
       "id",
       "recommended-problems",

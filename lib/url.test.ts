@@ -3,7 +3,11 @@ import { stripQueryParams } from "./url";
 
 describe("stripQueryParams", () => {
   it("removes sensitive params while preserving other params and hash", () => {
-    window.history.replaceState(null, "", "/reset-password?email=a%40b.com&token=secret&next=1#top");
+    window.history.replaceState(
+      null,
+      "",
+      "/reset-password?email=a%40b.com&token=secret&next=1#top",
+    );
 
     stripQueryParams(["email", "token"]);
 

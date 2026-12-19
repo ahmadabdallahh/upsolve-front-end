@@ -1,13 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { Analysis, AnalysisReport } from "@/lib/api/contracts";
-import type { RatingChartDatum } from "./helpers";
 import {
-  buildRateSummary,
-  buildRatingSummary,
-  formatContestDate,
+  downsample,
   formatNumber,
   formatPercentagePointDifference,
-  formatRatio,
   formatSigned,
   mapDifficultyBars,
   mapRatingProgression,
@@ -105,7 +101,9 @@ describe("report state helper", () => {
       kind: "in-progress",
       status: "processing",
     });
-    expect(resolveReportState({ ...baseAnalysis, status: "failed", errorCode: "CF_ERROR" })).toEqual({
+    expect(
+      resolveReportState({ ...baseAnalysis, status: "failed", errorCode: "CF_ERROR" }),
+    ).toEqual({
       kind: "terminated",
       status: "failed",
       errorCode: "CF_ERROR",
@@ -139,7 +137,6 @@ describe("rate bar mapping", () => {
   it("returns an empty array for empty input", () => {
     expect(mapTopicBars([])).toEqual([]);
     expect(mapDifficultyBars([])).toEqual([]);
-    expect(buildRateSummary("topic", [])).toContain("No topic data");
   });
 
   it("maps difficulty bars and formats zero rates distinctly from null", () => {
@@ -149,13 +146,6 @@ describe("rate bar mapping", () => {
       ["unrated", "0%", 0],
     ]);
     expect(toRateBarDatum("x", null)).toMatchObject({ ratePercent: 0, rateLabel: "—" });
-  });
-
-  it("builds a summary with highest and lowest non-null groups", () => {
-    const bars = mapTopicBars(baseReport.topicStatistics);
-    expect(buildRateSummary("topic", bars)).toContain("Highest: dp at 75%");
-    expect(buildRateSummary("topic", bars)).toContain("Lowest: graphs at 50%");
-    expect(buildRateSummary("topic", [toRateBarDatum("math", null)])).toContain("unavailable");
   });
 
   it("breaks equal-rate ties alphabetically for both bar scopes", () => {
@@ -199,34 +189,16 @@ describe("rating progression mapping", () => {
     expect(mapped.map((point) => point.contestId)).toEqual([3, 9]);
   });
 
-  it("handles empty progression and builds summaries from real values", () => {
+  it("handles empty progression", () => {
     expect(mapRatingProgression([])).toEqual([]);
-    expect(buildRatingSummary([])).toContain("No rated contests");
-    const mapped = mapRatingProgression(baseReport.ratingProgression);
-    const summary = buildRatingSummary(mapped);
-    expect(summary).toContain("2 rated contests");
-    expect(summary).toContain("Peak rating 1520");
-    expect(summary).toContain("net +120");
   });
 
-  it("reports negative and zero net rating changes without a plus sign", () => {
-    const point = (
-      contestId: number,
-      ratingBefore: number,
-      ratingAfter: number,
-    ): RatingChartDatum => ({
-      contestId,
-      contestName: `Contest ${contestId}`,
-      date: "2026-01-01T00:00:00.000Z",
-      timestamp: Date.parse("2026-01-01T00:00:00.000Z"),
-      dateLabel: "Jan 1, 26",
-      ratingBefore,
-      ratingAfter,
-      change: ratingAfter - ratingBefore,
-    });
-
-    expect(buildRatingSummary([point(1, 1500, 1480), point(2, 1480, 1400)])).toContain("net -100");
-    expect(buildRatingSummary([point(1, 1500, 1520), point(2, 1520, 1500)])).toContain("net 0");
+  it("downsamples long rating histories to a bounded point count", () => {
+    const many = Array.from({ length: 500 }, (_, index) => index);
+    const sampled = downsample(many);
+    expect(sampled.length).toBe(200);
+    expect(sampled[0]).toBe(0);
+    expect(sampled[sampled.length - 1]).toBe(499);
   });
 });
 
@@ -238,7 +210,7 @@ describe("formatting helpers", () => {
     expect(formatPercentagePointDifference(null, "نقطة مئوية")).toBe("—");
   });
 
-  it("formats numbers, signed values, ratios, and nulls", () => {
+  it("formats numbers and signed values", () => {
     expect(formatNumber(1234.5)).toBe("1,234.5");
     expect(formatNumber(0.5, { maximumFractionDigits: 2 })).toBe("0.5");
     expect(formatNumber(null)).toBe("—");
@@ -246,12 +218,5 @@ describe("formatting helpers", () => {
     expect(formatSigned(-5)).toBe("-5");
     expect(formatSigned(0)).toBe("0");
     expect(formatSigned(null)).toBe("—");
-    expect(formatRatio(0.75)).toBe("75%");
-    expect(formatRatio(0)).toBe("0%");
-    expect(formatRatio(null)).toBe("—");
-  });
-
-  it("formats contest dates in UTC", () => {
-    expect(formatContestDate("2026-01-01T10:00:00.000Z")).toBe("Jan 1, 2026");
   });
 });

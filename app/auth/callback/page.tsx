@@ -18,14 +18,22 @@ function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
-export async function generateMetadata({ searchParams }: { searchParams: CallbackSearchParams }): Promise<Metadata> {
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: CallbackSearchParams;
+}): Promise<Metadata> {
   const t = await getTranslations("AuthPagesExtra.callback");
   const params = await searchParams;
   const copy = CALLBACK_COPY_KEYS[callbackKind(first(params.status))];
   return { title: t("metaTitle"), description: t(copy.body) };
 }
 
-export default async function AuthCallbackPage({ searchParams }: { searchParams: CallbackSearchParams }) {
+export default async function AuthCallbackPage({
+  searchParams,
+}: {
+  searchParams: CallbackSearchParams;
+}) {
   const t = await getTranslations("AuthPagesExtra.callback");
   const params = await searchParams;
   const status = first(params.status);

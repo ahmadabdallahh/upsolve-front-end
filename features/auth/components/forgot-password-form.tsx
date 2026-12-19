@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { useValidationMessage } from "@/components/use-validation-message";
@@ -52,7 +51,6 @@ export function ForgotPasswordForm() {
       const message = t("sent");
       setSentMessage(message);
       setCooldown(60);
-      toast.success(message);
     } catch (error) {
       const retryAfter = error instanceof ApiError ? Number(error.retryAfter) : NaN;
       if (Number.isFinite(retryAfter) && retryAfter > 0) setCooldown(Math.ceil(retryAfter));
@@ -62,12 +60,13 @@ export function ForgotPasswordForm() {
           ? t("rateLimited")
           : t("error");
       setError("root", { message });
-      toast.error(message);
     }
   });
 
   const email = (useWatch({ control, name: "email" }) ?? "").trim();
-  const resetHref = email ? `/reset-password?email=${encodeURIComponent(email)}` : "/reset-password";
+  const resetHref = email
+    ? `/reset-password?email=${encodeURIComponent(email)}`
+    : "/reset-password";
 
   return (
     <>
@@ -84,6 +83,7 @@ export function ForgotPasswordForm() {
           placeholder={t("emailPlaceholder")}
           dir="ltr"
           autoComplete="email"
+          required
           autoCapitalize="none"
           spellCheck={false}
           maxLength={254}
@@ -91,7 +91,10 @@ export function ForgotPasswordForm() {
           {...register("email")}
         />
         {errors.root?.message ? (
-          <p role="alert" className="border border-[var(--danger)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3 py-2 font-mono text-[11.5px] leading-5 text-[var(--danger)]">
+          <p
+            role="alert"
+            className="border border-[var(--danger)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3 py-2 font-mono text-label-strong leading-5 text-[var(--danger)]"
+          >
             {translate(errors.root.message)}
           </p>
         ) : null}

@@ -6,7 +6,8 @@ import { ApiError } from "@/lib/api/client";
 import type { TrainingPlanResult } from "@/lib/api/contracts";
 import { formatDate } from "@/lib/utils";
 import { TrainingView } from "./training-view";
-import { baseStats, makeItem, makePlan, makeResult } from "./training-test-fixtures";
+import { baseStats, makeItem, makePlan, makeResult } from "@/test/fixtures/training";
+import en from "@/messages/en.json";
 
 const state = vi.hoisted(() => ({
   query: {
@@ -17,15 +18,28 @@ const state = vi.hoisted(() => ({
     isFetching: false,
     refetch: vi.fn(),
   },
-  regenerate: { mutateAsync: vi.fn(), mutate: vi.fn(), isPending: false, variables: undefined as unknown },
-  sync: { mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false, variables: undefined as unknown },
+  regenerate: {
+    mutateAsync: vi.fn(),
+    mutate: vi.fn(),
+    isPending: false,
+    variables: undefined as unknown,
+  },
+  sync: {
+    mutate: vi.fn(),
+    mutateAsync: vi.fn(),
+    isPending: false,
+    variables: undefined as unknown,
+  },
   updateItem: {
     mutate: vi.fn(),
     mutateAsync: vi.fn(),
     isPending: false,
     variables: undefined as unknown,
   },
-  sessionExpired: vi.fn((error: unknown) => { void error; return false; }),
+  sessionExpired: vi.fn((error: unknown) => {
+    void error;
+    return false;
+  }),
 }));
 
 vi.mock("../hooks", () => ({
@@ -40,7 +54,7 @@ vi.mock("@/features/auth/hooks", () => ({
 
 function view() {
   return (
-    <I18nProvider initialLocale="en">
+    <I18nProvider initialLocale="en" initialMessages={en}>
       <TrainingView />
     </I18nProvider>
   );
@@ -64,10 +78,23 @@ function makeQuery(data: TrainingPlanResult | undefined) {
 describe("TrainingView sync", () => {
   beforeEach(() => {
     state.query = makeQuery(makeResult());
-    state.regenerate = { mutateAsync: vi.fn(), mutate: vi.fn(), isPending: false, variables: undefined };
+    state.regenerate = {
+      mutateAsync: vi.fn(),
+      mutate: vi.fn(),
+      isPending: false,
+      variables: undefined,
+    };
     state.sync = { mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false, variables: undefined };
-    state.updateItem = { mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false, variables: undefined };
-    state.sessionExpired = vi.fn((error: unknown) => { void error; return false; });
+    state.updateItem = {
+      mutate: vi.fn(),
+      mutateAsync: vi.fn(),
+      isPending: false,
+      variables: undefined,
+    };
+    state.sessionExpired = vi.fn((error: unknown) => {
+      void error;
+      return false;
+    });
   });
 
   afterEach(() => cleanup());

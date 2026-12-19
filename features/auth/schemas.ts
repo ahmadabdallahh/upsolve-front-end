@@ -30,7 +30,7 @@ export const signupPasswordSchema = z.string().superRefine((password, context) =
   if (bytes < 12 || bytes > 72) {
     context.addIssue({
       code: "custom",
-      message: "Password must be between 12 and 72 UTF-8 bytes.",
+      message: "Password must be at least 12 characters (max 72 UTF-8 bytes).",
     });
   }
 });

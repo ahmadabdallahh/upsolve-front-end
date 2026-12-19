@@ -43,3 +43,15 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# vendored agent tooling / review artifacts (see docs/DECISIONS.md)
+/.agents/
+/.hillclimb/
+/.archify/
+/reviews/
+/design-system/
+/slides/
+
+# playwright
+/test-results/
+/playwright-report/

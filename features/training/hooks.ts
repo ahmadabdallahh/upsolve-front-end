@@ -3,7 +3,12 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import type { TrainingPlanItemStatus, TrainingPlanResult } from "@/lib/api/contracts";
 import { queryKeys } from "@/lib/api/query-keys";
-import { getTrainingPlan, regenerateTrainingPlan, syncTrainingPlan, updateTrainingItem } from "./api";
+import {
+  getTrainingPlan,
+  regenerateTrainingPlan,
+  syncTrainingPlan,
+  updateTrainingItem,
+} from "./api";
 
 const planGenerations = new WeakMap<QueryClient, number>();
 
@@ -35,7 +40,7 @@ function settlePlanMutation(queryClient: QueryClient, context: unknown) {
 export function useTrainingPlanQuery() {
   return useQuery({
     queryKey: queryKeys.trainingPlan,
-    queryFn: getTrainingPlan,
+    queryFn: ({ signal }) => getTrainingPlan(signal),
     retry: false,
   });
 }
@@ -63,7 +68,7 @@ export function useSyncTrainingPlanMutation() {
 export function useUpdateTrainingItemMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ itemId, status }: { itemId: string; status: Extract<TrainingPlanItemStatus, "done" | "skipped"> }) =>
+    mutationFn: ({ itemId, status }: { itemId: string; status: TrainingPlanItemStatus }) =>
       updateTrainingItem(itemId, status),
     onMutate: () => beginPlanMutation(queryClient),
     onSuccess: (data, _variables, context) => applyPlanResult(queryClient, data, context),

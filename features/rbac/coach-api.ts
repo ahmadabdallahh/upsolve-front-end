@@ -1,7 +1,6 @@
 import { apiFetch } from "@/lib/api/client";
 import {
   analysisStatusResponseSchema,
-  analysisVisualizationsSchema,
   coachStudentAnalysesResponseSchema,
   coachStudentAnalysisResponseSchema,
   coachStudentResponseSchema,
@@ -10,7 +9,6 @@ import {
   type Analysis,
   type AnalysisHistoryItem,
   type AnalysisStatusView,
-  type AnalysisVisualizations,
   type ContestSummary,
   type PublicProfile,
 } from "@/lib/api/contracts";
@@ -19,11 +17,15 @@ import { fetchExport, queryString, type ScopedExportFormat } from "./request";
 export function listCoachStudents(
   params: { limit?: number; cursor?: string } = {},
 ): Promise<{ students: PublicProfile[]; nextCursor: string | null }> {
-  return apiFetch(`/coach/students${queryString({ ...params })}`, coachStudentsResponseSchema, { csrf: false });
+  return apiFetch(`/coach/students${queryString({ ...params })}`, coachStudentsResponseSchema, {
+    csrf: false,
+  });
 }
 
 export function getCoachStudent(studentId: string): Promise<{ student: PublicProfile }> {
-  return apiFetch(`/coach/students/${encodeURIComponent(studentId)}`, coachStudentResponseSchema, { csrf: false });
+  return apiFetch(`/coach/students/${encodeURIComponent(studentId)}`, coachStudentResponseSchema, {
+    csrf: false,
+  });
 }
 
 export function listCoachStudentAnalyses(
@@ -55,17 +57,6 @@ export function getCoachStudentAnalysisStatus(
   return apiFetch(
     `/coach/students/${encodeURIComponent(studentId)}/analyses/${encodeURIComponent(analysisId)}/status`,
     analysisStatusResponseSchema,
-    { csrf: false },
-  );
-}
-
-export function getCoachStudentAnalysisVisualizations(
-  studentId: string,
-  analysisId: string,
-): Promise<AnalysisVisualizations> {
-  return apiFetch(
-    `/coach/students/${encodeURIComponent(studentId)}/analyses/${encodeURIComponent(analysisId)}/visualizations`,
-    analysisVisualizationsSchema,
     { csrf: false },
   );
 }

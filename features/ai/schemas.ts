@@ -7,7 +7,11 @@ import {
 } from "@/lib/api/contracts";
 
 export const providerKeyFormSchema = z.object({
-  apiKey: z.string().trim().min(1, "Enter an API key.").max(512, "Use at most 512 characters."),
+  apiKey: z
+    .string()
+    .trim()
+    .min(4, "API key must be at least 4 characters.")
+    .max(512, "Use at most 512 characters."),
   baseUrl: z.string().trim().max(500, "Use at most 500 characters.").optional(),
   customName: z.string().trim().max(80, "Use at most 80 characters.").optional(),
   customModelsText: z.string().optional(),
@@ -22,8 +26,14 @@ const customModelLineSchema = z.object({
   capabilities: z.array(aiModelCapabilitySchema).max(3).optional(),
 });
 
-export function parseCustomModelsText(text: string | undefined): { models: CustomAiModel[]; error?: string } {
-  const lines = (text ?? "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+export function parseCustomModelsText(text: string | undefined): {
+  models: CustomAiModel[];
+  error?: string;
+} {
+  const lines = (text ?? "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
   const models: CustomAiModel[] = [];
   for (const line of lines) {
     const [rawId, rawLabel, rawTier, rawCapabilities] = line.split("|").map((part) => part.trim());
@@ -37,7 +47,10 @@ export function parseCustomModelsText(text: string | undefined): { models: Custo
     }
     if (rawCapabilities) {
       const capabilities: AiModelCapability[] = [];
-      for (const part of rawCapabilities.split(",").map((entry) => entry.trim()).filter(Boolean)) {
+      for (const part of rawCapabilities
+        .split(",")
+        .map((entry) => entry.trim())
+        .filter(Boolean)) {
         const parsedCapability = aiModelCapabilitySchema.safeParse(part);
         if (!parsedCapability.success) {
           return { models: [], error: `Capabilities must be fast, reasoning, or coding: ${line}` };
@@ -50,6 +63,6 @@ export function parseCustomModelsText(text: string | undefined): { models: Custo
     if (!checked.success) return { models: [], error: `Invalid model line: ${line}` };
     models.push(checked.data);
   }
+  if (models.length > 50) return { models: [], error: "Use at most 50 custom models." };
   return { models };
 }
-

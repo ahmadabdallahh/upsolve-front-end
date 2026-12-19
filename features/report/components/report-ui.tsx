@@ -40,7 +40,9 @@ export function ReportSection({
         >
           {title}
         </h2>
-        {description ? <p className="max-w-3xl text-sm leading-6 text-[var(--text-2)]">{description}</p> : null}
+        {description ? (
+          <p className="max-w-3xl text-sm leading-6 text-[var(--text-2)]">{description}</p>
+        ) : null}
       </header>
       {children}
     </section>
@@ -56,16 +58,19 @@ export function Panel({
   className?: string;
   as?: "div" | "article" | "aside";
 }) {
-  return <Tag className={cn("border border-[var(--line)] bg-[var(--surface)]", className)}>{children}</Tag>;
-}
-
-export function DataNote({ children }: { children: ReactNode }) {
-  return <p className="text-sm leading-6 text-[var(--text-2)]">{children}</p>;
+  return (
+    <Tag className={cn("border border-[var(--line)] bg-[var(--surface)]", className)}>
+      {children}
+    </Tag>
+  );
 }
 
 export function ReportEmptyState({ title, description }: { title: string; description: string }) {
   return (
-    <div className="grid justify-items-start gap-3 border border-[var(--line)] bg-[var(--surface)] p-8" role="status">
+    <div
+      className="grid justify-items-start gap-3 border border-[var(--line)] bg-[var(--surface)] p-8"
+      role="status"
+    >
       <Info size={24} weight="light" className="text-[var(--accent)]" aria-hidden />
       <h3 className="text-xl font-bold">{title}</h3>
       <p className="max-w-xl text-sm leading-6 text-[var(--text-2)]">{description}</p>

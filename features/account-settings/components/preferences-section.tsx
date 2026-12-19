@@ -2,30 +2,61 @@
 
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/state-panel";
-import { TextField } from "@/components/ui/text-field";
 import { useValidationMessage } from "@/components/use-validation-message";
 import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/utils";
 import { useSessionExpiredRedirect } from "@/features/auth/hooks";
-import { currentLanguage, subscribeLanguage } from "@/lib/language";
-import { applyPreferences } from "@/lib/preferences";
+import { applyLanguage, currentLanguage, subscribeLanguage } from "@/lib/language";
+import { applyPreferences, mergeStoredPreferences } from "@/lib/preferences";
 import type { Preferences } from "@/lib/api/contracts";
-import { usePreferencesQuery, useResetPreferencesMutation, useUpdatePreferencesMutation } from "../hooks";
+import {
+  usePreferencesQuery,
+  useResetPreferencesMutation,
+  useUpdatePreferencesMutation,
+} from "../hooks";
 import { preferencesFormSchema, type PreferencesFormValues } from "../schemas";
 import { FormSection, SelectField, ToggleField } from "./fields";
 
 const NOTIFICATION_KEYS: (keyof Preferences["notifications"])[] = [
   "securityAlerts",
   "analysisEmails",
-  "weeklySummary",
-  "productUpdates",
-  "mentions",
 ];
+
+const FALLBACK_TIMEZONES = [
+  "UTC",
+  "Africa/Cairo",
+  "America/New_York",
+  "Asia/Dubai",
+  "Asia/Kolkata",
+  "Europe/London",
+];
+
+function timezoneOptions(current: string) {
+  let zones: string[] = FALLBACK_TIMEZONES;
+  try {
+    if (typeof Intl.supportedValuesOf === "function") zones = Intl.supportedValuesOf("timeZone");
+  } catch {
+    zones = FALLBACK_TIMEZONES;
+  }
+  const browserZone = (() => {
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone;
+    } catch {
+      return undefined;
+    }
+  })();
+  return Array.from(
+    new Set([current, "UTC", browserZone, ...zones].filter(Boolean) as string[]),
+  ).map((zone) => ({
+    value: zone,
+    label: zone,
+  }));
+}
 
 export function PreferencesSection() {
   const t = useTranslations("Settings.preferences");
@@ -33,7 +64,11 @@ export function PreferencesSection() {
   const { data, isPending, isError, error, refetch, isFetching } = usePreferencesQuery();
   const sessionExpired = useSessionExpiredRedirect(isError ? error : null);
   if (isPending || (isError && sessionExpired)) {
-    return <div role="status" aria-label={t("loading")}><Skeleton className="h-96 w-full" /></div>;
+    return (
+      <div role="status" aria-label={t("loading")}>
+        <Skeleton className="h-96 w-full" />
+      </div>
+    );
   }
   if (isError || !data) {
     return (
@@ -46,7 +81,6 @@ export function PreferencesSection() {
     );
   }
   return <PreferencesForm saved={data.preferences} />;
-
 }
 
 function PreferencesForm({ saved }: { saved: Preferences }) {
@@ -54,31 +88,72 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
   const router = useRouter();
   const translate = useValidationMessage();
   const [form, setForm] = useState<PreferencesFormValues>(saved);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
   const [authError, setAuthError] = useState<unknown>(null);
   useSessionExpiredRedirect(authError);
   const update = useUpdatePreferencesMutation();
   const reset = useResetPreferencesMutation();
+  const zones = useMemo(() => timezoneOptions(form.timezone), [form.timezone]);
 
-  useEffect(() => subscribeLanguage(() => {
-    setForm((current) => ({ ...current, language: currentLanguage() }));
-  }), []);
+  useEffect(
+    () =>
+      subscribeLanguage(() => {
+        setForm((current) => ({ ...current, language: currentLanguage() }));
+      }),
+    [],
+  );
 
-  function setField<K extends keyof PreferencesFormValues>(key: K, value: PreferencesFormValues[K]) {
+  function setField<K extends keyof PreferencesFormValues>(
+    key: K,
+    value: PreferencesFormValues[K],
+  ) {
     setForm((current) => ({ ...current, [key]: value }));
+    setFieldErrors((current) => ({ ...current, [key]: "" }));
+  }
+
+  function previewTheme(theme: Preferences["theme"]) {
+    setField("theme", theme);
+    const resolved =
+      theme === "system"
+        ? window.matchMedia?.("(prefers-color-scheme: light)").matches
+          ? "light"
+          : "dark"
+        : theme;
+    document.documentElement.dataset.theme = resolved;
+    mergeStoredPreferences({ theme });
+  }
+
+  function previewLanguage(language: Preferences["language"]) {
+    setField("language", language);
+    applyLanguage(language);
+    mergeStoredPreferences({ language });
   }
 
   function setNotification(key: keyof Preferences["notifications"], value: boolean) {
-    setForm((current) => ({ ...current, notifications: { ...current.notifications, [key]: value } }));
+    setForm((current) => ({
+      ...current,
+      notifications: { ...current.notifications, [key]: value },
+    }));
   }
 
   async function handleSave() {
     setError(null);
     const parsed = preferencesFormSchema.safeParse(form);
     if (!parsed.success) {
+      const errors: Record<string, string> = {};
+      for (const issue of parsed.error.issues) {
+        const key = String(issue.path[0] ?? "form");
+        if (!errors[key]) errors[key] = translate(issue.message) ?? issue.message;
+      }
+      setFieldErrors(errors);
       setError(translate(parsed.error.issues[0]?.message) ?? t("checkFields"));
+      const first = Object.keys(errors)[0];
+      if (first) document.getElementById(`pref-${first}`)?.focus();
       return;
     }
+    setFieldErrors({});
     try {
       await update.mutateAsync(parsed.data);
       setForm(parsed.data);
@@ -92,6 +167,7 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
   }
 
   async function handleReset() {
+    setConfirmReset(false);
     try {
       const result = await reset.mutateAsync();
       setForm(result.preferences);
@@ -106,47 +182,105 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
 
   return (
     <div className="grid gap-5">
-      <FormSection title={t("appearanceTitle")} description={t("appearanceDescription")} action={
-        <Button pending={update.isPending} pendingLabel={t("saving")} onClick={() => void handleSave()}>{t("save")}</Button>
-      }>
+      <FormSection
+        title={t("appearanceTitle")}
+        description={t("appearanceDescription")}
+        action={
+          <Button
+            pending={update.isPending}
+            pendingLabel={t("saving")}
+            onClick={() => void handleSave()}
+          >
+            {t("save")}
+          </Button>
+        }
+      >
         <div className="grid gap-4 sm:grid-cols-2">
-          <SelectField label={t("theme")} value={form.theme} onChange={(value) => setField("theme", value as Preferences["theme"])} options={[
-            { value: "system", label: t("system") }, { value: "light", label: t("light") }, { value: "dark", label: t("dark") },
-          ]} />
-          <SelectField label={t("language")} value={form.language} onChange={(value) => setField("language", value as Preferences["language"])} options={[
-            { value: "en", label: t("english") }, { value: "ar", label: t("arabic") },
-          ]} />
-          <TextField
-            label={t("timezone")}
-            list="account-timezones"
-            dir="ltr"
-            value={form.timezone}
-            onChange={(event) => setField("timezone", event.target.value)}
+          <SelectField
+            id="pref-theme"
+            label={t("theme")}
+            value={form.theme}
+            onChange={(value) => previewTheme(value as Preferences["theme"])}
+            options={[
+              { value: "system", label: t("system") },
+              { value: "light", label: t("light") },
+              { value: "dark", label: t("dark") },
+            ]}
           />
-          <datalist id="account-timezones">
-            {["UTC", "Africa/Cairo", "America/New_York", "Asia/Dubai", "Asia/Kolkata", "Europe/London"].map((zone) => (
-              <option key={zone} value={zone} />
-            ))}
-          </datalist>
-          <SelectField label={t("dateFormat")} value={form.dateFormat} onChange={(value) => setField("dateFormat", value as Preferences["dateFormat"])} options={[
-            { value: "mdy", label: "MM/DD/YYYY" }, { value: "dmy", label: "DD/MM/YYYY" }, { value: "ymd", label: "YYYY-MM-DD" },
-          ]} />
-          <SelectField label={t("landingPage")} value={form.defaultLandingPage} onChange={(value) => setField("defaultLandingPage", value as Preferences["defaultLandingPage"])} options={[
-            { value: "dashboard", label: t("dashboard") }, { value: "settings", label: t("settings") },
-          ]} />
-          <SelectField label={t("tableDensity")} value={form.tableDensity} onChange={(value) => setField("tableDensity", value as Preferences["tableDensity"])} options={[
-            { value: "comfortable", label: t("comfortable") }, { value: "compact", label: t("compact") },
-          ]} />
-          <SelectField label={t("defaultStatus")} value={form.defaultAnalysisStatus} onChange={(value) => setField("defaultAnalysisStatus", value as Preferences["defaultAnalysisStatus"])} options={[
-            { value: "all", label: t("all") }, { value: "completed", label: t("completed") }, { value: "failed", label: t("failed") }, { value: "cancelled", label: t("cancelled") },
-          ]} />
+          <SelectField
+            id="pref-language"
+            label={t("language")}
+            value={form.language}
+            onChange={(value) => previewLanguage(value as Preferences["language"])}
+            options={[
+              { value: "en", label: t("english") },
+              { value: "ar", label: t("arabic") },
+            ]}
+          />
+          <SelectField
+            id="pref-timezone"
+            label={t("timezone")}
+            value={form.timezone}
+            onChange={(value) => setField("timezone", value)}
+            options={zones}
+            error={fieldErrors.timezone || undefined}
+          />
+          <SelectField
+            id="pref-dateFormat"
+            label={t("dateFormat")}
+            value={form.dateFormat}
+            onChange={(value) => setField("dateFormat", value as Preferences["dateFormat"])}
+            options={[
+              { value: "mdy", label: "MM/DD/YYYY" },
+              { value: "dmy", label: "DD/MM/YYYY" },
+              { value: "ymd", label: "YYYY-MM-DD" },
+            ]}
+          />
+          <SelectField
+            id="pref-defaultLandingPage"
+            label={t("landingPage")}
+            value={form.defaultLandingPage}
+            onChange={(value) =>
+              setField("defaultLandingPage", value as Preferences["defaultLandingPage"])
+            }
+            options={[
+              { value: "dashboard", label: t("dashboard") },
+              { value: "settings", label: t("settings") },
+            ]}
+          />
+          <SelectField
+            id="pref-tableDensity"
+            label={t("tableDensity")}
+            value={form.tableDensity}
+            onChange={(value) => setField("tableDensity", value as Preferences["tableDensity"])}
+            options={[
+              { value: "comfortable", label: t("comfortable") },
+              { value: "compact", label: t("compact") },
+            ]}
+          />
+          <SelectField
+            id="pref-defaultAnalysisStatus"
+            label={t("defaultStatus")}
+            value={form.defaultAnalysisStatus}
+            onChange={(value) =>
+              setField("defaultAnalysisStatus", value as Preferences["defaultAnalysisStatus"])
+            }
+            options={[
+              { value: "all", label: t("all") },
+              { value: "completed", label: t("completed") },
+              { value: "failed", label: t("failed") },
+              { value: "cancelled", label: t("cancelled") },
+            ]}
+          />
         </div>
-        {error ? <p role="alert" className="text-xs text-[var(--danger)]">{translate(error)}</p> : null}
+        {error ? (
+          <p role="alert" className="text-xs text-[var(--danger)]">
+            {translate(error)}
+          </p>
+        ) : null}
       </FormSection>
 
-      <FormSection title={t("notificationsTitle")} description={t("notificationsDescription")} action={
-        <Button variant="secondary" pending={reset.isPending} pendingLabel={t("resetting")} onClick={() => void handleReset()}>{t("resetDefaults")}</Button>
-      }>
+      <FormSection title={t("notificationsTitle")} description={t("notificationsDescription")}>
         <div className="grid gap-3 sm:grid-cols-2">
           {NOTIFICATION_KEYS.map((key) => (
             <ToggleField
@@ -158,6 +292,31 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
             />
           ))}
         </div>
+      </FormSection>
+
+      <FormSection title={t("resetTitle")} description={t("resetDescription")}>
+        {confirmReset ? (
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="danger"
+              compact
+              pending={reset.isPending}
+              pendingLabel={t("resetting")}
+              onClick={() => void handleReset()}
+            >
+              {t("confirmReset")}
+            </Button>
+            <Button variant="ghost" compact onClick={() => setConfirmReset(false)}>
+              {t("cancel")}
+            </Button>
+          </div>
+        ) : (
+          <div>
+            <Button variant="secondary" compact onClick={() => setConfirmReset(true)}>
+              {t("resetDefaults")}
+            </Button>
+          </div>
+        )}
       </FormSection>
     </div>
   );

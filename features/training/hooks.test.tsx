@@ -23,7 +23,14 @@ vi.mock("./api", async () => {
 
 const result = {
   plan: null,
-  stats: { totalItems: 0, doneItems: 0, skippedItems: 0, pendingItems: 0, completionRatio: 0, weeklyStreak: 0 },
+  stats: {
+    totalItems: 0,
+    doneItems: 0,
+    skippedItems: 0,
+    pendingItems: 0,
+    completionRatio: 0,
+    weeklyStreak: 0,
+  },
   history: [],
 } as TrainingPlanResult;
 
@@ -60,7 +67,9 @@ describe("training hooks", () => {
 
     await hook.current.mutateAsync().catch(() => undefined);
 
-    await waitFor(() => expect(queryClient.getQueryState(queryKeys.trainingPlan)?.isInvalidated).toBe(true));
+    await waitFor(() =>
+      expect(queryClient.getQueryState(queryKeys.trainingPlan)?.isInvalidated).toBe(true),
+    );
   });
 
   it("caches the synced plan and invalidates on error", async () => {
@@ -73,7 +82,9 @@ describe("training hooks", () => {
 
     mocks.syncTrainingPlan.mockRejectedValueOnce(new Error("boom"));
     await hook.current.mutateAsync().catch(() => undefined);
-    await waitFor(() => expect(queryClient.getQueryState(queryKeys.trainingPlan)?.isInvalidated).toBe(true));
+    await waitFor(() =>
+      expect(queryClient.getQueryState(queryKeys.trainingPlan)?.isInvalidated).toBe(true),
+    );
   });
 
   it("does not let a stale response overwrite a newer plan", async () => {
@@ -83,8 +94,18 @@ describe("training hooks", () => {
     const stale = { ...result };
     const fresh = { ...result };
     mocks.updateTrainingItem
-      .mockImplementationOnce(() => new Promise<TrainingPlanResult>((resolve) => { resolveStale = resolve; }))
-      .mockImplementationOnce(() => new Promise<TrainingPlanResult>((resolve) => { resolveFresh = resolve; }));
+      .mockImplementationOnce(
+        () =>
+          new Promise<TrainingPlanResult>((resolve) => {
+            resolveStale = resolve;
+          }),
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise<TrainingPlanResult>((resolve) => {
+            resolveFresh = resolve;
+          }),
+      );
     const { result: hook } = renderHook(() => useUpdateTrainingItemMutation(), { wrapper });
 
     const first = hook.current.mutateAsync({ itemId: "item-1", status: "done" });
@@ -111,6 +132,8 @@ describe("training hooks", () => {
 
     mocks.updateTrainingItem.mockRejectedValueOnce(new Error("boom"));
     await hook.current.mutateAsync({ itemId: "item-1", status: "done" }).catch(() => undefined);
-    await waitFor(() => expect(queryClient.getQueryState(queryKeys.trainingPlan)?.isInvalidated).toBe(true));
+    await waitFor(() =>
+      expect(queryClient.getQueryState(queryKeys.trainingPlan)?.isInvalidated).toBe(true),
+    );
   });
 });

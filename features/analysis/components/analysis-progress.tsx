@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { StreamState } from "../stream";
@@ -8,7 +9,10 @@ import type { AnalysisSectionName } from "@/lib/api/sse";
 
 type ActivePhase = Exclude<StreamState["phase"], "idle">;
 
-const STATUS_KEYS: Record<ActivePhase, "connecting" | "streaming" | "completed" | "failed" | "disconnected"> = {
+const STATUS_KEYS: Record<
+  ActivePhase,
+  "connecting" | "streaming" | "completed" | "failed" | "disconnected"
+> = {
   connecting: "connecting",
   streaming: "streaming",
   completed: "completed",
@@ -86,12 +90,11 @@ const SECTION_KEYS: Record<AnalysisSectionName, string> = {
 
 const ERROR_KEYS = new Set([
   "AI_INVALID_OUTPUT",
-  "AI_PROVIDER_ERROR",
-  "AI_UNAVAILABLE",
   "AI_RATE_LIMITED",
-  "AI_TIMEOUT",
   "AI_BUDGET_EXCEEDED",
   "AI_CONFIGURATION_ERROR",
+  "AI_KEY_INVALID",
+  "AI_MODEL_INVALID",
   "CODEFORCES_HANDLE_REQUIRED",
   "CODEFORCES_INVALID_HANDLE",
   "CODEFORCES_PROFILE_NOT_FOUND",
@@ -107,23 +110,18 @@ const ERROR_KEYS = new Set([
   "INTERNAL_ERROR",
   "RATE_LIMITED",
   "VALIDATION_ERROR",
-  "AUTH_REQUIRED",
   "FORBIDDEN",
   "NOT_FOUND",
-  "CONFLICT",
   "IDEMPOTENCY_CONFLICT",
   "ANALYSIS_NOT_RETRYABLE",
   "ANALYSIS_NOT_ACTIVE",
   "ANALYSIS_NOT_COMPLETED",
   "ANALYSIS_IN_PROGRESS",
+  "ANALYSIS_SELECTION_EMPTY",
   "BAD_REQUEST",
   "HTTP_ERROR",
   "INVALID_RESPONSE",
-  "ACCOUNT_DEACTIVATED",
-  "EMAIL_VERIFICATION_REQUIRED",
-  "INVALID_CREDENTIALS",
-  "EMAIL_TAKEN",
-  "USERNAME_TAKEN",
+  "TIMEOUT",
   "CSRF_INVALID",
 ]);
 
@@ -137,13 +135,30 @@ export function AnalysisProgress({
   cancelError = false,
 }: AnalysisProgressProps) {
   const t = useTranslations("Analysis.progress");
-  if (state.phase === "idle") return null;
-
+  const [clock, setClock] = useState<{ phase: StreamState["phase"]; seconds: number }>({
+    phase: "idle",
+    seconds: 0,
+  });
   const phase = state.phase;
+
+  useEffect(() => {
+    if (phase === "idle" || phase === "completed" || phase === "failed") return;
+    const startedAt = Date.now();
+    const timer = window.setInterval(() => {
+      setClock({ phase, seconds: Math.floor((Date.now() - startedAt) / 1000) });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [phase]);
+  const elapsedSeconds = clock.phase === phase ? clock.seconds : 0;
+
+  if (phase === "idle") return null;
+
   const showProgress = phase !== "failed";
   const rawStage = state.stageMessage;
   const stageKey = rawStage ? STAGE_MESSAGE_KEYS[rawStage] : undefined;
-  const localizedStage = state.stage && STAGE_KEYS.has(state.stage) ? t(`stages.${state.stage}`) : null;
+  const localizedStage =
+    state.stage && STAGE_KEYS.has(state.stage) ? t(`stages.${state.stage}`) : null;
+  const stageLabel = localizedStage ?? t("stages.unknown");
   const stageMessage = localizedStage ?? (stageKey ? t(stageKey) : null);
   const statusMessage =
     phase === "connecting"
@@ -169,10 +184,23 @@ export function AnalysisProgress({
           <span className={cn("size-2.5", PHASE_MARK[phase])} aria-hidden />
           {t(STATUS_KEYS[phase])}
         </p>
-        {showProgress ? (
-          <span className="mono-number font-mono text-xs text-[var(--text-2)]">{state.progress}%</span>
-        ) : null}
+        <div className="flex items-center gap-3">
+          {showProgress ? (
+            <>
+              <span className="font-mono text-label text-[var(--muted)]">
+                {t("elapsed", { seconds: elapsedSeconds })}
+              </span>
+              <span className="mono-number font-mono text-xs text-[var(--text-2)]">
+                {state.progress}%
+              </span>
+            </>
+          ) : null}
+        </div>
       </div>
+
+      {showProgress ? (
+        <p className="text-xs leading-5 text-[var(--muted)]">{t("timeExpectation")}</p>
+      ) : null}
 
       {showProgress ? (
         <div
@@ -192,10 +220,24 @@ export function AnalysisProgress({
 
       {phase === "failed" && state.error ? (
         <div role="alert" className="grid gap-2 border border-[var(--danger)] bg-[var(--bg)] p-4">
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--danger)]">
-            {state.error.code}
+          <p className="font-mono text-label-strong font-semibold uppercase tracking-[0.12em] text-[var(--danger)]">
+            {t("errorHeading")}
           </p>
-          <p dir="auto" className="min-w-0 break-words text-sm leading-6 text-[var(--text)] [overflow-wrap:anywhere]">{errorText}</p>
+          <p
+            dir="auto"
+            className="min-w-0 break-words text-sm leading-6 text-[var(--text)] [overflow-wrap:anywhere]"
+          >
+            {errorText}
+          </p>
+          <details className="text-xs text-[var(--muted)]">
+            <summary className="cursor-pointer font-mono uppercase tracking-[0.08em]">
+              {t("technicalDetails")}
+            </summary>
+            <div dir="ltr" className="mt-1 grid gap-1 break-all font-mono">
+              <code>{state.error.code}</code>
+              {state.error.message ? <span>{state.error.message}</span> : null}
+            </div>
+          </details>
         </div>
       ) : phase === "disconnected" ? (
         <div role="status" aria-live="polite" className="grid gap-1.5">
@@ -208,8 +250,8 @@ export function AnalysisProgress({
         <div role="status" aria-live="polite" className="grid gap-1.5">
           <p className="text-sm leading-6 text-[var(--text-2)]">{statusMessage}</p>
           {state.stage ? (
-            <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--muted)]">
-              {t("stage", { stage: localizedStage ?? state.stage })}
+            <p className="font-mono text-label uppercase tracking-label text-[var(--muted)]">
+              {t("stage", { stage: stageLabel })}
             </p>
           ) : null}
         </div>
@@ -220,11 +262,17 @@ export function AnalysisProgress({
           <h3 className="eyebrow">{t("liveSummaries")}</h3>
           <ul className="grid min-w-0 gap-2">
             {state.sections.map((item) => (
-              <li key={item.section} className="min-w-0 border border-[var(--line)] bg-[var(--bg)] p-3">
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--accent)]">
+              <li
+                key={item.section}
+                className="min-w-0 border border-[var(--line)] bg-[var(--bg)] p-3"
+              >
+                <p className="font-mono text-label-strong font-semibold uppercase tracking-[0.12em] text-[var(--accent)]">
                   {t(SECTION_KEYS[item.section])}
                 </p>
-                <p dir="auto" className="mt-1.5 min-w-0 break-words text-sm leading-6 text-[var(--text-2)] [overflow-wrap:anywhere]">
+                <p
+                  dir="auto"
+                  className="mt-1.5 min-w-0 break-words text-sm leading-6 text-[var(--text-2)] [overflow-wrap:anywhere]"
+                >
                   {item.summary}
                 </p>
               </li>
@@ -234,12 +282,17 @@ export function AnalysisProgress({
       ) : null}
 
       {cancelError ? (
-        <p role="alert" className="border border-[var(--danger)] bg-[var(--bg)] p-3 text-sm text-[var(--danger)]">
+        <p
+          role="alert"
+          className="border border-[var(--danger)] bg-[var(--bg)] p-3 text-sm text-[var(--danger)]"
+        >
           {t("cancelError")}
         </p>
       ) : null}
 
-      {state.analysisId && onCancel && (phase === "connecting" || phase === "streaming" || phase === "disconnected") ? (
+      {state.analysisId &&
+      onCancel &&
+      (phase === "connecting" || phase === "streaming" || phase === "disconnected") ? (
         <div className="flex flex-wrap gap-3">
           <Button
             variant="secondary"
@@ -264,15 +317,20 @@ export function AnalysisProgress({
       ) : null}
 
       {phase === "failed" ? (
-        <div className="flex flex-wrap gap-3">
-          {state.error?.retryable ? (
-            <Button onClick={onRetry} className="min-w-36">
-              {t("retryAnalysis")}
+        <div className="grid gap-2">
+          <div className="flex flex-wrap gap-3">
+            {state.error?.retryable ? (
+              <Button onClick={onRetry} className="min-w-36">
+                {t("retryAnalysis")}
+              </Button>
+            ) : null}
+            <Button variant="secondary" onClick={onReset}>
+              {t("startNew")}
             </Button>
+          </div>
+          {state.analysisId ? (
+            <p className="text-xs text-[var(--muted)]">{t("retryHint")}</p>
           ) : null}
-          <Button variant="secondary" onClick={onReset}>
-            {t("startNew")}
-          </Button>
         </div>
       ) : null}
     </section>

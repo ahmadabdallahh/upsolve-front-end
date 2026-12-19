@@ -16,11 +16,7 @@ export default async function SignupPage() {
   const t = await getTranslations("AuthPages.signup");
 
   return (
-    <AuthPageShell
-      eyebrow={t("eyebrow")}
-      title={t("title")}
-      description={t("description")}
-    >
+    <AuthPageShell eyebrow={t("eyebrow")} title={t("title")} description={t("description")}>
       <div className="ups-auth-panel">
         <h2>{t("panelTitle")}</h2>
         <p className="ups-auth-sub">{t("panelSub")}</p>

@@ -6,11 +6,23 @@ import {
   type AnalysisHistory,
 } from "@/lib/api/contracts";
 
-export function compareAnalyses(baseId: string, targetId: string): Promise<AnalysisCompare> {
+export function compareAnalyses(
+  baseId: string,
+  targetId: string,
+  signal?: AbortSignal,
+): Promise<AnalysisCompare> {
   const params = new URLSearchParams({ baseId, targetId });
-  return apiFetch(`/analyses/compare?${params.toString()}`, analysisCompareSchema, { csrf: false });
+  return apiFetch(`/analyses/compare?${params.toString()}`, analysisCompareSchema, {
+    csrf: false,
+    signal,
+  });
 }
 
-export function getCompletedAnalyses(): Promise<AnalysisHistory> {
-  return apiFetch("/analyses?status=completed&limit=50", analysisHistorySchema, { csrf: false });
+export function getCompletedAnalyses(
+  cursor?: string,
+  signal?: AbortSignal,
+): Promise<AnalysisHistory> {
+  const params = new URLSearchParams({ status: "completed", limit: "50" });
+  if (cursor) params.set("cursor", cursor);
+  return apiFetch(`/analyses?${params.toString()}`, analysisHistorySchema, { csrf: false, signal });
 }

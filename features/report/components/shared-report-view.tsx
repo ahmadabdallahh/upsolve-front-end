@@ -21,13 +21,18 @@ function SharedNotFoundPanel() {
   const t = useTranslations("SharedReport");
   return (
     <main id="main-content" className="mx-auto grid w-full max-w-3xl gap-6 px-5 py-12 sm:px-8">
-      <div className="grid justify-items-start gap-4 border border-[var(--line-2)] bg-[var(--surface)] p-8" role="alert">
+      <div
+        className="grid justify-items-start gap-4 border border-[var(--line-2)] bg-[var(--surface)] p-8"
+        role="alert"
+      >
         <WarningCircle size={30} weight="light" className="text-[var(--accent)]" aria-hidden />
         <p className="eyebrow">{t("eyebrow")}</p>
         <h2 className="text-3xl font-extrabold uppercase leading-none tracking-[-0.04em] sm:text-4xl">
           {t("notFoundTitle")}
         </h2>
-        <p className="max-w-xl text-sm leading-6 text-[var(--text-2)]">{t("notFoundDescription")}</p>
+        <p className="max-w-xl text-sm leading-6 text-[var(--text-2)]">
+          {t("notFoundDescription")}
+        </p>
         <Link href="/" className={buttonStyles({ variant: "secondary" })}>
           {t("backHome")}
         </Link>
@@ -41,7 +46,7 @@ export function SharedReportView({ token }: { token: string }) {
   const tCommon = useTranslations("Common");
   const query = useQuery({
     queryKey: queryKeys.sharedReport(token),
-    queryFn: () => getSharedAnalysis(token),
+    queryFn: ({ signal }) => getSharedAnalysis(token, signal),
     enabled: Boolean(token),
     retry: false,
   });
@@ -68,7 +73,7 @@ export function SharedReportView({ token }: { token: string }) {
   } else if (state.kind === "loading") {
     content = <PageSkeleton label={t("loading")} />;
   } else if (state.kind === "ready" && query.data) {
-    content = <ReportContent analysis={query.data} report={state.report} />;
+    content = <ReportContent analysis={query.data} report={state.report} headingLevel="h2" />;
   } else {
     content = <SharedNotFoundPanel />;
   }
@@ -92,15 +97,23 @@ export function SharedReportView({ token }: { token: string }) {
               <span className="inline-block size-2.5 bg-[var(--accent)]" aria-hidden />
               {t("eyebrow")}
             </p>
-            <p className="border border-[var(--line-2)] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--ok)]">
+            <p className="border border-[var(--line-2)] px-2 py-1 font-mono text-label-strong uppercase tracking-[0.12em] text-[var(--ok)]">
               {t("sharedBadge")}
             </p>
           </div>
           <h1 className="text-[clamp(28px,5vw,48px)] font-extrabold uppercase leading-[0.95] tracking-[-0.04em]">
             {t("title")}
           </h1>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/signup" className={buttonStyles({ compact: true })}>
+              {t("signupCta")}
+            </Link>
+            <Link href="/demo" className={buttonStyles({ variant: "secondary", compact: true })}>
+              {t("analyzeCta")}
+            </Link>
+          </div>
           <p className="max-w-2xl text-sm leading-6 text-[var(--text-2)]">{t("description")}</p>
-          <p className="max-w-2xl font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--muted)]">
+          <p className="max-w-2xl font-mono text-label-strong uppercase tracking-[0.08em] text-[var(--muted)]">
             {t("privateNote")}
           </p>
         </div>

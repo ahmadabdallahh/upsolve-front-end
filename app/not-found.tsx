@@ -1,8 +1,14 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { buttonStyles } from "@/components/ui/button";
 import { AuthPageShell } from "@/features/auth/components/auth-page-shell";
 import "@/features/auth/auth.css";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("NotFound");
+  return { title: t("metaTitle") };
+}
 
 export default async function NotFound() {
   const t = await getTranslations("NotFound");

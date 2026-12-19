@@ -9,7 +9,13 @@ import {
 } from "@/features/rbac/hooks";
 import { fetchCoachAnalysisExport } from "@/features/rbac/api";
 
-export function CoachReportView({ studentId, analysisId }: { studentId: string; analysisId: string }) {
+export function CoachReportView({
+  studentId,
+  analysisId,
+}: {
+  studentId: string;
+  analysisId: string;
+}) {
   const t = useTranslations("Rbac");
   const query = useCoachStudentAnalysisQuery(studentId, analysisId);
   const status = query.data?.analysis.status;

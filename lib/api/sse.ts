@@ -8,6 +8,29 @@ export const analysisSectionNameSchema = z.enum([
   "recommendations",
 ]);
 
+const sectionDataSchema = z.union([
+  z.object({
+    section: z.literal("performance"),
+    output: z.looseObject({ summary: z.string() }),
+  }),
+  z.object({
+    section: z.literal("topics"),
+    output: z.looseObject({ summary: z.string() }),
+  }),
+  z.object({
+    section: z.literal("difficulty"),
+    output: z.looseObject({ summary: z.string() }),
+  }),
+  z.object({
+    section: z.literal("consistency"),
+    output: z.looseObject({ summary: z.string() }),
+  }),
+  z.object({
+    section: z.literal("recommendations"),
+    output: z.looseObject({ items: z.array(z.looseObject({ title: z.string().optional() })) }),
+  }),
+]);
+
 export const analysisStreamEventSchema = z.discriminatedUnion("event", [
   z.object({
     event: z.literal("meta"),
@@ -28,10 +51,7 @@ export const analysisStreamEventSchema = z.discriminatedUnion("event", [
   }),
   z.object({
     event: z.literal("section"),
-    data: z.object({
-      section: analysisSectionNameSchema,
-      output: z.looseObject({ summary: z.string() }),
-    }),
+    data: sectionDataSchema,
   }),
   z.object({
     event: z.literal("complete"),
@@ -53,6 +73,11 @@ export const analysisStreamEventSchema = z.discriminatedUnion("event", [
     }),
   }),
 ]);
+
+export function sectionSummary(output: { summary?: string; items?: { title?: string }[] }) {
+  if (typeof output.summary === "string") return output.summary;
+  return output.items?.find((item) => typeof item.title === "string")?.title ?? "";
+}
 
 export type AnalysisStreamEvent = z.infer<typeof analysisStreamEventSchema>;
 export type AnalysisSectionName = z.infer<typeof analysisSectionNameSchema>;
@@ -78,7 +103,8 @@ export function parseSseFrame(frame: string): AnalysisStreamEvent | null {
     event: eventLine?.slice(6).trim() ?? "message",
     data: parsed,
   };
-  return analysisStreamEventSchema.parse(raw);
+  const parsedEvent = analysisStreamEventSchema.safeParse(raw);
+  return parsedEvent.success ? parsedEvent.data : null;
 }
 
 export async function* readAnalysisStream(

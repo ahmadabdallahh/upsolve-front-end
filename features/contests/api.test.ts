@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetCsrfToken } from "@/lib/api/client";
 import { getContest, listContests } from "./api";
-import { contestDetailFixture, contestSummaryFixture } from "./fixtures";
+import { contestDetailFixture, contestSummaryFixture } from "@/test/fixtures/contests";
 
 function json(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
 }
 
 describe("contests api", () => {
@@ -12,9 +15,11 @@ describe("contests api", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("lists contests with handle override and cursor without CSRF", async () => {
-    const fetchMock = vi.fn().mockResolvedValueOnce(json({
-      data: { handle: "tourist", contests: [contestSummaryFixture], nextCursor: "next" },
-    }));
+    const fetchMock = vi.fn().mockResolvedValueOnce(
+      json({
+        data: { handle: "tourist", contests: [contestSummaryFixture], nextCursor: "next" },
+      }),
+    );
     vi.stubGlobal("fetch", fetchMock);
 
     const result = await listContests({ handle: "tourist", limit: 20, cursor: "abc" });
@@ -24,19 +29,25 @@ describe("contests api", () => {
     expect(url.searchParams.get("handle")).toBe("tourist");
     expect(url.searchParams.get("limit")).toBe("20");
     expect(url.searchParams.get("cursor")).toBe("abc");
-    expect(new Headers((fetchMock.mock.calls[0][1] as RequestInit).headers).has("X-CSRF-Token")).toBe(false);
+    expect(
+      new Headers((fetchMock.mock.calls[0][1] as RequestInit).headers).has("X-CSRF-Token"),
+    ).toBe(false);
     expect(result.contests[0]?.contestId).toBe(1900);
   });
 
   it("loads a contest detail with optional handle override", async () => {
-    const fetchMock = vi.fn().mockResolvedValueOnce(json({
-      data: { handle: "tourist", contest: contestDetailFixture },
-    }));
+    const fetchMock = vi.fn().mockResolvedValueOnce(
+      json({
+        data: { handle: "tourist", contest: contestDetailFixture },
+      }),
+    );
     vi.stubGlobal("fetch", fetchMock);
 
     const result = await getContest(1900, "tourist");
 
-    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8000/api/v1/contests/1900?handle=tourist");
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      "http://localhost:8000/api/v1/contests/1900?handle=tourist",
+    );
     expect(result.contest.problems).toHaveLength(2);
     expect(result.contest.windowSource).toBe("rating_update_cutoff");
   });

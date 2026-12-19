@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import ar from "@/messages/ar.json";
 import { initialStreamState, type StreamState } from "../stream";
 import { AnalysisProgress } from "./analysis-progress";
+import en from "@/messages/en.json";
 
 function renderArabic(ui: ReactElement) {
   return render(
@@ -36,7 +37,7 @@ describe("AnalysisProgress actions", () => {
     const onReset = vi.fn();
     const onCancel = vi.fn();
     render(
-      <I18nProvider initialLocale="en">
+      <I18nProvider initialLocale="en" initialMessages={en}>
         <AnalysisProgress
           state={{
             ...initialStreamState,
@@ -63,9 +64,7 @@ describe("AnalysisProgress Arabic copy", () => {
   afterEach(cleanup);
 
   it("translates stage codes, progress messages, and section keys", () => {
-    renderArabic(
-      <AnalysisProgress state={streamingState} onRetry={vi.fn()} onReset={vi.fn()} />,
-    );
+    renderArabic(<AnalysisProgress state={streamingState} onRetry={vi.fn()} onReset={vi.fn()} />);
 
     expect(screen.getByText(ar.Analysis.progress.stages.ai_section_started)).toBeInTheDocument();
     expect(screen.getByText(ar.Analysis.progress.sections.performance)).toBeInTheDocument();
@@ -112,7 +111,7 @@ describe("AnalysisProgress Arabic copy", () => {
 
     expect(screen.getByText(ar.Analysis.progress.errors.CODEFORCES_TIMEOUT)).toBeInTheDocument();
     expect(screen.getByText("CODEFORCES_TIMEOUT")).toBeInTheDocument();
-    expect(screen.queryByText("Codeforces request timed out.")).not.toBeInTheDocument();
+    expect(screen.getByText("Codeforces request timed out.")).toBeInTheDocument();
 
     cleanup();
     renderArabic(
@@ -131,6 +130,6 @@ describe("AnalysisProgress Arabic copy", () => {
       />,
     );
     expect(screen.getByText(ar.Analysis.progress.analysisFailed)).toBeInTheDocument();
-    expect(screen.queryByText("Backend English failure.")).not.toBeInTheDocument();
+    expect(screen.getByText("Backend English failure.")).toBeInTheDocument();
   });
 });

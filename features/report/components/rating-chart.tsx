@@ -20,7 +20,7 @@ function RatingTooltip({ active, payload }: Partial<TooltipContentProps<number, 
   if (!active || !payload?.length) return null;
   const datum = payload[0].payload as RatingChartDatum;
   return (
-    <div className="max-w-64 border border-[var(--line-2)] bg-[var(--surface)] p-3 font-mono text-xs text-[var(--text)] shadow-[4px_4px_0_var(--shadow-color)]">
+    <div className="max-w-64 border border-[var(--line-2)] bg-[var(--surface)] p-3 font-mono text-xs text-[var(--text)] shadow-card-sm">
       <p className="font-semibold uppercase tracking-[0.06em]">{datum.contestName}</p>
       <p className="mt-1 text-[var(--muted)]">{datum.dateLabel}</p>
       <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1">
@@ -45,11 +45,7 @@ export function RatingProgressionChart({
   const t = useTranslations("Report.ratingChart");
   if (data.length === 0) {
     return (
-      <EmptyState
-        headingLevel={3}
-        title={t("emptyTitle")}
-        description={t("emptyDescription")}
-      />
+      <EmptyState headingLevel={3} title={t("emptyTitle")} description={t("emptyDescription")} />
     );
   }
 
@@ -59,19 +55,22 @@ export function RatingProgressionChart({
     <figure className="grid gap-4">
       <div
         role="region"
-        tabIndex={0}
         aria-label={t("caption", { count: data.length })}
         className="min-h-[320px] w-full min-w-0 border border-[var(--line)] bg-[var(--surface)] p-3"
       >
         <ResponsiveContainer width="100%" height={300}>
-          <LineChart data={data} margin={{ top: 12, right: 16, bottom: 4, left: 0 }} accessibilityLayer>
+          <LineChart
+            data={data}
+            margin={{ top: 12, right: 16, bottom: 4, left: 0 }}
+            accessibilityLayer
+          >
             <CartesianGrid stroke="var(--line)" strokeDasharray="2 4" vertical={false} />
             <XAxis
               dataKey="contestId"
               tickFormatter={(value: number) => labelsByContestId.get(value) ?? String(value)}
               tickLine={false}
               axisLine={{ stroke: "var(--line-2)" }}
-              tick={{ fill: "var(--muted)", fontSize: 11, fontFamily: "var(--font-geist-mono)" }}
+              tick={{ fill: "var(--text-2)", fontSize: 12, fontFamily: "var(--font-geist-mono)" }}
               minTickGap={28}
               interval="preserveStartEnd"
             />
@@ -81,12 +80,17 @@ export function RatingProgressionChart({
               width={44}
               tickLine={false}
               axisLine={{ stroke: "var(--line-2)" }}
-              tick={{ fill: "var(--muted)", fontSize: 11, fontFamily: "var(--font-geist-mono)" }}
+              tick={{ fill: "var(--text-2)", fontSize: 12, fontFamily: "var(--font-geist-mono)" }}
             />
             <Tooltip
               content={<RatingTooltip />}
               cursor={{ stroke: "var(--line-2)", strokeWidth: 1 }}
-              contentStyle={{ background: "transparent", border: "none", padding: 0, boxShadow: "none" }}
+              contentStyle={{
+                background: "transparent",
+                border: "none",
+                padding: 0,
+                boxShadow: "none",
+              }}
             />
             <Line
               type="monotone"
@@ -103,34 +107,48 @@ export function RatingProgressionChart({
       </div>
       <figcaption className="text-sm leading-6 text-[var(--text-2)]">{summary}</figcaption>
       <details className="border border-[var(--line)] bg-[var(--surface)]">
-        <summary className="cursor-pointer px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)] hover:text-[var(--accent)]">
+        <summary className="cursor-pointer px-4 py-3 font-mono text-label-strong font-semibold uppercase tracking-[0.1em] text-[var(--text-2)] hover:text-[var(--accent)]">
           {t("details")}
         </summary>
         <div
           role="region"
-          tabIndex={0}
           aria-label={t("caption", { count: data.length })}
           className="overflow-x-auto border-t border-[var(--line)]"
         >
           <table className="w-full min-w-[640px] border-collapse text-start text-sm">
-            <caption className="px-4 pt-3 pb-2 text-start font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">
+            <caption className="px-4 pt-3 pb-2 text-start font-mono text-label-strong uppercase tracking-[0.1em] text-[var(--muted)]">
               {t("caption", { count: data.length })}
             </caption>
             <thead>
-              <tr className="border-b border-[var(--line-2)] font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">
-                <th scope="col" className="px-4 py-2 font-medium">{t("contest")}</th>
-                <th scope="col" className="px-4 py-2 font-medium">{t("date")}</th>
-                <th scope="col" className="px-4 py-2 text-end font-medium">{t("before")}</th>
-                <th scope="col" className="px-4 py-2 text-end font-medium">{t("after")}</th>
-                <th scope="col" className="px-4 py-2 text-end font-medium">{t("change")}</th>
+              <tr className="border-b border-[var(--line-2)] font-mono text-label-strong uppercase tracking-[0.1em] text-[var(--muted)]">
+                <th scope="col" className="px-4 py-2 font-medium">
+                  {t("contest")}
+                </th>
+                <th scope="col" className="px-4 py-2 font-medium">
+                  {t("date")}
+                </th>
+                <th scope="col" className="px-4 py-2 text-end font-medium">
+                  {t("before")}
+                </th>
+                <th scope="col" className="px-4 py-2 text-end font-medium">
+                  {t("after")}
+                </th>
+                <th scope="col" className="px-4 py-2 text-end font-medium">
+                  {t("change")}
+                </th>
               </tr>
             </thead>
             <tbody className="mono-number">
               {data.map((row) => (
-                <tr key={`${row.contestId}-${row.date}`} className="border-b border-[var(--line)] last:border-b-0">
+                <tr
+                  key={`${row.contestId}-${row.date}`}
+                  className="border-b border-[var(--line)] last:border-b-0"
+                >
                   <th scope="row" className="px-4 py-2 font-normal">
                     <span className="block">{row.contestName}</span>
-                    <span className="font-mono text-[10px] text-[var(--muted)]">#{row.contestId}</span>
+                    <span className="font-mono text-label-strong text-[var(--muted)]">
+                      #{row.contestId}
+                    </span>
                   </th>
                   <td className="px-4 py-2 text-[var(--text-2)]">{row.dateLabel}</td>
                   <td className="px-4 py-2 text-end">{row.ratingBefore}</td>

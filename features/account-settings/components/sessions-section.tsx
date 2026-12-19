@@ -13,7 +13,12 @@ import { queryKeys } from "@/lib/api/query-keys";
 import { useSessionExpiredRedirect } from "@/features/auth/hooks";
 import { errorMessage } from "@/lib/utils";
 import { formatTimestamp } from "../helpers";
-import { useActivityQuery, useRevokeOtherSessionsMutation, useRevokeSessionMutation, useSessionsQuery } from "../hooks";
+import {
+  useActivityQuery,
+  useRevokeOtherSessionsMutation,
+  useRevokeSessionMutation,
+  useSessionsQuery,
+} from "../hooks";
 import { FormSection } from "./fields";
 
 export function SessionsSection() {
@@ -78,29 +83,60 @@ function SessionsPanel() {
     }
   }
 
-  if (isPending || (isError && sessionExpired)) return <div role="status" aria-label={t("loading")}><Skeleton className="h-48 w-full" /></div>;
+  if (isPending || (isError && sessionExpired))
+    return (
+      <div role="status" aria-label={t("loading")}>
+        <Skeleton className="h-48 w-full" />
+      </div>
+    );
   if (isError || !data) {
-    return <ErrorState title={t("loadError")} description={errorMessage(error, tCommon("pleaseTryAgain"))} onRetry={() => void refetch()} pending={isFetching} />;
+    return (
+      <ErrorState
+        title={t("loadError")}
+        description={errorMessage(error, tCommon("pleaseTryAgain"))}
+        onRetry={() => void refetch()}
+        pending={isFetching}
+      />
+    );
   }
 
   return (
-    <FormSection title={t("activeTitle")} description={t("activeDescription")} action={
-      <Button variant="secondary" compact pending={revokeOthers.isPending} pendingLabel={t("signingOut")} onClick={() => void handleRevokeOthers()}>{t("signOutOthers")}</Button>
-    }>
+    <FormSection
+      title={t("activeTitle")}
+      description={t("activeDescription")}
+      action={
+        <Button
+          variant="secondary"
+          compact
+          pending={revokeOthers.isPending}
+          pendingLabel={t("signingOut")}
+          onClick={() => void handleRevokeOthers()}
+        >
+          {t("signOutOthers")}
+        </Button>
+      }
+    >
       {data.sessions.length === 0 ? (
-        <p className="text-sm text-[var(--muted)]" role="status">{t("noSessions")}</p>
+        <p className="text-sm text-[var(--muted)]" role="status">
+          {t("noSessions")}
+        </p>
       ) : (
         <ul className="grid gap-2" role="list">
           {data.sessions.map((session) => (
-            <li key={session.id} className="flex flex-wrap items-center justify-between gap-3 border border-[var(--line)] bg-[var(--surface-2)] p-3">
+            <li
+              key={session.id}
+              className="flex flex-wrap items-center justify-between gap-3 border border-[var(--line)] bg-[var(--surface-2)] p-3"
+            >
               <div className="grid min-w-0 gap-0.5">
-                <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--text-2)]">
+                <p className="font-mono text-label-strong uppercase tracking-[0.06em] text-[var(--text-2)]">
                   {session.current ? t("thisDevice") : session.id.slice(0, 8)}
                 </p>
                 <p className="break-words text-xs text-[var(--muted)]">
                   {session.ip ?? t("unknownIp")} · {session.userAgent ?? t("unknownDevice")}
                 </p>
-                <p className="text-xs text-[var(--muted)]">{t("lastSeen", { time: formatTimestamp(session.lastSeenAt, locale) })}</p>
+                <p className="text-xs text-[var(--muted)]">
+                  {t("lastSeen", { time: formatTimestamp(session.lastSeenAt, locale) })}
+                </p>
               </div>
               <Button
                 compact
@@ -123,32 +159,81 @@ function ActivityPanel() {
   const t = useTranslations("Settings.sessions");
   const tCommon = useTranslations("Common");
   const locale = useLocale();
-  const { data, isPending, isError, error, refetch, isFetching, fetchNextPage, hasNextPage, isFetchingNextPage } = useActivityQuery();
+  const {
+    data,
+    isPending,
+    isError,
+    error,
+    refetch,
+    isFetching,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useActivityQuery();
   const sessionExpired = useSessionExpiredRedirect(isError ? error : null);
   const events = data?.pages.flatMap((page) => page.events) ?? [];
 
-  if (isPending || (isError && sessionExpired)) return <div role="status" aria-label={t("loadingActivity")}><Skeleton className="h-48 w-full" /></div>;
+  if (isPending || (isError && sessionExpired))
+    return (
+      <div role="status" aria-label={t("loadingActivity")}>
+        <Skeleton className="h-48 w-full" />
+      </div>
+    );
   if (isError && events.length === 0) {
-    return <ErrorState headingLevel={3} title={t("loadActivityError")} description={errorMessage(error, tCommon("pleaseTryAgain"))} onRetry={() => void refetch()} pending={isFetching} />;
+    return (
+      <ErrorState
+        headingLevel={3}
+        title={t("loadActivityError")}
+        description={errorMessage(error, tCommon("pleaseTryAgain"))}
+        onRetry={() => void refetch()}
+        pending={isFetching}
+      />
+    );
   }
 
   return (
     <FormSection title={t("activityTitle")} description={t("activityDescription")}>
       {events.length === 0 ? (
-        <p className="text-sm text-[var(--muted)]" role="status">{t("noEvents")}</p>
+        <p className="text-sm text-[var(--muted)]" role="status">
+          {t("noEvents")}
+        </p>
       ) : (
         <ul className="grid gap-2" role="list">
           {events.map((event) => (
-            <li key={event.id} className="grid min-w-0 gap-0.5 border-b border-[var(--line)] pb-2 last:border-0">
-              <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--text-2)]">{EVENT_KEYS[event.event] ? t(EVENT_KEYS[event.event]) : event.event}</p>
-              <p className="break-words text-xs text-[var(--muted)]"><span dir="ltr">{formatTimestamp(event.createdAt, locale)}</span> · <span dir="ltr">{event.ip ?? t("unknownIp")}</span> · {event.userAgent ?? t("unknownDevice")}</p>
+            <li
+              key={event.id}
+              className="grid min-w-0 gap-0.5 border-b border-[var(--line)] pb-2 last:border-0"
+            >
+              <p className="font-mono text-label-strong uppercase tracking-[0.06em] text-[var(--text-2)]">
+                {EVENT_KEYS[event.event] ? t(EVENT_KEYS[event.event]) : event.event}
+              </p>
+              <p className="break-words text-xs text-[var(--muted)]">
+                <span dir="ltr">{formatTimestamp(event.createdAt, locale)}</span> ·{" "}
+                <span dir="ltr">{event.ip ?? t("unknownIp")}</span> ·{" "}
+                {event.userAgent ?? t("unknownDevice")}
+              </p>
             </li>
           ))}
         </ul>
       )}
-      {isError ? <p role="alert" className="text-xs text-[var(--danger)]">{errorMessage(error, t("loadMoreError"))}</p> : null}
+      {isError ? (
+        <p role="alert" className="text-xs text-[var(--danger)]">
+          {errorMessage(error, t("loadMoreError"))}
+        </p>
+      ) : null}
       {hasNextPage ? (
-        <div><Button variant="secondary" compact pending={isFetchingNextPage} pendingLabel={t("loadingMore")} disabled={isFetching} onClick={() => void fetchNextPage()}>{t("loadMore")}</Button></div>
+        <div>
+          <Button
+            variant="secondary"
+            compact
+            pending={isFetchingNextPage}
+            pendingLabel={t("loadingMore")}
+            disabled={isFetching}
+            onClick={() => void fetchNextPage()}
+          >
+            {t("loadMore")}
+          </Button>
+        </div>
       ) : null}
     </FormSection>
   );

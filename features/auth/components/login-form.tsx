@@ -12,10 +12,15 @@ import { TextField } from "@/components/ui/text-field";
 import { useValidationMessage } from "@/components/use-validation-message";
 import type { User } from "@/lib/api/contracts";
 import { ApiError } from "@/lib/api/client";
+import { safeNextPath } from "@/lib/return-to";
 import { errorMessage } from "@/lib/utils";
-
 import { useLoginMutation, usePostLoginRoute } from "../hooks";
-import { emailFromIdentifier, loginFormSchema, toLoginPayload, type LoginFormValues } from "../schemas";
+import {
+  emailFromIdentifier,
+  loginFormSchema,
+  toLoginPayload,
+  type LoginFormValues,
+} from "../schemas";
 import { GoogleButton } from "./google-button";
 import { PasswordField } from "./password-field";
 import { ReactivateForm } from "./reactivate-form";
@@ -26,7 +31,19 @@ interface Challenge {
   challengeToken: string;
 }
 
-export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
+export function LoginForm({
+  onSuccess,
+  initialIdentifier = "",
+  initialNext,
+  initialReason,
+  initialVerified = false,
+}: {
+  onSuccess?: () => void;
+  initialIdentifier?: string;
+  initialNext?: string;
+  initialReason?: string;
+  initialVerified?: boolean;
+}) {
   const t = useTranslations("Auth.loginForm");
   const tForgot = useTranslations("AuthPagesExtra.forgotPassword");
   const translate = useValidationMessage();
@@ -36,6 +53,7 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [deactivated, setDeactivated] = useState<{ email: string; password: string } | null>(null);
   const hadChallengeRef = useRef(false);
+  const next = safeNextPath(initialNext);
   const {
     register,
     handleSubmit,
@@ -45,9 +63,13 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginFormSchema),
-    defaultValues: { identifier: "", password: "" },
+    defaultValues: { identifier: initialIdentifier, password: "" },
     mode: "onTouched",
   });
+
+  useEffect(() => {
+    if (initialIdentifier) setValue("identifier", initialIdentifier);
+  }, [initialIdentifier, setValue]);
 
   useEffect(() => {
     if (challenge) {
@@ -61,7 +83,7 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
   async function handleSignedIn(user: User) {
     toast.success(t("welcomeBack", { username: user.username }));
     onSuccess?.();
-    router.push(await resolveLanding());
+    router.push(next ?? (await resolveLanding()));
   }
 
   const onSubmit = handleSubmit(async (values) => {
@@ -72,7 +94,7 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
         setChallenge({ email: result.email, challengeToken: result.challengeToken });
         return;
       }
-      handleSignedIn(result.user);
+      void handleSignedIn(result.user);
     } catch (error) {
       if (error instanceof ApiError && error.code === "ACCOUNT_DEACTIVATED") {
         const email = values.identifier.includes("@") ? values.identifier.trim() : "";
@@ -80,15 +102,11 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
         return;
       }
       if (error instanceof ApiError && error.code === "EMAIL_VERIFICATION_REQUIRED") {
-        const message = errorMessage(error, t("verifyFirst"));
         const email = emailFromIdentifier(values.identifier);
-        toast.error(message);
         router.push(email ? `/verify-email?email=${encodeURIComponent(email)}` : "/verify-email");
         return;
       }
-      const message = errorMessage(error, t("couldNotLogin"));
-      setError("root", { message });
-      toast.error(message);
+      setError("root", { message: errorMessage(error, t("couldNotLogin")) });
     }
   });
 
@@ -118,50 +136,74 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
     );
   }
 
+  const notice = initialVerified
+    ? t("verifiedNotice")
+    : initialReason === "expired"
+      ? t("sessionExpiredNotice")
+      : initialReason === "required"
+        ? t("loginRequiredNotice")
+        : null;
+
   return (
-    <form onSubmit={onSubmit} className="mt-5 grid gap-4" noValidate>
-      <TextField
-        id="login-identifier"
-        label={t("identifierLabel")}
-        placeholder={t("identifierPlaceholder")}
-        dir="ltr"
-        autoComplete="username"
-        autoCapitalize="none"
-        spellCheck={false}
-        maxLength={254}
-        error={errors.identifier?.message}
-        {...register("identifier")}
-      />
-      <PasswordField
-        id="login-password"
-        label={t("passwordLabel")}
-        placeholder={t("passwordPlaceholder")}
-        autoComplete="current-password"
-        error={errors.password?.message}
-        {...register("password")}
-      />
-      <div className="-mt-2 flex justify-end">
-        <Link
-          href="/forgot-password"
-          className="font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--accent)] hover:underline hover:underline-offset-4"
+    <>
+      {notice ? (
+        <p
+          role="status"
+          className="ups-auth-status mb-4"
+          data-kind={initialVerified ? "success" : undefined}
         >
-          {tForgot("panelTitle")}
-        </Link>
-      </div>
-      {errors.root?.message ? (
-        <p role="alert" className="border border-[var(--danger)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3 py-2 font-mono text-[11.5px] leading-5 text-[var(--danger)]">
-          {translate(errors.root.message)}
+          {notice}
         </p>
       ) : null}
-      <Button
-        type="submit"
-        className="mt-1 w-full"
-        pending={isSubmitting || loginMutation.isPending}
-        pendingLabel={t("loggingIn")}
-      >
-        {t("submit")}
-      </Button>
-      <GoogleButton disabled={isSubmitting || loginMutation.isPending} />
-    </form>
+      <form onSubmit={onSubmit} className="mt-5 grid gap-4" noValidate>
+        <TextField
+          id="login-identifier"
+          label={t("identifierLabel")}
+          placeholder={t("identifierPlaceholder")}
+          dir="ltr"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          maxLength={254}
+          required
+          error={errors.identifier?.message}
+          {...register("identifier")}
+        />
+        <PasswordField
+          id="login-password"
+          label={t("passwordLabel")}
+          placeholder={t("passwordPlaceholder")}
+          autoComplete="current-password"
+          required
+          error={errors.password?.message}
+          {...register("password")}
+        />
+        <div className="-mt-2 flex justify-end">
+          <Link
+            href="/forgot-password"
+            className="font-mono text-label font-semibold uppercase tracking-[0.06em] text-[var(--accent)] hover:underline hover:underline-offset-4"
+          >
+            {tForgot("panelTitle")}
+          </Link>
+        </div>
+        {errors.root?.message ? (
+          <p
+            role="alert"
+            className="border border-[var(--danger)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3 py-2 font-mono text-label leading-5 text-[var(--danger)]"
+          >
+            {translate(errors.root.message)}
+          </p>
+        ) : null}
+        <Button
+          type="submit"
+          className="mt-1 w-full"
+          pending={isSubmitting || loginMutation.isPending}
+          pendingLabel={t("loggingIn")}
+        >
+          {t("submit")}
+        </Button>
+        <GoogleButton disabled={isSubmitting || loginMutation.isPending} returnTo={next} />
+      </form>
+    </>
   );
 }

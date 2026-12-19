@@ -1,9 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import { AccountSettingsView } from "./account-settings-view";
+import en from "@/messages/en.json";
 
 const user = {
   id: "fc2ca7ec-42b7-4e31-b71d-76df5f5272ac",
@@ -37,11 +38,32 @@ const preferences = {
 };
 
 const idleMutation = { mutateAsync: vi.fn(), isPending: false };
-const idleQuery = { data: undefined, isPending: false, isError: false, error: null, refetch: vi.fn(), isFetching: false };
+const idleQuery = {
+  data: undefined,
+  isPending: false,
+  isError: false,
+  error: null,
+  refetch: vi.fn(),
+  isFetching: false,
+};
 
-vi.mock("@/features/auth/hooks", () => ({ useSessionQuery: () => ({ data: user }), useSessionExpiredRedirect: () => false }));
+vi.mock("@/features/auth/hooks", () => ({
+  useSessionQuery: () => ({ data: user }),
+  useSessionExpiredRedirect: () => false,
+}));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.fn() }) }));
+const navigation = vi.hoisted(() => ({ search: "" }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/settings",
+  useSearchParams: () => new URLSearchParams(navigation.search),
+  useRouter: () => ({
+    replace: (url: string) => {
+      navigation.search = url.split("?")[1] ?? "";
+    },
+    push: vi.fn(),
+    refresh: vi.fn(),
+  }),
+}));
 vi.mock("../hooks", () => ({
   useUpdateProfileMutation: () => idleMutation,
   useUploadAvatarMutation: () => idleMutation,
@@ -58,9 +80,16 @@ vi.mock("../hooks", () => ({
   useSessionsQuery: () => ({ ...idleQuery, data: { sessions: [] } }),
   useRevokeOtherSessionsMutation: () => idleMutation,
   useRevokeSessionMutation: () => idleMutation,
-  useActivityQuery: () => ({ ...idleQuery, data: { pages: [{ events: [], nextCursor: null }] }, fetchNextPage: vi.fn(), hasNextPage: false, isFetchingNextPage: false }),
+  useActivityQuery: () => ({
+    ...idleQuery,
+    data: { pages: [{ events: [], nextCursor: null }] },
+    fetchNextPage: vi.fn(),
+    hasNextPage: false,
+    isFetchingNextPage: false,
+  }),
   useDeactivateMutation: () => idleMutation,
   useReactivateMutation: () => idleMutation,
+  useDeleteMutation: () => idleMutation,
   useEnableTwoFactorMutation: () => idleMutation,
   useConfirmTwoFactorMutation: () => idleMutation,
   useDisableTwoFactorMutation: () => idleMutation,
@@ -68,29 +97,51 @@ vi.mock("../hooks", () => ({
 
 function renderView() {
   const queryClient = new QueryClient();
-  return render(
+  const ui = () => (
     <QueryClientProvider client={queryClient}>
-      <I18nProvider initialLocale="en">
+      <I18nProvider initialLocale="en" initialMessages={en}>
         <AccountSettingsView />
       </I18nProvider>
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
+  const view = render(ui());
+  return { ...view, refresh: () => view.rerender(ui()) };
 }
 
 describe("AccountSettingsView", () => {
+  beforeEach(() => {
+    navigation.search = "";
+  });
   afterEach(cleanup);
+
+  it("marks exactly one settings nav item current", async () => {
+    const userEventSetup = userEvent.setup();
+    const { refresh } = renderView();
+    expect(document.querySelectorAll('[aria-current="true"]')).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Profile" })).toHaveAttribute("aria-current", "true");
+
+    await userEventSetup.click(screen.getByRole("button", { name: "Preferences" }));
+    refresh();
+    expect(document.querySelectorAll('[aria-current="true"]')).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Preferences" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "Profile" })).not.toHaveAttribute("aria-current");
+  });
 
   it("starts on the profile section with an editable username", () => {
     renderView();
     expect(screen.getByRole("heading", { name: /Your account/ })).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Username" })).toHaveValue("coder_17");
-    expect(screen.getByRole("button", { name: "Save profile" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Save profile" }).length).toBeGreaterThan(0);
   });
 
   it("switches to preferences and shows notification toggles", async () => {
     const userEventSetup = userEvent.setup();
-    renderView();
+    const view = renderView();
     await userEventSetup.click(screen.getByRole("button", { name: "Preferences" }));
+    view.refresh();
 
     expect(screen.getByRole("combobox", { name: "Theme" })).toHaveValue("system");
     expect(screen.getByRole("checkbox", { name: /Analysis emails/ })).toBeChecked();
@@ -99,8 +150,9 @@ describe("AccountSettingsView", () => {
 
   it("shows empty states for sessions and activity", async () => {
     const userEventSetup = userEvent.setup();
-    renderView();
+    const view = renderView();
     await userEventSetup.click(screen.getByRole("button", { name: "Sessions & activity" }));
+    view.refresh();
 
     expect(screen.getByText("No active sessions.")).toBeInTheDocument();
     expect(screen.getByText("No security events yet.")).toBeInTheDocument();
@@ -108,8 +160,9 @@ describe("AccountSettingsView", () => {
 
   it("offers JSON and CSV export in the data section", async () => {
     const userEventSetup = userEvent.setup();
-    renderView();
+    const view = renderView();
     await userEventSetup.click(screen.getByRole("button", { name: "Data & account" }));
+    view.refresh();
 
     expect(screen.getByRole("button", { name: "Download JSON" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Download CSV" })).toBeInTheDocument();

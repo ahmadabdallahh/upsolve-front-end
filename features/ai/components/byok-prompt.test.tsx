@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import type { AiSettings } from "@/lib/api/contracts";
 import { ByokPrompt } from "./byok-prompt";
+import en from "@/messages/en.json";
 
 const state = vi.hoisted(() => ({
   user: { id: "22222222-2222-4222-8222-222222222222" } as { id: string } | undefined,
@@ -38,7 +39,7 @@ function settingsWithKeys(count: number) {
 
 function renderPrompt() {
   return render(
-    <I18nProvider initialLocale="en">
+    <I18nProvider initialLocale="en" initialMessages={en}>
       <ByokPrompt />
     </I18nProvider>,
   );
@@ -93,7 +94,7 @@ describe("ByokPrompt", () => {
     state.aiSettings = settingsWithKeys(0);
     state.user = undefined;
     rerender(
-      <I18nProvider initialLocale="en">
+      <I18nProvider initialLocale="en" initialMessages={en}>
         <ByokPrompt />
       </I18nProvider>,
     );

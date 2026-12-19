@@ -13,7 +13,10 @@ type SignalClassification =
   | AnalysisReport["strengths"][number]["classification"]
   | AnalysisReport["weaknesses"][number]["classification"];
 
-const CLASSIFICATION_KEYS: Record<SignalClassification, "classificationStrength" | "classificationGrowth"> = {
+const CLASSIFICATION_KEYS: Record<
+  SignalClassification,
+  "classificationStrength" | "classificationGrowth"
+> = {
   relative_strength: "classificationStrength",
   growth_area: "classificationGrowth",
 };
@@ -33,7 +36,7 @@ function SignalList({
   const Icon = tone === "strength" ? TrendUp : TrendDown;
   return (
     <div className="grid content-start border border-[var(--line)] bg-[var(--surface)]">
-      <h3 className="flex items-center gap-2 border-b border-[var(--line-2)] px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-2)]">
+      <h3 className="flex items-center gap-2 border-b border-[var(--line-2)] px-4 py-3 font-mono text-label-strong font-semibold uppercase tracking-[0.12em] text-[var(--text-2)]">
         <Icon
           size={16}
           weight="light"
@@ -50,32 +53,50 @@ function SignalList({
           {signals.map((signal) => (
             <li key={signal.tag} className="grid gap-3 p-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h4 dir="auto" className="min-w-0 break-words font-semibold [overflow-wrap:anywhere]">{signal.tag}</h4>
-                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">
+                <h4
+                  dir="auto"
+                  className="min-w-0 break-words font-semibold [overflow-wrap:anywhere]"
+                >
+                  {signal.tag}
+                </h4>
+                <span className="font-mono text-label-strong uppercase tracking-[0.1em] text-[var(--muted)]">
                   {t(CLASSIFICATION_KEYS[signal.classification])}
                 </span>
               </div>
               <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs sm:grid-cols-4">
                 <div className="grid gap-0.5">
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">{t("attempted")}</dt>
-                  <dd className="mono-number text-sm">{formatNumber(signal.evidence.attemptedProblems)}</dd>
+                  <dt className="font-mono text-label-strong uppercase tracking-[0.08em] text-[var(--muted)]">
+                    {t("attempted")}
+                  </dt>
+                  <dd className="mono-number text-sm">
+                    {formatNumber(signal.evidence.attemptedProblems)}
+                  </dd>
                 </div>
                 <div className="grid gap-0.5">
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">{t("topicRate")}</dt>
-                  <dd className="mono-number text-sm">{formatPercent(signal.evidence.topicSolveRate)}</dd>
+                  <dt className="font-mono text-label-strong uppercase tracking-[0.08em] text-[var(--muted)]">
+                    {t("topicRate")}
+                  </dt>
+                  <dd className="mono-number text-sm">
+                    {formatPercent(signal.evidence.topicSolveRate)}
+                  </dd>
                 </div>
                 <div className="grid gap-0.5">
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">
+                  <dt className="font-mono text-label-strong uppercase tracking-[0.08em] text-[var(--muted)]">
                     {t("overallRate")}
                   </dt>
-                  <dd className="mono-number text-sm">{formatPercent(signal.evidence.overallSolveRate)}</dd>
+                  <dd className="mono-number text-sm">
+                    {formatPercent(signal.evidence.overallSolveRate)}
+                  </dd>
                 </div>
                 <div className="grid gap-0.5">
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">
+                  <dt className="font-mono text-label-strong uppercase tracking-[0.08em] text-[var(--muted)]">
                     {t("difference")}
                   </dt>
                   <dd className="mono-number text-sm">
-                    {formatPercentagePointDifference(signal.evidence.differenceFromOverall)}
+                    {formatPercentagePointDifference(
+                      signal.evidence.differenceFromOverall,
+                      t("ppUnit"),
+                    )}
                   </dd>
                 </div>
               </dl>
@@ -105,11 +126,7 @@ export function ReportSignals({
       description={t("description")}
     >
       {allEmpty ? (
-        <EmptyState
-          headingLevel={3}
-          title={t("emptyTitle")}
-          description={t("emptyDescription")}
-        />
+        <EmptyState headingLevel={3} title={t("emptyTitle")} description={t("emptyDescription")} />
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           <SignalList

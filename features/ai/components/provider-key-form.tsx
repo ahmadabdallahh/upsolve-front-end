@@ -13,12 +13,20 @@ import { useValidationMessage } from "@/components/use-validation-message";
 import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/utils";
 import { useSaveAiKeyMutation } from "../hooks";
-import { parseCustomModelsText, providerKeyFormSchema, type ProviderKeyFormValues } from "../schemas";
+import {
+  parseCustomModelsText,
+  providerKeyFormSchema,
+  type ProviderKeyFormValues,
+} from "../schemas";
 
 function customModelsText(credential?: AiCredential): string {
   if (!credential) return "";
   return credential.customModels
-    .map((model) => [model.id, model.label, model.tier, model.capabilities?.join(",")].filter(Boolean).join(" | "))
+    .map((model) =>
+      [model.id, model.label, model.tier, model.capabilities?.join(",")]
+        .filter(Boolean)
+        .join(" | "),
+    )
     .join("\n");
 }
 
@@ -98,9 +106,7 @@ export function ProviderKeyForm({
       });
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) setAuthError(error);
-      const message = errorMessage(error, t("saveError"));
-      setError("root", { message });
-      toast.error(message);
+      setError("root", { message: errorMessage(error, t("saveError")) });
     }
   });
 
@@ -118,6 +124,7 @@ export function ProviderKeyForm({
         error={errors.apiKey?.message}
         {...register("apiKey")}
       />
+      <p className="text-xs leading-5 text-[var(--muted)]">{t("keyHandlingNote")}</p>
       {isCustom ? (
         <>
           <TextField
@@ -141,7 +148,10 @@ export function ProviderKeyForm({
             {...register("customName")}
           />
           <div className="grid gap-2">
-            <label htmlFor="ai-custom-models" className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">
+            <label
+              htmlFor="ai-custom-models"
+              className="font-mono text-label-strong font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]"
+            >
               {t("models")}
             </label>
             <textarea
@@ -154,19 +164,24 @@ export function ProviderKeyForm({
               aria-describedby="ai-custom-models-help"
               {...register("customModelsText")}
             />
-            <p id="ai-custom-models-help" className="text-xs leading-5 text-[var(--muted)]">{t("modelsHelp")}</p>
+            <p id="ai-custom-models-help" className="text-xs leading-5 text-[var(--muted)]">
+              {t("modelsHelp")}
+            </p>
           </div>
         </>
       ) : null}
       {errors.root?.message ? (
-        <p role="alert" className="border border-[var(--danger)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3 py-2 font-mono text-[11.5px] leading-5 text-[var(--danger)]">
+        <p
+          role="alert"
+          className="border border-[var(--danger)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3 py-2 font-mono text-label-strong leading-5 text-[var(--danger)]"
+        >
           {translate(errors.root.message)}
         </p>
       ) : null}
       <div>
         <Button
           type="submit"
-          className="min-h-11 px-4 text-[11px]"
+          className="min-h-control px-4 text-label"
           pending={saveMutation.isPending}
           pendingLabel={t("validating")}
         >

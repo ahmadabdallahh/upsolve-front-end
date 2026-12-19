@@ -43,22 +43,34 @@ export function ContestsView({ handleParam }: { handleParam?: string }) {
   }
 
   return (
-    <main id="main-content" className="mx-auto grid w-full min-w-0 max-w-7xl gap-10 px-5 py-10 sm:px-8 sm:py-14">
+    <main
+      id="main-content"
+      className="mx-auto grid w-full min-w-0 max-w-7xl gap-10 px-5 py-10 sm:px-8 sm:py-14"
+    >
       <header className="grid gap-3">
         <p className="eyebrow flex items-center gap-2.5">
           <span className="size-2.5 bg-[var(--accent)]" aria-hidden />
           {t("eyebrow")}
         </p>
         <h1 className="display-title max-w-4xl">
-          {t("titleBefore")}<span className="text-[var(--accent)]">{t("titleAccent")}</span>
+          {t("titleBefore")}
+          <span className="text-[var(--accent)]">{t("titleAccent")}</span>
         </h1>
-        <p className="max-w-3xl text-sm leading-6 text-[var(--text-2)] sm:text-base">{t("description")}</p>
+        <p className="max-w-3xl text-sm leading-6 text-[var(--text-2)] sm:text-base">
+          {t("description")}
+        </p>
       </header>
 
-      <section aria-labelledby="contest-handle-heading" className="panel-elevated grid min-w-0 gap-5 p-5 sm:p-7">
+      <section
+        aria-labelledby="contest-handle-heading"
+        className="panel-elevated grid min-w-0 gap-5 p-5 sm:p-7"
+      >
         <div className="grid gap-1">
           <p className="eyebrow">{t("handleForm.eyebrow")}</p>
-          <h2 id="contest-handle-heading" className="text-xl font-extrabold uppercase tracking-[-0.02em]">
+          <h2
+            id="contest-handle-heading"
+            className="text-xl font-extrabold uppercase tracking-[-0.02em]"
+          >
             {t("handleForm.title")}
           </h2>
         </div>
@@ -77,32 +89,45 @@ export function ContestsView({ handleParam }: { handleParam?: string }) {
         <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--line-2)] pb-4">
           <div className="grid gap-2">
             <p className="eyebrow">{t("results.eyebrow")}</p>
-            <h2 id="contests-results-heading" className="text-2xl font-extrabold uppercase leading-none tracking-[-0.03em] sm:text-3xl">
+            <h2
+              id="contests-results-heading"
+              className="text-2xl font-extrabold uppercase leading-none tracking-[-0.03em] sm:text-3xl"
+            >
               {t("results.title")}
             </h2>
           </div>
           {resolvedHandle ? (
-            <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--muted)]">
+            <p className="font-mono text-label-strong uppercase tracking-[0.1em] text-[var(--muted)]">
               {t("results.handle", { handle: resolvedHandle })}
             </p>
           ) : null}
         </div>
 
         {!enabled && !sessionPending ? (
-          <EmptyState title={t("results.noHandleTitle")} description={t("results.noHandleDescription")} />
+          <EmptyState
+            title={t("results.noHandleTitle")}
+            description={t("results.noHandleDescription")}
+          />
         ) : query.isPending ? (
           <PageSkeleton label={t("results.loading")} embedded />
         ) : query.isError ? (
           sessionExpired ? (
             <PageSkeleton label={t("results.loading")} embedded />
           ) : (
-            <ContestErrorState error={query.error} onRetry={() => void query.refetch()} pending={query.isFetching} />
+            <ContestErrorState
+              error={query.error}
+              onRetry={() => void query.refetch()}
+              pending={query.isFetching}
+            />
           )
         ) : contests.length === 0 ? (
           <EmptyState title={t("results.emptyTitle")} description={t("results.emptyDescription")} />
         ) : (
           <>
-            <ContestSummaryTable contests={contests} detailHref={(contest) => detailHref(contest.contestId)} />
+            <ContestSummaryTable
+              contests={contests}
+              detailHref={(contest) => detailHref(contest.contestId)}
+            />
             <LoadMore
               hasNextPage={query.hasNextPage}
               isFetchingNextPage={query.isFetchingNextPage}
@@ -143,7 +168,11 @@ function ContestHandleForm({
   }
 
   return (
-    <form noValidate onSubmit={submit} className="grid items-start gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
+    <form
+      noValidate
+      onSubmit={submit}
+      className="grid items-start gap-4 sm:grid-cols-[minmax(0,1fr)_auto]"
+    >
       <TextField
         label={t("label")}
         placeholder={t("placeholder")}
@@ -157,7 +186,9 @@ function ContestHandleForm({
         onChange={(event) => setDraftHandle(event.target.value)}
       />
       <div className="flex flex-wrap gap-2 sm:pt-[25px]">
-        <Button type="submit" className="w-full sm:w-auto">{t("submit")}</Button>
+        <Button type="submit" className="w-full sm:w-auto">
+          {t("submit")}
+        </Button>
         {override ? (
           <Button type="button" variant="secondary" onClick={() => router.push("/contests")}>
             {t("useSaved")}

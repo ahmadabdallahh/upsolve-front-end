@@ -6,8 +6,10 @@ import { useRouter } from "next/navigation";
 import { ApiError, resetCsrfToken } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/query-keys";
 import { getPreferences } from "@/features/account-settings/api";
-import { applyPreferences, preferredLandingPath } from "@/lib/preferences";
+import { applyPreferences, clearAccountPreferences, preferredLandingPath } from "@/lib/preferences";
+import { currentPathWithSearch, loginPath } from "@/lib/return-to";
 import type { User } from "@/lib/api/contracts";
+import { broadcastLogout } from "@/components/providers";
 import {
   confirmEmail,
   reactivateAccount,
@@ -31,11 +33,13 @@ function useCacheSessionUser() {
   };
 }
 
-export function useSessionQuery() {
+export function useSessionQuery(enabled = true) {
   return useQuery({
     queryKey: queryKeys.session,
-    queryFn: getSessionUser,
+    queryFn: ({ signal }) => getSessionUser(signal),
+    enabled,
     retry: false,
+    refetchOnWindowFocus: true,
   });
 }
 
@@ -94,7 +98,9 @@ export function useLogoutMutation() {
     mutationFn: logout,
     onSuccess: () => {
       resetCsrfToken();
+      clearAccountPreferences();
       queryClient.removeQueries();
+      broadcastLogout();
     },
   });
 }
@@ -111,7 +117,7 @@ export function usePostLoginRoute() {
     try {
       const data = await queryClient.fetchQuery({
         queryKey: queryKeys.preferences,
-        queryFn: getPreferences,
+        queryFn: ({ signal }) => getPreferences(signal),
         staleTime: 0,
       });
       applyPreferences(data.preferences);
@@ -129,8 +135,10 @@ export function useSessionExpiredRedirect(error: unknown) {
   useEffect(() => {
     if (!expired) return;
     resetCsrfToken();
+    clearAccountPreferences();
     queryClient.removeQueries();
-    router.replace("/login");
+    broadcastLogout();
+    router.replace(loginPath(currentPathWithSearch(), "expired"));
   }, [expired, queryClient, router]);
   return expired;
 }

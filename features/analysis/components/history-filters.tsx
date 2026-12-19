@@ -90,14 +90,20 @@ export function HistoryFilterForm({
       className="grid items-end gap-3 border border-[var(--line)] bg-[var(--surface)] p-4 sm:grid-cols-[1fr_1fr_auto]"
     >
       <div className="grid gap-2">
-        <label htmlFor="history-status" className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">
+        <label
+          htmlFor="history-status"
+          className="font-mono text-label-strong font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]"
+        >
           {tFilters("statusLabel")}
         </label>
         <select
           id="history-status"
           value={draft.status}
           onChange={(event) =>
-            setDraft((current) => ({ ...current, status: event.target.value as AnalysisStatus | "" }))
+            setDraft((current) => ({
+              ...current,
+              status: event.target.value as AnalysisStatus | "",
+            }))
           }
           className="h-12 w-full border border-[var(--line-2)] bg-[var(--surface)] px-3 font-mono text-xs uppercase tracking-[0.06em] text-[var(--text)] outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]"
         >
@@ -110,7 +116,10 @@ export function HistoryFilterForm({
       </div>
 
       <div className="grid gap-2">
-        <label htmlFor="history-handle" className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">
+        <label
+          htmlFor="history-handle"
+          className="font-mono text-label-strong font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]"
+        >
           {tFilters("handleLabel")}
         </label>
         <input
@@ -128,7 +137,11 @@ export function HistoryFilterForm({
           className="h-12 w-full border border-[var(--line-2)] bg-[var(--surface)] px-3 font-mono text-xs text-[var(--text)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]"
         />
         {handleError ? (
-          <p id="history-handle-error" role="alert" className="text-xs leading-5 text-[var(--danger)]">
+          <p
+            id="history-handle-error"
+            role="alert"
+            className="text-xs leading-5 text-[var(--danger)]"
+          >
             {handleError}
           </p>
         ) : null}

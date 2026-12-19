@@ -6,8 +6,9 @@
   --surface: #161616;
   --surface-2: #1b1b1b;
   --elev: #202020;
-  --line: #333333;
-  --line-2: #4a4a4a;
+  /* Non-text contrast: --line-2 is >= 3:1 on --surface (#161616). */
+  --line: #666666;
+  --line-2: #7d7d7d;
   --text: #f2f0ea;
   --text-2: #a9a69c;
   --text2: var(--text-2);
@@ -63,6 +64,17 @@
   --color-danger: var(--danger);
   --font-sans: var(--font-bricolage);
   --font-mono: var(--font-geist-mono);
+  --text-label: 12px;
+  --text-label--line-height: 1.25rem;
+  --text-label-strong: 13px;
+  --text-label-strong--line-height: 1.25rem;
+  --tracking-label: 0.1em;
+  --spacing-control: 44px;
+  /* Brutalist shadows intentionally use a physical top-left offset in both LTR and RTL. */
+  --shadow-card-sm: 4px 4px 0 var(--shadow-color);
+  --shadow-card: 8px 8px 0 var(--shadow-color);
+  --shadow-accent-sm: 4px 4px 0 var(--accent);
+  --shadow-text-sm: 4px 4px 0 var(--text);
 }
 
 * {
@@ -85,7 +97,9 @@ body {
   font-family: var(--font-bricolage), sans-serif;
   font-size: 16px;
   line-height: 1.5;
-  transition: background-color 0.2s linear, color 0.2s linear;
+  transition:
+    background-color 0.2s linear,
+    color 0.2s linear;
 }
 
 body::before {
@@ -185,7 +199,7 @@ p {
 
 .eyebrow {
   font-family: var(--font-geist-mono), monospace;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -211,7 +225,7 @@ p {
 
 /* Arabic runtime exception: Plex Arabic, larger type, no uppercase or tracking. */
 :root {
-  --ar-label-size: 12.5px;
+  --ar-label-size: 13px;
 }
 
 [lang="ar"] {
@@ -223,51 +237,84 @@ p {
   line-height: 1.7;
 }
 
-[lang="ar"] :is(body, button, input, select, textarea, a, div, span, p, h1, h2, h3, h4, dt, dd, li, label, summary, code, strong, em, b, small, i, th, td, caption, figcaption, time, option) {
+[lang="ar"]
+  :is(
+    body,
+    button,
+    input,
+    select,
+    textarea,
+    a,
+    div,
+    span,
+    p,
+    h1,
+    h2,
+    h3,
+    h4,
+    dt,
+    dd,
+    li,
+    label,
+    summary,
+    code,
+    strong,
+    em,
+    b,
+    small,
+    i,
+    th,
+    td,
+    caption,
+    figcaption,
+    time,
+    option
+  ) {
   font-family: var(--font-arabic), var(--font-bricolage), sans-serif;
   letter-spacing: 0;
   text-transform: none;
 }
 
-[lang="ar"] :is(
-  #v7 h1,
-  #v7 h2,
-  #v7 h3,
-  #v7 .brand,
-  #v7 .btn,
-  #v7 .links a,
-  #v7 .signin,
-  #v7 .kicker,
-  #v7 .hero-meta,
-  #v7 .khead,
-  #v7 .tk,
-  #v7 .bars b,
-  #v7 .donut b,
-  #v7 .kgoal strong,
-  #v7 .trow,
-  #v7 .mtrack > span,
-  #v7 .stat .sidx,
-  #v7 .stat span,
-  #v7 .snote,
-  #v7 .shead p,
-  #v7 .panhead-sub,
-  #v7 .hint,
-  #v7 .slab,
-  #v7 .fh,
-  #v7 .fbot,
-  .ups-auth-page-aside h1,
-  .ups-auth-tab,
-  .ups-auth-page-meta,
-  .ups-auth-submit,
-  .ups-auth-switch a,
-  .ups-auth-switch button,
-  .ups-auth-note,
-  .ups-auth-status,
-  .ups-auth-err-banner,
-  .display-title,
-  .eyebrow,
-  .skip-link
-) {
+[lang="ar"]
+  :is(
+    #v7 h1,
+    #v7 h2,
+    #v7 h3,
+    #v7 .brand,
+    #v7 .btn,
+    #v7 .links a,
+    #v7 .signin,
+    #v7 .kicker,
+    #v7 .hero-meta,
+    #v7 .khead,
+    #v7 .tk,
+    #v7 .bars b,
+    #v7 .donut b,
+    #v7 .kgoal strong,
+    #v7 .trow,
+    #v7 .mtrack > span,
+    #v7 .stat .sidx,
+    #v7 .stat span,
+    #v7 .snote,
+    #v7 .shead p,
+    #v7 .panhead-sub,
+    #v7 .hint,
+    #v7 .slab,
+    #v7 .fh,
+    #v7 .fbot,
+    .ups-auth-page-aside h1,
+    .ups-auth-tab,
+    .ups-auth-page-meta,
+    .ups-auth-submit,
+    .ups-auth-switch a,
+    .ups-auth-switch button,
+    .ups-auth-note,
+    .ups-auth-status,
+    .ups-auth-err-banner,
+    .display-title,
+    .eyebrow,
+    .skip-link
+  ) {
   font-family: var(--font-arabic), var(--font-bricolage), sans-serif;
   text-transform: none !important;
   letter-spacing: 0 !important;
@@ -331,40 +378,41 @@ p {
   font-size: 28px;
 }
 
-[lang="ar"] :is(
-  .eyebrow,
-  .kicker,
-  .skip-link,
-  #v7 .links a,
-  #v7 .signin,
-  #v7 .hero-meta,
-  #v7 .khead,
-  #v7 .tk,
-  #v7 .bars b,
-  #v7 .donut b,
-  #v7 .kgoal span,
-  #v7 .trow,
-  #v7 .mtrack > span,
-  #v7 .stat .sidx,
-  #v7 .stat span,
-  #v7 .snote,
-  #v7 .shead p,
-  #v7 .panhead-sub,
-  #v7 .hint,
-  #v7 .slab,
-  #v7 .btn,
-  #v7 .btn-s,
-  #v7 .fh,
-  #v7 .fbot,
-  .ups-auth-tab,
-  .ups-auth-note,
-  .ups-auth-status,
-  .ups-auth-switch a,
-  .ups-auth-switch button,
-  .ups-auth-page-meta,
-  .ups-auth-submit,
-  .ups-auth-err-banner
-) {
+[lang="ar"]
+  :is(
+    .eyebrow,
+    .kicker,
+    .skip-link,
+    #v7 .links a,
+    #v7 .signin,
+    #v7 .hero-meta,
+    #v7 .khead,
+    #v7 .tk,
+    #v7 .bars b,
+    #v7 .donut b,
+    #v7 .kgoal span,
+    #v7 .trow,
+    #v7 .mtrack > span,
+    #v7 .stat .sidx,
+    #v7 .stat span,
+    #v7 .snote,
+    #v7 .shead p,
+    #v7 .panhead-sub,
+    #v7 .hint,
+    #v7 .slab,
+    #v7 .btn,
+    #v7 .btn-s,
+    #v7 .fh,
+    #v7 .fbot,
+    .ups-auth-tab,
+    .ups-auth-note,
+    .ups-auth-status,
+    .ups-auth-switch a,
+    .ups-auth-switch button,
+    .ups-auth-page-meta,
+    .ups-auth-submit,
+    .ups-auth-err-banner
+  ) {
   font-size: var(--ar-label-size);
   line-height: 1.4;
 }
@@ -382,10 +430,7 @@ p {
   line-height: 1.7;
 }
 
-[lang="ar"] [class*="text-[10px]"],
-[lang="ar"] [class*="text-[10.5px]"],
-[lang="ar"] [class*="text-[11px]"],
-[lang="ar"] [class*="text-[11.5px]"] {
+[lang="ar"] :is(.text-label, .text-label-strong) {
   font-size: var(--ar-label-size);
 }
 
@@ -404,6 +449,104 @@ p {
 
   [lang="ar"] .display-title {
     font-size: clamp(38px, 9vw, 50px);
+  }
+}
+
+.nav-scroll {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 12px,
+    black calc(100% - 12px),
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 12px,
+    black calc(100% - 12px),
+    transparent
+  );
+}
+
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+[data-sonner-toast][data-type="success"] {
+  border-left: 4px solid var(--ok) !important;
+}
+
+[data-sonner-toast][data-type="error"] {
+  border-left: 4px solid var(--danger) !important;
+}
+
+@media (forced-colors: active) {
+  [role="progressbar"] > div,
+  .bars i,
+  .tline i,
+  [data-topic-dot] {
+    background: Highlight !important;
+    forced-color-adjust: none;
+  }
+
+  [role="progressbar"],
+  .animate-pulse,
+  svg {
+    border: 1px solid CanvasText;
+  }
+
+  .pring,
+  .pline,
+  .tline i {
+    stroke: Highlight !important;
+  }
+}
+
+@media print {
+  :root,
+  [data-theme="dark"] {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #ffffff;
+    --text: #111111;
+    --text-2: #333333;
+    --muted: #555555;
+    --line: #999999;
+    --line-2: #777777;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  body::before,
+  header.sticky,
+  nav,
+  .skip-link {
+    display: none !important;
+  }
+
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  section,
+  figure,
+  table,
+  article {
+    break-inside: avoid;
+  }
+
+  svg {
+    max-width: 100% !important;
   }
 }
 

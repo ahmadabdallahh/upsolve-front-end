@@ -17,7 +17,7 @@ function jsonResponse(body: unknown, status = 200) {
 }
 
 function sseResponse() {
-  return new Response("event: meta\ndata: {\"analysisId\":\"x\"}\n\n", {
+  return new Response('event: meta\ndata: {"analysisId":"x"}\n\n', {
     status: 200,
     headers: { "Content-Type": "text/event-stream" },
   });
@@ -71,17 +71,24 @@ describe("analysis stream requests", () => {
     expect(response.ok).toBe(true);
     expect(fetchMock).toHaveBeenCalledTimes(4);
     const [, retryInit] = fetchMock.mock.calls[3] as [string, RequestInit];
-    expect(retryInit.headers).toMatchObject({ "X-CSRF-Token": "csrf-new", "Idempotency-Key": "idem-1" });
+    expect(retryInit.headers).toMatchObject({
+      "X-CSRF-Token": "csrf-new",
+      "Idempotency-Key": "idem-1",
+    });
   });
 
   it("maps non-CSRF and final CSRF errors without retrying a non-CSRF 403", async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(jsonResponse({ data: { csrfToken: "csrf-1" } }))
-      .mockResolvedValueOnce(jsonResponse({ error: { code: "FORBIDDEN", message: "Denied." } }, 403));
+      .mockResolvedValueOnce(
+        jsonResponse({ error: { code: "FORBIDDEN", message: "Denied." } }, 403),
+      );
     vi.stubGlobal("fetch", fetchMock);
 
-    const error = await openAnalysisStream("tourist", { idempotencyKey: "idem-2" }).catch((err) => err);
+    const error = await openAnalysisStream("tourist", { idempotencyKey: "idem-2" }).catch(
+      (err) => err,
+    );
     expect(error).toBeInstanceOf(ApiError);
     expect(error).toMatchObject({ status: 403, code: "FORBIDDEN" });
     expect(fetchMock).toHaveBeenCalledTimes(2);
@@ -90,16 +97,22 @@ describe("analysis stream requests", () => {
     const finalFetch = vi
       .fn()
       .mockResolvedValueOnce(jsonResponse({ data: { csrfToken: "csrf-old" } }))
-      .mockResolvedValueOnce(jsonResponse({ error: { code: "CSRF_INVALID", message: "Old." } }, 403))
+      .mockResolvedValueOnce(
+        jsonResponse({ error: { code: "CSRF_INVALID", message: "Old." } }, 403),
+      )
       .mockResolvedValueOnce(jsonResponse({ data: { csrfToken: "csrf-new" } }))
-      .mockResolvedValueOnce(jsonResponse({ error: { code: "CSRF_INVALID", message: "Still bad." } }, 403));
+      .mockResolvedValueOnce(
+        jsonResponse({ error: { code: "CSRF_INVALID", message: "Still bad." } }, 403),
+      );
     vi.stubGlobal("fetch", finalFetch);
-    const finalError = await openAnalysisStream("tourist", { idempotencyKey: "idem-3" }).catch((err) => err);
+    const finalError = await openAnalysisStream("tourist", { idempotencyKey: "idem-3" }).catch(
+      (err) => err,
+    );
     expect(finalError).toMatchObject({ status: 403, code: "CSRF_INVALID", message: "Still bad." });
     expect(finalFetch).toHaveBeenCalledTimes(4);
   });
 
-  it("posts retry to the failed analysis endpoint with the same handle and retry key", async () => {
+  it("posts retry to the failed analysis endpoint with the retry key and original scope", async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(jsonResponse({ data: { csrfToken: "csrf-retry" } }))
@@ -107,12 +120,12 @@ describe("analysis stream requests", () => {
     vi.stubGlobal("fetch", fetchMock);
     const failedId = "c4721c7d-5b90-4743-8db9-7ab3dfd95754";
 
-    await openRetryAnalysisStream(failedId, "tourist", { idempotencyKey: "retry-key" });
+    await openRetryAnalysisStream(failedId, { idempotencyKey: "retry-key" });
 
     const [url, init] = fetchMock.mock.calls[1] as [string, RequestInit];
     expect(url).toBe(`http://localhost:8000/api/v1/analyses/${failedId}/retry`);
     expect(init.method).toBe("POST");
-    expect(init.body).toBe(JSON.stringify({ codeforcesUsername: "tourist" }));
+    expect(init.body).toBe(JSON.stringify({}));
     expect(init.headers).toMatchObject({
       Accept: "text/event-stream",
       "Idempotency-Key": "retry-key",
@@ -132,15 +145,21 @@ describe("analysis stream requests", () => {
       message: "Rate limited.",
       retryable: false,
     });
-    expect(toStreamFailure(new ApiError("Rate limited.", 429, "RATE_LIMITED", undefined, "30"))).toMatchObject({
+    expect(
+      toStreamFailure(new ApiError("Rate limited.", 429, "RATE_LIMITED", undefined, "30")),
+    ).toMatchObject({
       code: "RATE_LIMITED",
       retryable: true,
     });
     for (const code of ["AUTH_REQUIRED", "VALIDATION_ERROR", "IDEMPOTENCY_CONFLICT"]) {
       expect(toStreamFailure(new ApiError("Denied.", 400, code)).retryable).toBe(false);
     }
-    expect(toStreamFailure(new ApiError("Token rotated.", 403, "CSRF_INVALID")).retryable).toBe(true);
-    expect(toStreamFailure(new ApiError("Server error.", 500, "INTERNAL_ERROR")).retryable).toBe(true);
+    expect(toStreamFailure(new ApiError("Token rotated.", 403, "CSRF_INVALID")).retryable).toBe(
+      true,
+    );
+    expect(toStreamFailure(new ApiError("Server error.", 500, "INTERNAL_ERROR")).retryable).toBe(
+      true,
+    );
     expect(toStreamFailure(new TypeError("Failed to fetch"))).toMatchObject({
       code: "NETWORK_ERROR",
       retryable: true,
@@ -165,8 +184,18 @@ describe("streamReducer", () => {
 
   it("keeps progress monotonic and updates section summaries in place", () => {
     let state = streamReducer(initialStreamState, { type: "start", handle: "tourist" });
-    state = streamReducer(state, { type: "progress", stage: "normalizing", progress: 40, message: "Normalizing" });
-    state = streamReducer(state, { type: "progress", stage: "fetching_codeforces", progress: 15, message: "Late" });
+    state = streamReducer(state, {
+      type: "progress",
+      stage: "normalizing",
+      progress: 40,
+      message: "Normalizing",
+    });
+    state = streamReducer(state, {
+      type: "progress",
+      stage: "fetching_codeforces",
+      progress: 15,
+      message: "Late",
+    });
     expect(state.progress).toBe(40);
 
     state = streamReducer(state, { type: "section", section: "performance", summary: "First" });
@@ -189,7 +218,11 @@ describe("streamReducer", () => {
 
     state = streamReducer(state, {
       type: "poll-failed",
-      failure: { code: "ANALYSIS_FAILED", message: "Analysis could not be completed.", retryable: true },
+      failure: {
+        code: "ANALYSIS_FAILED",
+        message: "Analysis could not be completed.",
+        retryable: true,
+      },
     });
     expect(state.phase).toBe("failed");
     expect(state.error?.retryable).toBe(true);
@@ -199,7 +232,11 @@ describe("streamReducer", () => {
       handle: "tourist",
       retryOfId: "c4721c7d-5b90-4743-8db9-7ab3dfd95754",
     });
-    expect(state).toMatchObject({ phase: "connecting", retryOfId: "c4721c7d-5b90-4743-8db9-7ab3dfd95754", analysisId: null });
+    expect(state).toMatchObject({
+      phase: "connecting",
+      retryOfId: "c4721c7d-5b90-4743-8db9-7ab3dfd95754",
+      analysisId: null,
+    });
 
     state = streamReducer(state, {
       type: "complete",
@@ -226,18 +263,17 @@ describe("analysis stream scope selection", () => {
       .mockResolvedValueOnce(sseResponse());
     vi.stubGlobal("fetch", fetchMock);
 
-    await openAnalysisStream(
-      "tourist",
-      { idempotencyKey: "scope-key" },
-      null,
-      { dateRange: { from: "2026-01-01", to: "2026-01-31" } },
-    );
+    await openAnalysisStream("tourist", { idempotencyKey: "scope-key" }, null, {
+      dateRange: { from: "2026-01-01", to: "2026-01-31" },
+    });
 
     const [, init] = fetchMock.mock.calls[1] as [string, RequestInit];
-    expect(init.body).toBe(JSON.stringify({
-      codeforcesUsername: "tourist",
-      selection: { dateRange: { from: "2026-01-01", to: "2026-01-31" } },
-    }));
+    expect(init.body).toBe(
+      JSON.stringify({
+        codeforcesUsername: "tourist",
+        selection: { dateRange: { from: "2026-01-01", to: "2026-01-31" } },
+      }),
+    );
   });
 
   it("includes contestIds selection in the request body", async () => {
@@ -247,17 +283,16 @@ describe("analysis stream scope selection", () => {
       .mockResolvedValueOnce(sseResponse());
     vi.stubGlobal("fetch", fetchMock);
 
-    await openAnalysisStream(
-      "tourist",
-      { idempotencyKey: "scope-key-2" },
-      null,
-      { contestIds: [1900, 1901] },
-    );
+    await openAnalysisStream("tourist", { idempotencyKey: "scope-key-2" }, null, {
+      contestIds: [1900, 1901],
+    });
 
     const [, init] = fetchMock.mock.calls[1] as [string, RequestInit];
-    expect(init.body).toBe(JSON.stringify({
-      codeforcesUsername: "tourist",
-      selection: { contestIds: [1900, 1901] },
-    }));
+    expect(init.body).toBe(
+      JSON.stringify({
+        codeforcesUsername: "tourist",
+        selection: { contestIds: [1900, 1901] },
+      }),
+    );
   });
 });

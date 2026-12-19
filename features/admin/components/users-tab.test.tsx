@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import { UsersTab } from "./users-tab";
+import en from "@/messages/en.json";
 
 const adminId = "2f8c7a2e-9d6f-4b3a-b2d1-9d5e6f1a2b3c";
 const targetId = "1f8c7a2e-9d6f-4b3a-b2d1-9d5e6f1a2b3c";
@@ -29,11 +30,22 @@ const unverifiedTarget = {
   isVerified: false,
 };
 const mutateRole = vi.fn().mockResolvedValue({ user: target });
-const capturedFilters = vi.hoisted(() => ({ current: undefined as undefined | { query?: string; role?: string; status?: string } }));
+const capturedFilters = vi.hoisted(() => ({
+  current: undefined as undefined | { query?: string; role?: string; status?: string },
+}));
 const state = vi.hoisted(() => ({ users: undefined as undefined | (typeof target)[] }));
 
 vi.mock("@/features/auth/hooks", () => ({
-  useSessionQuery: () => ({ data: { id: adminId, username: "admin", email: "admin@example.com", role: "admin", isVerified: true, createdAt: "2026-01-03T10:15:00.000Z" } }),
+  useSessionQuery: () => ({
+    data: {
+      id: adminId,
+      username: "admin",
+      email: "admin@example.com",
+      role: "admin",
+      isVerified: true,
+      createdAt: "2026-01-03T10:15:00.000Z",
+    },
+  }),
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 vi.mock("@/features/rbac/hooks", () => ({
@@ -69,7 +81,7 @@ vi.mock("@/features/rbac/hooks", () => ({
 
 function renderTab() {
   return render(
-    <I18nProvider initialLocale="en">
+    <I18nProvider initialLocale="en" initialMessages={en}>
       <UsersTab />
     </I18nProvider>,
   );
@@ -118,7 +130,9 @@ describe("UsersTab", () => {
     expect(screen.getAllByText("Unverified").length).toBeGreaterThan(0);
 
     await user.click(screen.getByRole("button", { name: "View detail" }));
-    expect(screen.getByText("Changing a role requires a verified, active account.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Changing a role requires a verified, active account."),
+    ).toBeInTheDocument();
     await user.selectOptions(screen.getByRole("combobox", { name: "Change role" }), "coach");
     expect(screen.getByRole("button", { name: "Apply role" })).toBeDisabled();
   });
@@ -127,7 +141,10 @@ describe("UsersTab", () => {
     const user = userEvent.setup();
     renderTab();
 
-    await user.type(screen.getByPlaceholderText("Username, email, handle, or display name"), "a".repeat(101));
+    await user.type(
+      screen.getByPlaceholderText("Username, email, handle, or display name"),
+      "a".repeat(101),
+    );
     await user.click(screen.getByRole("button", { name: "Search" }));
 
     expect(screen.getByRole("alert")).toHaveTextContent("Use at most 100 characters.");

@@ -7,10 +7,7 @@ import { Button } from "@/components/ui/button";
 import type { TrainingPlan } from "@/lib/api/contracts";
 import { formatDate } from "@/lib/utils";
 import { formatWeekStart } from "../format";
-import type {
-  useRegenerateTrainingPlanMutation,
-  useSyncTrainingPlanMutation,
-} from "../hooks";
+import type { useRegenerateTrainingPlanMutation, useSyncTrainingPlanMutation } from "../hooks";
 import { regenerateError, syncError, type ActionError } from "./training-errors";
 
 type RegenerateMutation = ReturnType<typeof useRegenerateTrainingPlanMutation>;
@@ -32,6 +29,7 @@ export function TrainingPlanHeader({
   const t = useTranslations("Training");
   const [error, setError] = useState<ActionError | null>(null);
   const [syncFailure, setSyncFailure] = useState<string | null>(null);
+  const [confirmRegenerate, setConfirmRegenerate] = useState(false);
   const syncedPlanId = useRef<string | null>(null);
 
   useEffect(() => {
@@ -45,6 +43,7 @@ export function TrainingPlanHeader({
 
   async function handleRegenerate() {
     setError(null);
+    setConfirmRegenerate(false);
     try {
       await regenerate.mutateAsync();
     } catch (cause) {
@@ -81,7 +80,7 @@ export function TrainingPlanHeader({
           >
             {t("header.title")}
           </h2>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--muted)]">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-label-strong uppercase tracking-[0.1em] text-[var(--muted)]">
             <span dir="ltr">{t("header.handle", { handle: plan.handle })}</span>
             {plan.analysisId ? (
               <Link
@@ -94,7 +93,11 @@ export function TrainingPlanHeader({
             <span className={sync.isPending ? "text-[var(--accent)]" : undefined}>
               {lastSyncedAt
                 ? t("header.lastSynced", {
-                    date: formatDate(lastSyncedAt, { dateStyle: "medium", timeStyle: "short" }, locale),
+                    date: formatDate(
+                      lastSyncedAt,
+                      { dateStyle: "medium", timeStyle: "short" },
+                      locale,
+                    ),
                   })
                 : t("header.notSynced")}
             </span>
@@ -111,23 +114,44 @@ export function TrainingPlanHeader({
           >
             {t("header.syncNow")}
           </Button>
-          <Button
-            variant="secondary"
-            compact
-            disabled={disabled}
-            pending={regenerate.isPending}
-            pendingLabel={t("header.regenerating")}
-            onClick={() => void handleRegenerate()}
-          >
-            {t("header.regenerate")}
-          </Button>
+          {confirmRegenerate ? (
+            <>
+              <Button
+                variant="danger"
+                compact
+                disabled={disabled}
+                pending={regenerate.isPending}
+                pendingLabel={t("header.regenerating")}
+                onClick={() => void handleRegenerate()}
+              >
+                {t("header.confirmRegenerate")}
+              </Button>
+              <Button compact variant="ghost" onClick={() => setConfirmRegenerate(false)}>
+                {t("header.cancel")}
+              </Button>
+            </>
+          ) : (
+            <Button
+              variant="secondary"
+              compact
+              disabled={disabled}
+              pending={regenerate.isPending}
+              pendingLabel={t("header.regenerating")}
+              onClick={() => setConfirmRegenerate(true)}
+            >
+              {t("header.regenerate")}
+            </Button>
+          )}
         </div>
       </div>
 
       <p className="max-w-3xl text-sm leading-6 text-[var(--text-2)]">{summary}</p>
 
       {syncFailure ? (
-        <div role="alert" className="grid gap-2 border border-[var(--danger)] bg-[var(--surface)] p-3 text-sm">
+        <div
+          role="alert"
+          className="grid gap-2 border border-[var(--danger)] bg-[var(--surface)] p-3 text-sm"
+        >
           <p className="font-semibold text-[var(--danger)]">{t("errors.syncTitle")}</p>
           <p className="text-[var(--text-2)]">{syncFailure}</p>
           <div>
@@ -146,7 +170,10 @@ export function TrainingPlanHeader({
       ) : null}
 
       {error ? (
-        <div role="alert" className="grid gap-1 border border-[var(--danger)] bg-[var(--surface)] p-3 text-sm">
+        <div
+          role="alert"
+          className="grid gap-1 border border-[var(--danger)] bg-[var(--surface)] p-3 text-sm"
+        >
           {error.title ? <p className="font-semibold text-[var(--danger)]">{error.title}</p> : null}
           <p className="text-[var(--text-2)]">{error.description}</p>
         </div>

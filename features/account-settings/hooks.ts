@@ -2,10 +2,12 @@
 
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { resetCsrfToken } from "@/lib/api/client";
+import { clearAccountPreferences } from "@/lib/preferences";
 import { queryKeys } from "@/lib/api/query-keys";
 import type { User } from "@/lib/api/contracts";
 import {
   changePassword,
+  deleteAccount,
   checkUsernameAvailability,
   confirmEmailChange,
   confirmTwoFactor,
@@ -16,7 +18,6 @@ import {
   listActivity,
   listGoogleAccounts,
   listSessions,
-  reactivateAccount,
   removeAvatar,
   requestEmailChange,
   resetPreferences,
@@ -28,30 +29,37 @@ import {
   uploadAvatar,
   type ProfileUpdate,
 } from "./api";
-import type { EmailChangeValues, EmailConfirmValues, ReactivateValues } from "./schemas";
+import type { EmailChangeValues, EmailConfirmValues } from "./schemas";
 
 function useSetSessionUser() {
   const queryClient = useQueryClient();
   return (user: User) => queryClient.setQueryData(queryKeys.session, user);
 }
 
-export function usePreferencesQuery() {
-  return useQuery({ queryKey: queryKeys.preferences, queryFn: getPreferences });
+export function usePreferencesQuery(enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.preferences,
+    queryFn: ({ signal }) => getPreferences(signal),
+    enabled,
+  });
 }
 
 export function useSessionsQuery() {
-  return useQuery({ queryKey: queryKeys.sessions, queryFn: listSessions });
+  return useQuery({ queryKey: queryKeys.sessions, queryFn: ({ signal }) => listSessions(signal) });
 }
 
 export function useGoogleAccountsQuery() {
-  return useQuery({ queryKey: queryKeys.googleAccounts, queryFn: listGoogleAccounts });
+  return useQuery({
+    queryKey: queryKeys.googleAccounts,
+    queryFn: ({ signal }) => listGoogleAccounts(signal),
+  });
 }
 
 export function useActivityQuery(limit = 20) {
   return useInfiniteQuery({
     queryKey: queryKeys.activity(),
     initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam }) => listActivity(limit, pageParam),
+    queryFn: ({ pageParam, signal }) => listActivity(limit, pageParam, signal),
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
   });
 }
@@ -59,7 +67,7 @@ export function useActivityQuery(limit = 20) {
 export function useUsernameAvailabilityQuery(username: string) {
   return useQuery({
     queryKey: ["account", "username-available", username],
-    queryFn: () => checkUsernameAvailability(username),
+    queryFn: ({ signal }) => checkUsernameAvailability(username, signal),
     enabled: false,
     retry: false,
     staleTime: 0,
@@ -67,10 +75,15 @@ export function useUsernameAvailabilityQuery(username: string) {
 }
 
 export function useUpdateProfileMutation() {
+  const queryClient = useQueryClient();
   const setSessionUser = useSetSessionUser();
   return useMutation({
     mutationFn: (payload: ProfileUpdate) => updateProfile(payload),
-    onSuccess: ({ user }) => setSessionUser(user),
+    onSuccess: ({ user }) => {
+      setSessionUser(user);
+      queryClient.invalidateQueries({ queryKey: ["contests"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.trainingPlan });
+    },
   });
 }
 
@@ -94,7 +107,8 @@ export function useUpdatePreferencesMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: updatePreferences,
-    onSuccess: ({ preferences }) => queryClient.setQueryData(queryKeys.preferences, { preferences }),
+    onSuccess: ({ preferences }) =>
+      queryClient.setQueryData(queryKeys.preferences, { preferences }),
   });
 }
 
@@ -102,7 +116,8 @@ export function useResetPreferencesMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: resetPreferences,
-    onSuccess: ({ preferences }) => queryClient.setQueryData(queryKeys.preferences, { preferences }),
+    onSuccess: ({ preferences }) =>
+      queryClient.setQueryData(queryKeys.preferences, { preferences }),
   });
 }
 
@@ -136,7 +151,8 @@ export function useConfirmEmailChangeMutation() {
 
 export function useChangePasswordMutation() {
   return useMutation({
-    mutationFn: (payload: { currentPassword?: string; newPassword: string }) => changePassword(payload),
+    mutationFn: (payload: { currentPassword?: string; newPassword: string }) =>
+      changePassword(payload),
   });
 }
 
@@ -148,19 +164,28 @@ export function useUnlinkGoogleMutation() {
   });
 }
 
+export function useDeleteMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteAccount,
+    onSuccess: () => {
+      resetCsrfToken();
+      clearAccountPreferences();
+      queryClient.removeQueries();
+    },
+  });
+}
+
 export function useDeactivateMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: deactivateAccount,
     onSuccess: () => {
       resetCsrfToken();
+      clearAccountPreferences();
       queryClient.removeQueries();
     },
   });
-}
-
-export function useReactivateMutation() {
-  return useMutation({ mutationFn: (payload: ReactivateValues) => reactivateAccount(payload) });
 }
 
 export function useEnableTwoFactorMutation() {

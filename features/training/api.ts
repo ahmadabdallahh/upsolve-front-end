@@ -6,8 +6,8 @@ import {
   type TrainingPlanResult,
 } from "@/lib/api/contracts";
 
-export function getTrainingPlan(): Promise<TrainingPlanResult> {
-  return apiFetch("/training/plan", trainingPlanResultSchema, { csrf: false });
+export function getTrainingPlan(signal?: AbortSignal): Promise<TrainingPlanResult> {
+  return apiFetch("/training/plan", trainingPlanResultSchema, { csrf: false, signal });
 }
 
 export function regenerateTrainingPlan(): Promise<TrainingPlanResult> {
@@ -20,7 +20,7 @@ export function syncTrainingPlan(): Promise<TrainingPlanResult> {
 
 export function updateTrainingItem(
   itemId: string,
-  status: Extract<TrainingPlanItemStatus, "done" | "skipped">,
+  status: TrainingPlanItemStatus,
 ): Promise<TrainingPlanResult> {
   return apiFetch(`/training/items/${encodeURIComponent(itemId)}`, trainingPlanResultSchema, {
     method: "PATCH",

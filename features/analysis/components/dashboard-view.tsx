@@ -1,11 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ByokPrompt } from "@/features/ai/components/byok-prompt";
 import { RunAiPicker } from "@/features/ai/components/run-ai-picker";
 import { useAiSettingsQuery } from "@/features/ai/hooks";
-import type { AiSettings } from "@/lib/api/contracts";
+import { useSessionQuery } from "@/features/auth/hooks";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { EMPTY_SCOPE_FORM, validateScopeForm } from "../selection";
 import type { AnalysisAiSelection } from "../stream";
 import { useAnalysisStream } from "../use-analysis-stream";
@@ -14,41 +16,94 @@ import { AnalysisProgress } from "./analysis-progress";
 import { AnalysisScopeFields } from "./analysis-scope";
 import { HandleForm } from "./handle-form";
 import { NextTrainingAction } from "./next-training-action";
+import { OnboardingCard } from "./onboarding-card";
+import { trackReturnVisit } from "@/lib/analytics";
+
+const PENDING_HANDLE_KEY = "upsolve:pending-handle";
 
 export function DashboardView() {
-  const { data: aiSettings } = useAiSettingsQuery();
-  return <DashboardContent key={aiSettings ? "ready" : "loading"} aiSettings={aiSettings} />;
+  const ai = useAiSettingsQuery();
+  return (
+    <DashboardContent
+      aiSettings={ai.data}
+      aiPending={ai.isPending}
+      aiError={ai.isError}
+      retryAi={() => void ai.refetch()}
+    />
+  );
 }
 
-function DashboardContent({ aiSettings }: { aiSettings: AiSettings | undefined }) {
+function DashboardContent({
+  aiSettings,
+  aiPending,
+  aiError,
+  retryAi,
+}: {
+  aiSettings: Awaited<ReturnType<typeof useAiSettingsQuery>>["data"];
+  aiPending: boolean;
+  aiError: boolean;
+  retryAi: () => void;
+}) {
   const t = useTranslations("Analysis.dashboard");
-  const { state, start, retry, reset, cancel, cancelling, cancelError, pollError } = useAnalysisStream();
-  const [aiSelection, setAiSelection] = useState<AnalysisAiSelection | null>(
-    aiSettings?.preference ?? null,
-  );
+  const { data: user } = useSessionQuery();
+  const { state, start, retry, reset, cancel, cancelling, cancelError, pollError } =
+    useAnalysisStream();
+  const [aiSelection, setAiSelection] = useState<AnalysisAiSelection | null>(null);
+  const aiTouchedRef = useRef(false);
   const [scope, setScope] = useState(EMPTY_SCOPE_FORM);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
   const scopeValidation = useMemo(() => validateScopeForm(scope), [scope]);
   const isLocked = state.phase !== "idle";
   const aiSelectionInvalid = Boolean(aiSelection && !aiSelection.model);
   const showSpinner =
     state.phase === "connecting" || state.phase === "streaming" || state.phase === "disconnected";
+  const savedHandle = user?.codeforcesHandle ?? "";
+  const pendingHandle =
+    typeof window !== "undefined" ? (window.sessionStorage.getItem(PENDING_HANDLE_KEY) ?? "") : "";
+  const defaultHandle = savedHandle || pendingHandle;
+  const disabledReason = !scopeValidation.valid
+    ? t("fixScope")
+    : aiSelectionInvalid
+      ? t("fixAiSelection")
+      : null;
+
+  useEffect(() => {
+    trackReturnVisit();
+  }, []);
+
+  useEffect(() => {
+    if (!aiTouchedRef.current && aiSettings?.preference && aiSelection === null) {
+      setAiSelection(aiSettings.preference);
+    }
+  }, [aiSelection, aiSettings?.preference]);
+
+  const aiSummary = aiSelection
+    ? `${aiSelection.provider} / ${aiSelection.model || "—"}`
+    : t("serverDefaultSummary");
 
   return (
-    <main id="main-content" className="mx-auto grid w-full max-w-6xl gap-12 px-5 py-10 sm:px-8 sm:py-14">
+    <main
+      id="main-content"
+      className="mx-auto grid w-full max-w-6xl gap-12 px-5 py-10 sm:px-8 sm:py-14"
+    >
       <header className="grid gap-3">
         <p className="eyebrow flex items-center gap-2.5">
           <span className="size-2.5 bg-[var(--accent)]" aria-hidden />
           {t("eyebrow")}
         </p>
         <h1 className="display-title max-w-4xl">
-          {t("titleBefore")}<span className="text-[var(--accent)]">{t("titleAccent")}</span>{t("titleAfter")}
+          {t("titleBefore")}
+          <span className="text-[var(--accent)]">{t("titleAccent")}</span>
+          {t("titleAfter")}
         </h1>
         <p className="max-w-2xl text-sm leading-6 text-[var(--text-2)] sm:text-base">
           {t("description")}
         </p>
       </header>
 
-      <ByokPrompt />
+      <OnboardingCard />
+
+      {state.phase !== "idle" ? <ByokPrompt /> : null}
 
       <NextTrainingAction />
 
@@ -58,32 +113,66 @@ function DashboardContent({ aiSettings }: { aiSettings: AiSettings | undefined }
       >
         <div className="grid gap-2">
           <p className="eyebrow">{t("newAnalysis")}</p>
-          <h2 id="new-analysis-heading" className="scroll-mt-24 text-xl font-extrabold uppercase tracking-[-0.02em] sm:text-2xl">
+          <h2
+            id="new-analysis-heading"
+            className="scroll-mt-24 text-xl font-extrabold uppercase tracking-[-0.02em] sm:text-2xl"
+          >
             {t("handleHeading")}
           </h2>
         </div>
 
-        {aiSettings ? (
-          <RunAiPicker
-            settings={aiSettings}
-            selection={aiSelection}
-            onChange={setAiSelection}
-            disabled={isLocked}
-          />
-        ) : null}
-
-        <AnalysisScopeFields
-          value={scope}
-          validation={scopeValidation}
-          onChange={setScope}
-          disabled={isLocked}
-        />
-
         <HandleForm
-          disabled={isLocked || aiSelectionInvalid || !scopeValidation.valid}
+          defaultHandle={defaultHandle}
+          savedHandle={savedHandle}
+          disabled={isLocked}
+          submitDisabled={aiSelectionInvalid || !scopeValidation.valid}
+          disabledReason={disabledReason}
           pending={showSpinner}
           onStart={(handle) => start(handle, aiSelection, scopeValidation.selection)}
         />
+
+        <details
+          open={advancedOpen}
+          onToggle={(event) => setAdvancedOpen(event.currentTarget.open)}
+          className="grid gap-3 border border-[var(--line)] bg-[var(--surface)] p-4"
+        >
+          <summary className="cursor-pointer font-mono text-label-strong font-semibold uppercase tracking-label text-[var(--text-2)]">
+            {t("advancedOptions")} · {aiSummary}
+          </summary>
+          <div className="mt-4 grid gap-4">
+            {aiPending ? (
+              <div role="status" aria-label={t("loadingAi")}>
+                <Skeleton className="h-28 w-full" />
+              </div>
+            ) : aiError ? (
+              <div
+                role="alert"
+                className="flex flex-wrap items-center justify-between gap-2 border border-[var(--danger)] p-3 text-sm text-[var(--danger)]"
+              >
+                <span>{t("aiLoadError")}</span>
+                <Button compact variant="secondary" onClick={retryAi}>
+                  {t("retry")}
+                </Button>
+              </div>
+            ) : (
+              <RunAiPicker
+                settings={aiSettings}
+                selection={aiSelection}
+                onChange={(next) => {
+                  aiTouchedRef.current = true;
+                  setAiSelection(next);
+                }}
+                disabled={isLocked}
+              />
+            )}
+            <AnalysisScopeFields
+              value={scope}
+              validation={scopeValidation}
+              onChange={setScope}
+              disabled={isLocked}
+            />
+          </div>
+        </details>
 
         <AnalysisProgress
           state={state}

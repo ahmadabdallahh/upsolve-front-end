@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ApiError, apiFetch, apiUrl } from "@/lib/api/client";
+import { json } from "@/lib/api/http";
 import {
   authResponseSchema,
   loginResponseSchema,
@@ -20,16 +21,12 @@ import type {
 } from "./schemas";
 
 function jsonPost(body?: unknown): RequestInit {
-  return {
-    method: "POST",
-    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  };
+  return body === undefined ? { method: "POST" } : json("POST", body);
 }
 
-export async function getSessionUser(): Promise<User> {
-  const response = await apiFetch("/users/me", meResponseSchema, { csrf: false });
-  return { ...response.user, coachIds: response.coachIds };
+export async function getSessionUser(signal?: AbortSignal): Promise<User> {
+  const response = await apiFetch("/users/me", meResponseSchema, { csrf: false, signal });
+  return response.user;
 }
 
 export function signup(payload: SignupPayload) {

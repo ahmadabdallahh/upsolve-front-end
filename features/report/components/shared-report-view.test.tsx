@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import { ApiError } from "@/lib/api/client";
 import { SharedReportView } from "./shared-report-view";
+import en from "@/messages/en.json";
 
 const api = vi.hoisted(() => ({ getSharedAnalysis: vi.fn() }));
 vi.mock("../api", () => api);
@@ -21,7 +22,7 @@ function renderShared() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={queryClient}>
-      <I18nProvider initialLocale="en">
+      <I18nProvider initialLocale="en" initialMessages={en}>
         <SharedReportView token="share-token" />
       </I18nProvider>
     </QueryClientProvider>,
@@ -44,7 +45,9 @@ describe("SharedReportView", () => {
   it("shows the not-found panel for missing or revoked links with one h1", async () => {
     api.getSharedAnalysis.mockRejectedValue(new ApiError("Not found", 404, "NOT_FOUND"));
     renderShared();
-    expect(await screen.findByRole("heading", { name: "Shared report not found" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Shared report not found" }),
+    ).toBeInTheDocument();
     expect(screen.getByText("This share link is invalid or was revoked.")).toBeInTheDocument();
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
@@ -52,8 +55,14 @@ describe("SharedReportView", () => {
   it("renders theme and language controls in the header", () => {
     api.getSharedAnalysis.mockReturnValue(new Promise(() => undefined));
     renderShared();
-    expect(screen.getByRole("button", { name: "Switch color theme" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "EN — Switch language to Arabic" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Switch to light theme" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Switch language to Arabic" })).toHaveTextContent(
+      "عربي",
+    );
+    expect(
+      screen.getByRole("link", { name: "Create free account to save & train" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Analyze your handle" })).toBeInTheDocument();
   });
 
   it("renders the shared report content when ready", async () => {
@@ -76,7 +85,9 @@ describe("SharedReportView", () => {
   it("shows a retryable error state for other failures", async () => {
     api.getSharedAnalysis.mockRejectedValue(new ApiError("Server down", 500, "INTERNAL_ERROR"));
     renderShared();
-    expect(await screen.findByRole("heading", { name: "Could not load this shared report." })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Could not load this shared report." }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
   });
 });

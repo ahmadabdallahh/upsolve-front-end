@@ -10,7 +10,7 @@ import { useValidationMessage } from "@/components/use-validation-message";
 import { errorMessage } from "@/lib/utils";
 import { downloadBlob } from "@/features/rbac/helpers";
 import { exportAccountData } from "../api";
-import { useDeactivateMutation } from "../hooks";
+import { useDeactivateMutation, useDeleteMutation } from "../hooks";
 import { deactivateFormSchema } from "../schemas";
 import { FormSection } from "./fields";
 
@@ -19,6 +19,7 @@ export function DataSection() {
     <div className="grid gap-5">
       <ExportForm />
       <DeactivateForm />
+      <DeleteForm />
     </div>
   );
 }
@@ -43,8 +44,24 @@ function ExportForm() {
   return (
     <FormSection title={t("exportTitle")} description={t("exportDescription")}>
       <div className="flex flex-wrap gap-3">
-        <Button variant="secondary" compact pending={pending === "json"} pendingLabel={t("preparing")} onClick={() => void handleExport("json")}>{t("downloadJson")}</Button>
-        <Button variant="secondary" compact pending={pending === "csv"} pendingLabel={t("preparing")} onClick={() => void handleExport("csv")}>{t("downloadCsv")}</Button>
+        <Button
+          variant="secondary"
+          compact
+          pending={pending === "json"}
+          pendingLabel={t("preparing")}
+          onClick={() => void handleExport("json")}
+        >
+          {t("downloadJson")}
+        </Button>
+        <Button
+          variant="secondary"
+          compact
+          pending={pending === "csv"}
+          pendingLabel={t("preparing")}
+          onClick={() => void handleExport("csv")}
+        >
+          {t("downloadCsv")}
+        </Button>
       </div>
     </FormSection>
   );
@@ -82,15 +99,105 @@ function DeactivateForm() {
   return (
     <FormSection title={t("deactivateTitle")} description={t("deactivateDescription")}>
       <div className="grid max-w-md gap-4">
-        <TextField label={t("password")} type="password" dir="ltr" value={password} onChange={(event) => setPassword(event.target.value)}  />
-        <label className="flex items-start gap-3 text-sm text-[var(--text-2)]">
-          <input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} className="mt-0.5 size-4 accent-[var(--accent)]" />
+        <TextField
+          label={t("password")}
+          type="password"
+          dir="ltr"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+        />
+        <label className="flex min-h-control items-start gap-3 text-sm text-[var(--text-2)]">
+          <input
+            type="checkbox"
+            checked={confirmed}
+            onChange={(event) => setConfirmed(event.target.checked)}
+            className="mt-1 size-5 accent-[var(--accent)]"
+          />
           {t("understand")}
         </label>
-        {error ? <p role="alert" className="text-xs text-[var(--danger)]">{translate(error)}</p> : null}
-        <div><Button variant="danger" pending={deactivate.isPending} pendingLabel={t("deactivating")} onClick={() => void handleDeactivate()}>{t("deactivate")}</Button></div>
+        {error ? (
+          <p role="alert" className="text-xs text-[var(--danger)]">
+            {translate(error)}
+          </p>
+        ) : null}
+        <div>
+          <Button
+            variant="danger"
+            pending={deactivate.isPending}
+            pendingLabel={t("deactivating")}
+            onClick={() => void handleDeactivate()}
+          >
+            {t("deactivate")}
+          </Button>
+        </div>
       </div>
     </FormSection>
   );
 }
 
+function DeleteForm() {
+  const t = useTranslations("Settings.data");
+  const router = useRouter();
+  const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const remove = useDeleteMutation();
+
+  async function handleDelete() {
+    setError(null);
+    if (!password) {
+      setError(t("deletePasswordRequired"));
+      return;
+    }
+    if (confirmation.trim().toUpperCase() !== "DELETE") {
+      setError(t("deleteConfirmRequired"));
+      return;
+    }
+    try {
+      await remove.mutateAsync({ password });
+      toast.success(t("deleted"));
+      router.replace("/");
+    } catch (cause) {
+      toast.error(errorMessage(cause, t("deleteError")));
+    }
+  }
+
+  return (
+    <FormSection title={t("deleteTitle")} description={t("deleteDescription")}>
+      <div className="grid max-w-md gap-4">
+        <p className="border border-[var(--warn)] p-3 text-xs leading-5 text-[var(--text-2)]">
+          {t("deleteExportPrompt")}
+        </p>
+        <TextField
+          label={t("password")}
+          type="password"
+          dir="ltr"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+        />
+        <TextField
+          label={t("deleteTypeLabel")}
+          placeholder="DELETE"
+          dir="ltr"
+          value={confirmation}
+          onChange={(event) => setConfirmation(event.target.value)}
+        />
+        {error ? (
+          <p role="alert" className="text-xs text-[var(--danger)]">
+            {error}
+          </p>
+        ) : null}
+        <div>
+          <Button
+            variant="danger"
+            pending={remove.isPending}
+            pendingLabel={t("deleting")}
+            onClick={() => void handleDelete()}
+          >
+            {t("deleteAccount")}
+          </Button>
+        </div>
+      </div>
+    </FormSection>
+  );
+}

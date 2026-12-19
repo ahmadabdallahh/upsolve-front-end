@@ -1,7 +1,8 @@
 "use client";
 
 import { useLocale } from "next-intl";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { track } from "@/lib/analytics";
 import { AuthDialog, type AuthMode } from "@/features/auth/components/auth-dialog";
 import { useSessionQuery } from "@/features/auth/hooks";
 import { CtaSection } from "./cta-section";
@@ -15,17 +16,22 @@ import { StepsSection } from "./steps-section";
 import type { OpenAuth } from "./types";
 import { useLandingMotion } from "./use-landing-motion";
 
-export function LandingPage() {
+export function LandingPage({ hasSessionCookie = false }: { hasSessionCookie?: boolean }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [authMode, setAuthMode] = useState<AuthMode | null>(null);
-  const { data: user } = useSessionQuery();
+  const session = useSessionQuery(hasSessionCookie);
   const locale = useLocale();
   useLandingMotion(rootRef, locale);
+
+  useEffect(() => {
+    track("landing_view");
+  }, []);
 
   const closeAuth = useCallback(() => setAuthMode(null), []);
 
   const openAuth = useCallback<OpenAuth>((mode, event) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)
+      return;
     event.preventDefault();
     setAuthMode(mode);
   }, []);
@@ -33,7 +39,11 @@ export function LandingPage() {
   return (
     <>
       <div id="v7" ref={rootRef}>
-        <LandingHeader user={user} onOpenAuth={openAuth} />
+        <LandingHeader
+          user={session.data}
+          sessionPending={hasSessionCookie && session.isPending}
+          onOpenAuth={openAuth}
+        />
         <main id="main-content" tabIndex={-1}>
           <Hero onOpenAuth={openAuth} />
           <Marquee />

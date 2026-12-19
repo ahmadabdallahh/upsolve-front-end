@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PageSkeleton } from "@/components/ui/skeleton";
@@ -29,11 +29,17 @@ export function CoachLinksTab() {
   const students = uniqueById((studentsQuery.data?.pages ?? []).flatMap((page) => page.users));
   const verifiedCoaches = coaches.filter((user) => user.isVerified);
   const verifiedStudents = students.filter((user) => user.isVerified);
-  const hasUnverified = coaches.some((user) => !user.isVerified) || students.some((user) => !user.isVerified);
+  const hasUnverified =
+    coaches.some((user) => !user.isVerified) || students.some((user) => !user.isVerified);
   const [selectedCoachId, setSelectedCoachId] = useState<string | null>(null);
   const [selectedStudentId, setSelectedStudentId] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
-  const activeCoachId = selectedCoachId !== null ? selectedCoachId : verifiedCoaches[0]?.id ?? "";
+  const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
+  const confirmRemoveRef = useRef<HTMLButtonElement>(null);
+  const activeCoachId = selectedCoachId !== null ? selectedCoachId : (verifiedCoaches[0]?.id ?? "");
+  useEffect(() => {
+    if (confirmRemoveId) confirmRemoveRef.current?.focus();
+  }, [confirmRemoveId]);
   const {
     data,
     isPending,
@@ -75,6 +81,7 @@ export function CoachLinksTab() {
   }
 
   async function handleRemove(studentId: string) {
+    setConfirmRemoveId(null);
     setFeedback(null);
     try {
       await remove.mutateAsync(studentId);
@@ -123,7 +130,10 @@ export function CoachLinksTab() {
             value={activeCoachId}
             onChange={setSelectedCoachId}
             options={[
-              { value: "", label: verifiedCoaches.length === 0 ? t("noCoaches") : t("selectCoach") },
+              {
+                value: "",
+                label: verifiedCoaches.length === 0 ? t("noCoaches") : t("selectCoach"),
+              },
               ...coaches.map((coach) => ({
                 value: coach.id,
                 label: `${coach.displayName || coach.username} (${coach.username})${coach.isVerified ? "" : ` · ${t("unverified")}`}`,
@@ -149,7 +159,10 @@ export function CoachLinksTab() {
               onChange={setSelectedStudentId}
               disabled={!activeCoachId || verifiedStudents.length === 0}
               options={[
-                { value: "", label: verifiedStudents.length === 0 ? t("noStudents") : t("selectStudent") },
+                {
+                  value: "",
+                  label: verifiedStudents.length === 0 ? t("noStudents") : t("selectStudent"),
+                },
                 ...students.map((student) => ({
                   value: student.id,
                   label: `${student.displayName || student.username} (${student.username})${student.isVerified ? "" : ` · ${t("unverified")}`}`,
@@ -157,11 +170,19 @@ export function CoachLinksTab() {
                 })),
               ]}
             />
-            <Button compact pending={assign.isPending} pendingLabel={t("assigning")} disabled={!activeCoachId || !selectedStudentId} onClick={() => void handleAssign()}>
+            <Button
+              compact
+              pending={assign.isPending}
+              pendingLabel={t("assigning")}
+              disabled={!activeCoachId || !selectedStudentId}
+              onClick={() => void handleAssign()}
+            >
               {t("assign")}
             </Button>
           </div>
-          {hasUnverified ? <p className="text-xs leading-5 text-[var(--warn)]">{t("unverifiedHint")}</p> : null}
+          {hasUnverified ? (
+            <p className="text-xs leading-5 text-[var(--warn)]">{t("unverifiedHint")}</p>
+          ) : null}
           {studentsQuery.hasNextPage ? (
             <LoadMore
               ariaLabel={t("loadMoreStudents")}
@@ -173,7 +194,11 @@ export function CoachLinksTab() {
           ) : null}
         </div>
       </div>
-      {feedback ? <p role="status" className="text-xs text-[var(--text-2)]">{feedback}</p> : null}
+      {feedback ? (
+        <p role="status" className="text-xs text-[var(--text-2)]">
+          {feedback}
+        </p>
+      ) : null}
 
       {!activeCoachId ? (
         <EmptyState headingLevel={3} title={t("emptyTitle")} description={t("emptyDescription")} />
@@ -193,26 +218,60 @@ export function CoachLinksTab() {
         <>
           <ul className="grid gap-3" role="list">
             {links.map((link) => (
-              <li key={link.student.id} className="flex flex-col gap-3 border border-[var(--line)] bg-[var(--surface)] p-4 sm:flex-row sm:items-center sm:justify-between">
+              <li
+                key={link.student.id}
+                className="flex flex-col gap-3 border border-[var(--line)] bg-[var(--surface)] p-4 sm:flex-row sm:items-center sm:justify-between"
+              >
                 <div className="grid gap-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-bold">{link.student.displayName || link.student.username}</h3>
-                    <span className={cn("inline-flex border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]", link.eligible ? "border-[var(--ok)] text-[var(--ok)]" : "border-[var(--danger)] text-[var(--danger)]")}>
+                    <h3 className="font-bold">
+                      {link.student.displayName || link.student.username}
+                    </h3>
+                    <span
+                      className={cn(
+                        "inline-flex border px-2 py-0.5 font-mono text-label-strong uppercase tracking-[0.08em]",
+                        link.eligible
+                          ? "border-[var(--ok)] text-[var(--ok)]"
+                          : "border-[var(--danger)] text-[var(--danger)]",
+                      )}
+                    >
                       {link.eligible ? t("eligible") : t("ineligible")}
                     </span>
                   </div>
-                  <p className="font-mono text-[11px] text-[var(--text-2)]" dir="ltr">@{link.student.username} · {link.student.email}</p>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">{t("linkedSince", { date: formatDate(link.createdAt, undefined, locale) })}</p>
+                  <p className="font-mono text-label-strong text-[var(--text-2)]" dir="ltr">
+                    @{link.student.username} · {link.student.email}
+                  </p>
+                  <p className="font-mono text-label-strong uppercase tracking-[0.08em] text-[var(--muted)]">
+                    {t("linkedSince", { date: formatDate(link.createdAt, undefined, locale) })}
+                  </p>
                 </div>
-                <Button
-                  variant="danger"
-                  compact
-                  pending={remove.isPending && remove.variables === link.student.id}
-                  pendingLabel={t("removing")}
-                  onClick={() => void handleRemove(link.student.id)}
-                >
-                  {t("remove")}
-                </Button>
+                {confirmRemoveId === link.student.id ? (
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      ref={confirmRemoveRef}
+                      variant="danger"
+                      compact
+                      pending={remove.isPending && remove.variables === link.student.id}
+                      pendingLabel={t("removing")}
+                      onClick={() => void handleRemove(link.student.id)}
+                    >
+                      {t("confirmRemove", {
+                        user: link.student.displayName || link.student.username,
+                      })}
+                    </Button>
+                    <Button compact variant="ghost" onClick={() => setConfirmRemoveId(null)}>
+                      {t("cancel")}
+                    </Button>
+                  </div>
+                ) : (
+                  <Button
+                    variant="danger"
+                    compact
+                    onClick={() => setConfirmRemoveId(link.student.id)}
+                  >
+                    {t("remove")}
+                  </Button>
+                )}
               </li>
             ))}
           </ul>

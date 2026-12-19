@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import { VerifyEmailForm } from "./verify-email-form";
+import en from "@/messages/en.json";
 
 const mocks = vi.hoisted(() => ({
   verify: vi.fn(),
@@ -10,7 +11,9 @@ const mocks = vi.hoisted(() => ({
   replace: vi.fn(),
 }));
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: mocks.replace, push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: mocks.replace, push: vi.fn() }),
+}));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("../hooks", () => ({
   useVerifyEmailMutation: () => ({ mutateAsync: mocks.verify, isPending: false }),
@@ -28,15 +31,16 @@ describe("VerifyEmailForm", () => {
   it("navigates to login after successful verification", async () => {
     const user = userEvent.setup();
     render(
-      <I18nProvider initialLocale="en">
+      <I18nProvider initialLocale="en" initialMessages={en}>
         <VerifyEmailForm initialEmail="coder@example.com" />
       </I18nProvider>,
     );
 
     await user.type(screen.getByLabelText("Verification code"), "038451");
-    await user.click(screen.getByRole("button", { name: "Verify email" }));
 
     await waitFor(() => expect(mocks.verify).toHaveBeenCalled());
-    expect(mocks.replace).toHaveBeenCalledWith("/login");
+    await waitFor(() =>
+      expect(mocks.replace).toHaveBeenCalledWith("/login?email=coder%40example.com&verified=1"),
+    );
   });
 });

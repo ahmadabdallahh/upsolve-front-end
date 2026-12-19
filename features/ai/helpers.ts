@@ -40,7 +40,10 @@ export function credentialModels(
   }));
 }
 
-export function filterModels(models: DisplayModel[], category: AiModelCapability | "all"): DisplayModel[] {
+export function filterModels(
+  models: DisplayModel[],
+  category: AiModelCapability | "all",
+): DisplayModel[] {
   if (category === "all") return models;
   return models.filter((model) => model.capabilities.includes(category));
 }

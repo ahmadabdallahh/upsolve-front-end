@@ -2,12 +2,23 @@
 
 import { ArrowRight } from "@phosphor-icons/react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { SnapshotCard } from "./snapshot-card";
 import type { OpenAuth } from "./types";
 
 export function Hero({ onOpenAuth }: { onOpenAuth: OpenAuth }) {
   const t = useTranslations("Landing.hero");
+  const router = useRouter();
+  const [handle, setHandle] = useState("");
+
+  function tryHandle(event: React.FormEvent) {
+    event.preventDefault();
+    const clean = handle.trim();
+    router.push(clean ? `/demo?handle=${encodeURIComponent(clean)}` : "/demo");
+  }
 
   return (
     <div className="hero">
@@ -15,15 +26,39 @@ export function Hero({ onOpenAuth }: { onOpenAuth: OpenAuth }) {
         <div className="hero-copy">
           <p className="kicker">{t("kicker")}</p>
           <h1>
-            {t("titleBefore")}<span className="u">{t("titleAccent")}</span>{t("titleAfter")}
+            {t("titleBefore")}
+            <span className="u">{t("titleAccent")}</span>
+            {t("titleAfter")}
             <br />
             {t("titleSecondLine")}
           </h1>
-          <p className="lead">
-            {t("lead")}
-          </p>
+          <p className="lead">{t("lead")}</p>
+          <form
+            onSubmit={tryHandle}
+            className="mt-7 grid max-w-lg gap-2 sm:grid-cols-[minmax(0,1fr)_auto]"
+          >
+            <label htmlFor="landing-handle" className="sr-only">
+              {t("handleLabel")}
+            </label>
+            <input
+              id="landing-handle"
+              value={handle}
+              onChange={(event) => setHandle(event.target.value)}
+              placeholder={t("handlePlaceholder")}
+              dir="ltr"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={24}
+              className="h-12 w-full border border-[var(--line-2)] bg-[var(--surface)] px-3 font-mono text-sm text-[var(--text)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]"
+            />
+            <Button type="submit">{t("trySample")}</Button>
+          </form>
           <div className="cta-row">
-            <Link className="btn btn-p" href="/signup" onClick={(event) => onOpenAuth("signup", event)}>
+            <Link
+              className="btn btn-p"
+              href="/signup"
+              onClick={(event) => onOpenAuth("signup", event)}
+            >
               {t("getStarted")}
               <span className="btn-ico">
                 <ArrowRight size={16} weight="light" aria-hidden />
@@ -32,15 +67,20 @@ export function Hero({ onOpenAuth }: { onOpenAuth: OpenAuth }) {
             <a className="btn btn-g" href="#v7-features">
               {t("exploreFeatures")}
             </a>
+            <Link className="btn btn-g" href="/demo">
+              {t("sampleReport")}
+            </Link>
           </div>
         </div>
         <div className="hero-side">
           <div className="hero-meta" aria-hidden="true">
             <span>
-              {t("metaSeason")}<b>{t("metaWeek")}</b>
+              {t("metaSeason")}
+              <b>{t("metaWeek")}</b>
             </span>
             <span>
-              {t("metaStatus")}<b>{t("metaActive")}</b>
+              {t("metaStatus")}
+              <b>{t("metaActive")}</b>
             </span>
           </div>
           <SnapshotCard />

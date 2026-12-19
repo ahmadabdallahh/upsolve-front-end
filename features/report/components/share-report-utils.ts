@@ -23,7 +23,11 @@ export async function copyText(text: string) {
   fallbackCopy(text);
 }
 
-export function handleDialogKeyDown(event: KeyboardEvent, dialog: HTMLElement | null, onClose: () => void) {
+export function handleDialogKeyDown(
+  event: KeyboardEvent,
+  dialog: HTMLElement | null,
+  onClose: () => void,
+) {
   if (event.key === "Escape") {
     onClose();
     return;
@@ -45,7 +49,10 @@ export function handleDialogKeyDown(event: KeyboardEvent, dialog: HTMLElement | 
   if (event.shiftKey && (active === first || active === dialog || !dialog.contains(active))) {
     event.preventDefault();
     last.focus();
-  } else if (!event.shiftKey && (active === last || active === dialog || !dialog.contains(active))) {
+  } else if (
+    !event.shiftKey &&
+    (active === last || active === dialog || !dialog.contains(active))
+  ) {
     event.preventDefault();
     first.focus();
   }

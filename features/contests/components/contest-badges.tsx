@@ -13,7 +13,10 @@ const WINDOW_KEY: Record<ContestWindowSource, "windowContestMetadata" | "windowR
   rating_update_cutoff: "windowRatingCutoff",
 };
 
-const STATUS_KEY: Record<ContestProblemStatus, "statusSolvedInContest" | "statusUpsolved" | "statusUnsolved"> = {
+const STATUS_KEY: Record<
+  ContestProblemStatus,
+  "statusSolvedInContest" | "statusUpsolved" | "statusUnsolved"
+> = {
   solved_in_contest: "statusSolvedInContest",
   upsolved: "statusUpsolved",
   unsolved: "statusUnsolved",
@@ -24,7 +27,8 @@ const PRIORITY_KEY: Record<MissedOpportunityPriority, "priorityHigh" | "priority
   medium: "priorityMedium",
 };
 
-const badgeClass = "inline-flex border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em]";
+const badgeClass =
+  "inline-flex border px-2 py-0.5 font-mono text-label-strong font-semibold uppercase tracking-[0.08em]";
 
 export function WindowSourceBadge({ source }: { source: ContestWindowSource }) {
   const t = useTranslations("Contests");
@@ -44,11 +48,12 @@ export function WindowSourceBadge({ source }: { source: ContestWindowSource }) {
 
 export function ProblemStatusBadge({ status }: { status: ContestProblemStatus }) {
   const t = useTranslations("Contests");
-  const tone = status === "solved_in_contest"
-    ? "border-[var(--ok)] text-[var(--ok)]"
-    : status === "upsolved"
-      ? "border-[var(--warn)] text-[var(--warn)]"
-      : "border-[var(--danger)] text-[var(--danger)]";
+  const tone =
+    status === "solved_in_contest"
+      ? "border-[var(--ok)] text-[var(--ok)]"
+      : status === "upsolved"
+        ? "border-[var(--warn)] text-[var(--warn)]"
+        : "border-[var(--danger)] text-[var(--danger)]";
   return <span className={cn(badgeClass, tone)}>{t(STATUS_KEY[status])}</span>;
 }
 

@@ -9,14 +9,19 @@ import { formatNumber } from "../helpers";
 function ProvenanceGroup({ title, rows }: { title: string; rows: [string, string][] }) {
   return (
     <Panel>
-      <h3 className="border-b border-[var(--line-2)] px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-2)]">
+      <h3 className="border-b border-[var(--line-2)] px-4 py-3 font-mono text-label-strong font-semibold uppercase tracking-[0.12em] text-[var(--text-2)]">
         {title}
       </h3>
       <dl className="divide-y divide-[var(--line)]">
         {rows.map(([label, value]) => (
-          <div key={label} className="grid gap-1 px-4 py-2.5 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] sm:gap-4">
+          <div
+            key={label}
+            className="grid gap-1 px-4 py-2.5 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] sm:gap-4"
+          >
             <dt className="text-[var(--text-2)]">{label}</dt>
-            <dd dir="ltr" className="break-words font-mono text-xs text-[var(--text)] sm:text-end">{value}</dd>
+            <dd dir="ltr" className="break-words font-mono text-xs text-[var(--text)] sm:text-end">
+              {value}
+            </dd>
           </div>
         ))}
       </dl>
@@ -24,7 +29,13 @@ function ProvenanceGroup({ title, rows }: { title: string; rows: [string, string
   );
 }
 
-export function ReportProvenance({ analysis, report }: { analysis: Analysis; report: AnalysisReport }) {
+export function ReportProvenance({
+  analysis,
+  report,
+}: {
+  analysis: Analysis;
+  report: AnalysisReport;
+}) {
   const t = useTranslations("Report.provenance");
   const locale = useLocale();
   const { metadata, analysisWindow } = report;

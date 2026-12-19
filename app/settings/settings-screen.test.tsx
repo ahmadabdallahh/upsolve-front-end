@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import { SettingsScreen, type SettingsTab } from "./settings-screen";
+import en from "@/messages/en.json";
 
 const nav = vi.hoisted(() => ({
   search: "",
@@ -26,7 +27,7 @@ vi.mock("@/features/ai/components/settings-view", () => ({
 
 function renderScreen(initialTab?: SettingsTab) {
   return render(
-    <I18nProvider initialLocale="en">
+    <I18nProvider initialLocale="en" initialMessages={en}>
       <SettingsScreen initialTab={initialTab} />
     </I18nProvider>,
   );
@@ -42,14 +43,20 @@ describe("SettingsScreen", () => {
   it("defaults to the account tab", () => {
     renderScreen();
     expect(screen.getByTestId("account-view")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Account & security" })).toHaveAttribute("aria-current", "true");
+    expect(screen.getByRole("button", { name: "Account & security" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
   });
 
   it("opens the AI tab when deep-linked", () => {
     nav.search = "?tab=ai";
     renderScreen("account");
     expect(screen.getByTestId("ai-view")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "AI providers" })).toHaveAttribute("aria-current", "true");
+    expect(screen.getByRole("button", { name: "AI providers" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
   });
 
   it("switches tabs manually and syncs the URL", async () => {
@@ -58,7 +65,7 @@ describe("SettingsScreen", () => {
     await user.click(screen.getByRole("button", { name: "AI providers" }));
     expect(nav.replace).toHaveBeenCalledWith("/settings?tab=ai", { scroll: false });
     rerender(
-      <I18nProvider initialLocale="en">
+      <I18nProvider initialLocale="en" initialMessages={en}>
         <SettingsScreen initialTab="account" />
       </I18nProvider>,
     );
@@ -67,7 +74,7 @@ describe("SettingsScreen", () => {
     await user.click(screen.getByRole("button", { name: "Account & security" }));
     expect(nav.replace).toHaveBeenCalledWith("/settings", { scroll: false });
     rerender(
-      <I18nProvider initialLocale="en">
+      <I18nProvider initialLocale="en" initialMessages={en}>
         <SettingsScreen initialTab="account" />
       </I18nProvider>,
     );
@@ -81,7 +88,7 @@ describe("SettingsScreen", () => {
 
     nav.search = "";
     rerender(
-      <I18nProvider initialLocale="en">
+      <I18nProvider initialLocale="en" initialMessages={en}>
         <SettingsScreen initialTab="account" />
       </I18nProvider>,
     );

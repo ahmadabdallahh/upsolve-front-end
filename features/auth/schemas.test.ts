@@ -58,12 +58,12 @@ describe("password byte limits", () => {
 
   it("requires non-empty login password up to 72 UTF-8 bytes", () => {
     expect(loginFormSchema.safeParse({ identifier: "coder", password: "" }).success).toBe(false);
-    expect(loginFormSchema.safeParse({ identifier: "coder", password: "a".repeat(72) }).success).toBe(
-      true,
-    );
-    expect(loginFormSchema.safeParse({ identifier: "coder", password: "é".repeat(37) }).success).toBe(
-      false,
-    );
+    expect(
+      loginFormSchema.safeParse({ identifier: "coder", password: "a".repeat(72) }).success,
+    ).toBe(true);
+    expect(
+      loginFormSchema.safeParse({ identifier: "coder", password: "é".repeat(37) }).success,
+    ).toBe(false);
   });
 });
 
@@ -85,7 +85,9 @@ describe("signupFormSchema", () => {
     const result = signupFormSchema.safeParse({ ...valid, confirmPassword: "different password" });
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues.some((issue) => issue.path.includes("confirmPassword"))).toBe(true);
+      expect(result.error.issues.some((issue) => issue.path.includes("confirmPassword"))).toBe(
+        true,
+      );
     }
   });
 });
@@ -137,4 +139,3 @@ describe("payload normalization", () => {
     expect(emailFromIdentifier("coder_17")).toBeNull();
   });
 });
-

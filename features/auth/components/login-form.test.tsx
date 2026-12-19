@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import { ApiError } from "@/lib/api/client";
 import { LoginForm } from "./login-form";
+import en from "@/messages/en.json";
 
 const mocks = vi.hoisted(() => ({
   login: vi.fn(),
@@ -31,7 +32,7 @@ function renderForm(onSuccess?: () => void) {
   const queryClient = new QueryClient();
   return render(
     <QueryClientProvider client={queryClient}>
-      <I18nProvider initialLocale="en">
+      <I18nProvider initialLocale="en" initialMessages={en}>
         <LoginForm onSuccess={onSuccess} />
       </I18nProvider>
     </QueryClientProvider>,
@@ -52,7 +53,10 @@ describe("LoginForm", () => {
   it("renders Google sign-in and forgot-password links", () => {
     renderForm();
     expect(screen.getByRole("button", { name: "Continue with Google" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Forgot password" })).toHaveAttribute("href", "/forgot-password");
+    expect(screen.getByRole("link", { name: "Forgot password" })).toHaveAttribute(
+      "href",
+      "/forgot-password",
+    );
   });
 
   it("transitions to the two-factor code step and signs in after verification", async () => {
@@ -83,13 +87,14 @@ describe("LoginForm", () => {
     expect(screen.queryByRole("button", { name: "Continue with Google" })).not.toBeInTheDocument();
 
     await user.type(screen.getByLabelText("Verification code"), "038451");
-    await user.click(screen.getByRole("button", { name: "Verify and sign in" }));
 
-    expect(mocks.verify).toHaveBeenCalledWith({
-      email: "coder@example.com",
-      code: "038451",
-      challengeToken: "challenge-1",
-    });
+    await waitFor(() =>
+      expect(mocks.verify).toHaveBeenCalledWith({
+        email: "coder@example.com",
+        code: "038451",
+        challengeToken: "challenge-1",
+      }),
+    );
     expect(onSuccess).toHaveBeenCalledOnce();
     await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/dashboard"));
   });
@@ -117,7 +122,11 @@ describe("LoginForm", () => {
     const user = userEvent.setup();
     mocks.login.mockRejectedValueOnce(new ApiError("Deactivated", 403, "ACCOUNT_DEACTIVATED"));
     mocks.reactivate.mockResolvedValueOnce({
-      user: { id: "fc2ca7ec-42b7-4e31-b71d-76df5f5272ac", username: "coder_17", email: "coder@example.com" },
+      user: {
+        id: "fc2ca7ec-42b7-4e31-b71d-76df5f5272ac",
+        username: "coder_17",
+        email: "coder@example.com",
+      },
       message: "Account reactivated.",
     });
     renderForm();
@@ -126,14 +135,18 @@ describe("LoginForm", () => {
     await user.type(screen.getByLabelText("Password"), "correct horse battery");
     await user.click(screen.getByRole("button", { name: "Log in" }));
 
-    expect(await screen.findByRole("heading", { name: "Reactivate your account" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Reactivate your account" }),
+    ).toBeInTheDocument();
     expect(screen.getByLabelText("Email")).toHaveValue("coder@example.com");
     await user.click(screen.getByRole("button", { name: "Reactivate account" }));
 
-    await waitFor(() => expect(mocks.reactivate).toHaveBeenCalledWith({
-      email: "coder@example.com",
-      password: "correct horse battery",
-    }));
+    await waitFor(() =>
+      expect(mocks.reactivate).toHaveBeenCalledWith({
+        email: "coder@example.com",
+        password: "correct horse battery",
+      }),
+    );
     expect(await screen.findByRole("button", { name: "Log in" })).toBeInTheDocument();
   });
 
