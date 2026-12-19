@@ -39,7 +39,7 @@ const preferences = {
 const idleMutation = { mutateAsync: vi.fn(), isPending: false };
 const idleQuery = { data: undefined, isPending: false, isError: false, error: null, refetch: vi.fn(), isFetching: false };
 
-vi.mock("@/features/auth/hooks", () => ({ useSessionQuery: () => ({ data: user }) }));
+vi.mock("@/features/auth/hooks", () => ({ useSessionQuery: () => ({ data: user }), useSessionExpiredRedirect: () => false }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.fn() }) }));
 vi.mock("../hooks", () => ({

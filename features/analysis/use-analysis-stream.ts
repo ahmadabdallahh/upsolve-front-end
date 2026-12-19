@@ -40,6 +40,7 @@ export function useAnalysisStream() {
 
   const poll = useAnalysis(state.analysisId ?? "", {
     enabled: state.phase === "disconnected" && Boolean(state.analysisId),
+    pollInterval: false,
   });
   const pollData = poll.data;
   const pollIsError = poll.isError;
@@ -241,22 +242,23 @@ export function useAnalysisStream() {
     }
   }, [pollData, state.analysisId, state.phase]);
 
-  // Retry at a bounded 3s cadence until the poll succeeds or the phase leaves disconnected.
+  // Own the disabled-stream polling cadence so it cannot stack with useAnalysis refetchInterval.
+  const hasPollResult = pollIsError || pollData !== undefined;
   useEffect(() => {
-    if (state.phase !== "disconnected" || !pollIsError || !state.analysisId) return;
+    if (state.phase !== "disconnected" || !state.analysisId || !hasPollResult) return;
     let timer = 0;
     let active = true;
     const tick = () => {
       if (!active) return;
-      void refetchPoll();
       timer = window.setTimeout(tick, 3_000);
+      void refetchPoll();
     };
     timer = window.setTimeout(tick, 3_000);
     return () => {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [pollIsError, refetchPoll, state.analysisId, state.phase]);
+  }, [hasPollResult, pollData, pollIsError, refetchPoll, state.analysisId, state.phase]);
 
   const isStreamActive = state.phase === "connecting" || state.phase === "streaming";
   useEffect(() => {

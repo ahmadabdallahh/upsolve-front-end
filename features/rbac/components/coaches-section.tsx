@@ -5,10 +5,11 @@ import { useTranslations } from "next-intl";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/state-panel";
 import { FormSection } from "@/features/account-settings/components/fields";
-import { avatarSrc } from "@/features/account-settings/helpers";
+import { avatarSrc, safeExternalUrl } from "@/features/account-settings/helpers";
 import type { PublicProfile } from "@/lib/api/contracts";
 import { errorMessage } from "@/lib/utils";
 import { useMyCoachesQuery } from "../hooks";
+import { useSessionExpiredRedirect } from "@/features/auth/hooks";
 
 const LINK_LABEL_KEYS: Record<string, "linkWebsite" | "linkGithub" | "linkLinkedin" | "linkTwitter" | "linkCodeforces"> = {
   website: "linkWebsite",
@@ -21,7 +22,10 @@ const LINK_LABEL_KEYS: Record<string, "linkWebsite" | "linkGithub" | "linkLinked
 function CoachCard({ coach }: { coach: PublicProfile }) {
   const t = useTranslations("Settings.coaches");
   const tProfile = useTranslations("Settings.profile");
-  const links = Object.entries(coach.links ?? {}).filter(([, value]) => Boolean(value));
+  const links = Object.entries(coach.links ?? {}).flatMap(([label, value]) => {
+    const href = safeExternalUrl(value);
+    return href ? [[label, href] as const] : [];
+  });
   const src = avatarSrc(coach.avatarUrl);
   return (
     <li className="grid gap-3 border border-[var(--line)] bg-[var(--surface-2)] p-4">
@@ -49,7 +53,7 @@ function CoachCard({ coach }: { coach: PublicProfile }) {
           {links.map(([label, href]) => (
             <li key={label}>
               <a
-                href={href ?? undefined}
+                href={href}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex border border-[var(--line-2)] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-2)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
@@ -67,21 +71,23 @@ function CoachCard({ coach }: { coach: PublicProfile }) {
 export function CoachesSection() {
   const t = useTranslations("Settings.coaches");
   const { data, isPending, isError, error, refetch, isFetching } = useMyCoachesQuery();
+  const sessionExpired = useSessionExpiredRedirect(isError ? error : null);
   const coaches = data?.coaches ?? [];
 
   return (
     <FormSection title={t("title")} description={t("description")}>
-      {isPending ? (
+      {isPending || (isError && sessionExpired) ? (
         <PageSkeleton label={t("loading")} embedded />
       ) : isError ? (
         <ErrorState
+          headingLevel={3}
           title={t("loadError")}
           description={errorMessage(error, t("loadErrorDescription"))}
           onRetry={() => void refetch()}
           pending={isFetching}
         />
       ) : coaches.length === 0 ? (
-        <EmptyState title={t("emptyTitle")} description={t("emptyDescription")} />
+        <EmptyState headingLevel={3} title={t("emptyTitle")} description={t("emptyDescription")} />
       ) : (
         <ul className="grid gap-3" role="list">
           {coaches.map((coach) => (

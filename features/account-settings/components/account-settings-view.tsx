@@ -30,8 +30,10 @@ export function AccountSettingsView() {
   const [activeId, setActiveId] = useState<SectionId>("profile");
   const active = sections.find((section) => section.id === activeId) ?? sections[0];
   const Active = active.Component;
+  const activeIdResolved = sections.some((section) => section.id === activeId) ? activeId : active.id;
   const activeLabel = t(active.id);
   const activeDescription = t(`${active.id}Desc`);
+  const isActive = activeIdResolved === active.id;
 
   return (
     <main id="main-content" className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-10 sm:px-8 sm:py-14">
@@ -55,11 +57,11 @@ export function AccountSettingsView() {
                 <li key={section.id}>
                   <button
                     type="button"
-                    aria-current={activeId === section.id ? "true" : undefined}
+                    aria-current={isActive ? "true" : undefined}
                     onClick={() => setActiveId(section.id)}
                     className={cn(
                       "min-h-11 w-full border-s-2 px-3 py-2 text-start font-mono text-[11px] uppercase tracking-[0.08em] transition",
-                      activeId === section.id
+                      isActive
                         ? "border-[var(--accent)] bg-[var(--surface-2)] text-[var(--accent)]"
                         : "border-[var(--line)] text-[var(--text-2)] hover:border-[var(--line-2)] hover:text-[var(--text)]",
                     )}

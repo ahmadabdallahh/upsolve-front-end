@@ -11,7 +11,13 @@ const httpUrl = z.url().refine((value) => {
 }, "Link must be an http(s) URL.");
 
 const optionalUrl = httpUrl.or(z.literal(""));
-const codeforcesHandle = z.string().trim().min(3).max(24).regex(/^[A-Za-z0-9_-]+$/).or(z.literal(""));
+const codeforcesHandle = z
+  .string()
+  .trim()
+  .min(3, "Enter at least 3 characters.")
+  .max(24, "Use at most 24 characters.")
+  .regex(/^[A-Za-z0-9_-]+$/, "Use letters, numbers, underscores, or hyphens.")
+  .or(z.literal(""));
 
 export const profileLinksFormSchema = z.object({
   website: optionalUrl,
@@ -24,8 +30,8 @@ export const profileLinksFormSchema = z.object({
 export const profileFormSchema = z.object({
   username: usernameSchema,
   codeforcesHandle,
-  displayName: z.string().trim().max(80),
-  bio: z.string().trim().max(500),
+  displayName: z.string().trim().max(80, "Use at most 80 characters."),
+  bio: z.string().trim().max(500, "Use at most 500 characters."),
   links: profileLinksFormSchema,
 });
 
@@ -39,12 +45,17 @@ function isValidTimeZone(value: string): boolean {
 }
 
 export const preferencesFormSchema = preferenceSchema.extend({
-  timezone: z.string().trim().min(1).max(64).refine(isValidTimeZone, "Enter a valid IANA timezone."),
+  timezone: z
+    .string()
+    .trim()
+    .min(1, "Enter a valid IANA timezone.")
+    .max(64, "Enter a valid IANA timezone.")
+    .refine(isValidTimeZone, "Enter a valid IANA timezone."),
 });
 
 export const changePasswordFormSchema = z
   .object({
-    currentPassword: z.string().min(1).or(z.literal("")).optional(),
+    currentPassword: z.string().min(1, "Password is required.").or(z.literal("")).optional(),
     newPassword: z.string().superRefine((password, context) => {
       const bytes = utf8ByteLength(password);
       if (bytes < 12 || bytes > 72) {
@@ -61,18 +72,18 @@ export const changePasswordFormSchema = z
 
 export const emailChangeFormSchema = z.object({
   email: emailSchema,
-  password: z.string().min(1).optional(),
+  password: z.string().min(1, "Password is required.").optional(),
 });
 
 export const emailConfirmFormSchema = z.object({
   code: verificationCodeSchema,
-  password: z.string().min(1).optional(),
+  password: z.string().min(1, "Password is required.").optional(),
 });
 
-export const deactivateFormSchema = z.object({ password: z.string().min(1).optional() });
+export const deactivateFormSchema = z.object({ password: z.string().min(1, "Password is required.").optional() });
 export const reactivateFormSchema = z.object({ email: emailSchema, password: loginPasswordSchema });
-export const unlinkGoogleFormSchema = z.object({ password: z.string().min(1) });
-export const twoFactorPasswordFormSchema = z.object({ password: z.string().min(1).optional() });
+export const unlinkGoogleFormSchema = z.object({ password: z.string().min(1, "Password is required.") });
+export const twoFactorPasswordFormSchema = z.object({ password: z.string().min(1, "Password is required.").optional() });
 export const twoFactorConfirmFormSchema = z.object({ code: verificationCodeSchema });
 
 export const AVATAR_MAX_BYTES = 2 * 1024 * 1024;

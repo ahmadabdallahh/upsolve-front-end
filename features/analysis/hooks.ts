@@ -22,12 +22,13 @@ export function useAnalysisHistory(filters: AnalysisHistoryFilters = {}) {
   });
 }
 
-export function useAnalysis(analysisId: string, options: { enabled?: boolean } = {}) {
+export function useAnalysis(analysisId: string, options: { enabled?: boolean; pollInterval?: boolean } = {}) {
   return useQuery({
     queryKey: queryKeys.analysis(analysisId),
     queryFn: () => getAnalysis(analysisId),
     enabled: (options.enabled ?? true) && Boolean(analysisId),
     refetchInterval(query) {
+      if (options.pollInterval === false) return false;
       const status = query.state.data?.status;
       return status === "pending" || status === "processing" ? 3_000 : false;
     },

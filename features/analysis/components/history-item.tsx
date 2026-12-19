@@ -7,6 +7,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { AnalysisHistoryItem, AnalysisStatus } from "@/lib/api/contracts";
 import { cn, errorMessage, formatDate } from "@/lib/utils";
+import { ApiError } from "@/lib/api/client";
+import { useSessionExpiredRedirect } from "@/features/auth/hooks";
 import { useDeleteAnalysisMutation } from "../hooks";
 
 const STATUS_BADGE: Record<AnalysisStatus, string> = {
@@ -30,6 +32,8 @@ export function AnalysisHistoryItem({ item }: { item: AnalysisHistoryItem }) {
   const locale = useLocale();
   const linkLabel = item.status === "completed" ? t("viewReport") : t("viewStatus");
   const [confirming, setConfirming] = useState(false);
+  const [authError, setAuthError] = useState<unknown>(null);
+  useSessionExpiredRedirect(authError);
   const deleteMutation = useDeleteAnalysisMutation();
 
   async function handleDelete() {
@@ -38,6 +42,7 @@ export function AnalysisHistoryItem({ item }: { item: AnalysisHistoryItem }) {
       toast.success(t("removed"));
       setConfirming(false);
     } catch (error) {
+      if (error instanceof ApiError && error.status === 401) setAuthError(error);
       toast.error(errorMessage(error, t("removeError")));
       setConfirming(false);
     }

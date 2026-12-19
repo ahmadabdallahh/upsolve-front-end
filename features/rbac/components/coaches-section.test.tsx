@@ -15,6 +15,9 @@ const coachesQuery = vi.hoisted(() => ({
 vi.mock("../hooks", () => ({
   useMyCoachesQuery: () => coachesQuery,
 }));
+vi.mock("@/features/auth/hooks", () => ({
+  useSessionExpiredRedirect: () => false,
+}));
 
 describe("CoachesSection", () => {
   afterEach(cleanup);

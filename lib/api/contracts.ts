@@ -22,6 +22,7 @@ export const userSchema = z.object({
   avatarUrl: z.string().nullable().optional(),
   deactivatedAt: z.string().nullable().optional(),
   twoFactorEnabled: z.boolean().optional().default(false),
+  hasLocalPassword: z.boolean().optional(),
 });
 
 export const publicProfileSchema = z.object({

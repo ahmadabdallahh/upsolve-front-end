@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { useValidationMessage } from "@/components/use-validation-message";
 import { errorMessage } from "@/lib/utils";
+import { downloadBlob } from "@/features/rbac/helpers";
 import { exportAccountData } from "../api";
 import { useDeactivateMutation, useReactivateMutation } from "../hooks";
 import { deactivateFormSchema, reactivateFormSchema } from "../schemas";
@@ -31,12 +32,7 @@ function ExportForm() {
     setPending(format);
     try {
       const blob = await exportAccountData(format);
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = `upsolve-export.${format}`;
-      anchor.click();
-      URL.revokeObjectURL(url);
+      downloadBlob(blob, `upsolve-export.${format}`);
       toast.success(t("exportDownloaded"));
     } catch (cause) {
       toast.error(errorMessage(cause, t("exportError")));

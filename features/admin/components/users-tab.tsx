@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PageSkeleton } from "@/components/ui/skeleton";
@@ -94,6 +94,8 @@ export function UsersTab() {
         <p className="text-sm leading-6 text-[var(--text-2)]">{t("description")}</p>
       </header>
 
+      {selectedId ? <UserDetailPanel key={selectedId} userId={selectedId} /> : null}
+
       <form onSubmit={submit} className="grid items-end gap-3 border border-[var(--line)] bg-[var(--surface)] p-4 sm:grid-cols-2 lg:grid-cols-4">
         <label className="grid gap-2 sm:col-span-2">
           <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">{t("searchLabel")}</span>
@@ -136,19 +138,20 @@ export function UsersTab() {
 
       {isPending ? (
         <PageSkeleton label={t("loading")} embedded />
-      ) : isError ? (
+      ) : isError && users.length === 0 ? (
         <ErrorState
+          headingLevel={3}
           title={t("loadError")}
           description={errorMessage(error, t("loadErrorDescription"))}
           onRetry={() => void refetch()}
           pending={isFetching}
         />
       ) : users.length === 0 ? (
-        <EmptyState title={t("emptyTitle")} description={t("emptyDescription")} />
+        <EmptyState headingLevel={3} title={t("emptyTitle")} description={t("emptyDescription")} />
       ) : (
         <>
           <div role="region" tabIndex={0} aria-label={t("tableLabel")} className="overflow-x-auto border border-[var(--line)]">
-            <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+            <table className="w-full min-w-[640px] border-collapse text-start text-sm">
               <thead className="bg-[var(--surface-2)] font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--text-2)]">
                 <tr>
                   <th scope="col" className="px-3 py-3">{t("colUser")}</th>
@@ -193,8 +196,6 @@ export function UsersTab() {
           />
         </>
       )}
-
-      {selectedId ? <UserDetailPanel key={selectedId} userId={selectedId} /> : null}
     </div>
   );
 }
@@ -212,6 +213,7 @@ function UserDetailPanel({ userId }: { userId: string }) {
   if (isError || !data) {
     return (
       <ErrorState
+        headingLevel={3}
         title={t("detailError")}
         description={errorMessage(error, t("loadErrorDescription"))}
         onRetry={() => void refetch()}
@@ -226,6 +228,7 @@ function UserDetailContent({ user }: { user: AdminUserDetail }) {
   const t = useTranslations("Admin.users");
   const tRbac = useTranslations("Rbac");
   const { data: session } = useSessionQuery();
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const [role, setRole] = useState<UserRole>(user.role);
   const [feedback, setFeedback] = useState<string | null>(null);
   const updateRole = useUpdateRoleMutation(user.id);
@@ -233,6 +236,11 @@ function UserDetailContent({ user }: { user: AdminUserDetail }) {
   const reactivate = useReactivateUserMutation(user.id);
   const revokeSessions = useRevokeUserSessionsMutation(user.id);
   const isSelf = session?.id === user.id;
+
+  useEffect(() => {
+    headingRef.current?.focus();
+    headingRef.current?.scrollIntoView?.({ block: "start" });
+  }, []);
 
   async function handleRoleChange() {
     setFeedback(null);
@@ -292,7 +300,7 @@ function UserDetailContent({ user }: { user: AdminUserDetail }) {
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--line)] pb-4">
         <div className="grid gap-1">
           <p className="eyebrow">{t("detailEyebrow")}</p>
-          <h3 id="admin-user-detail" className="text-xl font-extrabold uppercase tracking-[-0.02em]">
+          <h3 id="admin-user-detail" ref={headingRef} tabIndex={-1} className="text-xl font-extrabold uppercase tracking-[-0.02em]">
             {user.displayName || user.username}
           </h3>
           <p className="font-mono text-[11px] text-[var(--muted)] break-all" dir="ltr">{user.email}</p>

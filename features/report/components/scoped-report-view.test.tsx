@@ -60,6 +60,12 @@ describe("ScopedReportView", () => {
     expect(screen.getByRole("heading", { name: "Wrong role for this page" })).toBeInTheDocument();
   });
 
+  it("renders a page h1 alongside the generic error state", () => {
+    renderView({ error: new ApiError("Server down", 500, "INTERNAL_ERROR") });
+    expect(screen.getByRole("heading", { level: 1, name: "Report" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Could not load report" })).toBeInTheDocument();
+  });
+
   it("renders a loading skeleton while the report is pending", () => {
     renderView({ isPending: true, isError: false });
     expect(screen.getByRole("status", { name: "Loading report" })).toBeInTheDocument();

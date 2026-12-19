@@ -26,7 +26,33 @@ export const CALLBACK_ERROR_KEYS: Record<string, string> = {
   OAUTH_FAILED: "callbackError",
 };
 
-// shortcut: callback has no intent param, so link-only codes pick the link-flow retry URL.
+// OAuth callback URLs do not carry the originating intent; remember link flow client-side.
+export const OAUTH_LINK_INTENT_KEY = "oauthIntent";
+
+export function setOAuthLinkIntent() {
+  try {
+    window.sessionStorage.setItem(OAUTH_LINK_INTENT_KEY, "link");
+  } catch {
+    // Storage may be unavailable; retry falls back to the login URL.
+  }
+}
+
+export function readOAuthLinkIntent() {
+  try {
+    return window.sessionStorage.getItem(OAUTH_LINK_INTENT_KEY) === "link";
+  } catch {
+    return false;
+  }
+}
+
+export function clearOAuthLinkIntent() {
+  try {
+    window.sessionStorage.removeItem(OAUTH_LINK_INTENT_KEY);
+  } catch {
+    // Storage may be unavailable.
+  }
+}
+
 export const LINK_RETRY_CODES = new Set([
   "EMAIL_VERIFICATION_REQUIRED",
   "OAUTH_EMAIL_MISMATCH",

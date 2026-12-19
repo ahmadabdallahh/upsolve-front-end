@@ -22,8 +22,9 @@ import {
 function useCacheSessionUser() {
   const queryClient = useQueryClient();
   return (user: User) => {
+    // A new session must not inherit cached data from the previous account.
+    queryClient.removeQueries();
     queryClient.setQueryData(queryKeys.session, user);
-    queryClient.invalidateQueries({ queryKey: ["analyses"] });
   };
 }
 
@@ -79,8 +80,7 @@ export function useResetPasswordMutation() {
     mutationFn: resetPassword,
     onSuccess: () => {
       resetCsrfToken();
-      queryClient.removeQueries({ queryKey: queryKeys.session });
-      queryClient.removeQueries({ queryKey: ["analyses"] });
+      queryClient.removeQueries();
     },
   });
 }
@@ -91,8 +91,7 @@ export function useLogoutMutation() {
     mutationFn: logout,
     onSuccess: () => {
       resetCsrfToken();
-      queryClient.removeQueries({ queryKey: queryKeys.session });
-      queryClient.removeQueries({ queryKey: ["analyses"] });
+      queryClient.removeQueries();
     },
   });
 }

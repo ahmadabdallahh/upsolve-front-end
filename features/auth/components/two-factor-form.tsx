@@ -27,6 +27,7 @@ export function TwoFactorForm({
   onBack: () => void;
 }) {
   const t = useTranslations("AuthExtra.twoFactor");
+  const tGoogle = useTranslations("AuthExtra.google");
   const translate = useValidationMessage();
   const verifyMutation = useVerifyTwoFactorMutation();
   const resendMutation = useResendTwoFactorMutation();
@@ -62,6 +63,8 @@ export function TwoFactorForm({
       if (error.code === "INVALID_TWO_FACTOR_CHALLENGE") return t("invalidChallenge");
       if (error.code === "RATE_LIMITED" || error.status === 429) return t("rateLimited");
       if (error.code === "INVALID_VERIFICATION_CODE") return t("error");
+      if (error.code === "ACCOUNT_DEACTIVATED") return tGoogle("callbackDeactivated");
+      if (error.code === "EMAIL_VERIFICATION_REQUIRED") return tGoogle("callbackVerificationRequired");
     }
     return t("error");
   }
@@ -142,7 +145,6 @@ export function TwoFactorForm({
           type="button"
           variant="secondary"
           className="w-full"
-          aria-label={t("resend")}
           onClick={() => void handleResend()}
           disabled={cooldown > 0}
           pending={resendMutation.isPending}

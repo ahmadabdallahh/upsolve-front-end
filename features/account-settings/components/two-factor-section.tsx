@@ -131,7 +131,7 @@ export function TwoFactorSection() {
     );
   }
   if (isError) return (
-    <ErrorState title={t("loadError")} description={t("loadErrorDescription")} onRetry={() => void refetch()} pending={isFetching} />
+    <ErrorState headingLevel={3} title={t("loadError")} description={t("loadErrorDescription")} onRetry={() => void refetch()} pending={isFetching} />
   );
 
   return (

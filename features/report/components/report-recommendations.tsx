@@ -33,6 +33,7 @@ export function ReportRecommendations({ items }: { items: Recommendation[] }) {
     >
       {items.length === 0 ? (
         <EmptyState
+          headingLevel={3}
           title={t("emptyTitle")}
           description={t("emptyDescription")}
         />

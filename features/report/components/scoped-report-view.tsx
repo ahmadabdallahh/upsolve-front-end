@@ -108,6 +108,7 @@ export function ScopedReportView({
     }
     return (
       <main id="main-content" className="mx-auto grid w-full max-w-3xl gap-6 px-5 py-12 sm:px-8">
+        <h1 className="sr-only">{t("reportSr")}</h1>
         <ErrorState
           title={t("couldNotLoad")}
           description={errorMessage(error, t("loadDescription"))}

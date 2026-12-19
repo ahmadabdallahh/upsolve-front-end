@@ -185,6 +185,7 @@ function DefaultModelSection({ settings }: { settings: AiSettings }) {
 
       {savedProviders.length === 0 ? (
         <EmptyState
+          headingLevel={3}
           title={t("noKeysTitle")}
           description={t("noKeysDescription")}
         />

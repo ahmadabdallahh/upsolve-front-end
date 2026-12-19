@@ -2,7 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -31,7 +30,6 @@ export function ResetPasswordForm({
   const tForgot = useTranslations("AuthExtra.forgotForm");
   const tPage = useTranslations("AuthPagesExtra.resetPassword");
   const translate = useValidationMessage();
-  const router = useRouter();
   const resetMutation = useResetPasswordMutation();
   const [done, setDone] = useState(false);
   const {
@@ -52,7 +50,6 @@ export function ResetPasswordForm({
       await resetMutation.mutateAsync(toResetPasswordPayload(values));
       setDone(true);
       toast.success(t("success"));
-      router.replace("/login");
     } catch (error) {
       if (error instanceof ApiError && error.code === "INVALID_RESET_TOKEN") {
         const message = t("invalidToken");

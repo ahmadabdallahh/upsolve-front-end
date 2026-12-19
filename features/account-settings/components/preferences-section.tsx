@@ -9,7 +9,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/state-panel";
 import { TextField } from "@/components/ui/text-field";
 import { useValidationMessage } from "@/components/use-validation-message";
+import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/utils";
+import { useSessionExpiredRedirect } from "@/features/auth/hooks";
 import { applyLanguage } from "@/lib/language";
 import type { Preferences } from "@/lib/api/contracts";
 import { usePreferencesQuery, useResetPreferencesMutation, useUpdatePreferencesMutation } from "../hooks";
@@ -42,7 +44,8 @@ export function PreferencesSection() {
   const t = useTranslations("Settings.preferences");
   const tCommon = useTranslations("Common");
   const { data, isPending, isError, error, refetch, isFetching } = usePreferencesQuery();
-  if (isPending) {
+  const sessionExpired = useSessionExpiredRedirect(isError ? error : null);
+  if (isPending || (isError && sessionExpired)) {
     return <div role="status" aria-label={t("loading")}><Skeleton className="h-96 w-full" /></div>;
   }
   if (isError || !data) {
@@ -65,6 +68,8 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
   const translate = useValidationMessage();
   const [form, setForm] = useState<PreferencesFormValues>(saved);
   const [error, setError] = useState<string | null>(null);
+  const [authError, setAuthError] = useState<unknown>(null);
+  useSessionExpiredRedirect(authError);
   const update = useUpdatePreferencesMutation();
   const reset = useResetPreferencesMutation();
 
@@ -91,6 +96,7 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
       router.refresh();
       toast.success(t("saved"));
     } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 401) setAuthError(cause);
       toast.error(errorMessage(cause, t("saveError")));
     }
   }
@@ -104,6 +110,7 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
       router.refresh();
       toast.success(t("resetSuccess"));
     } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 401) setAuthError(cause);
       toast.error(errorMessage(cause, t("resetError")));
     }
   }

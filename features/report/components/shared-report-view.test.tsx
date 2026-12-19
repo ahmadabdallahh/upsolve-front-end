@@ -11,7 +11,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("./report-content", () => ({
   ReportContent: ({ analysis }: { analysis: { codeforcesUsername: string } }) => (
     <main id="main-content">
-      <h1>{analysis.codeforcesUsername}</h1>
+      <h2>{analysis.codeforcesUsername}</h2>
       report for {analysis.codeforcesUsername}
     </main>
   ),

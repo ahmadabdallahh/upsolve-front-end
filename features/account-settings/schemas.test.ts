@@ -9,6 +9,7 @@ import {
   reactivateFormSchema,
   twoFactorConfirmFormSchema,
   twoFactorPasswordFormSchema,
+  unlinkGoogleFormSchema,
   validateAvatarFile,
 } from "./schemas";
 import type { Preferences } from "@/lib/api/contracts";
@@ -85,6 +86,15 @@ describe("account settings schemas", () => {
     expect(twoFactorPasswordFormSchema.safeParse({ password: "secret" }).success).toBe(true);
     expect(twoFactorConfirmFormSchema.safeParse({ code: "038451" }).success).toBe(true);
     expect(twoFactorConfirmFormSchema.safeParse({ code: "12345" }).success).toBe(false);
+  });
+
+  it("uses translated validation messages for unlink password and profile limits", () => {
+    const unlink = unlinkGoogleFormSchema.safeParse({ password: "" });
+    expect(unlink.success).toBe(false);
+    expect(unlink.error?.issues[0]?.message).toBe("Password is required.");
+    const profileError = profileFormSchema.safeParse({ ...profile, codeforcesHandle: "ab", bio: "x".repeat(501) });
+    expect(profileError.error?.issues.map((issue) => issue.message)).toContain("Enter at least 3 characters.");
+    expect(profileError.error?.issues.map((issue) => issue.message)).toContain("Use at most 500 characters.");
   });
 
   it("accepts only JPEG, PNG, or WebP up to 2 MB", () => {

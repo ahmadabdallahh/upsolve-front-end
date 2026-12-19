@@ -7,7 +7,7 @@ import { useId, useState, type KeyboardEvent } from "react";
 import { WarningCircle } from "@phosphor-icons/react";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/state-panel";
-import { avatarSrc } from "@/features/account-settings/helpers";
+import { avatarSrc, safeExternalUrl } from "@/features/account-settings/helpers";
 import { buttonStyles } from "@/components/ui/button";
 import { LoadMore } from "@/features/rbac/components/load-more";
 import { ForbiddenPanel } from "@/features/rbac/components/role-gate";
@@ -148,7 +148,10 @@ export function CoachStudentView({ studentId }: { studentId: string }) {
 function StudentProfileCard({ student }: { student: PublicProfile }) {
   const t = useTranslations("Coach.student");
   const tProfile = useTranslations("Settings.profile");
-  const links = Object.entries(student.links ?? {}).filter(([, value]) => Boolean(value));
+  const links = Object.entries(student.links ?? {}).flatMap(([label, value]) => {
+    const href = safeExternalUrl(value);
+    return href ? [[label, href] as const] : [];
+  });
   const src = avatarSrc(student.avatarUrl);
   return (
     <section className="panel-elevated grid gap-4 p-6" aria-label={t("profileLabel")}>
@@ -176,7 +179,7 @@ function StudentProfileCard({ student }: { student: PublicProfile }) {
         <ul className="flex flex-wrap gap-2" role="list">
           {links.map(([label, href]) => (
             <li key={label}>
-              <a href={href ?? undefined} target="_blank" rel="noreferrer" className="inline-flex border border-[var(--line-2)] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-2)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]">
+              <a href={href} target="_blank" rel="noreferrer" className="inline-flex border border-[var(--line-2)] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-2)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]">
                 {LINK_LABEL_KEYS[label] ? tProfile(LINK_LABEL_KEYS[label]) : label}
               </a>
             </li>
@@ -209,7 +212,7 @@ function StudentAnalyses({ studentId }: { studentId: string }) {
   );
 
   if (isPending) return <PageSkeleton label={t("loadingAnalyses")} embedded />;
-  if (isError) {
+  if (isError && analyses.length === 0) {
     if (sessionExpired) return <PageSkeleton label={t("loadingAnalyses")} embedded />;
     if (error instanceof ApiError && error.status === 403) {
       return <ForbiddenPanel role="coach" homeHref="/dashboard" embedded />;
@@ -284,7 +287,7 @@ function StudentContests({ handle, active }: { handle: string | null | undefined
     return <EmptyState title={t("contestsEmptyTitle")} description={t("contestsNoHandle")} />;
   }
   if (isPending) return <PageSkeleton label={t("loadingContests")} embedded />;
-  if (isError) {
+  if (isError && contests.length === 0) {
     if (sessionExpired) return <PageSkeleton label={t("loadingContests")} embedded />;
     if (error instanceof ApiError && error.status === 403) {
       return <ForbiddenPanel role="coach" homeHref="/dashboard" embedded />;

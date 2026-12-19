@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { WarningCircle } from "@phosphor-icons/react";
 import { buttonStyles } from "@/components/ui/button";
 import { PageSkeleton } from "@/components/ui/skeleton";
+import { ErrorState } from "@/components/ui/state-panel";
 import { useSessionQuery } from "@/features/auth/hooks";
 import type { UserRole } from "@/lib/api/contracts";
 import { roleHome } from "../helpers";
@@ -50,8 +51,22 @@ export function ForbiddenPanel({
 }
 
 export function RoleGate({ role, children }: { role: UserRole; children: ReactNode }) {
-  const { data: user, isPending } = useSessionQuery();
-  if (isPending || !user) return <PageSkeleton />;
+  const tCommon = useTranslations("Common");
+  const { data: user, isPending, isError, error, refetch, isFetching } = useSessionQuery();
+  if (isPending) return <PageSkeleton />;
+  if (isError) {
+    return (
+      <main id="main-content" className="mx-auto grid w-full max-w-3xl gap-6 px-5 py-12 sm:px-8">
+        <ErrorState
+          title={tCommon("couldNotLoadSection")}
+          description={error instanceof Error ? error.message : tCommon("pleaseTryAgain")}
+          onRetry={() => void refetch()}
+          pending={isFetching}
+        />
+      </main>
+    );
+  }
+  if (!user) return <PageSkeleton />;
   if ((user.role ?? "user") !== role) return <ForbiddenPanel role={user.role ?? "user"} />;
   return <>{children}</>;
 }

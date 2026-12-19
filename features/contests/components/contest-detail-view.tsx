@@ -170,7 +170,7 @@ function MissedOpportunitiesTable({ opportunities }: { opportunities: ContestMis
   const locale = useLocale();
   return (
     <div role="region" tabIndex={0} aria-label={t("missedTableLabel")} className="overflow-x-auto border border-[var(--line)]">
-      <table className="w-full min-w-[860px] border-collapse text-left text-sm">
+      <table className="w-full min-w-[860px] border-collapse text-start text-sm">
         <thead className="bg-[var(--surface-2)] font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--text-2)]">
           <tr>
             <th scope="col" className="px-3 py-3">{t("colPriority")}</th>
@@ -212,7 +212,7 @@ function ProblemsTable({ problems }: { problems: ContestProblem[] }) {
   const locale = useLocale();
   return (
     <div role="region" tabIndex={0} aria-label={t("problemsTableLabel")} className="overflow-x-auto border border-[var(--line)]">
-      <table className="w-full min-w-[1320px] border-collapse text-left text-sm">
+      <table className="w-full min-w-[1320px] border-collapse text-start text-sm">
         <thead className="bg-[var(--surface-2)] font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--text-2)]">
           <tr>
             <th scope="col" className="px-3 py-3">{t("colProblem")}</th>

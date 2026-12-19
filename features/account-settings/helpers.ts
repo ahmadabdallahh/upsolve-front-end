@@ -40,6 +40,16 @@ export function avatarSrc(avatarUrl?: string | null): string | null {
   return avatarUrl.startsWith(prefix) ? apiUrl(avatarUrl.slice(prefix.length)) : avatarUrl;
 }
 
+export function safeExternalUrl(value?: string | null): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:" ? value : null;
+  } catch {
+    return null;
+  }
+}
+
 export function formatTimestamp(value: string | null, locale?: string): string {
   if (!value) return "—";
   const date = new Date(value);

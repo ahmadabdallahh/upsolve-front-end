@@ -75,7 +75,7 @@ describe("apiFetch", () => {
     expect(await getCsrfToken()).toBe("token-1");
   });
 
-  it("throws a typed API error and refreshes CSRF after a 403", async () => {
+  it("refreshes CSRF and retries once after a CSRF_INVALID 403", async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(json({ data: { csrfToken: "token-1" } }))
@@ -84,14 +84,34 @@ describe("apiFetch", () => {
       .mockResolvedValueOnce(json({ data: { value: 4 } }));
     vi.stubGlobal("fetch", fetchMock);
 
+    await expect(
+      apiFetch("/thing", okSchema, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: "test" }),
+      }),
+    ).resolves.toEqual({ value: 4 });
+
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(fetchMock.mock.calls[2][0]).toBe("http://localhost:8000/api/v1/auth/csrf");
+    expect(requestHeaders(fetchMock.mock.calls[1]).get("X-CSRF-Token")).toBe("token-1");
+    expect(requestHeaders(fetchMock.mock.calls[3]).get("X-CSRF-Token")).toBe("token-2");
+    expect(fetchMock.mock.calls[3][1]).toMatchObject({ body: JSON.stringify({ name: "test" }) });
+  });
+
+  it("does not retry or reset CSRF on a non-CSRF 403", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json({ data: { csrfToken: "token-1" } }))
+      .mockResolvedValueOnce(json({ error: { code: "FORBIDDEN", message: "Not allowed." } }, 403));
+    vi.stubGlobal("fetch", fetchMock);
+
     const error = await apiFetch("/thing", okSchema, { method: "POST" }).catch((reason: unknown) => reason);
 
     expect(error).toBeInstanceOf(ApiError);
-    expect(error).toMatchObject({ status: 403, code: "CSRF_INVALID", message: "CSRF token expired." });
-
-    await expect(apiFetch("/thing", okSchema, { method: "POST" })).resolves.toEqual({ value: 4 });
-    expect(fetchMock).toHaveBeenCalledTimes(4);
-    expect(requestHeaders(fetchMock.mock.calls[3]).get("X-CSRF-Token")).toBe("token-2");
+    expect(error).toMatchObject({ status: 403, code: "FORBIDDEN", message: "Not allowed." });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await expect(getCsrfToken()).resolves.toBe("token-1");
   });
 
   it("returns undefined for 204 responses", async () => {

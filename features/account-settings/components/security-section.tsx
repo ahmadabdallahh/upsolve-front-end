@@ -9,6 +9,9 @@ import { ErrorState } from "@/components/ui/state-panel";
 import { TextField } from "@/components/ui/text-field";
 import { useValidationMessage } from "@/components/use-validation-message";
 import { googleLinkUrl } from "@/features/auth/api";
+import { clearOAuthLinkIntent, setOAuthLinkIntent } from "@/features/auth/oauth-callback-status";
+import { useSessionExpiredRedirect } from "@/features/auth/hooks";
+import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/utils";
 import { useChangePasswordMutation, useConfirmEmailChangeMutation, useGoogleAccountsQuery, useRequestEmailChangeMutation, useUnlinkGoogleMutation } from "../hooks";
 import { changePasswordFormSchema, emailChangeFormSchema, emailConfirmFormSchema, unlinkGoogleFormSchema } from "../schemas";
@@ -33,6 +36,8 @@ function ChangePasswordForm() {
   const translate = useValidationMessage();
   const [form, setForm] = useState({ currentPassword: "", newPassword: "", confirmPassword: "" });
   const [error, setError] = useState<string | null>(null);
+  const [authError, setAuthError] = useState<unknown>(null);
+  useSessionExpiredRedirect(authError);
   const mutation = useChangePasswordMutation();
 
   async function handleSubmit() {
@@ -47,6 +52,7 @@ function ChangePasswordForm() {
       setForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
       toast.success(t("passwordChanged"));
     } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 401) setAuthError(cause);
       toast.error(errorMessage(cause, t("passwordChangeError")));
     }
   }
@@ -71,6 +77,8 @@ function ChangeEmailForm() {
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [authError, setAuthError] = useState<unknown>(null);
+  useSessionExpiredRedirect(authError);
   const request = useRequestEmailChangeMutation();
   const confirm = useConfirmEmailChangeMutation();
 
@@ -85,6 +93,7 @@ function ChangeEmailForm() {
       const result = await request.mutateAsync(parsed.data);
       toast.success(result.message);
     } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 401) setAuthError(cause);
       toast.error(errorMessage(cause, t("emailRequestError")));
     }
   }
@@ -102,6 +111,7 @@ function ChangeEmailForm() {
       setPassword("");
       toast.success(t("emailUpdated"));
     } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 401) setAuthError(cause);
       toast.error(errorMessage(cause, t("emailConfirmError")));
     }
   }
@@ -129,7 +139,10 @@ function GoogleAccountsForm() {
   const locale = useLocale();
   const translate = useValidationMessage();
   const { data, isPending, isError, error, refetch, isFetching } = useGoogleAccountsQuery();
+  const sessionExpired = useSessionExpiredRedirect(isError ? error : null);
   const [password, setPassword] = useState("");
+  const [authError, setAuthError] = useState<unknown>(null);
+  useSessionExpiredRedirect(authError);
   const [showUnlink, setShowUnlink] = useState(false);
   const [linking, setLinking] = useState(false);
   const [linkError, setLinkError] = useState<string | null>(null);
@@ -139,9 +152,11 @@ function GoogleAccountsForm() {
     setLinkError(null);
     try {
       setLinking(true);
+      setOAuthLinkIntent();
       window.location.assign(googleLinkUrl());
     } catch {
       setLinking(false);
+      clearOAuthLinkIntent();
       const message = tGoogle("linkError");
       setLinkError(message);
       toast.error(message);
@@ -160,13 +175,15 @@ function GoogleAccountsForm() {
       setPassword("");
       toast.success(t("googleUnlinked"));
     } catch (cause) {
-      toast.error(errorMessage(cause, t("googleUnlinkError")));
+      if (cause instanceof ApiError && cause.status === 401) setAuthError(cause);
+      const code = cause instanceof ApiError ? cause.code : undefined;
+      toast.error(code === "LOCAL_PASSWORD_REQUIRED" ? t("localPasswordRequired") : errorMessage(cause, t("googleUnlinkError")));
     }
   }
 
-  if (isPending) return <FormSection title={t("linkedTitle")} description={t("linkedDescription")}><div role="status" aria-label={t("loadingLinked")}><Skeleton className="h-16 w-full" /></div></FormSection>;
+  if (isPending || (isError && sessionExpired)) return <FormSection title={t("linkedTitle")} description={t("linkedDescription")}><div role="status" aria-label={t("loadingLinked")}><Skeleton className="h-16 w-full" /></div></FormSection>;
   if (isError) return (
-    <ErrorState title={t("loadLinkedError")} description={error instanceof Error ? error.message : tCommon("pleaseTryAgain")} onRetry={() => void refetch()} pending={isFetching} />
+    <ErrorState headingLevel={3} title={t("loadLinkedError")} description={error instanceof Error ? error.message : tCommon("pleaseTryAgain")} onRetry={() => void refetch()} pending={isFetching} />
   );
 
   const linked = data?.accounts.find((account) => account.provider === "google");

@@ -154,8 +154,7 @@ export function useDeactivateMutation() {
     mutationFn: deactivateAccount,
     onSuccess: () => {
       resetCsrfToken();
-      queryClient.removeQueries({ queryKey: queryKeys.session });
-      queryClient.removeQueries({ queryKey: ["account"] });
+      queryClient.removeQueries();
     },
   });
 }

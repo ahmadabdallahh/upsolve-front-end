@@ -26,7 +26,12 @@ function TablePanel({
       <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-2)]">
         {title} <span className="text-[var(--muted)]">({count})</span>
       </h3>
-      <div className="overflow-x-auto border border-[var(--line)] bg-[var(--surface)]">{children}</div>
+      <div
+        role="region"
+        tabIndex={0}
+        aria-label={title}
+        className="overflow-x-auto border border-[var(--line)] bg-[var(--surface)]"
+      >{children}</div>
     </div>
   );
 }
@@ -48,6 +53,7 @@ export function ReportTables({ report }: { report: AnalysisReport }) {
     >
       {allEmpty ? (
         <EmptyState
+          headingLevel={3}
           title={t("emptyTitle")}
           description={t("emptyDescription")}
         />
