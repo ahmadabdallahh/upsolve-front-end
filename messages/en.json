@@ -1551,7 +1551,6 @@
       "markDoneAria": "Mark {title} as done",
       "markSkippedAria": "Skip {title}",
       "openProblem": "Open {title} on Codeforces (opens in a new tab)",
-      "newTabHint": "opens in a new tab",
       "hiddenSkipped": "{count, plural, one {# skipped item hidden from this plan.} other {# skipped items hidden from this plan.}}",
       "allSkippedTitle": "All problems skipped",
       "allSkippedDescription": "Regenerate the plan to get fresh recommendations.",
@@ -1570,7 +1569,6 @@
     "dashboard": {
       "eyebrow": "Next training action",
       "title": "Your next problem",
-      "description": "Keep your weekly action loop moving.",
       "loading": "Loading next training action",
       "error": "Could not load your training plan.",
       "emptyTitle": "Turn analysis into practice",

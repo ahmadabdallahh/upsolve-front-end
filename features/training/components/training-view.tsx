@@ -65,15 +65,18 @@ export function TrainingView() {
       </header>
 
       {data.plan === null ? (
-        <EmptyState
-          title={t("empty.title")}
-          description={t("empty.description")}
-          action={
-            <Link href="/dashboard" className={buttonStyles({ compact: true })}>
-              {t("empty.action")}
-            </Link>
-          }
-        />
+        <>
+          <EmptyState
+            title={t("empty.title")}
+            description={t("empty.description")}
+            action={
+              <Link href="/dashboard" className={buttonStyles({ compact: true })}>
+                {t("empty.action")}
+              </Link>
+            }
+          />
+          <TrainingHistory history={data.history} locale={locale} />
+        </>
       ) : (
         <>
           <TrainingPlanHeader plan={data.plan} locale={locale} regenerate={regenerate} />

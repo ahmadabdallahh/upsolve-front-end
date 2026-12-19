@@ -50,7 +50,7 @@ function DashboardContent({ aiSettings }: { aiSettings: AiSettings | undefined }
       >
         <div className="grid gap-2">
           <p className="eyebrow">{t("newAnalysis")}</p>
-          <h2 id="new-analysis-heading" className="text-xl font-extrabold uppercase tracking-[-0.02em] sm:text-2xl">
+          <h2 id="new-analysis-heading" className="scroll-mt-24 text-xl font-extrabold uppercase tracking-[-0.02em] sm:text-2xl">
             {t("handleHeading")}
           </h2>
         </div>

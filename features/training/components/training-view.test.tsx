@@ -119,7 +119,7 @@ describe("TrainingView", () => {
     });
     expect(problemLink).toHaveAttribute("href", "https://codeforces.com/contest/1900/problem/A");
     expect(problemLink).toHaveAttribute("target", "_blank");
-    expect(problemLink).toHaveAttribute("rel", "noreferrer");
+    expect(problemLink).toHaveAttribute("rel", "noopener noreferrer");
     expect(screen.getByText("Rating 1200")).toBeInTheDocument();
     expect(screen.getByText("dp")).toBeInTheDocument();
     expect(screen.getByText("Build confidence with arrays.")).toBeInTheDocument();

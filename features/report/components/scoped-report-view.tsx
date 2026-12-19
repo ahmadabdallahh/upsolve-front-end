@@ -160,7 +160,7 @@ export function ScopedReportView({
         {exportStatus ? (
           <p
             role={exportStatus.kind === "error" ? "alert" : "status"}
-            className={exportStatus.kind === "error" ? "text-xs text-[var(--danger)]" : "text-xs text-[var(--text-2)]"}
+            className={exportStatus.kind === "error" ? "border border-[var(--danger)] bg-[var(--surface)] p-2 text-xs text-[var(--danger)]" : "text-xs text-[var(--text-2)]"}
           >
             {exportStatus.text}
           </p>
