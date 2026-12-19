@@ -2,26 +2,44 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { TrainingPlan } from "@/lib/api/contracts";
+import { formatDate } from "@/lib/utils";
 import { formatWeekStart } from "../format";
-import type { useRegenerateTrainingPlanMutation } from "../hooks";
-import { regenerateError, type ActionError } from "./training-errors";
+import type {
+  useRegenerateTrainingPlanMutation,
+  useSyncTrainingPlanMutation,
+} from "../hooks";
+import { regenerateError, syncError, type ActionError } from "./training-errors";
 
 type RegenerateMutation = ReturnType<typeof useRegenerateTrainingPlanMutation>;
+type SyncMutation = ReturnType<typeof useSyncTrainingPlanMutation>;
 
 export function TrainingPlanHeader({
   plan,
   locale,
   regenerate,
+  sync,
 }: {
   plan: TrainingPlan;
   locale: string;
   regenerate: RegenerateMutation;
+  sync: SyncMutation;
 }) {
   const t = useTranslations("Training");
   const [error, setError] = useState<ActionError | null>(null);
+  const [syncFailure, setSyncFailure] = useState<string | null>(null);
+  const syncedPlanId = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (syncedPlanId.current === plan.id) return;
+    syncedPlanId.current = plan.id;
+    setSyncFailure(null);
+    sync.mutate(undefined, {
+      onError: (cause) => setSyncFailure(syncError(cause, t)),
+    });
+  }, [plan.id, sync, t]);
 
   async function handleRegenerate() {
     setError(null);
@@ -32,7 +50,16 @@ export function TrainingPlanHeader({
     }
   }
 
+  function handleSync() {
+    if (sync.isPending) return;
+    setSyncFailure(null);
+    sync.mutate(undefined, {
+      onError: (cause) => setSyncFailure(syncError(cause, t)),
+    });
+  }
+
   const summary = plan.summary.trim() || t("header.summaryFallback");
+  const lastSyncedAt = plan.lastSyncedAt ?? null;
 
   return (
     <section
@@ -62,20 +89,56 @@ export function TrainingPlanHeader({
                 {t("header.sourceReport")}
               </Link>
             ) : null}
+            <span className={sync.isPending ? "text-[var(--accent)]" : undefined}>
+              {lastSyncedAt
+                ? t("header.lastSynced", {
+                    date: formatDate(lastSyncedAt, { dateStyle: "medium", timeStyle: "short" }, locale),
+                  })
+                : t("header.notSynced")}
+            </span>
           </div>
         </div>
-        <Button
-          variant="secondary"
-          compact
-          pending={regenerate.isPending}
-          pendingLabel={t("header.regenerating")}
-          onClick={() => void handleRegenerate()}
-        >
-          {t("header.regenerate")}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="secondary"
+            compact
+            pending={sync.isPending}
+            pendingLabel={t("header.syncing")}
+            onClick={handleSync}
+          >
+            {t("header.syncNow")}
+          </Button>
+          <Button
+            variant="secondary"
+            compact
+            pending={regenerate.isPending}
+            pendingLabel={t("header.regenerating")}
+            onClick={() => void handleRegenerate()}
+          >
+            {t("header.regenerate")}
+          </Button>
+        </div>
       </div>
 
       <p className="max-w-3xl text-sm leading-6 text-[var(--text-2)]">{summary}</p>
+
+      {syncFailure ? (
+        <div role="alert" className="grid gap-2 border border-[var(--danger)] bg-[var(--surface)] p-3 text-sm">
+          <p className="font-semibold text-[var(--danger)]">{t("errors.syncTitle")}</p>
+          <p className="text-[var(--text-2)]">{syncFailure}</p>
+          <div>
+            <Button
+              variant="secondary"
+              compact
+              pending={sync.isPending}
+              pendingLabel={t("header.syncing")}
+              onClick={handleSync}
+            >
+              {t("header.retrySync")}
+            </Button>
+          </div>
+        </div>
+      ) : null}
 
       {error ? (
         <div role="alert" className="grid gap-1 border border-[var(--danger)] bg-[var(--surface)] p-3 text-sm">

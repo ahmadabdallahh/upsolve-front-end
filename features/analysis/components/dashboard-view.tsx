@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { ByokPrompt } from "@/features/ai/components/byok-prompt";
 import { RunAiPicker } from "@/features/ai/components/run-ai-picker";
 import { useAiSettingsQuery } from "@/features/ai/hooks";
 import type { AiSettings } from "@/lib/api/contracts";
@@ -41,6 +42,8 @@ function DashboardContent({ aiSettings }: { aiSettings: AiSettings | undefined }
           {t("description")}
         </p>
       </header>
+
+      <ByokPrompt />
 
       <NextTrainingAction />
 

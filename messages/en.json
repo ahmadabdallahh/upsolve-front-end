@@ -955,7 +955,12 @@
       "model": "Model",
       "modelAria": "AI model for this run",
       "serverDefaultShort": "Server default",
-      "addModels": "Add model IDs for this custom provider in Settings."
+      "addModels": "Add model IDs for this custom provider in Settings.",
+      "noKeysHint": "Using server default. Add your AI API key in Settings → AI to use your own models."
+    },
+    "byokPrompt": {
+      "message": "Add your AI API key to use your own or custom models. The server default still works.",
+      "action": "Add AI key"
     }
   },
   "Validation": {
@@ -1508,6 +1513,8 @@
       "regenerateDescription": "Could not regenerate your plan. Try again.",
       "analysisRequired": "Complete an analysis before generating a training plan.",
       "itemUpdate": "Could not update this problem. Try again.",
+      "syncTitle": "Could not sync your plan",
+      "syncDescription": "Could not sync accepted Codeforces submissions. Try again.",
       "rateLimited": "Too many requests. Wait a moment and try again."
     },
     "empty": {
@@ -1522,6 +1529,11 @@
       "sourceReport": "View source report",
       "regenerate": "Regenerate plan",
       "regenerating": "Regenerating",
+      "syncNow": "Sync now",
+      "syncing": "Syncing",
+      "retrySync": "Retry sync",
+      "lastSynced": "Last synced {date}",
+      "notSynced": "Not synced yet",
       "summaryFallback": "Follow the plan below to turn your analysis into deliberate practice."
     },
     "progress": {

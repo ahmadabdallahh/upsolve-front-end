@@ -47,6 +47,7 @@ export function makePlan(overrides: Partial<TrainingPlan> = {}): TrainingPlan {
     weekStart: "2026-06-01T12:00:00.000Z",
     summary: "Focus on DP and graphs.",
     createdAt: "2026-06-01T00:00:00.000Z",
+    lastSyncedAt: null,
     archivedAt: null,
     items: [makeItem()],
     ...overrides,
