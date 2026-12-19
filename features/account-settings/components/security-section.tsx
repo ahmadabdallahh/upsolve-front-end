@@ -90,8 +90,8 @@ function ChangeEmailForm() {
       return;
     }
     try {
-      const result = await request.mutateAsync(parsed.data);
-      toast.success(result.message);
+      await request.mutateAsync(parsed.data);
+      toast.success(t("emailChangeRequested"));
     } catch (cause) {
       if (cause instanceof ApiError && cause.status === 401) setAuthError(cause);
       toast.error(errorMessage(cause, t("emailRequestError")));
@@ -183,7 +183,7 @@ function GoogleAccountsForm() {
 
   if (isPending || (isError && sessionExpired)) return <FormSection title={t("linkedTitle")} description={t("linkedDescription")}><div role="status" aria-label={t("loadingLinked")}><Skeleton className="h-16 w-full" /></div></FormSection>;
   if (isError) return (
-    <ErrorState headingLevel={3} title={t("loadLinkedError")} description={error instanceof Error ? error.message : tCommon("pleaseTryAgain")} onRetry={() => void refetch()} pending={isFetching} />
+    <ErrorState headingLevel={3} title={t("loadLinkedError")} description={errorMessage(error, tCommon("pleaseTryAgain"))} onRetry={() => void refetch()} pending={isFetching} />
   );
 
   const linked = data?.accounts.find((account) => account.provider === "google");

@@ -6,6 +6,7 @@ import { useEffect, type ReactNode } from "react";
 import { ErrorState } from "@/components/ui/state-panel";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
+import { errorMessage } from "@/lib/utils";
 import { useSessionQuery } from "../hooks";
 
 export function RequireAuth({ children }: { children: ReactNode }) {
@@ -32,7 +33,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
       <main id="main-content" className="mx-auto w-full max-w-7xl px-5 py-12 sm:px-8">
         <ErrorState
           title={t("couldNotVerify")}
-          description={error instanceof Error ? error.message : t("pleaseTryAgain")}
+          description={errorMessage(error, t("pleaseTryAgain"))}
           onRetry={() => void refetch()}
           pending={isFetching}
         />

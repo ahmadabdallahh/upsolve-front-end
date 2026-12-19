@@ -70,7 +70,7 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
       handleSignedIn(result.user);
     } catch (error) {
       if (error instanceof ApiError && error.code === "EMAIL_VERIFICATION_REQUIRED") {
-        const message = error.message || t("verifyFirst");
+        const message = errorMessage(error, t("verifyFirst"));
         const email = emailFromIdentifier(values.identifier);
         toast.error(message);
         router.push(email ? `/verify-email?email=${encodeURIComponent(email)}` : "/verify-email");

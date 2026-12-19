@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -41,6 +41,7 @@ interface UserFilters {
 export function UsersTab() {
   const t = useTranslations("Admin.users");
   const tRbac = useTranslations("Rbac");
+  const locale = useLocale();
   const [draft, setDraft] = useState<UserFilters>({ query: "", role: "", status: "" });
   const [filters, setFilters] = useState<UserFilters>({ query: "", role: "", status: "" });
   const [queryError, setQueryError] = useState<string | null>(null);
@@ -176,7 +177,7 @@ export function UsersTab() {
                         {user.deactivatedAt ? t("deactivated") : t("active")}
                       </span>
                     </td>
-                    <td className="px-3 py-3 whitespace-nowrap font-mono text-[11px] text-[var(--text-2)]">{formatDate(user.createdAt)}</td>
+                    <td className="px-3 py-3 whitespace-nowrap font-mono text-[11px] text-[var(--text-2)]">{formatDate(user.createdAt, undefined, locale)}</td>
                     <td className="px-3 py-3">
                       <Button variant={selectedId === user.id ? "primary" : "secondary"} compact onClick={() => setSelectedId(user.id)}>
                         {t("viewDetail")}
@@ -227,6 +228,7 @@ function UserDetailPanel({ userId }: { userId: string }) {
 function UserDetailContent({ user }: { user: AdminUserDetail }) {
   const t = useTranslations("Admin.users");
   const tRbac = useTranslations("Rbac");
+  const locale = useLocale();
   const { data: session } = useSessionQuery();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [role, setRole] = useState<UserRole>(user.role);
@@ -332,11 +334,11 @@ function UserDetailContent({ user }: { user: AdminUserDetail }) {
         </div>
         <div className="grid gap-1">
           <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">{t("colCreated")}</dt>
-          <dd>{formatDate(user.createdAt)}</dd>
+          <dd>{formatDate(user.createdAt, undefined, locale)}</dd>
         </div>
         <div className="grid gap-1">
           <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">{t("deactivatedAt")}</dt>
-          <dd>{formatDate(user.deactivatedAt ?? null)}</dd>
+          <dd>{formatDate(user.deactivatedAt ?? null, undefined, locale)}</dd>
         </div>
       </dl>
 

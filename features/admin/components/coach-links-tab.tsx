@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,7 @@ import { cn, errorMessage, formatDate } from "@/lib/utils";
 
 export function CoachLinksTab() {
   const t = useTranslations("Admin.coachLinks");
+  const locale = useLocale();
   const coachesQuery = useAdminUserOptionsQuery("coach");
   const studentsQuery = useAdminUserOptionsQuery("user");
   const coaches = uniqueById((coachesQuery.data?.pages ?? []).flatMap((page) => page.users))
@@ -194,7 +195,7 @@ export function CoachLinksTab() {
                     </span>
                   </div>
                   <p className="font-mono text-[11px] text-[var(--text-2)]" dir="ltr">@{link.student.username} · {link.student.email}</p>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">{t("linkedSince", { date: formatDate(link.createdAt) })}</p>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">{t("linkedSince", { date: formatDate(link.createdAt, undefined, locale) })}</p>
                 </div>
                 <Button
                   variant="danger"

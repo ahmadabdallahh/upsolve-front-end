@@ -87,7 +87,16 @@
       "activity": "Activity",
       "weeklyGoal": "weekly goal",
       "dp": "DP",
-      "graphs": "Graphs"
+      "graphs": "Graphs",
+      "days": [
+        "M",
+        "T",
+        "W",
+        "T",
+        "F",
+        "S",
+        "S"
+      ]
     },
     "features": {
       "title": "Everything you need to improve",
@@ -357,7 +366,79 @@
       "analysisCancelled": "Analysis was cancelled.",
       "analysisFailed": "Analysis could not be completed.",
       "streamClosed": "The analysis stream ended before it started. Retry to continue.",
-      "networkError": "Could not connect to the analysis service. Check your connection and retry."
+      "networkError": "Could not connect to the analysis service. Check your connection and retry.",
+      "stages": {
+        "fetching_codeforces": "Fetching Codeforces activity",
+        "normalizing": "Normalizing submissions",
+        "calculating_metrics": "Calculating metrics",
+        "ai_section_started": "Generating AI section",
+        "ai_section_completed": "AI section completed",
+        "validating_report": "Validating report",
+        "persisting": "Saving report"
+      },
+      "sections": {
+        "performance": "Performance",
+        "topics": "Topics",
+        "difficulty": "Difficulty",
+        "consistency": "Consistency",
+        "recommendations": "Recommendations"
+      },
+      "errors": {
+        "AI_INVALID_OUTPUT": "The AI returned an invalid response. Try again.",
+        "AI_PROVIDER_ERROR": "The AI provider failed to respond. Try again.",
+        "AI_UNAVAILABLE": "The AI service is temporarily unavailable. Try again.",
+        "AI_RATE_LIMITED": "The AI provider is receiving too many requests. Wait and try again.",
+        "AI_TIMEOUT": "The AI request timed out. Try again.",
+        "AI_BUDGET_EXCEEDED": "The daily AI request budget was reached. Try again tomorrow.",
+        "AI_CONFIGURATION_ERROR": "The AI service is not configured correctly.",
+        "CODEFORCES_HANDLE_REQUIRED": "Enter a Codeforces handle first.",
+        "CODEFORCES_INVALID_HANDLE": "The Codeforces handle is invalid.",
+        "CODEFORCES_PROFILE_NOT_FOUND": "The Codeforces profile was not found.",
+        "CODEFORCES_HISTORY_LIMIT_EXCEEDED": "The Codeforces history is too large to analyze.",
+        "CODEFORCES_BUSY": "Codeforces is busy right now. Try again shortly.",
+        "CODEFORCES_TIMEOUT": "The Codeforces request timed out. Try again.",
+        "CONFLICTING_SUBMISSION_ID": "Codeforces returned conflicting submission IDs.",
+        "CODEFORCES_UNAVAILABLE": "Codeforces is unavailable right now. Try again.",
+        "CODEFORCES_HTTP_ERROR": "Codeforces returned an error. Try again.",
+        "CODEFORCES_INVALID_RESPONSE": "Codeforces returned an invalid response.",
+        "CODEFORCES_RESPONSE_TOO_LARGE": "The Codeforces response was too large.",
+        "DATABASE_ERROR": "A database error occurred. Try again.",
+        "INTERNAL_ERROR": "An internal server error occurred. Try again.",
+        "RATE_LIMITED": "Too many requests. Wait and try again.",
+        "VALIDATION_ERROR": "Check the entered data and try again.",
+        "AUTH_REQUIRED": "Log in to continue.",
+        "FORBIDDEN": "You do not have permission for this action.",
+        "NOT_FOUND": "The requested item was not found.",
+        "CONFLICT": "A conflict occurred. Try again.",
+        "IDEMPOTENCY_CONFLICT": "This request conflicts with a previous one. Retry.",
+        "ANALYSIS_NOT_RETRYABLE": "This analysis can no longer be retried.",
+        "ANALYSIS_NOT_ACTIVE": "This analysis is not active anymore.",
+        "ANALYSIS_NOT_COMPLETED": "This analysis has not completed yet.",
+        "ANALYSIS_IN_PROGRESS": "This analysis is still in progress.",
+        "BAD_REQUEST": "The request was invalid.",
+        "HTTP_ERROR": "The request failed. Try again.",
+        "INVALID_RESPONSE": "The server returned an unexpected response.",
+        "NETWORK_ERROR": "Could not connect. Check your connection and try again.",
+        "ACCOUNT_DEACTIVATED": "This account is deactivated.",
+        "ACCOUNT_NOT_DEACTIVATED": "This account is not deactivated.",
+        "EMAIL_VERIFICATION_REQUIRED": "Verify your email address first.",
+        "INVALID_CREDENTIALS": "Incorrect username/email or password.",
+        "EMAIL_TAKEN": "This email address is already in use.",
+        "USERNAME_TAKEN": "This username is already taken.",
+        "INVALID_VERIFICATION_CODE": "The verification code is invalid or expired.",
+        "INVALID_TWO_FACTOR_CHALLENGE": "The two-factor challenge expired. Log in again.",
+        "TWO_FACTOR_ALREADY_ENABLED": "Two-factor authentication is already enabled.",
+        "TWO_FACTOR_NOT_ENABLED": "Two-factor authentication is not enabled.",
+        "INVALID_CURRENT_PASSWORD": "The current password is incorrect.",
+        "REAUTH_REQUIRED": "Re-enter your password or sign in with Google again, then retry.",
+        "LOCAL_PASSWORD_REQUIRED": "Set a password before unlinking Google from a Google-only account.",
+        "INVALID_RESET_TOKEN": "The reset token is invalid or expired.",
+        "EMAIL_UNCHANGED": "The new email is the same as the current one.",
+        "AVATAR_TOO_LARGE": "The image is larger than 2 MB.",
+        "AVATAR_INVALID_TYPE": "Choose a JPEG, PNG, or WebP image.",
+        "TRAINING_ANALYSIS_REQUIRED": "Complete an analysis before generating a training plan.",
+        "CSRF_INVALID": "Your session expired. Try again."
+      }
     }
   },
   "Report": {
@@ -808,7 +889,8 @@
       "confirmUnlink": "Confirm unlink",
       "cancel": "Cancel",
       "unlinkGoogle": "Unlink Google",
-      "noGoogle": "No Google account is linked to this profile."
+      "noGoogle": "No Google account is linked to this profile.",
+      "emailChangeRequested": "A confirmation code was sent to the new email."
     },
     "sessions": {
       "currentSignedOut": "This session was signed out.",
@@ -837,7 +919,21 @@
       "noEvents": "No security events yet.",
       "loadMoreError": "Could not load more activity.",
       "loadingMore": "Loading",
-      "loadMore": "Load more"
+      "loadMore": "Load more",
+      "events": {
+        "signup": "Signed up",
+        "login": "Signed in",
+        "login_failed": "Failed sign-in",
+        "logout": "Logged out",
+        "password_changed": "Password changed",
+        "email_change_requested": "Email change requested",
+        "email_changed": "Email changed",
+        "account_deactivated": "Account deactivated",
+        "account_reactivated": "Account reactivated",
+        "account_deleted": "Account deleted",
+        "session_revoked": "Session revoked",
+        "sessions_revoked": "Other sessions signed out"
+      }
     },
     "data": {
       "exportDownloaded": "Export downloaded.",
@@ -863,7 +959,8 @@
       "reactivateDescription": "For a deactivated local account, confirm its email and password to restore it.",
       "email": "Email",
       "reactivating": "Reactivating",
-      "reactivate": "Reactivate account"
+      "reactivate": "Reactivate account",
+      "reactivated": "Account reactivated."
     },
     "coaches": {
       "title": "Assigned coaches",
@@ -992,7 +1089,10 @@
     "invalidCapabilities": "Capabilities must be fast, reasoning, or coding: {line}",
     "invalidModelLine": "Invalid model line: {line}",
     "uuidInvalid": "Enter a valid UUID.",
-    "max100": "Use at most 100 characters."
+    "max100": "Use at most 100 characters.",
+    "max300": "Use at most 300 characters.",
+    "avatarFileType": "Choose a JPEG, PNG, or WebP image.",
+    "avatarFileSize": "Image must be 2 MB or smaller."
   },
   "Rbac": {
     "forbiddenEyebrow": "403 · Forbidden",
@@ -1668,6 +1768,7 @@
     "invalidCurrentPassword": "Current password is incorrect. Local accounts need their password.",
     "alreadyEnabled": "Two-factor authentication is already enabled.",
     "invalidCode": "The verification code is invalid or expired.",
-    "rateLimited": "Too many attempts. Wait and try again."
+    "rateLimited": "Too many attempts. Wait and try again.",
+    "enableCodeSent": "Verification code sent."
   }
 }

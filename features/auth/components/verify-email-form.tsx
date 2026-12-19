@@ -67,9 +67,9 @@ export function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }
     clearErrors("root");
     setResendMessage(null);
     try {
-      const response = await verifyMutation.mutateAsync(toVerifyEmailPayload(values));
+      await verifyMutation.mutateAsync(toVerifyEmailPayload(values));
       setVerified(true);
-      toast.success(response.message || t("verifiedToast"));
+      toast.success(t("verifiedToast"));
     } catch (error) {
       const message = errorMessage(error, t("verifyError"));
       setError("root", { message });
@@ -89,8 +89,8 @@ export function VerifyEmailForm({ initialEmail = "" }: { initialEmail?: string }
       return;
     }
     try {
-      const response = await resendMutation.mutateAsync(parsed.data);
-      const message = response.message || t("resendFallback");
+      await resendMutation.mutateAsync(parsed.data);
+      const message = t("resendFallback");
       setResendKind("success");
       setResendMessage(message);
       setCooldown(RESEND_COOLDOWN_SECONDS);

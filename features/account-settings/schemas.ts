@@ -2,13 +2,18 @@ import { z } from "zod";
 import { preferenceSchema } from "@/lib/api/contracts";
 import { emailSchema, loginPasswordSchema, usernameSchema, utf8ByteLength, verificationCodeSchema } from "@/features/auth/schemas";
 
-const httpUrl = z.url().refine((value) => {
-  try {
-    return ["http:", "https:"].includes(new URL(value).protocol);
-  } catch {
-    return false;
-  }
-}, "Link must be an http(s) URL.");
+const httpUrl = z
+  .string()
+  .trim()
+  .max(300, "Use at most 300 characters.")
+  .url("Link must be an http(s) URL.")
+  .refine((value) => {
+    try {
+      return ["http:", "https:"].includes(new URL(value).protocol);
+    } catch {
+      return false;
+    }
+  }, "Link must be an http(s) URL.");
 
 const optionalUrl = httpUrl.or(z.literal(""));
 const codeforcesHandle = z

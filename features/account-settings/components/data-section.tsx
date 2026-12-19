@@ -111,8 +111,8 @@ function ReactivateForm() {
       return;
     }
     try {
-      const result = await reactivate.mutateAsync(parsed.data);
-      toast.success(result.message);
+      await reactivate.mutateAsync(parsed.data);
+      toast.success(t("reactivated"));
       router.push("/login");
     } catch (cause) {
       toast.error(errorMessage(cause, t("reactivateError")));

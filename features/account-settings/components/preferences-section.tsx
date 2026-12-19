@@ -52,7 +52,7 @@ export function PreferencesSection() {
     return (
       <ErrorState
         title={t("loadError")}
-        description={error instanceof Error ? error.message : tCommon("pleaseTryAgain")}
+        description={errorMessage(error, tCommon("pleaseTryAgain"))}
         onRetry={() => void refetch()}
         pending={isFetching}
       />

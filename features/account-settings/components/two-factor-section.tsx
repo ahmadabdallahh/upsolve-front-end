@@ -76,10 +76,10 @@ export function TwoFactorSection() {
       return;
     }
     try {
-      const result = await enable.mutateAsync(parsed.data);
+      await enable.mutateAsync(parsed.data);
       setCode("");
       setStep("confirm");
-      if (result.message) toast.success(result.message);
+      toast.success(t("enableCodeSent"));
     } catch (cause) {
       const message = localizedError(cause, t("actionError"));
       setError(message);

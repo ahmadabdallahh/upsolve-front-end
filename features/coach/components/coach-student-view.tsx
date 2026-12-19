@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useId, useState, type KeyboardEvent } from "react";
 import { WarningCircle } from "@phosphor-icons/react";
 import { PageSkeleton } from "@/components/ui/skeleton";
@@ -193,6 +193,7 @@ function StudentProfileCard({ student }: { student: PublicProfile }) {
 function StudentAnalyses({ studentId }: { studentId: string }) {
   const t = useTranslations("Coach.student");
   const tStatus = useTranslations("Report.statuses");
+  const locale = useLocale();
   const {
     data,
     isPending,
@@ -241,7 +242,7 @@ function StudentAnalyses({ studentId }: { studentId: string }) {
                   {tStatus(analysis.status)}
                 </span>
               </div>
-              <time className="font-mono text-[11px] text-[var(--muted)]" dir="ltr" dateTime={analysis.createdAt}>{formatDate(analysis.createdAt)}</time>
+              <time className="font-mono text-[11px] text-[var(--muted)]" dir="ltr" dateTime={analysis.createdAt}>{formatDate(analysis.createdAt, undefined, locale)}</time>
             </div>
             <Link
               href={`/coach/students/${encodeURIComponent(studentId)}/analyses/${encodeURIComponent(analysis.id)}`}

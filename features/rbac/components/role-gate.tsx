@@ -10,6 +10,7 @@ import { ErrorState } from "@/components/ui/state-panel";
 import { useSessionQuery } from "@/features/auth/hooks";
 import type { UserRole } from "@/lib/api/contracts";
 import { roleHome } from "../helpers";
+import { errorMessage } from "@/lib/utils";
 
 export function ForbiddenPanel({
   role,
@@ -59,7 +60,7 @@ export function RoleGate({ role, children }: { role: UserRole; children: ReactNo
       <main id="main-content" className="mx-auto grid w-full max-w-3xl gap-6 px-5 py-12 sm:px-8">
         <ErrorState
           title={tCommon("couldNotLoadSection")}
-          description={error instanceof Error ? error.message : tCommon("pleaseTryAgain")}
+          description={errorMessage(error, tCommon("pleaseTryAgain"))}
           onRetry={() => void refetch()}
           pending={isFetching}
         />

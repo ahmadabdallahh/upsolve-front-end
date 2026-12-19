@@ -4,6 +4,7 @@ import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { RefObject } from "react";
+import { formattingLocale } from "@/lib/utils";
 
 export function useLandingMotion(rootRef: RefObject<HTMLDivElement | null>, locale: string) {
   useGSAP(
@@ -28,7 +29,7 @@ export function useLandingMotion(rootRef: RefObject<HTMLDivElement | null>, loca
           scrollTrigger: { trigger: element, start: "top 92%", once: true },
           onUpdate: () => {
             const value = Math.round(proxy.value);
-            element.textContent = plain ? String(value) : value.toLocaleString("en-US");
+            element.textContent = plain ? String(value) : value.toLocaleString(formattingLocale(locale));
           },
         });
       });

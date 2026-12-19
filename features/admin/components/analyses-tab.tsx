@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { FormEvent, useState } from "react";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { PageSkeleton } from "@/components/ui/skeleton";
@@ -20,6 +20,7 @@ import { cn, errorMessage, formatDate } from "@/lib/utils";
 export function AnalysesTab() {
   const t = useTranslations("Admin.analyses");
   const tStatus = useTranslations("Report.statuses");
+  const locale = useLocale();
   const translate = useValidationMessage();
   const [draft, setDraft] = useState<{ userId: string; status: AnalysisStatus | "" }>({ userId: "", status: "" });
   const [filters, setFilters] = useState<{ userId: string; status: AnalysisStatus | "" }>({ userId: "", status: "" });
@@ -147,7 +148,7 @@ export function AnalysesTab() {
                         {tStatus(analysis.status)}
                       </span>
                     </td>
-                    <td className="px-3 py-3 whitespace-nowrap font-mono text-[11px] text-[var(--text-2)]">{formatDate(analysis.createdAt)}</td>
+                    <td className="px-3 py-3 whitespace-nowrap font-mono text-[11px] text-[var(--text-2)]">{formatDate(analysis.createdAt, undefined, locale)}</td>
                     <td className="px-3 py-3">
                       <Link href={`/admin/analyses/${encodeURIComponent(analysis.id)}`} className={buttonStyles({ variant: "secondary", compact: true })}>
                         {t("view")}

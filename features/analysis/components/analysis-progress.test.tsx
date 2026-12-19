@@ -1,0 +1,102 @@
+import { cleanup, render, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactElement } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import ar from "@/messages/ar.json";
+import { initialStreamState, type StreamState } from "../stream";
+import { AnalysisProgress } from "./analysis-progress";
+
+function renderArabic(ui: ReactElement) {
+  return render(
+    <NextIntlClientProvider locale="ar" messages={ar} timeZone="UTC">
+      {ui}
+    </NextIntlClientProvider>,
+  );
+}
+
+const streamingState: StreamState = {
+  ...initialStreamState,
+  phase: "streaming",
+  handle: "tourist",
+  analysisId: "c4721c7d-5b90-4743-8db9-7ab3dfd95754",
+  progress: 45,
+  stage: "ai_section_started",
+  stageMessage: "Generating AI section for performance",
+  sections: [{ section: "performance", summary: "ملخص الأداء" }],
+};
+
+describe("AnalysisProgress Arabic copy", () => {
+  afterEach(cleanup);
+
+  it("translates stage codes, progress messages, and section keys", () => {
+    renderArabic(
+      <AnalysisProgress state={streamingState} onRetry={vi.fn()} onReset={vi.fn()} />,
+    );
+
+    expect(screen.getByText(ar.Analysis.progress.stages.ai_section_started)).toBeInTheDocument();
+    expect(screen.getByText(ar.Analysis.progress.sections.performance)).toBeInTheDocument();
+    expect(screen.getByText("ملخص الأداء")).toBeInTheDocument();
+    expect(screen.queryByText(/Generating AI section/)).not.toBeInTheDocument();
+    expect(screen.queryByText("performance")).not.toBeInTheDocument();
+  });
+
+  it("does not leak raw backend stage messages for known stages", () => {
+    renderArabic(
+      <AnalysisProgress
+        state={{
+          ...initialStreamState,
+          phase: "streaming",
+          progress: 5,
+          stage: "fetching_codeforces",
+          stageMessage: "Fetching Codeforces activity",
+        }}
+        onRetry={vi.fn()}
+        onReset={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText(ar.Analysis.progress.stages.fetching_codeforces)).toBeInTheDocument();
+    expect(screen.queryByText("Fetching Codeforces activity")).not.toBeInTheDocument();
+  });
+
+  it("translates known failure codes and falls back to Arabic for unknown codes", () => {
+    renderArabic(
+      <AnalysisProgress
+        state={{
+          ...initialStreamState,
+          phase: "failed",
+          error: {
+            code: "CODEFORCES_TIMEOUT",
+            message: "Codeforces request timed out.",
+            retryable: true,
+          },
+        }}
+        onRetry={vi.fn()}
+        onReset={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText(ar.Analysis.progress.errors.CODEFORCES_TIMEOUT)).toBeInTheDocument();
+    expect(screen.getByText("CODEFORCES_TIMEOUT")).toBeInTheDocument();
+    expect(screen.queryByText("Codeforces request timed out.")).not.toBeInTheDocument();
+
+    cleanup();
+    renderArabic(
+      <AnalysisProgress
+        state={{
+          ...initialStreamState,
+          phase: "failed",
+          error: {
+            code: "SOMETHING_NEW",
+            message: "Backend English failure.",
+            retryable: true,
+          },
+        }}
+        onRetry={vi.fn()}
+        onReset={vi.fn()}
+      />,
+    );
+    expect(screen.getByText(ar.Analysis.progress.analysisFailed)).toBeInTheDocument();
+    expect(screen.queryByText("Backend English failure.")).not.toBeInTheDocument();
+  });
+});

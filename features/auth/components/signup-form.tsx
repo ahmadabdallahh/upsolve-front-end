@@ -38,8 +38,8 @@ export function SignupForm({ onSuccess }: { onSuccess?: () => void }) {
     clearErrors("root");
     try {
       const payload = toSignupPayload(values);
-      const response = await signupMutation.mutateAsync(payload);
-      toast.success(response.message || t("success"));
+      await signupMutation.mutateAsync(payload);
+      toast.success(t("success"));
       onSuccess?.();
       router.push(`/verify-email?email=${encodeURIComponent(payload.email)}`);
     } catch (error) {
