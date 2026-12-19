@@ -23,6 +23,7 @@ Direction 07 supplies the visual contract for every route. Reuse its tokens, 12-
 | `/coach/students/[studentId]/analyses/[analysisId]` | Coach role | Scoped read-only report plus Markdown/CSV/PDF export |
 | `/contests` | Authenticated | Rated contest history, handle override, missed-opportunity summary, window confidence |
 | `/contests/[contestId]` | Authenticated | Full deterministic contest analysis and problem breakdown |
+| `/training` | Authenticated, verified | Active weekly training plan with progress, streak, recommended problem cards (**Done**/**Skip**), regenerate control, and archived history summaries |
 
 Protected views resolve `GET /users/me`; `401 AUTH_REQUIRED` returns to `/login`. Preserve the intended report URL through login when possible. Missing and non-owned analysis IDs both render the not-found state.
 
@@ -32,6 +33,7 @@ Protected views resolve `GET /users/me`; `401 AUTH_REQUIRED` returns to `/login`
 - Use one `<main>` and one `<h1>` per route. Keep Skip to content, visible focus, and the manual dark/light toggle on public and app pages.
 - Standalone auth screens center the existing `460px`-maximum auth card without the landing page's GSAP effects. Include a plain brand link back to `/` and a link to the other auth route.
 - Dashboard and report content stack full-width sections on narrow screens. Tables may scroll horizontally; the page itself must not gain horizontal overflow.
+- AppHeader on authenticated app pages includes a **Training** link to `/training`. Owner reports keep the **Export PDF** action on `/reports/[analysisId]`.
 
 ## `/`, `/login`, and `/signup`
 
@@ -73,6 +75,18 @@ Order the content so the current task never displaces history:
 Creating an analysis disables duplicate submission and retains the entered handle. Save `meta.analysisId` immediately. Render `progress` and `section` events in place; `complete` links to `/reports/[analysisId]`. A terminal SSE error exposes Retry only when `retryable: true`.
 
 The detailed stages, disconnect-to-poll behavior, statuses, pagination, and feedback states are in `states.md`.
+
+Above the analyze panel, render the training next-action card from `GET /training/plan`: next pending item, progress ratio, and a CTA to `/training`. Handle loading, error, and all-done states; when there is no active plan, the empty state links to the dashboard analyze form.
+
+## `/training`
+
+Protected by `AppHeader` and `RequireAuth`; header nav shows **Training** on authenticated app pages.
+
+1. **Active weekly plan.** Handle, week, source report link, AI summary with fallback copy when absent, progress ratio, weekly streak, and archived history summaries below.
+2. **Recommended problem cards.** Codeforces external link, title, rating, tags, and reason. **Done** and **Skip** actions call `PATCH /training/items/:itemId` with CSRF; skipped items disappear from the current plan.
+3. **Regenerate control.** Explicit user action calling `POST /training/plan/regenerate` with CSRF; never runs automatically.
+
+Show loading, error, empty, and all-skipped states. Archived history summaries remain available. Owner report PDF export on `/reports/[analysisId]` is unchanged. Automatic solve-detection sync is not implemented (M3); progress comes only from explicit actions.
 
 ## `/reports/[analysisId]`
 

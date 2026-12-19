@@ -615,6 +615,62 @@ export const googleAccountSchema = z.object({
 export const googleAccountsResponseSchema = z.object({ accounts: z.array(googleAccountSchema) });
 export const reactivateResponseSchema = z.object({ user: userSchema, message: z.string() });
 
+export const trainingPlanItemStatusSchema = z.enum(["pending", "done", "skipped"]);
+export const trainingPlanStatusSchema = z.enum(["active", "archived"]);
+
+export const trainingPlanItemSchema = z.object({
+  id: z.string().uuid(),
+  planId: z.string().uuid(),
+  problemIdentity: z.string(),
+  contestId: positiveInt,
+  problemIndex: z.string(),
+  title: z.string(),
+  rating: z.number().int().nullable(),
+  tags: z.array(z.string()),
+  reason: z.string(),
+  status: trainingPlanItemStatusSchema,
+  completedAt: z.string().nullable(),
+  skippedAt: z.string().nullable(),
+  createdAt: z.string(),
+});
+
+export const trainingPlanSchema = z.object({
+  id: z.string().uuid(),
+  userId: z.string().uuid(),
+  analysisId: z.string().uuid().nullable(),
+  handle: z.string(),
+  status: trainingPlanStatusSchema,
+  weekStart: z.string(),
+  summary: z.string(),
+  createdAt: z.string(),
+  archivedAt: z.string().nullable(),
+  items: z.array(trainingPlanItemSchema),
+});
+
+export const trainingHistoryEntrySchema = z.object({
+  id: z.string().uuid(),
+  weekStart: z.string(),
+  createdAt: z.string(),
+  archivedAt: z.string().nullable(),
+  totalItems: count,
+  doneItems: count,
+});
+
+export const trainingStatsSchema = z.object({
+  totalItems: count,
+  doneItems: count,
+  skippedItems: count,
+  pendingItems: count,
+  completionRatio: z.number().finite().min(0).max(1),
+  weeklyStreak: count,
+});
+
+export const trainingPlanResultSchema = z.object({
+  plan: trainingPlanSchema.nullable(),
+  stats: trainingStatsSchema,
+  history: z.array(trainingHistoryEntrySchema),
+});
+
 export type User = z.infer<typeof userSchema>;
 export type ProfileLinks = z.infer<typeof profileLinksSchema>;
 export type Preferences = z.infer<typeof preferenceSchema>;
@@ -656,3 +712,10 @@ export type MissedOpportunityPriority = z.infer<typeof missedOpportunityPriority
 export type ContestProblem = z.infer<typeof contestProblemSchema>;
 export type ContestMissedOpportunity = z.infer<typeof contestMissedOpportunitySchema>;
 export type ContestDetail = z.infer<typeof contestDetailSchema>;
+export type TrainingPlanItemStatus = z.infer<typeof trainingPlanItemStatusSchema>;
+export type TrainingPlanStatus = z.infer<typeof trainingPlanStatusSchema>;
+export type TrainingPlanItem = z.infer<typeof trainingPlanItemSchema>;
+export type TrainingPlan = z.infer<typeof trainingPlanSchema>;
+export type TrainingHistoryEntry = z.infer<typeof trainingHistoryEntrySchema>;
+export type TrainingStats = z.infer<typeof trainingStatsSchema>;
+export type TrainingPlanResult = z.infer<typeof trainingPlanResultSchema>;

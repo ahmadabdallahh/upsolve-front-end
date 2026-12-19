@@ -39,7 +39,8 @@
     "role_admin": "مدير",
     "role_coach": "مدرب",
     "role_user": "مستخدم",
-    "contests": "المسابقات"
+    "contests": "المسابقات",
+    "training": "التدريب"
   },
   "AuthPageShell": {
     "backToHome": "العودة إلى الرئيسية",
@@ -172,7 +173,9 @@
     "coachReportTitle": "تحليل الطالب",
     "contestsTitle": "المسابقات",
     "contestsDescription": "راجع أداء مسابقات Codeforces والفرص الفائتة والمحاولات اللاحقة.",
-    "contestDetailTitle": "تحليل المسابقة"
+    "contestDetailTitle": "تحليل المسابقة",
+    "trainingTitle": "التدريب",
+    "trainingDescription": "تابع خطة تدريب Codeforces الأسبوعية وتتبّع المسائل المكتملة."
   },
   "AuthPages": {
     "login": {
@@ -1490,6 +1493,95 @@
       "emptyFilteredTitle": "لا توجد تحليلات مطابقة",
       "emptyFilteredDescription": "لا توجد تحليلات تطابق هذه التصفية. أعد الضبط أو ابدأ تحليلًا جديدًا.",
       "clearFilters": "مسح التصفية"
+    }
+  },
+  "Training": {
+    "eyebrow": "حلقة العمل الأسبوعية",
+    "titleBefore": "تدرّب ",
+    "titleAccent": "بهدف.",
+    "description": "يتحوّل أحدث تحليل لك إلى مجموعة مركّزة من مسائل Codeforces غير المحلولة. حدّد تقدّمك، حافظ على سلسلتك، وأعد التوليد عندما تكون جاهزًا.",
+    "loading": "جارٍ تحميل خطة التدريب",
+    "errors": {
+      "loadTitle": "تعذر تحميل خطة التدريب",
+      "loadDescription": "حدث خطأ أثناء تحميل خطتك. حاول مرة أخرى.",
+      "regenerateTitle": "تعذر إعادة توليد الخطة",
+      "regenerateDescription": "تعذر إعادة توليد خطتك. حاول مرة أخرى.",
+      "analysisRequired": "أكمل تحليلًا قبل توليد خطة تدريب.",
+      "itemUpdate": "تعذر تحديث هذه المسألة. حاول مرة أخرى.",
+      "rateLimited": "طلبات كثيرة جدًا. انتظر قليلًا ثم حاول مرة أخرى."
+    },
+    "empty": {
+      "title": "لا توجد خطة تدريب بعد",
+      "description": "أكمل تحليل Codeforces لتوليد خطة أسبوعية مركّزة من المسائل التي يجب حلّها.",
+      "action": "ابدأ تحليلًا"
+    },
+    "header": {
+      "eyebrow": "أسبوع {week}",
+      "title": "خطة تدريبك الأسبوعية",
+      "handle": "اسم المستخدم: {handle}",
+      "sourceReport": "عرض التقرير المصدر",
+      "regenerate": "إعادة توليد الخطة",
+      "regenerating": "جارٍ إعادة التوليد",
+      "summaryFallback": "اتبع الخطة أدناه لتحويل تحليلك إلى تدريب مقصود."
+    },
+    "progress": {
+      "label": "التقدم الأسبوعي",
+      "completed": "مكتمل",
+      "doneOfTotal": "{done} من {total} مكتمل",
+      "percent": "{percent}%",
+      "streak": "السلسلة الأسبوعية",
+      "streakValue": "{count, plural, one {أسبوع واحد} two {أسبوعان} few {# أسابيع} many {# أسبوعًا} other {# أسبوع}}",
+      "skipped": "متخطّى",
+      "pending": "قيد الانتظار",
+      "ratioLabel": "نسبة إكمال خطة التدريب"
+    },
+    "items": {
+      "label": "المسائل الموصى بها",
+      "title": "مسائل هذا الأسبوع",
+      "description": "مسائل غير محلولة مختارة من مواضيعك الضعيفة ونطاق تصنيفك الحالي.",
+      "rating": "التصنيف {rating}",
+      "unrated": "بدون تصنيف",
+      "done": "منجز",
+      "skipped": "متخطّى",
+      "pending": "قيد الانتظار",
+      "markDone": "إنجاز",
+      "markSkipped": "تخطّي",
+      "markDonePending": "جارٍ الحفظ",
+      "markSkippedPending": "جارٍ التخطّي",
+      "markDoneAria": "تحديد {title} كمنجزة",
+      "markSkippedAria": "تخطّي {title}",
+      "openProblem": "افتح {title} على Codeforces (يفتح في تبويب جديد)",
+      "newTabHint": "يفتح في تبويب جديد",
+      "hiddenSkipped": "{count, plural, one {مسألة متخطّاة واحدة مخفية من هذه الخطة.} two {مسألتان متخطّاتان مخفيتان من هذه الخطة.} few {# مسائل متخطّاة مخفية من هذه الخطة.} many {# مسألة متخطّاة مخفية من هذه الخطة.} other {# مسألة متخطّاة مخفية من هذه الخطة.}}",
+      "allSkippedTitle": "تم تخطّي كل المسائل",
+      "allSkippedDescription": "أعد توليد الخطة للحصول على توصيات جديدة.",
+      "emptyTitle": "لا توجد مسائل في هذه الخطة",
+      "emptyDescription": "أعد توليد الخطة لجلب مسائل جديدة تناسب تصنيفك الحالي ومواضيعك الضعيفة."
+    },
+    "history": {
+      "eyebrow": "سجل الخطة",
+      "title": "الأسابيع السابقة",
+      "description": "تبقى الخطط الأسبوعية المؤرشفة متاحة لسياق السلسلة والتقدم.",
+      "week": "أسبوع {week}",
+      "doneOfTotal": "{done} من {total} مكتمل",
+      "archived": "أُرشفت في {date}",
+      "empty": "لا توجد أسابيع مؤرشفة بعد."
+    },
+    "dashboard": {
+      "eyebrow": "الإجراء التدريبي التالي",
+      "title": "مسألتك التالية",
+      "description": "واصل حلقة العمل الأسبوعية.",
+      "loading": "جارٍ تحميل الإجراء التدريبي التالي",
+      "error": "تعذر تحميل خطة التدريب.",
+      "emptyTitle": "حوّل التحليل إلى تدريب",
+      "emptyDescription": "أكمل تحليلًا لتوليد أول خطة تدريب أسبوعية لك.",
+      "emptyAction": "ابدأ تحليلًا",
+      "completedTitle": "اكتملت خطة الأسبوع",
+      "completedDescription": "لم تبقَ مسائل قيد الانتظار في هذه الخطة. افتح التدريب لإعادة التوليد أو مراجعة السجل.",
+      "openTraining": "افتح التدريب",
+      "streak": "السلسلة: {count, plural, one {أسبوع واحد} two {أسبوعان} few {# أسابيع} many {# أسبوعًا} other {# أسبوع}}",
+      "progress": "{done} من {total} مكتمل",
+      "reasonLabel": "سبب اختيار هذه المسألة"
     }
   },
   "ReportExtra": {

@@ -34,4 +34,5 @@ export const queryKeys = {
   contests: (handle: string | null | undefined) => ["contests", "list", handle ?? ""] as const,
   contest: (contestId: string, handle: string | null | undefined) =>
     ["contests", "detail", contestId, handle ?? ""] as const,
+  trainingPlan: ["training", "plan"] as const,
 };

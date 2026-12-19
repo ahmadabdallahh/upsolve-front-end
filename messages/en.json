@@ -39,7 +39,8 @@
     "role_admin": "Admin",
     "role_coach": "Coach",
     "role_user": "User",
-    "contests": "Contests"
+    "contests": "Contests",
+    "training": "Training"
   },
   "AuthPageShell": {
     "backToHome": "Back to home",
@@ -172,7 +173,9 @@
     "coachReportTitle": "Student analysis",
     "contestsTitle": "Contests",
     "contestsDescription": "Review Codeforces contest performance, missed opportunities, and upsolves.",
-    "contestDetailTitle": "Contest analysis"
+    "contestDetailTitle": "Contest analysis",
+    "trainingTitle": "Training",
+    "trainingDescription": "Follow your weekly Codeforces training plan and track completed problems."
   },
   "AuthPages": {
     "login": {
@@ -1490,6 +1493,95 @@
       "emptyFilteredTitle": "No matching analyses",
       "emptyFilteredDescription": "No analyses match these filters. Reset filters or run a new analysis.",
       "clearFilters": "Clear filters"
+    }
+  },
+  "Training": {
+    "eyebrow": "Weekly action loop",
+    "titleBefore": "Train with ",
+    "titleAccent": "intent.",
+    "description": "Your latest analysis becomes a focused set of unsolved Codeforces problems. Mark progress, keep your streak, and regenerate when you are ready.",
+    "loading": "Loading training plan",
+    "errors": {
+      "loadTitle": "Could not load your training plan",
+      "loadDescription": "Something went wrong while loading your plan. Try again.",
+      "regenerateTitle": "Could not regenerate plan",
+      "regenerateDescription": "Could not regenerate your plan. Try again.",
+      "analysisRequired": "Complete an analysis before generating a training plan.",
+      "itemUpdate": "Could not update this problem. Try again.",
+      "rateLimited": "Too many requests. Wait a moment and try again."
+    },
+    "empty": {
+      "title": "No training plan yet",
+      "description": "Complete a Codeforces analysis to generate a focused weekly plan of problems to solve.",
+      "action": "Start an analysis"
+    },
+    "header": {
+      "eyebrow": "Week of {week}",
+      "title": "Your weekly training plan",
+      "handle": "Handle: {handle}",
+      "sourceReport": "View source report",
+      "regenerate": "Regenerate plan",
+      "regenerating": "Regenerating",
+      "summaryFallback": "Follow the plan below to turn your analysis into deliberate practice."
+    },
+    "progress": {
+      "label": "Weekly progress",
+      "completed": "Completed",
+      "doneOfTotal": "{done} of {total} done",
+      "percent": "{percent}%",
+      "streak": "Weekly streak",
+      "streakValue": "{count, plural, one {# week} other {# weeks}}",
+      "skipped": "Skipped",
+      "pending": "Pending",
+      "ratioLabel": "Training plan completion"
+    },
+    "items": {
+      "label": "Recommended problems",
+      "title": "This week's problems",
+      "description": "Unsolved problems chosen from your weak topics and current rating band.",
+      "rating": "Rating {rating}",
+      "unrated": "Unrated",
+      "done": "Done",
+      "skipped": "Skipped",
+      "pending": "Pending",
+      "markDone": "Done",
+      "markSkipped": "Skip",
+      "markDonePending": "Saving",
+      "markSkippedPending": "Skipping",
+      "markDoneAria": "Mark {title} as done",
+      "markSkippedAria": "Skip {title}",
+      "openProblem": "Open {title} on Codeforces (opens in a new tab)",
+      "newTabHint": "opens in a new tab",
+      "hiddenSkipped": "{count, plural, one {# skipped item hidden from this plan.} other {# skipped items hidden from this plan.}}",
+      "allSkippedTitle": "All problems skipped",
+      "allSkippedDescription": "Regenerate the plan to get fresh recommendations.",
+      "emptyTitle": "No problems in this plan",
+      "emptyDescription": "Regenerate the plan to pull fresh problems for your current rating and weak topics."
+    },
+    "history": {
+      "eyebrow": "Plan history",
+      "title": "Previous weeks",
+      "description": "Archived weekly plans stay available for streak and progress context.",
+      "week": "Week of {week}",
+      "doneOfTotal": "{done} of {total} done",
+      "archived": "Archived {date}",
+      "empty": "No archived weeks yet."
+    },
+    "dashboard": {
+      "eyebrow": "Next training action",
+      "title": "Your next problem",
+      "description": "Keep your weekly action loop moving.",
+      "loading": "Loading next training action",
+      "error": "Could not load your training plan.",
+      "emptyTitle": "Turn analysis into practice",
+      "emptyDescription": "Complete an analysis to generate your first weekly training plan.",
+      "emptyAction": "Start an analysis",
+      "completedTitle": "Weekly plan complete",
+      "completedDescription": "You have no pending problems left in this plan. Open Training to regenerate or review history.",
+      "openTraining": "Open Training",
+      "streak": "Streak: {count, plural, one {# week} other {# weeks}}",
+      "progress": "{done} of {total} done",
+      "reasonLabel": "Why this problem"
     }
   },
   "ReportExtra": {

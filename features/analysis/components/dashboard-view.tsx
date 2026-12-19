@@ -10,6 +10,7 @@ import { useAnalysisStream } from "../use-analysis-stream";
 import { AnalysisHistory } from "./analysis-history";
 import { AnalysisProgress } from "./analysis-progress";
 import { HandleForm } from "./handle-form";
+import { NextTrainingAction } from "./next-training-action";
 
 export function DashboardView() {
   const { data: aiSettings } = useAiSettingsQuery();
@@ -40,6 +41,8 @@ function DashboardContent({ aiSettings }: { aiSettings: AiSettings | undefined }
           {t("description")}
         </p>
       </header>
+
+      <NextTrainingAction />
 
       <section
         aria-labelledby="new-analysis-heading"

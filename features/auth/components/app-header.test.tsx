@@ -24,15 +24,18 @@ describe("AppHeader role navigation", () => {
     );
     expect(screen.getByRole("link", { name: "Dashboard" })).toHaveAttribute("href", "/dashboard");
     expect(screen.getByRole("link", { name: "Contests" })).toHaveAttribute("href", "/contests");
+    expect(screen.getByRole("link", { name: "Training" })).toHaveAttribute("href", "/training");
     expect(screen.queryByRole("link", { name: "Admin" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Coach" })).not.toBeInTheDocument();
 
     session.user.role = "admin";
     rerender(<I18nProvider initialLocale="en"><AppHeader /></I18nProvider>);
     expect(screen.getByRole("link", { name: "Admin" })).toHaveAttribute("href", "/admin");
+    expect(screen.getByRole("link", { name: "Training" })).toHaveAttribute("href", "/training");
 
     session.user.role = "coach";
     rerender(<I18nProvider initialLocale="en"><AppHeader /></I18nProvider>);
     expect(screen.getByRole("link", { name: "Coach" })).toHaveAttribute("href", "/coach");
+    expect(screen.getByRole("link", { name: "Training" })).toHaveAttribute("href", "/training");
   });
 });
