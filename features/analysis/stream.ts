@@ -5,6 +5,7 @@ import {
   getCsrfToken,
   resetCsrfToken,
 } from "@/lib/api/client";
+import type { AnalysisSelection } from "@/lib/api/contracts";
 import type { AnalysisSectionName } from "@/lib/api/sse";
 import { isRetryableCode } from "./retryable";
 
@@ -25,16 +26,21 @@ export interface AnalysisAiSelection {
   model: string;
 }
 
-function analysisBody(handle: string, ai?: AnalysisAiSelection | null): Record<string, string> {
+function analysisBody(
+  handle: string,
+  ai?: AnalysisAiSelection | null,
+  selection?: AnalysisSelection | null,
+): Record<string, unknown> {
   return {
     codeforcesUsername: handle,
     ...(ai ? { aiProvider: ai.provider, aiModel: ai.model } : {}),
+    ...(selection ? { selection } : {}),
   };
 }
 
 async function postAnalysisStream(
   path: string,
-  body: Record<string, string>,
+  body: Record<string, unknown>,
   options: StreamRequestOptions,
 ): Promise<Response> {
   async function send(csrfToken: string) {
@@ -71,8 +77,9 @@ export function openAnalysisStream(
   handle: string,
   options: StreamRequestOptions,
   ai?: AnalysisAiSelection | null,
+  selection?: AnalysisSelection | null,
 ) {
-  return postAnalysisStream("/analyses", analysisBody(handle, ai), options);
+  return postAnalysisStream("/analyses", analysisBody(handle, ai, selection), options);
 }
 
 export function openRetryAnalysisStream(
@@ -80,10 +87,11 @@ export function openRetryAnalysisStream(
   handle: string,
   options: StreamRequestOptions,
   ai?: AnalysisAiSelection | null,
+  selection?: AnalysisSelection | null,
 ) {
   return postAnalysisStream(
     `/analyses/${encodeURIComponent(analysisId)}/retry`,
-    analysisBody(handle, ai),
+    analysisBody(handle, ai, selection),
     options,
   );
 }

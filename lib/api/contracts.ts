@@ -118,10 +118,69 @@ export const analysisStatusSchema = z.enum([
   "cancelled",
 ]);
 
+const CALENDAR_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+function isRealCalendarDate(value: string) {
+  const [yearText, monthText, dayText] = value.split("-");
+  const year = Number(yearText);
+  const month = Number(monthText);
+  const day = Number(dayText);
+  const date = new Date(0);
+  date.setUTCHours(0, 0, 0, 0);
+  date.setUTCFullYear(year, month - 1, day);
+  return date.getUTCFullYear() === year
+    && date.getUTCMonth() === month - 1
+    && date.getUTCDate() === day;
+}
+
+const calendarDateSchema = z
+  .string()
+  .regex(CALENDAR_DATE_PATTERN, "Must use YYYY-MM-DD.")
+  .refine(isRealCalendarDate, "Must be a real UTC calendar date.");
+
+export const analysisSelectionSchema = z.union([
+  z.strictObject({
+    contestIds: z
+      .array(z.number().int().positive().max(Number.MAX_SAFE_INTEGER))
+      .min(1)
+      .max(100)
+      .refine((ids) => new Set(ids).size === ids.length, "contestIds must be unique."),
+  }).transform(({ contestIds }) => ({ contestIds: [...contestIds].sort((left, right) => left - right) })),
+  z.strictObject({
+    dateRange: z.strictObject({
+      from: calendarDateSchema,
+      to: calendarDateSchema,
+    }).refine((range) => range.from <= range.to, {
+      message: "from must be before or equal to to.",
+      path: ["to"],
+    }),
+  }),
+]);
+
+export const analysisSelectionInputSchema = z.union([
+  z.strictObject({
+    contestIds: z
+      .array(z.number().int().positive().max(Number.MAX_SAFE_INTEGER))
+      .min(1)
+      .max(100)
+      .refine((ids) => new Set(ids).size === ids.length, "contestIds must be unique."),
+  }),
+  z.strictObject({
+    dateRange: z.strictObject({
+      from: calendarDateSchema,
+      to: calendarDateSchema,
+    }).refine((range) => range.from <= range.to, {
+      message: "from must be before or equal to to.",
+      path: ["to"],
+    }),
+  }),
+]);
+
 export const analysisHistoryItemSchema = z.object({
   id: z.string().uuid(),
   codeforcesUsername: z.string(),
   status: analysisStatusSchema,
+  selection: analysisSelectionSchema.nullable().optional(),
   startedAt: z.string().nullable(),
   completedAt: z.string().nullable(),
   createdAt: z.string(),
@@ -339,6 +398,94 @@ export const cancelAnalysisResponseSchema = z.object({
   analysisId: z.string().uuid(),
   status: z.literal("cancelled"),
 });
+
+export const bulkDeleteAnalysesResponseSchema = z.object({
+  deletedIds: z.array(z.string().uuid()),
+});
+
+export const compareDirectionSchema = z.enum(["up", "down", "same", "unknown"]);
+export const compareCollectionStatusSchema = z.enum(["added", "removed", "changed", "unchanged"]);
+
+export const compareScalarSchema = z.object({
+  base: z.number().finite().nullable(),
+  target: z.number().finite().nullable(),
+  delta: z.number().finite().nullable(),
+  direction: compareDirectionSchema,
+});
+
+export const compareScalarGroupSchema = z.record(z.string(), compareScalarSchema);
+
+export const compareTopicStatisticSchema = z.object({
+  tag: z.string(),
+  submissionCount: count,
+  acceptedSubmissionCount: count,
+  uniqueProblemsAttempted: count,
+  uniqueProblemsSolved: count,
+  solveRate: nullableRatio,
+});
+
+export const compareDifficultyStatisticSchema = z.object({
+  label: z.string(),
+  minRating: count.nullable(),
+  maxRatingExclusive: count.nullable(),
+  isUnrated: z.boolean(),
+  attemptedProblems: count,
+  solvedProblems: count,
+  solveRate: nullableRatio,
+});
+
+export const compareLanguageStatisticSchema = z.object({
+  language: z.string(),
+  submissionCount: count,
+  acceptedSubmissionCount: count,
+  uniqueProblemsSolved: count,
+  submissionAcceptanceRate: nullableRatio,
+});
+
+export const compareRatingPointSchema = z.object({
+  contestId: count,
+  contestName: z.string(),
+  date: z.string(),
+  ratingBefore: count,
+  ratingAfter: count,
+  change: z.number().int(),
+});
+
+function compareCollectionSchema<T extends z.ZodTypeAny>(item: T) {
+  return z.object({
+    key: z.string(),
+    base: item.nullable(),
+    target: item.nullable(),
+    status: compareCollectionStatusSchema,
+  });
+}
+
+export const compareSummarySchema = z.object({
+  analysisId: z.string().uuid(),
+  codeforcesUsername: z.string(),
+  createdAt: z.string(),
+  selection: analysisSelectionSchema.nullable(),
+  schemaVersion: z.string(),
+  metricVersion: z.string(),
+});
+
+export const analysisCompareSchema = z.object({
+  base: compareSummarySchema,
+  target: compareSummarySchema,
+  scalar: z.object({
+    activityMetrics: compareScalarGroupSchema,
+    performanceMetrics: compareScalarGroupSchema,
+    consistencyMetrics: compareScalarGroupSchema,
+  }),
+  collections: z.object({
+    topicStatistics: z.array(compareCollectionSchema(compareTopicStatisticSchema)),
+    difficultyStatistics: z.array(compareCollectionSchema(compareDifficultyStatisticSchema)),
+    languageStatistics: z.array(compareCollectionSchema(compareLanguageStatisticSchema)),
+    ratingProgression: z.array(compareCollectionSchema(compareRatingPointSchema)),
+  }),
+});
+
+export const analysisCompareResponseSchema = analysisCompareSchema;
 
 export const adminUserSchema = userSchema;
 export const adminUserDetailSchema = adminUserSchema.extend({
@@ -700,6 +847,18 @@ export type AnalysisHistoryItem = z.infer<typeof analysisHistoryItemSchema>;
 export type AnalysisHistory = z.infer<typeof analysisHistorySchema>;
 export type AnalysisReport = z.infer<typeof analysisReportSchema>;
 export type Analysis = z.infer<typeof analysisSchema>;
+export type AnalysisSelection = z.infer<typeof analysisSelectionSchema>;
+export type BulkDeleteAnalysesResponse = z.infer<typeof bulkDeleteAnalysesResponseSchema>;
+export type CompareDirection = z.infer<typeof compareDirectionSchema>;
+export type CompareCollectionStatus = z.infer<typeof compareCollectionStatusSchema>;
+export type CompareScalar = z.infer<typeof compareScalarSchema>;
+export type CompareScalarGroup = z.infer<typeof compareScalarGroupSchema>;
+export type CompareSummary = z.infer<typeof compareSummarySchema>;
+export type CompareTopicStatistic = z.infer<typeof compareTopicStatisticSchema>;
+export type CompareDifficultyStatistic = z.infer<typeof compareDifficultyStatisticSchema>;
+export type CompareLanguageStatistic = z.infer<typeof compareLanguageStatisticSchema>;
+export type CompareRatingPoint = z.infer<typeof compareRatingPointSchema>;
+export type AnalysisCompare = z.infer<typeof analysisCompareSchema>;
 export type UserRole = z.infer<typeof roleSchema>;
 export type PublicProfile = z.infer<typeof publicProfileSchema>;
 export type AdminUser = z.infer<typeof adminUserSchema>;

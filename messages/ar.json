@@ -40,7 +40,8 @@
     "role_coach": "مدرب",
     "role_user": "مستخدم",
     "contests": "المسابقات",
-    "training": "التدريب"
+    "training": "التدريب",
+    "compare": "مقارنة"
   },
   "AuthPageShell": {
     "backToHome": "العودة إلى الرئيسية",
@@ -184,7 +185,9 @@
     "contestsDescription": "راجع أداء مسابقات Codeforces والفرص الفائتة والمحاولات اللاحقة.",
     "contestDetailTitle": "تحليل المسابقة",
     "trainingTitle": "التدريب",
-    "trainingDescription": "تابع خطة تدريب Codeforces الأسبوعية وتتبّع المسائل المكتملة."
+    "trainingDescription": "تابع خطة تدريب Codeforces الأسبوعية وتتبّع المسائل المكتملة.",
+    "compareTitle": "مقارنة التحليلات",
+    "compareDescription": "قارن بين تحليلين مكتملين لـ Codeforces جنباً إلى جنب."
   },
   "AuthPages": {
     "login": {
@@ -335,7 +338,16 @@
       "loadMoreError": "تعذر تحميل المزيد من التحليلات.",
       "loadingMore": "جارٍ تحميل المزيد",
       "loadMore": "تحميل المزيد",
-      "noMore": "لا مزيد من التحليلات."
+      "noMore": "لا مزيد من التحليلات.",
+      "bulkRemoved": "تم حذف {count} تحليلات.",
+      "bulkDeleteError": "تعذر حذف التحليلات المحددة.",
+      "selectAll": "تحديد الكل",
+      "selectedCount": "تم تحديد {count}",
+      "bulkDelete": "حذف المحدد ({count})",
+      "bulkConfirm": "تأكيد الحذف ({count})",
+      "bulkDeleting": "جارٍ الحذف",
+      "bulkCancel": "إلغاء",
+      "bulkRemovedOne": "تم حذف تحليل واحد."
     },
     "historyItem": {
       "viewReport": "عرض التقرير",
@@ -353,7 +365,10 @@
       "statusProcessing": "قيد المعالجة",
       "statusCompleted": "مكتمل",
       "statusFailed": "فشل",
-      "statusCancelled": "ملغي"
+      "statusCancelled": "ملغي",
+      "selectAria": "تحديد تحليل {handle}",
+      "scopeDateRange": "النطاق: {from} → {to}",
+      "scopeContests": "النطاق: {count} مسابقات"
     },
     "progress": {
       "connecting": "جارٍ الاتصال",
@@ -457,6 +472,27 @@
       "cancelSuccess": "تم إلغاء التحليل.",
       "checkStatus": "فحص الحالة",
       "pollTimeout": "انتهت مهلة فحص الحالة. أعد المحاولة أو ابدأ تحليلًا جديدًا."
+    },
+    "scope": {
+      "legend": "نطاق التحليل",
+      "full": "السجل الكامل",
+      "dateRange": "نطاق زمني",
+      "contestIds": "معرفات المسابقات",
+      "fullDescription": "حلّل جميع إرسالات وتغيرات التقييم المتاحة في Codeforces.",
+      "fromLabel": "من تاريخ (UTC)",
+      "toLabel": "إلى تاريخ (UTC)",
+      "dateRangeDescription": "تضمين الإرسالات وتغيرات التقييم داخل النطاق الزمني الشامل بتوقيت UTC.",
+      "contestIdsLabel": "معرفات المسابقات",
+      "contestIdsPlaceholder": "1900, 1901, 1902",
+      "contestIdsDescription": "أدخل من 1 إلى 100 معرف مسابقة فريد موجب مفصولة بفواصل أو مسافات.",
+      "errors": {
+        "dateRequired": "اختر تاريخاً.",
+        "invalidDate": "أدخل تاريخاً تقويمياً صحيحاً (YYYY-MM-DD).",
+        "rangeOrder": "يجب أن يكون تاريخ النهاية مساوياً أو بعد تاريخ البداية.",
+        "contestsRequired": "أدخل معرف مسابقة واحداً على الأقل.",
+        "contestInvalid": "استخدم معرفات مسابقات صحيحة موجبة فقط.",
+        "contestTooMany": "أدخل 100 معرف مسابقة كحد أقصى."
+      }
     }
   },
   "Report": {
@@ -1808,5 +1844,113 @@
     "description": "الصفحة التي طلبتها غير موجودة أو نُقلت. ارجع إلى الرئيسية أو افتح لوحة التحكم.",
     "home": "العودة للرئيسية",
     "dashboard": "فتح لوحة التحكم"
+  },
+  "Compare": {
+    "eyebrow": "مقارنة التحليلات",
+    "titleBefore": "قارن ",
+    "titleAccent": "تقدمك",
+    "titleAfter": ".",
+    "description": "اختر تحليلين مكتملين لنفس معرف Codeforces واستعرض فروق المقاييس والمجموعات الحتمية.",
+    "loadingOptions": "جارٍ تحميل التحليلات المكتملة",
+    "optionsErrorTitle": "تعذر تحميل التحليلات المكتملة",
+    "loadingCompare": "جارٍ مقارنة التحليلات",
+    "emptyTitle": "تحتاج إلى تحليلين مكتملين",
+    "emptyDescription": "أكمل تحليلين على الأقل لنفس معرف Codeforces لمقارنتهما.",
+    "goToDashboard": "الذهاب إلى لوحة التحكم",
+    "selectEyebrow": "إعداد المقارنة",
+    "selectTitle": "اختر التحليلات",
+    "baseLabel": "التحليل الأساسي (قبل)",
+    "targetLabel": "التحليل الهدف (بعد)",
+    "swap": "تبديل الأساسي والهدف",
+    "swapShort": "تبديل",
+    "optionsHint": "يتم عرض أحدث 50 تحليلاً مكتملاً. يجب أن يستخدم التحليلان نفس المعرف وإصدارات تقرير متوافقة.",
+    "sameSelection": "اختر تحليلين مختلفين للمقارنة.",
+    "compareErrorTitle": "تعذرت مقارنة التحليلات",
+    "summaryEyebrow": "جنباً إلى جنب",
+    "summaryTitle": "التحليلات المقارنة",
+    "openReport": "فتح التقرير",
+    "createdAt": "تاريخ الإنشاء",
+    "scopeColumn": "النطاق",
+    "versions": "المخطط / المقياس",
+    "errors": {
+      "handleMismatch": "يجب أن يستخدم التحليلان نفس معرف Codeforces.",
+      "incompatible": "يستخدم هذان التحليلان إصدارات تقرير غير متوافقة.",
+      "notCompleted": "يجب أن يكون كلا التحليلين مكتملين قبل المقارنة.",
+      "notFound": "تعذر العثور على أحد التحليلين أو أنه ليس ملكك.",
+      "validation": "تحقق من التحليلين المحددين وحاول مرة أخرى.",
+      "generic": "تعذرت مقارنة هذين التحليلين. حاول مرة أخرى."
+    },
+    "metricsEyebrow": "مقاييس حتمية",
+    "metricsTitle": "فروق المقاييس",
+    "metricsDescription": "تُقارن قيم الهدف بالتحليل الأساسي. الفرق = الهدف ناقص الأساس.",
+    "metricColumn": "المقياس",
+    "baseColumn": "الأساس",
+    "targetColumn": "الهدف",
+    "deltaColumn": "الفرق",
+    "directionColumn": "الاتجاه",
+    "noMetrics": "لا توجد مقاييس متاحة.",
+    "direction": {
+      "up": "أعلى",
+      "down": "أدنى",
+      "same": "متساوٍ",
+      "unknown": "غير معروف"
+    },
+    "groups": {
+      "activityMetrics": "مقاييس النشاط",
+      "performanceMetrics": "مقاييس الأداء",
+      "consistencyMetrics": "مقاييس الانتظام"
+    },
+    "metrics": {
+      "submissionCount": "الإرسالات",
+      "acceptedSubmissionCount": "الإرسالات المقبولة",
+      "failedSubmissionCount": "الإرسالات الفاشلة",
+      "unjudgedSubmissionCount": "الإرسالات غير المحكمة",
+      "nonAcceptedSubmissionCount": "الإرسالات غير المقبولة",
+      "uniqueProblemsAttempted": "المسائل الفريدة المحاولة",
+      "uniqueProblemsSolved": "المسائل الفريدة المحلولة",
+      "activeDays": "الأيام النشطة",
+      "observedDays": "الأيام المرصودة",
+      "submissionAcceptanceRate": "نسبة قبول الإرسالات",
+      "uniqueProblemSolveRate": "نسبة حل المسائل الفريدة",
+      "averageAcceptedAttemptsPerSolvedProblem": "متوسط المحاولات المقبولة لكل مسألة محلولة",
+      "medianAcceptedAttemptsPerSolvedProblem": "وسيط المحاولات المقبولة لكل مسألة محلولة",
+      "averageSolveDurationSeconds": "متوسط مدة الحل",
+      "contestCount": "المسابقات المصنفة",
+      "longestActiveStreakDays": "أطول سلسلة نشاط (أيام)",
+      "activeDayRatio": "نسبة الأيام النشطة",
+      "averageSubmissionsPerActiveDay": "متوسط الإرسالات لكل يوم نشط",
+      "medianDaysBetweenActiveDays": "وسيط الأيام بين الأيام النشطة"
+    },
+    "collectionsEyebrow": "فروق المجموعات",
+    "collectionsTitle": "المواضيع والصعوبة واللغات والمسابقات",
+    "collectionsDescription": "تُفهرس العناصر بشكل حتمي؛ تظهر العناصر المضافة والمحذوفة والمتغيرة أولاً.",
+    "showUnchanged": "عرض غير المتغير ({count})",
+    "noDifferences": "لا توجد فروق في العناصر المعروضة.",
+    "itemColumn": "العنصر",
+    "statusColumn": "الحالة",
+    "attemptedSolved": "{solved}/{attempted} محلولة",
+    "acceptedSubmissions": "{accepted}/{submissions} مقبولة",
+    "collections": {
+      "topicStatistics": "إحصاءات المواضيع",
+      "topicStatisticsDescription": "نسبة الحل وأعداد المسائل الفريدة حسب الوسم.",
+      "difficultyStatistics": "إحصاءات الصعوبة",
+      "difficultyStatisticsDescription": "نسبة الحل وأعداد المسائل حسب نطاق التقييم.",
+      "languageStatistics": "إحصاءات اللغات",
+      "languageStatisticsDescription": "نسبة القبول وأعداد الإرسالات حسب اللغة.",
+      "ratingProgression": "تطور التقييم",
+      "ratingProgressionDescription": "المسابقات المصنفة المضافة أو المحذوفة أو المتغيرة بين التحليلين."
+    },
+    "status": {
+      "added": "مضاف",
+      "removed": "محذوف",
+      "changed": "متغير",
+      "unchanged": "غير متغير"
+    },
+    "scope": {
+      "full": "السجل الكامل",
+      "dateRange": "{from} → {to}",
+      "contests": "المسابقات: {ids}",
+      "contestsMore": "{count} مسابقات ({first}, …)"
+    }
   }
 }

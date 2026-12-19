@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { ApiError, resetCsrfToken } from "@/lib/api/client";
+import type { AnalysisSelection } from "@/lib/api/contracts";
 import { queryKeys } from "@/lib/api/query-keys";
 import { readAnalysisStream } from "@/lib/api/sse";
 import { cancelAnalysis, getAnalysis } from "./api";
@@ -31,6 +32,7 @@ interface RunStreamArgs {
   analysisId?: string;
   idempotencyKey: string;
   ai?: AnalysisAiSelection | null;
+  selection?: AnalysisSelection | null;
 }
 
 export function useAnalysisStream() {
@@ -44,6 +46,7 @@ export function useAnalysisStream() {
   const runIdRef = useRef(0);
   const runActiveRef = useRef(false);
   const idempotencyKeyRef = useRef<string | null>(null);
+  const selectionRef = useRef<AnalysisSelection | null>(null);
   const navigatedRef = useRef<string | null>(null);
   const pollFailuresRef = useRef(0);
   const lastPollErrorRef = useRef<unknown>(NO_POLL_ERROR);
@@ -104,6 +107,7 @@ export function useAnalysisStream() {
     analysisId,
     idempotencyKey,
     ai,
+    selection,
   }: RunStreamArgs) => {
     abortRef.current?.abort();
     const controller = new AbortController();
@@ -130,11 +134,11 @@ export function useAnalysisStream() {
         ? await openRetryAnalysisStream(analysisId, handle, {
             idempotencyKey,
             signal: controller.signal,
-          }, ai)
+          }, ai, selection)
         : await openAnalysisStream(handle, {
             idempotencyKey,
             signal: controller.signal,
-          }, ai);
+          }, ai, selection);
 
       if (!response.body) {
         throw new Error("The analysis stream returned no body.");
@@ -212,7 +216,7 @@ export function useAnalysisStream() {
     }
   }, [expireSession]);
 
-  const start = useCallback((handle: string, ai?: AnalysisAiSelection | null) => {
+  const start = useCallback((handle: string, ai?: AnalysisAiSelection | null, selection?: AnalysisSelection | null) => {
     const normalized = handle.trim();
     // Reuse the in-flight key until a run terminates so a rapid double submit cannot create two analyses.
     const idempotencyKey =
@@ -220,7 +224,8 @@ export function useAnalysisStream() {
         ? idempotencyKeyRef.current
         : createIdempotencyKey();
     idempotencyKeyRef.current = idempotencyKey;
-    void runStream({ mode: "create", handle: normalized, idempotencyKey, ai });
+    selectionRef.current = selection ?? null;
+    void runStream({ mode: "create", handle: normalized, idempotencyKey, ai, selection: selection ?? null });
   }, [runStream]);
 
   const retry = useCallback((ai?: AnalysisAiSelection | null) => {
@@ -243,6 +248,7 @@ export function useAnalysisStream() {
         handle,
         idempotencyKey,
         ai,
+        selection: selectionRef.current,
       });
       return;
     }
@@ -257,12 +263,13 @@ export function useAnalysisStream() {
         handle,
         idempotencyKey,
         ai,
+        selection: selectionRef.current,
       });
       return;
     }
 
     // Failed before an analysis ID existed: replay the same key so create is not duplicated.
-    void runStream({ mode: "create", handle, idempotencyKey, ai });
+    void runStream({ mode: "create", handle, idempotencyKey, ai, selection: selectionRef.current });
   }, [refetchPoll, runStream, state.analysisId, state.handle, state.phase, state.retryOfId]);
 
   const reset = useCallback(() => {
@@ -270,6 +277,7 @@ export function useAnalysisStream() {
     runIdRef.current += 1;
     runActiveRef.current = false;
     idempotencyKeyRef.current = null;
+    selectionRef.current = null;
     navigatedRef.current = null;
     pollFailuresRef.current = 0;
     lastPollErrorRef.current = NO_POLL_ERROR;

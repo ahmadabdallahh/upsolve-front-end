@@ -1,15 +1,17 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ByokPrompt } from "@/features/ai/components/byok-prompt";
 import { RunAiPicker } from "@/features/ai/components/run-ai-picker";
 import { useAiSettingsQuery } from "@/features/ai/hooks";
 import type { AiSettings } from "@/lib/api/contracts";
+import { EMPTY_SCOPE_FORM, validateScopeForm } from "../selection";
 import type { AnalysisAiSelection } from "../stream";
 import { useAnalysisStream } from "../use-analysis-stream";
 import { AnalysisHistory } from "./analysis-history";
 import { AnalysisProgress } from "./analysis-progress";
+import { AnalysisScopeFields } from "./analysis-scope";
 import { HandleForm } from "./handle-form";
 import { NextTrainingAction } from "./next-training-action";
 
@@ -24,6 +26,8 @@ function DashboardContent({ aiSettings }: { aiSettings: AiSettings | undefined }
   const [aiSelection, setAiSelection] = useState<AnalysisAiSelection | null>(
     aiSettings?.preference ?? null,
   );
+  const [scope, setScope] = useState(EMPTY_SCOPE_FORM);
+  const scopeValidation = useMemo(() => validateScopeForm(scope), [scope]);
   const isLocked = state.phase !== "idle";
   const aiSelectionInvalid = Boolean(aiSelection && !aiSelection.model);
   const showSpinner =
@@ -68,10 +72,17 @@ function DashboardContent({ aiSettings }: { aiSettings: AiSettings | undefined }
           />
         ) : null}
 
+        <AnalysisScopeFields
+          value={scope}
+          validation={scopeValidation}
+          onChange={setScope}
+          disabled={isLocked}
+        />
+
         <HandleForm
-          disabled={isLocked || aiSelectionInvalid}
+          disabled={isLocked || aiSelectionInvalid || !scopeValidation.valid}
           pending={showSpinner}
-          onStart={(handle) => start(handle, aiSelection)}
+          onStart={(handle) => start(handle, aiSelection, scopeValidation.selection)}
         />
 
         <AnalysisProgress

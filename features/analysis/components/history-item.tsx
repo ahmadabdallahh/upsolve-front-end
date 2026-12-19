@@ -27,7 +27,17 @@ const STATUS_KEYS: Record<AnalysisStatus, "statusPending" | "statusProcessing" |
   cancelled: "statusCancelled",
 };
 
-export function AnalysisHistoryItem({ item }: { item: AnalysisHistoryItem }) {
+export function AnalysisHistoryItem({
+  item,
+  selected = false,
+  onSelectChange,
+  selectDisabled = false,
+}: {
+  item: AnalysisHistoryItem;
+  selected?: boolean;
+  onSelectChange?: (selected: boolean) => void;
+  selectDisabled?: boolean;
+}) {
   const t = useTranslations("Analysis.historyItem");
   const locale = useLocale();
   const linkLabel = item.status === "completed" ? t("viewReport") : t("viewStatus");
@@ -50,22 +60,43 @@ export function AnalysisHistoryItem({ item }: { item: AnalysisHistoryItem }) {
 
   return (
     <li className="flex flex-col gap-4 border border-[var(--line)] bg-[var(--surface)] p-4 transition-colors hover:border-[var(--line-2)] sm:flex-row sm:items-center sm:justify-between sm:p-5">
-      <div className="grid min-w-0 gap-2">
-        <div className="flex flex-wrap items-center gap-3">
-          <h3 className="break-all text-lg font-bold leading-tight">{item.codeforcesUsername}</h3>
-          <span
-            className={cn(
-              "inline-flex border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em]",
-              STATUS_BADGE[item.status],
-            )}
-          >
-            {t(STATUS_KEYS[item.status])}
-          </span>
+      <div className="flex min-w-0 items-start gap-3">
+        {onSelectChange ? (
+          <label className="mt-1 inline-flex shrink-0 cursor-pointer items-center">
+            <input
+              type="checkbox"
+              checked={selected}
+              onChange={(event) => onSelectChange(event.target.checked)}
+              disabled={selectDisabled}
+              aria-label={t("selectAria", { handle: item.codeforcesUsername })}
+              className="size-4 accent-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50"
+            />
+          </label>
+        ) : null}
+        <div className="grid min-w-0 gap-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <h3 className="break-all text-lg font-bold leading-tight">{item.codeforcesUsername}</h3>
+            <span
+              className={cn(
+                "inline-flex border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em]",
+                STATUS_BADGE[item.status],
+              )}
+            >
+              {t(STATUS_KEYS[item.status])}
+            </span>
+            {item.selection ? (
+              <span className="inline-flex border border-[var(--line-2)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-2)]">
+                {item.selection && "dateRange" in item.selection
+                  ? t("scopeDateRange", { from: item.selection.dateRange.from, to: item.selection.dateRange.to })
+                  : t("scopeContests", { count: item.selection?.contestIds?.length ?? 0 })}
+              </span>
+            ) : null}
+          </div>
+          <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--muted)]">
+            {t("created")}{" "}
+            <time dir="ltr" dateTime={item.createdAt}>{formatDate(item.createdAt, undefined, locale)}</time>
+          </p>
         </div>
-        <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--muted)]">
-          {t("created")}{" "}
-          <time dir="ltr" dateTime={item.createdAt}>{formatDate(item.createdAt, undefined, locale)}</time>
-        </p>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">

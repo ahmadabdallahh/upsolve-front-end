@@ -3,10 +3,12 @@ import { apiFetch } from "@/lib/api/client";
 import {
   analysisHistorySchema,
   analysisResponseSchema,
+  bulkDeleteAnalysesResponseSchema,
   cancelAnalysisResponseSchema,
   type Analysis,
   type AnalysisHistory,
   type AnalysisStatus,
+  type BulkDeleteAnalysesResponse,
 } from "@/lib/api/contracts";
 
 export interface AnalysisHistoryFilters {
@@ -40,5 +42,17 @@ export function cancelAnalysis(analysisId: string) {
     `/analyses/${encodeURIComponent(analysisId)}/cancel`,
     cancelAnalysisResponseSchema,
     { method: "POST" },
+  );
+}
+
+export function bulkDeleteAnalyses(analysisIds: string[]): Promise<BulkDeleteAnalysesResponse> {
+  return apiFetch(
+    "/analyses/bulk-delete",
+    bulkDeleteAnalysesResponseSchema,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ analysisIds }),
+    },
   );
 }

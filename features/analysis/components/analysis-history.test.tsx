@@ -10,10 +10,17 @@ import { useAnalysisHistory } from "../hooks";
 
 const sessionExpired = vi.hoisted(() => vi.fn((error: unknown) => error instanceof ApiError && error.status === 401));
 
+const bulkDeleteMock = vi.hoisted(() => ({
+  mutateAsync: vi.fn(async (ids: string[]) => ({ deletedIds: ids })),
+  isPending: false,
+}));
+
 vi.mock("../hooks", () => ({
   useAnalysisHistory: vi.fn(),
   useDeleteAnalysisMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useBulkDeleteAnalysesMutation: () => bulkDeleteMock,
 }));
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/features/auth/hooks", () => ({
   useSessionExpiredRedirect: sessionExpired,
 }));
@@ -184,5 +191,61 @@ describe("AnalysisHistory filters", () => {
 
     expect(sessionExpired).toHaveBeenCalledWith(error);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+});
+
+describe("AnalysisHistory bulk delete", () => {
+  const twoItems = [
+    {
+      id: "11111111-1111-4111-8111-111111111111",
+      codeforcesUsername: "tourist",
+      status: "completed",
+      selection: null,
+      createdAt: "2026-01-03T10:15:00.000Z",
+    },
+    {
+      id: "22222222-2222-4222-8222-222222222222",
+      codeforcesUsername: "tourist",
+      status: "failed",
+      selection: { dateRange: { from: "2026-01-01", to: "2026-01-31" } },
+      createdAt: "2026-01-02T10:15:00.000Z",
+    },
+  ];
+
+  beforeEach(() => {
+    window.history.replaceState(null, "", "/dashboard");
+    bulkDeleteMock.mutateAsync.mockReset().mockImplementation(async (ids: string[]) => ({ deletedIds: ids }));
+    mockHistory.mockReturnValue({
+      ...baseQuery,
+      data: { pages: [{ analyses: twoItems, nextCursor: null }] },
+    } as unknown as ReturnType<typeof useAnalysisHistory>);
+  });
+
+  afterEach(() => {
+    cleanup();
+    window.history.replaceState(null, "", "/dashboard");
+  });
+
+  it("selects rows and confirms bulk delete", async () => {
+    const user = userEvent.setup();
+    renderHistory();
+
+    expect(screen.getByText("Scoped: 2026-01-01 → 2026-01-31")).toBeInTheDocument();
+    await user.click(screen.getAllByRole("checkbox", { name: "Select analysis for tourist" })[0]);
+    await user.click(screen.getByRole("button", { name: "Delete selected (1)" }));
+    await user.click(screen.getByRole("button", { name: "Confirm delete (1)" }));
+
+    await waitFor(() => expect(bulkDeleteMock.mutateAsync).toHaveBeenCalledWith([twoItems[0].id]));
+  });
+
+  it("supports select all and clears selection on cancel", async () => {
+    const user = userEvent.setup();
+    renderHistory();
+
+    await user.click(screen.getByRole("checkbox", { name: "Select all" }));
+    expect(screen.getByRole("button", { name: "Delete selected (2)" })).toBeEnabled();
+    await user.click(screen.getByRole("button", { name: "Delete selected (2)" }));
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByRole("button", { name: "Delete selected (2)" })).toBeInTheDocument();
   });
 });

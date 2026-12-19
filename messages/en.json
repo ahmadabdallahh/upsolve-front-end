@@ -40,7 +40,8 @@
     "role_coach": "Coach",
     "role_user": "User",
     "contests": "Contests",
-    "training": "Training"
+    "training": "Training",
+    "compare": "Compare"
   },
   "AuthPageShell": {
     "backToHome": "Back to home",
@@ -184,7 +185,9 @@
     "contestsDescription": "Review Codeforces contest performance, missed opportunities, and upsolves.",
     "contestDetailTitle": "Contest analysis",
     "trainingTitle": "Training",
-    "trainingDescription": "Follow your weekly Codeforces training plan and track completed problems."
+    "trainingDescription": "Follow your weekly Codeforces training plan and track completed problems.",
+    "compareTitle": "Compare analyses",
+    "compareDescription": "Compare two completed Codeforces analyses side by side."
   },
   "AuthPages": {
     "login": {
@@ -335,7 +338,16 @@
       "loadMoreError": "Could not load more analyses.",
       "loadingMore": "Loading more",
       "loadMore": "Load more",
-      "noMore": "No more analyses."
+      "noMore": "No more analyses.",
+      "bulkRemoved": "{count} analyses removed.",
+      "bulkDeleteError": "Could not remove the selected analyses.",
+      "selectAll": "Select all",
+      "selectedCount": "{count} selected",
+      "bulkDelete": "Delete selected ({count})",
+      "bulkConfirm": "Confirm delete ({count})",
+      "bulkDeleting": "Deleting",
+      "bulkCancel": "Cancel",
+      "bulkRemovedOne": "1 analysis removed."
     },
     "historyItem": {
       "viewReport": "View report",
@@ -353,7 +365,10 @@
       "statusProcessing": "processing",
       "statusCompleted": "completed",
       "statusFailed": "failed",
-      "statusCancelled": "cancelled"
+      "statusCancelled": "cancelled",
+      "selectAria": "Select analysis for {handle}",
+      "scopeDateRange": "Scoped: {from} → {to}",
+      "scopeContests": "Scoped: {count} contests"
     },
     "progress": {
       "connecting": "Connecting",
@@ -457,6 +472,27 @@
       "cancelSuccess": "Analysis cancelled.",
       "checkStatus": "Check status",
       "pollTimeout": "Status check timed out. Retry or start a new analysis."
+    },
+    "scope": {
+      "legend": "Analysis scope",
+      "full": "Full history",
+      "dateRange": "Date range",
+      "contestIds": "Contest IDs",
+      "fullDescription": "Analyze all available Codeforces submissions and rating changes.",
+      "fromLabel": "From date (UTC)",
+      "toLabel": "To date (UTC)",
+      "dateRangeDescription": "Include submissions and rating changes inside the inclusive UTC date range.",
+      "contestIdsLabel": "Contest IDs",
+      "contestIdsPlaceholder": "1900, 1901, 1902",
+      "contestIdsDescription": "Enter 1–100 unique positive contest IDs separated by commas or spaces.",
+      "errors": {
+        "dateRequired": "Choose a date.",
+        "invalidDate": "Enter a real calendar date (YYYY-MM-DD).",
+        "rangeOrder": "The end date must be on or after the start date.",
+        "contestsRequired": "Enter at least one contest ID.",
+        "contestInvalid": "Use positive whole-number contest IDs only.",
+        "contestTooMany": "Enter at most 100 contest IDs."
+      }
     }
   },
   "Report": {
@@ -1808,5 +1844,113 @@
     "description": "The page you requested does not exist or has moved. Go back home or open your dashboard.",
     "home": "Back to home",
     "dashboard": "Open dashboard"
+  },
+  "Compare": {
+    "eyebrow": "Analysis comparison",
+    "titleBefore": "Compare your ",
+    "titleAccent": "progress",
+    "titleAfter": ".",
+    "description": "Select two completed analyses for the same Codeforces handle and inspect deterministic metric and collection differences.",
+    "loadingOptions": "Loading completed analyses",
+    "optionsErrorTitle": "Could not load completed analyses",
+    "loadingCompare": "Comparing analyses",
+    "emptyTitle": "Need two completed analyses",
+    "emptyDescription": "Complete at least two analyses for the same Codeforces handle to compare them.",
+    "goToDashboard": "Go to dashboard",
+    "selectEyebrow": "Comparison setup",
+    "selectTitle": "Choose analyses",
+    "baseLabel": "Base analysis (before)",
+    "targetLabel": "Target analysis (after)",
+    "swap": "Swap base and target",
+    "swapShort": "Swap",
+    "optionsHint": "Showing your latest 50 completed analyses. Both analyses must use the same handle and compatible report versions.",
+    "sameSelection": "Choose two different analyses to compare.",
+    "compareErrorTitle": "Could not compare analyses",
+    "summaryEyebrow": "Side by side",
+    "summaryTitle": "Compared analyses",
+    "openReport": "Open report",
+    "createdAt": "Created",
+    "scopeColumn": "Scope",
+    "versions": "Schema / metric",
+    "errors": {
+      "handleMismatch": "Both analyses must use the same Codeforces handle.",
+      "incompatible": "These analyses use incompatible report versions.",
+      "notCompleted": "Both analyses must be completed before comparison.",
+      "notFound": "One of the analyses could not be found or is not owned by you.",
+      "validation": "Check the selected analyses and try again.",
+      "generic": "Could not compare these analyses. Try again."
+    },
+    "metricsEyebrow": "Deterministic metrics",
+    "metricsTitle": "Metric differences",
+    "metricsDescription": "Target values compared with the base analysis. Delta is target minus base.",
+    "metricColumn": "Metric",
+    "baseColumn": "Base",
+    "targetColumn": "Target",
+    "deltaColumn": "Delta",
+    "directionColumn": "Direction",
+    "noMetrics": "No metrics available.",
+    "direction": {
+      "up": "Up",
+      "down": "Down",
+      "same": "Same",
+      "unknown": "Unknown"
+    },
+    "groups": {
+      "activityMetrics": "Activity metrics",
+      "performanceMetrics": "Performance metrics",
+      "consistencyMetrics": "Consistency metrics"
+    },
+    "metrics": {
+      "submissionCount": "Submissions",
+      "acceptedSubmissionCount": "Accepted submissions",
+      "failedSubmissionCount": "Failed submissions",
+      "unjudgedSubmissionCount": "Unjudged submissions",
+      "nonAcceptedSubmissionCount": "Non-accepted submissions",
+      "uniqueProblemsAttempted": "Unique problems attempted",
+      "uniqueProblemsSolved": "Unique problems solved",
+      "activeDays": "Active days",
+      "observedDays": "Observed days",
+      "submissionAcceptanceRate": "Submission acceptance rate",
+      "uniqueProblemSolveRate": "Unique problem solve rate",
+      "averageAcceptedAttemptsPerSolvedProblem": "Avg. accepted attempts per solved problem",
+      "medianAcceptedAttemptsPerSolvedProblem": "Median accepted attempts per solved problem",
+      "averageSolveDurationSeconds": "Avg. solve duration",
+      "contestCount": "Rated contests",
+      "longestActiveStreakDays": "Longest active streak (days)",
+      "activeDayRatio": "Active day ratio",
+      "averageSubmissionsPerActiveDay": "Avg. submissions per active day",
+      "medianDaysBetweenActiveDays": "Median days between active days"
+    },
+    "collectionsEyebrow": "Collection differences",
+    "collectionsTitle": "Topics, difficulty, languages & contests",
+    "collectionsDescription": "Entries are keyed deterministically; added, removed, and changed entries are shown first.",
+    "showUnchanged": "Show unchanged ({count})",
+    "noDifferences": "No differences in the shown entries.",
+    "itemColumn": "Item",
+    "statusColumn": "Status",
+    "attemptedSolved": "{solved}/{attempted} solved",
+    "acceptedSubmissions": "{accepted}/{submissions} accepted",
+    "collections": {
+      "topicStatistics": "Topic statistics",
+      "topicStatisticsDescription": "Solve rate and unique problem counts by tag.",
+      "difficultyStatistics": "Difficulty statistics",
+      "difficultyStatisticsDescription": "Solve rate and problem counts by rating bucket.",
+      "languageStatistics": "Language statistics",
+      "languageStatisticsDescription": "Acceptance rate and submission counts by language.",
+      "ratingProgression": "Rating progression",
+      "ratingProgressionDescription": "Rated contests added, removed, or changed between analyses."
+    },
+    "status": {
+      "added": "Added",
+      "removed": "Removed",
+      "changed": "Changed",
+      "unchanged": "Unchanged"
+    },
+    "scope": {
+      "full": "Full history",
+      "dateRange": "{from} → {to}",
+      "contests": "Contests: {ids}",
+      "contestsMore": "{count} contests ({first}, …)"
+    }
   }
 }

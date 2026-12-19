@@ -3,7 +3,13 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import type { AnalysisHistory } from "@/lib/api/contracts";
 import { queryKeys } from "@/lib/api/query-keys";
-import { deleteAnalysis, getAnalysis, getAnalysisHistory, type AnalysisHistoryFilters } from "./api";
+import {
+  bulkDeleteAnalyses,
+  deleteAnalysis,
+  getAnalysis,
+  getAnalysisHistory,
+  type AnalysisHistoryFilters,
+} from "./api";
 
 function normalizeFilters(filters: AnalysisHistoryFilters) {
   return {
@@ -54,6 +60,33 @@ export function useDeleteAnalysisMutation() {
         },
       );
       queryClient.removeQueries({ queryKey: queryKeys.analysis(analysisId) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.analysisHistory });
+    },
+  });
+}
+
+export function useBulkDeleteAnalysesMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (analysisIds: string[]) => bulkDeleteAnalyses(analysisIds),
+    onSuccess: ({ deletedIds }) => {
+      const deleted = new Set(deletedIds);
+      queryClient.setQueriesData<InfiniteData<AnalysisHistory>>(
+        { queryKey: queryKeys.analysisHistory },
+        (current) => {
+          if (!current) return current;
+          return {
+            ...current,
+            pages: current.pages.map((page) => ({
+              ...page,
+              analyses: page.analyses.filter((item) => !deleted.has(item.id)),
+            })),
+          };
+        },
+      );
+      for (const analysisId of deletedIds) {
+        queryClient.removeQueries({ queryKey: queryKeys.analysis(analysisId) });
+      }
       void queryClient.invalidateQueries({ queryKey: queryKeys.analysisHistory });
     },
   });

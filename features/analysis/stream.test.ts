@@ -214,3 +214,50 @@ describe("streamReducer", () => {
     expect(streamReducer(state, { type: "reset" }).phase).toBe("idle");
   });
 });
+
+describe("analysis stream scope selection", () => {
+  beforeEach(() => resetCsrfToken());
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("includes date range selection in the create request body", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ data: { csrfToken: "csrf-scope" } }))
+      .mockResolvedValueOnce(sseResponse());
+    vi.stubGlobal("fetch", fetchMock);
+
+    await openAnalysisStream(
+      "tourist",
+      { idempotencyKey: "scope-key" },
+      null,
+      { dateRange: { from: "2026-01-01", to: "2026-01-31" } },
+    );
+
+    const [, init] = fetchMock.mock.calls[1] as [string, RequestInit];
+    expect(init.body).toBe(JSON.stringify({
+      codeforcesUsername: "tourist",
+      selection: { dateRange: { from: "2026-01-01", to: "2026-01-31" } },
+    }));
+  });
+
+  it("includes contestIds selection in the request body", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ data: { csrfToken: "csrf-scope" } }))
+      .mockResolvedValueOnce(sseResponse());
+    vi.stubGlobal("fetch", fetchMock);
+
+    await openAnalysisStream(
+      "tourist",
+      { idempotencyKey: "scope-key-2" },
+      null,
+      { contestIds: [1900, 1901] },
+    );
+
+    const [, init] = fetchMock.mock.calls[1] as [string, RequestInit];
+    expect(init.body).toBe(JSON.stringify({
+      codeforcesUsername: "tourist",
+      selection: { contestIds: [1900, 1901] },
+    }));
+  });
+});
