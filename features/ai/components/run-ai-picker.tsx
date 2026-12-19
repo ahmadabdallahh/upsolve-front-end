@@ -51,7 +51,7 @@ export function RunAiPicker({
         <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--text-2)]">
           {t("label")}
         </p>
-        <Link href="/settings" className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--accent)] underline-offset-2 hover:underline">
+        <Link href="/settings?tab=ai" className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--accent)] underline-offset-2 hover:underline">
           {t("manageKeys")}
         </Link>
       </div>
@@ -110,6 +110,9 @@ export function RunAiPicker({
           </select>
         </label>
       </div>
+      {settings && credentials.length === 0 ? (
+        <p className="text-xs leading-5 text-[var(--text-2)]">{t("noKeysHint")}</p>
+      ) : null}
       {provider && models.length === 0 ? (
         <p className="text-xs text-[var(--danger)]">{t("addModels")}</p>
       ) : null}

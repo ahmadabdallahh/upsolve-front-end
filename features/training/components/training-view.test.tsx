@@ -18,6 +18,7 @@ const state = vi.hoisted(() => ({
     refetch: vi.fn(),
   },
   regenerate: { mutateAsync: vi.fn(), mutate: vi.fn(), isPending: false, variables: undefined as unknown },
+  sync: { mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false, variables: undefined as unknown },
   updateItem: {
     mutate: vi.fn(),
     mutateAsync: vi.fn(),
@@ -30,6 +31,7 @@ const state = vi.hoisted(() => ({
 vi.mock("../hooks", () => ({
   useTrainingPlanQuery: () => state.query,
   useRegenerateTrainingPlanMutation: () => state.regenerate,
+  useSyncTrainingPlanMutation: () => state.sync,
   useUpdateTrainingItemMutation: () => state.updateItem,
 }));
 vi.mock("@/features/auth/hooks", () => ({
@@ -55,6 +57,7 @@ describe("TrainingView", () => {
       refetch: vi.fn(),
     };
     state.regenerate = { mutateAsync: vi.fn(), mutate: vi.fn(), isPending: false, variables: undefined };
+    state.sync = { mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false, variables: undefined };
     state.updateItem = { mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false, variables: undefined };
     state.sessionExpired = vi.fn((error: unknown) => { void error; return false; });
   });

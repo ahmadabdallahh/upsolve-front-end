@@ -644,6 +644,7 @@ export const trainingPlanSchema = z.object({
   weekStart: z.string(),
   summary: z.string(),
   createdAt: z.string(),
+  lastSyncedAt: z.string().nullable().optional(),
   archivedAt: z.string().nullable(),
   items: z.array(trainingPlanItemSchema),
 });

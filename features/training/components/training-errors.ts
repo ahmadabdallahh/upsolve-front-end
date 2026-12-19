@@ -33,3 +33,7 @@ export function regenerateError(error: unknown, t: TrainingT): ActionError {
 export function itemUpdateError(error: unknown, t: TrainingT) {
   return isRateLimited(error) ? t("errors.rateLimited") : t("errors.itemUpdate");
 }
+
+export function syncError(error: unknown, t: TrainingT) {
+  return isRateLimited(error) ? t("errors.rateLimited") : errorMessage(error, t("errors.syncDescription"));
+}

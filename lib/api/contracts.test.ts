@@ -185,6 +185,7 @@ const plan = {
   weekStart: "2026-12-14",
   summary: "Focus on math.",
   createdAt: "2026-12-14T00:00:00.000Z",
+  lastSyncedAt: null,
   archivedAt: null,
   items: [trainingItem],
 };
@@ -208,6 +209,17 @@ describe("training contracts", () => {
     expect(trainingPlanSchema.safeParse({ ...plan, id: "not-a-uuid" }).success).toBe(false);
     expect(trainingPlanSchema.safeParse({ ...plan, analysisId: "bad" }).success).toBe(false);
     expect(trainingPlanItemSchema.safeParse({ ...trainingItem, planId: "bad" }).success).toBe(false);
+  });
+
+  it("accepts lastSyncedAt as null, timestamp, or missing for rollout safety", () => {
+    expect(trainingPlanSchema.parse({ ...plan, lastSyncedAt: "2026-12-14T01:00:00.000Z" })).toMatchObject({
+      lastSyncedAt: "2026-12-14T01:00:00.000Z",
+    });
+    expect(trainingPlanSchema.parse({ ...plan, lastSyncedAt: null }).lastSyncedAt).toBeNull();
+    const { lastSyncedAt, ...legacy } = plan;
+    expect(lastSyncedAt).toBeNull();
+    expect(trainingPlanSchema.parse(legacy).lastSyncedAt).toBeUndefined();
+    expect(trainingPlanSchema.safeParse({ ...plan, lastSyncedAt: 123 }).success).toBe(false);
   });
 
   it("rejects negative counts and out-of-range completion ratios", () => {

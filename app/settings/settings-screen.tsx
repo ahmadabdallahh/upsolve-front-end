@@ -11,11 +11,11 @@ const TABS = [
   { id: "ai", key: "ai" },
 ] as const;
 
-type TabId = (typeof TABS)[number]["id"];
+export type SettingsTab = (typeof TABS)[number]["id"];
 
-export function SettingsScreen() {
+export function SettingsScreen({ initialTab = "account" }: { initialTab?: SettingsTab }) {
   const t = useTranslations("Settings.tabs");
-  const [tab, setTab] = useState<TabId>("account");
+  const [tab, setTab] = useState<SettingsTab>(initialTab);
 
   return (
     <>
