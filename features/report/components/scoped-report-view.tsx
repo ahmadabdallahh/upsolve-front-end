@@ -51,7 +51,7 @@ export function ScopedReportView({
   const router = useRouter();
   const { refetch: refetchSession } = useSessionQuery();
   const [exporting, setExporting] = useState<"markdown" | "csv" | "pdf" | null>(null);
-  const [exportStatus, setExportStatus] = useState<string | null>(null);
+  const [exportStatus, setExportStatus] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const status = error instanceof ApiError ? error.status : undefined;
   const sessionExpired = isError && status === 401;
 
@@ -68,11 +68,11 @@ export function ScopedReportView({
       const blob = await exportBlob(format);
       const extension = format === "csv" ? "csv" : format === "pdf" ? "pdf" : "md";
       downloadBlob(blob, `analysis-${analysis?.id ?? "report"}.${extension}`);
-      setExportStatus(tRbac("exported"));
+      setExportStatus({ kind: "ok", text: tRbac("exported") });
       toast.success(tRbac("exported"));
     } catch (cause) {
       const message = errorMessage(cause, tRbac("exportError"));
-      setExportStatus(message);
+      setExportStatus({ kind: "error", text: message });
       toast.error(message);
       if (cause instanceof ApiError && cause.status === 401) {
         void refetchSession();
@@ -157,7 +157,14 @@ export function ScopedReportView({
             </Button>
           </div>
         </div>
-        {exportStatus ? <p role="status" className="text-xs text-[var(--text-2)]">{exportStatus}</p> : null}
+        {exportStatus ? (
+          <p
+            role={exportStatus.kind === "error" ? "alert" : "status"}
+            className={exportStatus.kind === "error" ? "text-xs text-[var(--danger)]" : "text-xs text-[var(--text-2)]"}
+          >
+            {exportStatus.text}
+          </p>
+        ) : null}
       </div>
       <ReportContent analysis={analysis} report={state.report} />
     </div>

@@ -64,6 +64,30 @@ describe("ReportActions", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("Report downloaded.");
   });
 
+  it("exposes pending label, blocks double export, and clears export errors on retry", async () => {
+    let reject!: (error: Error) => void;
+    api.fetchAnalysisExport.mockReturnValueOnce(new Promise<Blob>((_, r) => (reject = r)));
+    const user = userEvent.setup();
+    renderActions();
+
+    await user.click(screen.getByRole("button", { name: "Export PDF" }));
+
+    const pending = screen.getByRole("button", { name: "Exporting" });
+    expect(pending).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Export Markdown" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Export CSV" })).toBeDisabled();
+    await user.click(pending);
+    expect(api.fetchAnalysisExport).toHaveBeenCalledTimes(1);
+
+    reject(new Error("boom"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("boom");
+    expect(screen.getByRole("button", { name: "Export PDF" })).toBeEnabled();
+
+    await user.click(screen.getByRole("button", { name: "Export PDF" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("Report downloaded.");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("redirects to login when export returns 401", async () => {
     api.fetchAnalysisExport.mockRejectedValueOnce(new ApiError("Unauthorized", 401, "UNAUTHORIZED"));
     const user = userEvent.setup();

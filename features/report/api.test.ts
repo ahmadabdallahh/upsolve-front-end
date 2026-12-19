@@ -6,6 +6,7 @@ import {
   getSharedAnalysis,
   revokeAnalysisShare,
 } from "./api";
+import { fetchCoachAnalysisExport } from "@/features/rbac/coach-api";
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -50,6 +51,23 @@ describe("report api", () => {
 
     await fetchAnalysisExport(analysisId, "pdf");
     expect(headers(fetchMock.mock.calls[1]).get("Accept")).toBe("application/pdf");
+  });
+
+  it("downloads coach PDF exports with encoded ids and preserved MIME", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(
+      new Response("%PDF-1.4", { status: 200, headers: { "Content-Type": "application/pdf" } }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const blob = await fetchCoachAnalysisExport("student/1", analysisId, "pdf");
+
+    expect(blob.type).toBe("application/pdf");
+    expect(await blob.text()).toBe("%PDF-1.4");
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      `http://localhost:8000/api/v1/coach/students/student%2F1/analyses/${analysisId}/export?format=pdf`,
+    );
+    expect(headers(fetchMock.mock.calls[0]).get("Accept")).toBe("application/pdf");
+    expect((fetchMock.mock.calls[0][1] as RequestInit).credentials).toBe("include");
   });
 
   it("creates and revokes a share link with CSRF", async () => {
