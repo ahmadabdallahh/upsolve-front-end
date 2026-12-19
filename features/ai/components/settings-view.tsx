@@ -23,7 +23,7 @@ export function SettingsView() {
       <main id="main-content" className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-8">
         <ErrorState
           title={t("loadError")}
-          description={error instanceof Error ? error.message : tCommon("pleaseTryAgain")}
+          description={errorMessage(error, tCommon("pleaseTryAgain"))}
           onRetry={() => void refetch()}
           pending={isFetching}
         />

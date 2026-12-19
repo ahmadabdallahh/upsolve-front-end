@@ -102,9 +102,9 @@ export function buildRateSummary(scope: string, rows: RateBarDatum[]) {
   return `${rows.length} ${scope}${rows.length === 1 ? "" : "s"} shown. Highest: ${highest.label} at ${highest.rateLabel}. Lowest: ${lowest.label} at ${lowest.rateLabel}.`;
 }
 
-export function formatNumber(value: number | null, options?: Intl.NumberFormatOptions) {
+export function formatNumber(value: number | null, options?: Intl.NumberFormatOptions, locale?: string) {
   if (value === null) return "—";
-  return new Intl.NumberFormat("en", options).format(value);
+  return new Intl.NumberFormat(formattingLocale(locale), options).format(value);
 }
 
 export function formatRatio(value: number | null) {
@@ -123,8 +123,8 @@ export function formatPercentagePointDifference(value: number | null, unit = "pp
   return `${sign}${points.toFixed(1)} ${unit}`;
 }
 
-export function formatContestDate(value: string) {
-  return new Date(value).toLocaleDateString("en-US", {
+export function formatContestDate(value: string, locale?: string) {
+  return new Date(value).toLocaleDateString(formattingLocale(locale), {
     dateStyle: "medium",
     timeZone: "UTC",
   });

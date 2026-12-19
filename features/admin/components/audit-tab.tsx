@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PageSkeleton } from "@/components/ui/skeleton";
@@ -34,6 +34,7 @@ interface AuditFilters {
 
 export function AuditTab() {
   const t = useTranslations("Admin.audit");
+  const locale = useLocale();
   const translate = useValidationMessage();
   const [draft, setDraft] = useState<AuditFilters>({ action: "", actorUserId: "", targetUserId: "" });
   const [filters, setFilters] = useState<AuditFilters>({ action: "", actorUserId: "", targetUserId: "" });
@@ -161,7 +162,7 @@ export function AuditTab() {
                     {t(`actions.${event.action}`)}
                   </span>
                   <time className="font-mono text-[11px] text-[var(--text-2)]" dir="ltr" dateTime={event.createdAt}>
-                    {formatDate(event.createdAt)}
+                    {formatDate(event.createdAt, undefined, locale)}
                   </time>
                 </div>
                 <dl className="grid gap-3 text-xs sm:grid-cols-3">

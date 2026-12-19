@@ -3,10 +3,10 @@
 import { useTranslations } from "next-intl";
 
 const bars = [40, 68, 30, 90, 54, 22, 36];
-const days = ["M", "T", "W", "T", "F", "S", "S"];
 
 export function SnapshotCard() {
   const t = useTranslations("Landing.snapshot");
+  const days = t.raw("days") as string[];
 
   return (
     <div

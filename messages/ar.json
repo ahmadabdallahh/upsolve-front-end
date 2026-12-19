@@ -87,7 +87,16 @@
       "activity": "النشاط",
       "weeklyGoal": "الهدف الأسبوعي",
       "dp": "البرمجة الديناميكية",
-      "graphs": "الرسوم البيانية"
+      "graphs": "الرسوم البيانية",
+      "days": [
+        "ن",
+        "ث",
+        "ر",
+        "خ",
+        "ج",
+        "س",
+        "ح"
+      ]
     },
     "features": {
       "title": "كل ما تحتاجه للتطور",
@@ -138,7 +147,7 @@
       "about": "حول",
       "login": "تسجيل الدخول",
       "copyright": "© 2026 Upsolve. جميع الحقوق محفوظة.",
-      "designDirection": "اتجاه التصميم 07، Editorial Brutalist."
+      "designDirection": "اتجاه التصميم 07، الوحشية التحريرية."
     },
     "marquee": {
       "ariaLabel": "المواضيع المتتبعة",
@@ -357,7 +366,79 @@
       "analysisCancelled": "أُلغي التحليل.",
       "analysisFailed": "تعذر إكمال التحليل.",
       "streamClosed": "انتهى بث التحليل قبل أن يبدأ. أعد المحاولة للمتابعة.",
-      "networkError": "تعذر الاتصال بخدمة التحليل. تحقق من اتصالك وأعد المحاولة."
+      "networkError": "تعذر الاتصال بخدمة التحليل. تحقق من اتصالك وأعد المحاولة.",
+      "stages": {
+        "fetching_codeforces": "جارٍ جلب نشاط Codeforces",
+        "normalizing": "جارٍ تطبيع الإرسالات",
+        "calculating_metrics": "جارٍ حساب المقاييس",
+        "ai_section_started": "جارٍ توليد قسم بالذكاء الاصطناعي",
+        "ai_section_completed": "اكتمل قسم بالذكاء الاصطناعي",
+        "validating_report": "جارٍ التحقق من التقرير",
+        "persisting": "جارٍ حفظ التقرير"
+      },
+      "sections": {
+        "performance": "الأداء",
+        "topics": "المواضيع",
+        "difficulty": "الصعوبة",
+        "consistency": "الاستمرارية",
+        "recommendations": "التوصيات"
+      },
+      "errors": {
+        "AI_INVALID_OUTPUT": "أعاد الذكاء الاصطناعي استجابة غير صالحة. حاول مرة أخرى.",
+        "AI_PROVIDER_ERROR": "تعذر الحصول على استجابة من مزوّد الذكاء الاصطناعي. حاول مرة أخرى.",
+        "AI_UNAVAILABLE": "خدمة الذكاء الاصطناعي غير متاحة مؤقتًا. حاول مرة أخرى.",
+        "AI_RATE_LIMITED": "يتلقى مزوّد الذكاء الاصطناعي طلبات كثيرة. انتظر ثم حاول مرة أخرى.",
+        "AI_TIMEOUT": "انتهت مهلة طلب الذكاء الاصطناعي. حاول مرة أخرى.",
+        "AI_BUDGET_EXCEEDED": "تم الوصول إلى الحد اليومي لطلبات الذكاء الاصطناعي. حاول غدًا.",
+        "AI_CONFIGURATION_ERROR": "لم تتم تهيئة خدمة الذكاء الاصطناعي بشكل صحيح.",
+        "CODEFORCES_HANDLE_REQUIRED": "أدخل معرّف Codeforces أولًا.",
+        "CODEFORCES_INVALID_HANDLE": "معرّف Codeforces غير صالح.",
+        "CODEFORCES_PROFILE_NOT_FOUND": "ملف Codeforces غير موجود.",
+        "CODEFORCES_HISTORY_LIMIT_EXCEEDED": "سجل Codeforces كبير جدًا بحيث لا يمكن تحليله.",
+        "CODEFORCES_BUSY": "Codeforces مشغول الآن. حاول بعد قليل.",
+        "CODEFORCES_TIMEOUT": "انتهت مهلة طلب Codeforces. حاول مرة أخرى.",
+        "CONFLICTING_SUBMISSION_ID": "أعادت Codeforces معرّفات إرسال متعارضة.",
+        "CODEFORCES_UNAVAILABLE": "Codeforces غير متاحة الآن. حاول مرة أخرى.",
+        "CODEFORCES_HTTP_ERROR": "أعادت Codeforces خطأ. حاول مرة أخرى.",
+        "CODEFORCES_INVALID_RESPONSE": "أعادت Codeforces استجابة غير صالحة.",
+        "CODEFORCES_RESPONSE_TOO_LARGE": "استجابة Codeforces أكبر من المسموح.",
+        "DATABASE_ERROR": "حدث خطأ في قاعدة البيانات. حاول مرة أخرى.",
+        "INTERNAL_ERROR": "حدث خطأ داخلي في الخادم. حاول مرة أخرى.",
+        "RATE_LIMITED": "طلبات كثيرة جدًا. انتظر ثم حاول مرة أخرى.",
+        "VALIDATION_ERROR": "تحقق من البيانات المدخلة وحاول مرة أخرى.",
+        "AUTH_REQUIRED": "سجّل الدخول للمتابعة.",
+        "FORBIDDEN": "ليست لديك صلاحية لهذا الإجراء.",
+        "NOT_FOUND": "العنصر المطلوب غير موجود.",
+        "CONFLICT": "حدث تعارض. حاول مرة أخرى.",
+        "IDEMPOTENCY_CONFLICT": "يتعارض هذا الطلب مع طلب سابق. أعد المحاولة.",
+        "ANALYSIS_NOT_RETRYABLE": "لم يعد هذا التحليل قابلًا لإعادة المحاولة.",
+        "ANALYSIS_NOT_ACTIVE": "هذا التحليل لم يعد نشطًا.",
+        "ANALYSIS_NOT_COMPLETED": "لم يكتمل هذا التحليل بعد.",
+        "ANALYSIS_IN_PROGRESS": "هذا التحليل ما زال قيد التنفيذ.",
+        "BAD_REQUEST": "الطلب غير صالح.",
+        "HTTP_ERROR": "فشل الطلب. حاول مرة أخرى.",
+        "INVALID_RESPONSE": "أعاد الخادم استجابة غير متوقعة.",
+        "NETWORK_ERROR": "تعذر الاتصال. تحقق من اتصالك وحاول مرة أخرى.",
+        "ACCOUNT_DEACTIVATED": "هذا الحساب معطّل.",
+        "ACCOUNT_NOT_DEACTIVATED": "هذا الحساب ليس معطّلًا.",
+        "EMAIL_VERIFICATION_REQUIRED": "تحقق من بريدك الإلكتروني أولًا.",
+        "INVALID_CREDENTIALS": "اسم المستخدم أو البريد أو كلمة المرور غير صحيحة.",
+        "EMAIL_TAKEN": "هذا البريد الإلكتروني مستخدم بالفعل.",
+        "USERNAME_TAKEN": "اسم المستخدم مستخدم بالفعل.",
+        "INVALID_VERIFICATION_CODE": "رمز التحقق غير صالح أو منتهي.",
+        "INVALID_TWO_FACTOR_CHALLENGE": "انتهت صلاحية تحدي التحقق بخطوتين. سجّل الدخول مرة أخرى.",
+        "TWO_FACTOR_ALREADY_ENABLED": "المصادقة الثنائية مفعّلة بالفعل.",
+        "TWO_FACTOR_NOT_ENABLED": "المصادقة الثنائية غير مفعّلة.",
+        "INVALID_CURRENT_PASSWORD": "كلمة المرور الحالية غير صحيحة.",
+        "REAUTH_REQUIRED": "أعد إدخال كلمة المرور أو سجّل الدخول بجوجل مرة أخرى ثم حاول.",
+        "LOCAL_PASSWORD_REQUIRED": "عيّن كلمة مرور قبل فصل Google عن حساب يعتمد على Google فقط.",
+        "INVALID_RESET_TOKEN": "رمز إعادة التعيين غير صالح أو منتهي.",
+        "EMAIL_UNCHANGED": "البريد الإلكتروني الجديد مطابق للحالي.",
+        "AVATAR_TOO_LARGE": "حجم الصورة يتجاوز 2 ميجابايت.",
+        "AVATAR_INVALID_TYPE": "اختر صورة JPEG أو PNG أو WebP.",
+        "TRAINING_ANALYSIS_REQUIRED": "أكمل تحليلًا قبل توليد خطة تدريب.",
+        "CSRF_INVALID": "انتهت صلاحية الجلسة. حاول مرة أخرى."
+      }
     }
   },
   "Report": {
@@ -808,7 +889,8 @@
       "confirmUnlink": "تأكيد الفصل",
       "cancel": "إلغاء",
       "unlinkGoogle": "فصل Google",
-      "noGoogle": "لا يوجد حساب Google مرتبط بهذا الملف."
+      "noGoogle": "لا يوجد حساب Google مرتبط بهذا الملف.",
+      "emailChangeRequested": "أُرسل رمز التأكيد إلى البريد الإلكتروني الجديد."
     },
     "sessions": {
       "currentSignedOut": "تم تسجيل الخروج من هذه الجلسة.",
@@ -837,7 +919,21 @@
       "noEvents": "لا توجد أحداث أمان بعد.",
       "loadMoreError": "تعذر تحميل المزيد من النشاط.",
       "loadingMore": "جارٍ التحميل",
-      "loadMore": "تحميل المزيد"
+      "loadMore": "تحميل المزيد",
+      "events": {
+        "signup": "إنشاء حساب",
+        "login": "تسجيل دخول",
+        "login_failed": "فشل تسجيل الدخول",
+        "logout": "تسجيل خروج",
+        "password_changed": "تغيير كلمة المرور",
+        "email_change_requested": "طلب تغيير البريد الإلكتروني",
+        "email_changed": "تغيير البريد الإلكتروني",
+        "account_deactivated": "تعطيل الحساب",
+        "account_reactivated": "إعادة تفعيل الحساب",
+        "account_deleted": "حذف الحساب",
+        "session_revoked": "إلغاء جلسة",
+        "sessions_revoked": "تسجيل الخروج من الجلسات الأخرى"
+      }
     },
     "data": {
       "exportDownloaded": "تم تنزيل التصدير.",
@@ -863,7 +959,8 @@
       "reactivateDescription": "لحساب محلي معطّل، أكّد بريده الإلكتروني وكلمة المرور لاستعادته.",
       "email": "البريد الإلكتروني",
       "reactivating": "جارٍ إعادة التفعيل",
-      "reactivate": "إعادة تفعيل الحساب"
+      "reactivate": "إعادة تفعيل الحساب",
+      "reactivated": "تمت إعادة تفعيل الحساب."
     },
     "coaches": {
       "title": "المدربون المعيّنون",
@@ -992,7 +1089,10 @@
     "invalidCapabilities": "يجب أن تكون القدرات fast أو reasoning أو coding: {line}",
     "invalidModelLine": "سطر نموذج غير صالح: {line}",
     "uuidInvalid": "أدخل معرّف UUID صالحًا.",
-    "max100": "استخدم 100 حرف كحد أقصى."
+    "max100": "استخدم 100 حرف كحد أقصى.",
+    "max300": "استخدم 300 حرف كحد أقصى.",
+    "avatarFileType": "اختر صورة JPEG أو PNG أو WebP.",
+    "avatarFileSize": "يجب ألا يتجاوز حجم الصورة 2 ميجابايت."
   },
   "Rbac": {
     "forbiddenEyebrow": "403 · ممنوع",
@@ -1668,6 +1768,7 @@
     "invalidCurrentPassword": "كلمة المرور الحالية غير صحيحة. الحسابات المحلية تحتاج كلمة مرورها.",
     "alreadyEnabled": "المصادقة الثنائية مفعّلة بالفعل.",
     "invalidCode": "رمز التحقق غير صالح أو منتهي.",
-    "rateLimited": "محاولات كثيرة. انتظر ثم حاول مرة أخرى."
+    "rateLimited": "محاولات كثيرة. انتظر ثم حاول مرة أخرى.",
+    "enableCodeSent": "تم إرسال رمز التحقق."
   }
 }

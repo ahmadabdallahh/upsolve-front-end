@@ -25,6 +25,21 @@ export function SessionsSection() {
   );
 }
 
+const EVENT_KEYS: Record<string, string> = {
+  signup: "events.signup",
+  login: "events.login",
+  login_failed: "events.login_failed",
+  logout: "events.logout",
+  password_changed: "events.password_changed",
+  email_change_requested: "events.email_change_requested",
+  email_changed: "events.email_changed",
+  account_deactivated: "events.account_deactivated",
+  account_reactivated: "events.account_reactivated",
+  account_deleted: "events.account_deleted",
+  session_revoked: "events.session_revoked",
+  sessions_revoked: "events.sessions_revoked",
+};
+
 function SessionsPanel() {
   const t = useTranslations("Settings.sessions");
   const tCommon = useTranslations("Common");
@@ -65,7 +80,7 @@ function SessionsPanel() {
 
   if (isPending || (isError && sessionExpired)) return <div role="status" aria-label={t("loading")}><Skeleton className="h-48 w-full" /></div>;
   if (isError || !data) {
-    return <ErrorState title={t("loadError")} description={error instanceof Error ? error.message : tCommon("pleaseTryAgain")} onRetry={() => void refetch()} pending={isFetching} />;
+    return <ErrorState title={t("loadError")} description={errorMessage(error, tCommon("pleaseTryAgain"))} onRetry={() => void refetch()} pending={isFetching} />;
   }
 
   return (
@@ -114,7 +129,7 @@ function ActivityPanel() {
 
   if (isPending || (isError && sessionExpired)) return <div role="status" aria-label={t("loadingActivity")}><Skeleton className="h-48 w-full" /></div>;
   if (isError && events.length === 0) {
-    return <ErrorState headingLevel={3} title={t("loadActivityError")} description={error instanceof Error ? error.message : tCommon("pleaseTryAgain")} onRetry={() => void refetch()} pending={isFetching} />;
+    return <ErrorState headingLevel={3} title={t("loadActivityError")} description={errorMessage(error, tCommon("pleaseTryAgain"))} onRetry={() => void refetch()} pending={isFetching} />;
   }
 
   return (
@@ -125,13 +140,13 @@ function ActivityPanel() {
         <ul className="grid gap-2" role="list">
           {events.map((event) => (
             <li key={event.id} className="grid min-w-0 gap-0.5 border-b border-[var(--line)] pb-2 last:border-0">
-              <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--text-2)]">{event.event.replace(/_/g, " ")}</p>
+              <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--text-2)]">{EVENT_KEYS[event.event] ? t(EVENT_KEYS[event.event]) : event.event}</p>
               <p className="break-words text-xs text-[var(--muted)]"><span dir="ltr">{formatTimestamp(event.createdAt, locale)}</span> · <span dir="ltr">{event.ip ?? t("unknownIp")}</span> · {event.userAgent ?? t("unknownDevice")}</p>
             </li>
           ))}
         </ul>
       )}
-      {isError ? <p role="alert" className="text-xs text-[var(--danger)]">{error instanceof Error ? error.message : t("loadMoreError")}</p> : null}
+      {isError ? <p role="alert" className="text-xs text-[var(--danger)]">{errorMessage(error, t("loadMoreError"))}</p> : null}
       {hasNextPage ? (
         <div><Button variant="secondary" compact pending={isFetchingNextPage} pendingLabel={t("loadingMore")} disabled={isFetching} onClick={() => void fetchNextPage()}>{t("loadMore")}</Button></div>
       ) : null}

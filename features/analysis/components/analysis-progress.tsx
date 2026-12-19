@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { StreamState } from "../stream";
+import type { AnalysisSectionName } from "@/lib/api/sse";
 
 type ActivePhase = Exclude<StreamState["phase"], "idle">;
 
@@ -60,6 +61,66 @@ const ERROR_MESSAGE_KEYS: Record<string, ProgressKey> = {
   ANALYSIS_FAILED: "analysisFailed",
 };
 
+const STAGE_KEYS = new Set([
+  "fetching_codeforces",
+  "normalizing",
+  "calculating_metrics",
+  "ai_section_started",
+  "ai_section_completed",
+  "validating_report",
+  "persisting",
+]);
+
+const SECTION_KEYS: Record<AnalysisSectionName, string> = {
+  performance: "sections.performance",
+  topics: "sections.topics",
+  difficulty: "sections.difficulty",
+  consistency: "sections.consistency",
+  recommendations: "sections.recommendations",
+};
+
+const ERROR_KEYS = new Set([
+  "AI_INVALID_OUTPUT",
+  "AI_PROVIDER_ERROR",
+  "AI_UNAVAILABLE",
+  "AI_RATE_LIMITED",
+  "AI_TIMEOUT",
+  "AI_BUDGET_EXCEEDED",
+  "AI_CONFIGURATION_ERROR",
+  "CODEFORCES_HANDLE_REQUIRED",
+  "CODEFORCES_INVALID_HANDLE",
+  "CODEFORCES_PROFILE_NOT_FOUND",
+  "CODEFORCES_HISTORY_LIMIT_EXCEEDED",
+  "CODEFORCES_BUSY",
+  "CODEFORCES_TIMEOUT",
+  "CONFLICTING_SUBMISSION_ID",
+  "CODEFORCES_UNAVAILABLE",
+  "CODEFORCES_HTTP_ERROR",
+  "CODEFORCES_INVALID_RESPONSE",
+  "CODEFORCES_RESPONSE_TOO_LARGE",
+  "DATABASE_ERROR",
+  "INTERNAL_ERROR",
+  "RATE_LIMITED",
+  "VALIDATION_ERROR",
+  "AUTH_REQUIRED",
+  "FORBIDDEN",
+  "NOT_FOUND",
+  "CONFLICT",
+  "IDEMPOTENCY_CONFLICT",
+  "ANALYSIS_NOT_RETRYABLE",
+  "ANALYSIS_NOT_ACTIVE",
+  "ANALYSIS_NOT_COMPLETED",
+  "ANALYSIS_IN_PROGRESS",
+  "BAD_REQUEST",
+  "HTTP_ERROR",
+  "INVALID_RESPONSE",
+  "ACCOUNT_DEACTIVATED",
+  "EMAIL_VERIFICATION_REQUIRED",
+  "INVALID_CREDENTIALS",
+  "EMAIL_TAKEN",
+  "USERNAME_TAKEN",
+]);
+
 export function AnalysisProgress({ state, pollError = false, onRetry, onReset }: AnalysisProgressProps) {
   const t = useTranslations("Analysis.progress");
   if (state.phase === "idle") return null;
@@ -68,7 +129,8 @@ export function AnalysisProgress({ state, pollError = false, onRetry, onReset }:
   const showProgress = phase !== "failed";
   const rawStage = state.stageMessage;
   const stageKey = rawStage ? STAGE_MESSAGE_KEYS[rawStage] : undefined;
-  const stageMessage = stageKey ? t(stageKey) : rawStage;
+  const localizedStage = state.stage && STAGE_KEYS.has(state.stage) ? t(`stages.${state.stage}`) : null;
+  const stageMessage = localizedStage ?? (stageKey ? t(stageKey) : null);
   const statusMessage =
     phase === "connecting"
       ? t("connectingMessage")
@@ -77,7 +139,11 @@ export function AnalysisProgress({ state, pollError = false, onRetry, onReset }:
         : (stageMessage ?? t("workingFallback"));
   const errorCode = state.error?.code ?? "";
   const errorKey = ERROR_MESSAGE_KEYS[errorCode];
-  const errorText = errorKey ? t(errorKey) : state.error?.message;
+  const errorText = errorKey
+    ? t(errorKey)
+    : ERROR_KEYS.has(errorCode)
+      ? t(`errors.${errorCode}`)
+      : t("analysisFailed");
 
   return (
     <section
@@ -129,7 +195,7 @@ export function AnalysisProgress({ state, pollError = false, onRetry, onReset }:
           <p className="text-sm leading-6 text-[var(--text-2)]">{statusMessage}</p>
           {state.stage ? (
             <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--muted)]">
-              {t("stage", { stage: state.stage })}
+              {t("stage", { stage: localizedStage ?? state.stage })}
             </p>
           ) : null}
         </div>
@@ -142,7 +208,7 @@ export function AnalysisProgress({ state, pollError = false, onRetry, onReset }:
             {state.sections.map((item) => (
               <li key={item.section} className="border border-[var(--line)] bg-[var(--bg)] p-3">
                 <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--accent)]">
-                  {item.section}
+                  {t(SECTION_KEYS[item.section])}
                 </p>
                 <p className="mt-1.5 text-sm leading-6 text-[var(--text-2)]">{item.summary}</p>
               </li>

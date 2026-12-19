@@ -25,6 +25,10 @@ const STATIC_KEYS: Record<string, string> = {
   "Use at most 80 characters.": "max80",
   "Enter a valid UUID.": "uuidInvalid",
   "Use at most 100 characters.": "max100",
+  'Use at most 300 characters.': "max300",
+  'Choose a JPEG, PNG, or WebP image.': "avatarFileType",
+  'Image must be 2 MB or smaller.': "avatarFileSize",
+  'Invalid URL': "httpUrl",
 };
 
 const PREFIX_KEYS: [string, string][] = [
