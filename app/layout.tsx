@@ -6,6 +6,7 @@ import { Bricolage_Grotesque, Geist_Mono, IBM_Plex_Sans_Arabic } from "next/font
 import { Providers } from "@/components/providers";
 import { AnalyticsScript } from "@/components/analytics-script";
 import type { Language } from "@/lib/language";
+import { pickClientMessages } from "@/lib/client-messages";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -65,14 +66,16 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const bootScript = `try{var t=localStorage.getItem("theme");var d=document.documentElement;if(t==="light"||t==="dark"){d.dataset.theme=t}else if(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches){d.dataset.theme="light"}else{d.dataset.theme="dark"}var m=document.getElementById("theme-color");if(m)m.setAttribute("content",d.dataset.theme==="light"?"#f2f0ea":"#101010")}catch(e){document.documentElement.dataset.theme="dark"}try{var p=JSON.parse(localStorage.getItem("upsolve:preferences")||"null");if(p&&p.tableDensity){document.documentElement.dataset.tableDensity=p.tableDensity}}catch(e){}try{var m=document.cookie.match(/(?:^|; )language=(en|ar)/);var stored=localStorage.getItem("language");var serverLang=document.documentElement.lang==="ar"?"ar":"en";var l=m?m[1]:(stored==="ar"||stored==="en"?stored:serverLang);localStorage.setItem("language",l);document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";document.cookie="language="+l+"; path=/; max-age=31536000; SameSite=Lax"+(window.location.protocol==="https:"?"; Secure":"")}catch(e){document.documentElement.lang="en";document.documentElement.dir="ltr"}`;
+const bootScript = `try{var t=localStorage.getItem("theme");var d=document.documentElement;if(t==="light"||t==="dark"){d.dataset.theme=t}else if(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches){d.dataset.theme="light"}else{d.dataset.theme="dark"}document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",d.dataset.theme==="light"?"#f2f0ea":"#101010")})}catch(e){document.documentElement.dataset.theme="dark"}try{var p=JSON.parse(localStorage.getItem("upsolve:preferences")||"null");if(p&&p.tableDensity){document.documentElement.dataset.tableDensity=p.tableDensity}}catch(e){}try{var m=document.cookie.match(/(?:^|; )language=(en|ar)/);var stored=localStorage.getItem("language");var serverLang=document.documentElement.lang==="ar"?"ar":"en";var l=m?m[1]:(stored==="ar"||stored==="en"?stored:serverLang);localStorage.setItem("language",l);document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";document.cookie="language="+l+"; path=/; max-age=31536000; SameSite=Lax"+(window.location.protocol==="https:"?"; Secure":"")}catch(e){document.documentElement.lang="en";document.documentElement.dir="ltr"}`;
 export const instant = false;
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = (await getLocale()) as Language;
   const messages = (await import(`../messages/${locale}.json`)).default;
   const t = await getTranslations("Common");
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const requestHeaders = await headers();
+  const nonce = requestHeaders.get("x-nonce") ?? undefined;
+  const clientMessages = pickClientMessages(requestHeaders.get("x-pathname"), messages);
 
   return (
     <html
@@ -84,7 +87,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       className={`${bricolage.variable} ${geistMono.variable} ${arabic.variable} h-full antialiased`}
     >
       <head>
-        <meta id="theme-color" name="theme-color" content="#101010" />
+        <meta name="theme-color" content="#101010" />
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: bootScript }} />
         {process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN ? (
           <AnalyticsScript domain={process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN} />
@@ -94,7 +97,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <a href="#main-content" className="skip-link">
           {t("skipToContent")}
         </a>
-        <Providers initialLocale={locale} initialMessages={messages}>
+        <Providers
+          initialLocale={locale}
+          initialMessages={clientMessages}
+          initialComplete={clientMessages === messages}
+        >
           {children}
         </Providers>
       </body>

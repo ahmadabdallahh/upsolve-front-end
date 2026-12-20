@@ -11,6 +11,7 @@ import {
   filterModels,
   modelOptionLabel,
   providerCatalog,
+  validAiPreference,
 } from "../helpers";
 
 export interface RunAiSelectionValue {
@@ -33,7 +34,7 @@ export function RunAiPicker({
 }) {
   const t = useTranslations("Ai.runPicker");
   const tCap = useTranslations("Ai.capabilities");
-  const preference = settings?.preference ?? null;
+  const preference = validAiPreference(settings);
   const [category, setCategory] = useState<AiModelCapability | "all">("all");
   const [choseServerDefault, setChoseServerDefault] = useState(false);
   const providerId =

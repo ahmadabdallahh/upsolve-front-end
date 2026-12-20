@@ -38,6 +38,7 @@ export function ReportHeader({
 }) {
   const Heading = headingLevel;
   const t = useTranslations("Report.header");
+  const tRank = useTranslations("Report.ranks");
   const tStatus = useTranslations("Report.statuses");
   const locale = useLocale();
   const { profile, metadata } = report;
@@ -53,11 +54,7 @@ export function ReportHeader({
   const rankLabel = (rank: string | null) => {
     if (!rank) return "—";
     const key = rank.toLowerCase();
-    try {
-      return t(`ranks.${key}` as never) || rank;
-    } catch {
-      return rank;
-    }
+    return tRank.has(key) ? tRank(key) : rank;
   };
 
   return (

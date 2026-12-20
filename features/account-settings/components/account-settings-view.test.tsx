@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
@@ -128,6 +128,12 @@ describe("AccountSettingsView", () => {
       "true",
     );
     expect(screen.getByRole("button", { name: "Profile" })).not.toHaveAttribute("aria-current");
+  });
+
+  it("normalizes an unknown section query param to the active section", async () => {
+    navigation.search = "section=does-not-exist";
+    renderView();
+    await waitFor(() => expect(navigation.search).toBe("section=profile"));
   });
 
   it("starts on the profile section with an editable username", () => {

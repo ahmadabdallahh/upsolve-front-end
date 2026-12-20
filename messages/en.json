@@ -79,7 +79,9 @@
     "mobileMenu": "Mobile menu",
     "primaryNav": "Primary",
     "mobilePrimaryNav": "Mobile primary",
-    "help": "Help"
+    "help": "Help",
+    "pricing": "Pricing",
+    "icpc": "ICPC"
   },
   "Landing": {
     "metaTitle": "Upsolve — Codeforces Training Loop",
@@ -100,7 +102,8 @@
       "handleLabel": "Codeforces handle (sample illustration only)",
       "handlePlaceholder": "tourist",
       "trySample": "View fictional sample report",
-      "sampleReport": "Sample report"
+      "sampleReport": "Sample report",
+      "freeNote": "Free today — built for ICPC teams, coaches & regionals"
     },
     "snapshot": {
       "ariaLabel": "Sample report snapshot with rating 1842, up 124, weekly activity, weekly goal, and topic proficiency",
@@ -1543,7 +1546,9 @@
         "coach_link_assigned": "Coach link assigned",
         "coach_link_unassigned": "Coach link unassigned"
       }
-    }
+    },
+    "stepUpLabel": "Current password for admin actions",
+    "stepUpHint": "Required for local accounts before changing roles, activation, sessions, or coach links. Leave blank when you signed in with Google within the last 15 minutes."
   },
   "Coach": {
     "students": {
@@ -1672,7 +1677,7 @@
       "contestNotFoundTitle": "Contest not found",
       "contestNotFoundDescription": "This contest is not in the handle's rated contest history.",
       "historyLimitTitle": "Submission history too large",
-      "historyLimitDescription": "This handle has more than 50,000 submissions, beyond the current contest analysis limit.",
+      "historyLimitDescription": "This handle has more than 200,000 submissions, beyond the current contest analysis limit.",
       "busyTitle": "Codeforces is busy",
       "busyDescription": "Too many histories are loading right now. Try again shortly.",
       "timeoutTitle": "Codeforces request timed out",
@@ -1897,7 +1902,8 @@
     "empty": {
       "title": "No training plan yet",
       "description": "Complete a Codeforces analysis to generate a focused weekly plan of up to 7 problems to solve.",
-      "action": "Start an analysis"
+      "action": "Start an analysis",
+      "generate": "Generate plan"
     },
     "header": {
       "eyebrow": "Week of {week}",

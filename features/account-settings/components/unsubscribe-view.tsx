@@ -10,18 +10,30 @@ import { confirmUnsubscribe, validateUnsubscribe } from "../api";
 
 type Status = "loading" | "ready" | "submitting" | "success" | "error";
 
+function readHashToken(): string | null {
+  if (typeof window === "undefined") return null;
+  const raw = window.location.hash.replace(/^#/, "");
+  if (!raw) return null;
+  const params = new URLSearchParams(raw);
+  return params.get("token")?.trim() || null;
+}
+
 function stripTokenFromUrl() {
   if (typeof window === "undefined") return;
   const url = new URL(window.location.href);
-  if (!url.searchParams.has("token")) return;
+  const hadQueryToken = url.searchParams.has("token");
+  const hadHashToken = url.hash.includes("token=");
+  if (!hadQueryToken && !hadHashToken) return;
   url.searchParams.delete("token");
+  if (hadHashToken) url.hash = "";
   window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
 }
 
 export function UnsubscribeView({ token }: { token: string | null }) {
   const t = useTranslations("Unsubscribe");
-  const [status, setStatus] = useState<Status>(token ? "loading" : "error");
-  const [error, setError] = useState<string | null>(token ? null : "missingToken");
+  const [resolvedToken] = useState<string | null>(() => token ?? readHashToken());
+  const [status, setStatus] = useState<Status>("loading");
+  const [error, setError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
 
   useEffect(() => {
@@ -29,9 +41,15 @@ export function UnsubscribeView({ token }: { token: string | null }) {
   }, []);
 
   useEffect(() => {
-    if (!token) return;
+    if (!resolvedToken) {
+      void Promise.resolve().then(() => {
+        setError("missingToken");
+        setStatus("error");
+      });
+      return;
+    }
     const controller = new AbortController();
-    validateUnsubscribe(token, controller.signal)
+    validateUnsubscribe(resolvedToken, controller.signal)
       .then(() => setStatus("ready"))
       .catch((cause: unknown) => {
         if (controller.signal.aborted) return;
@@ -39,14 +57,14 @@ export function UnsubscribeView({ token }: { token: string | null }) {
         setStatus("error");
       });
     return () => controller.abort();
-  }, [retry, t, token]);
+  }, [retry, resolvedToken, t]);
 
   async function handleConfirm() {
-    if (!token) return;
+    if (!resolvedToken) return;
     setStatus("submitting");
     setError(null);
     try {
-      await confirmUnsubscribe(token);
+      await confirmUnsubscribe(resolvedToken);
       stripTokenFromUrl();
       setStatus("success");
     } catch (cause) {
@@ -99,7 +117,7 @@ export function UnsubscribeView({ token }: { token: string | null }) {
             <p className="text-sm leading-6 text-[var(--text-2)]">
               {error === "missingToken" ? t("missingTokenBody") : error}
             </p>
-            {token ? (
+            {resolvedToken ? (
               <div>
                 <Button
                   compact

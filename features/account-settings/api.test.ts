@@ -201,9 +201,7 @@ describe("account settings api", () => {
 
     await expect(validateUnsubscribe("a/b+c")).resolves.toEqual({ valid: true });
     expect(fetchMock).toHaveBeenCalledOnce();
-    expect(fetchMock.mock.calls[0][0]).toBe(
-      "http://localhost:8000/api/v1/preferences/unsubscribe?token=a%2Fb%2Bc",
-    );
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8000/api/v1/preferences/unsubscribe");
     expect((fetchMock.mock.calls[0][1] as RequestInit).method).toBe("GET");
     expect(headers(fetchMock.mock.calls[0]).has("X-CSRF-Token")).toBe(false);
 

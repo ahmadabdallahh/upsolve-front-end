@@ -69,7 +69,26 @@ function renderDashboard() {
 const readySettings = {
   credentials: [],
   preference: null,
-  catalog: { providers: [], capabilities: [] },
+  catalog: {
+    providers: [
+      {
+        id: "gemini",
+        label: "Gemini",
+        kind: "gemini",
+        baseUrl: null,
+        models: [
+          {
+            id: "gemini-2.5-pro",
+            label: "Gemini Pro",
+            tier: "paid",
+            capabilities: ["reasoning"],
+          },
+        ],
+      },
+    ],
+    capabilities: ["fast", "reasoning", "coding"],
+    tiers: ["free", "paid"],
+  },
 } as unknown as AiSettings;
 
 describe("DashboardView AI settings states", () => {

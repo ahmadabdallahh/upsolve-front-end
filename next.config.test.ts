@@ -73,6 +73,29 @@ describe("security headers config", () => {
     }
   });
 
+  it("matches HTML routes that end in a static-looking extension", () => {
+    const matchers = Array.isArray(proxyConfig.matcher)
+      ? proxyConfig.matcher
+      : [proxyConfig.matcher];
+    expect(matchers.length).toBeGreaterThan(0);
+    expect(matchers[0]).not.toContain(".*\\.(?:svg");
+  });
+
+  it("allows cross-origin embedding for shared badges and shared OG images", async () => {
+    const rules = await nextConfig.headers!();
+    expect(rules.find((rule) => rule.source === "/badge.svg")?.headers).toContainEqual({
+      key: "Cross-Origin-Resource-Policy",
+      value: "cross-origin",
+    });
+    expect(
+      rules.find((rule) => rule.source === "/shared/:path*/opengraph-image")?.headers,
+    ).toContainEqual({ key: "Cross-Origin-Resource-Policy", value: "cross-origin" });
+    expect(rules.find((rule) => rule.source === "/shared/:path*")?.headers).toContainEqual({
+      key: "Referrer-Policy",
+      value: "no-referrer",
+    });
+  });
+
   it("rejects preview deployments proxying to production unless explicitly allowed", () => {
     expect(() =>
       validatePreviewApiTarget({

@@ -134,6 +134,7 @@ describe("TrainingView", () => {
       "href",
       "/dashboard",
     );
+    expect(screen.getByRole("button", { name: "Generate plan" })).toBeInTheDocument();
   });
 
   it("renders header, progress, streak, item link and reason", () => {

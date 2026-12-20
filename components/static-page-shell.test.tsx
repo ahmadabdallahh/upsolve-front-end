@@ -11,6 +11,10 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/features/auth/hooks", () => ({
   useSessionQuery: () => mocks.session,
 }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }),
+  usePathname: () => "/about",
+}));
 
 vi.mock("next-intl/server", async () => {
   const messages = (await import("@/messages/en.json")).default as Record<string, unknown>;

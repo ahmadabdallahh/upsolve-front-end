@@ -20,33 +20,37 @@ export function I18nProvider({
   children,
   initialLocale = "en",
   initialMessages,
+  initialComplete = true,
 }: {
   children: React.ReactNode;
   initialLocale?: Language;
   initialMessages: Messages;
+  /** False when the server sent a route-scoped catalog; the full catalog loads after hydration. */
+  initialComplete?: boolean;
 }) {
   const locale = useSyncExternalStore<Language>(
     subscribeLanguage,
     currentLanguage,
     () => initialLocale,
   );
-  const [messages, setMessages] = useState<Messages>(initialMessages);
+  const [catalog, setCatalog] = useState<{
+    locale: Language;
+    messages: Messages;
+    complete: boolean;
+  }>({ locale: initialLocale, messages: initialMessages, complete: initialComplete });
   const [timeZone, setTimeZone] = useState<string>("UTC");
-  const loadedLocale = messages === initialMessages ? initialLocale : locale;
-  const [loadedFor, setLoadedFor] = useState<Language>(initialLocale);
 
   useEffect(() => {
-    if (locale === loadedFor) return;
+    if (catalog.locale === locale && catalog.complete) return;
     let cancelled = false;
     void loaders[locale]().then((module) => {
       if (cancelled) return;
-      setMessages(module.default);
-      setLoadedFor(locale);
+      setCatalog({ locale, messages: module.default, complete: true });
     });
     return () => {
       cancelled = true;
     };
-  }, [initialLocale, initialMessages, loadedFor, locale, messages]);
+  }, [catalog.complete, catalog.locale, locale]);
 
   useEffect(() => {
     const sync = () => setTimeZone(currentTimeZone());
@@ -54,11 +58,12 @@ export function I18nProvider({
     return () => window.removeEventListener(PREFERENCES_CHANGE_EVENT, sync);
   }, []);
 
-  // Fall back to the last loaded catalog while a lazy locale chunk downloads.
-  const activeMessages = loadedLocale === locale ? messages : messages;
-
   return (
-    <NextIntlClientProvider locale={locale} messages={activeMessages as never} timeZone={timeZone}>
+    <NextIntlClientProvider
+      locale={catalog.locale}
+      messages={catalog.messages as never}
+      timeZone={timeZone}
+    >
       {children}
     </NextIntlClientProvider>
   );

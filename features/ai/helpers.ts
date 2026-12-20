@@ -4,6 +4,7 @@ import type {
   AiCredential,
   AiModelCapability,
   AiModelTier,
+  AiSettings,
 } from "@/lib/api/contracts";
 
 export interface DisplayModel {
@@ -55,4 +56,19 @@ export function modelOptionLabel(model: DisplayModel): string {
 
 export function providerCatalog(catalog: AiCatalog, id: string): AiCatalogProvider | undefined {
   return catalog.providers.find((provider) => provider.id === id);
+}
+
+export function validAiPreference(
+  settings: Pick<AiSettings, "catalog" | "credentials" | "preference"> | undefined,
+): { provider: AiCatalogProvider["id"]; model: string } | null {
+  if (!settings?.preference) return null;
+  const provider = providerCatalog(settings.catalog, settings.preference.provider);
+  const credential = settings.credentials.find(
+    (entry) => entry.provider === settings.preference?.provider,
+  );
+  if (!provider || !credential) return null;
+  const models = credentialModels(provider, credential);
+  return models.some((model) => model.id === settings.preference?.model)
+    ? settings.preference
+    : null;
 }

@@ -396,13 +396,13 @@
     padding-top: 24px;
   }
 
-  .ups-auth-card {
+  .ups-auth-page-aside {
     order: 1;
-    max-width: 100%;
   }
 
-  .ups-auth-page-aside {
+  .ups-auth-card {
     order: 2;
+    max-width: 100%;
   }
 
   .ups-auth-page-aside h1 {

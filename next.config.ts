@@ -75,10 +75,24 @@ const nextConfig: NextConfig = {
     ];
     return [
       { source: "/:path*", headers: baseHeaders },
-      ...["/auth/callback", "/reset-password", "/unsubscribe", "/verify-email"].map((source) => ({
+      ...[
+        "/auth/callback",
+        "/reset-password",
+        "/unsubscribe",
+        "/verify-email",
+        "/shared/:path*",
+      ].map((source) => ({
         source,
         headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
       })),
+      {
+        source: "/badge.svg",
+        headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
+      },
+      {
+        source: "/shared/:path*/opengraph-image",
+        headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
+      },
     ];
   },
   async redirects() {

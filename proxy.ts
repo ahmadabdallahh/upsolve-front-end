@@ -10,6 +10,7 @@ export function proxy(request: NextRequest) {
   );
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("x-pathname", request.nextUrl.pathname);
   requestHeaders.set("Content-Security-Policy", csp);
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
@@ -21,6 +22,6 @@ export const config = {
   matcher: [
     // Match all page routes except API/static assets. Prefetch requests must also receive
     // the per-request CSP and nonce; otherwise a prefetch header can bypass the proxy.
-    "/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpe?g|gif|webp|ico|txt|xml|webmanifest)$).*)",
+    "/((?!api/|_next/static|_next/image|favicon.ico|icon.svg|badge.svg|robots.txt|sitemap.xml|manifest.webmanifest|security.txt|.well-known/security.txt).*)",
   ],
 };

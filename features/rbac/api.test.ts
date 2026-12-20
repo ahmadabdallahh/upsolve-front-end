@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetCsrfToken } from "@/lib/api/client";
+import { setAdminStepUpPassword } from "./step-up";
 import {
   assignCoachStudent,
   deactivateAdminUser,
@@ -45,8 +46,14 @@ const coach = {
 };
 
 describe("rbac api", () => {
-  beforeEach(() => resetCsrfToken());
-  afterEach(() => vi.unstubAllGlobals());
+  beforeEach(() => {
+    resetCsrfToken();
+    setAdminStepUpPassword("");
+  });
+  afterEach(() => {
+    setAdminStepUpPassword("");
+    vi.unstubAllGlobals();
+  });
 
   it("loads student coaches without CSRF and strips email from public summaries", async () => {
     const fetchMock = vi.fn().mockResolvedValueOnce(json({ data: { coaches: [coach] } }));
@@ -100,6 +107,22 @@ describe("rbac api", () => {
     expect(init.method).toBe("PATCH");
     expect(headers(fetchMock.mock.calls[1]).get("X-CSRF-Token")).toBe("token-1");
     expect(JSON.parse(init.body as string)).toEqual({ role: "admin" });
+  });
+
+  it("includes the admin step-up password in mutation bodies when entered", async () => {
+    setAdminStepUpPassword("  step-up-secret  ");
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json({ data: { csrfToken: "token-1" } }))
+      .mockResolvedValueOnce(json({ data: { user: { ...coach, role: "admin" } } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await updateAdminUserRole(coachId, "admin");
+
+    expect(JSON.parse((fetchMock.mock.calls[1][1] as RequestInit).body as string)).toEqual({
+      role: "admin",
+      password: "step-up-secret",
+    });
   });
 
   it("assigns and removes coach links idempotently", async () => {

@@ -27,6 +27,7 @@ import {
   type UserRole,
 } from "@/lib/api/contracts";
 import { fetchExport, json, queryString, type ScopedExportFormat } from "./request";
+import { adminStepUpBody } from "./step-up";
 export type { AdminUsersQuery, AdminAnalysesQuery, AdminAuditQuery };
 
 export {
@@ -61,7 +62,7 @@ export function updateAdminUserRole(userId: string, role: UserRole): Promise<{ u
   return apiFetch(
     `/admin/users/${encodeURIComponent(userId)}/role`,
     adminUserResponseSchema,
-    json("PATCH", { role }),
+    json("PATCH", { role, ...adminStepUpBody() }),
   );
 }
 
@@ -69,7 +70,7 @@ export function deactivateAdminUser(userId: string): Promise<{ user: AdminUser }
   return apiFetch(
     `/admin/users/${encodeURIComponent(userId)}/deactivate`,
     adminUserResponseSchema,
-    { method: "POST" },
+    json("POST", adminStepUpBody()),
   );
 }
 
@@ -77,7 +78,7 @@ export function reactivateAdminUser(userId: string): Promise<{ user: AdminUser }
   return apiFetch(
     `/admin/users/${encodeURIComponent(userId)}/reactivate`,
     adminUserResponseSchema,
-    { method: "POST" },
+    json("POST", adminStepUpBody()),
   );
 }
 
@@ -87,9 +88,7 @@ export function revokeAdminUserSessions(
   return apiFetch(
     `/admin/users/${encodeURIComponent(userId)}/sessions`,
     revokeUserSessionsResponseSchema,
-    {
-      method: "DELETE",
-    },
+    json("DELETE", adminStepUpBody()),
   );
 }
 
@@ -111,7 +110,7 @@ export function assignCoachStudent(
   return apiFetch(
     `/admin/coaches/${encodeURIComponent(coachId)}/students/${encodeURIComponent(studentId)}`,
     coachLinkResponseSchema,
-    { method: "PUT" },
+    json("PUT", adminStepUpBody()),
   );
 }
 
@@ -119,7 +118,7 @@ export function removeCoachStudent(coachId: string, studentId: string): Promise<
   return apiFetch(
     `/admin/coaches/${encodeURIComponent(coachId)}/students/${encodeURIComponent(studentId)}`,
     z.void(),
-    { method: "DELETE" },
+    json("DELETE", adminStepUpBody()),
   );
 }
 

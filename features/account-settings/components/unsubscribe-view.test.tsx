@@ -83,14 +83,27 @@ describe("UnsubscribeView", () => {
     expect(api.confirmUnsubscribe).not.toHaveBeenCalled();
   });
 
-  it("shows a missing-token error without calling the API", () => {
+  it("shows a missing-token error without calling the API", async () => {
     render(
       <NextIntlClientProvider locale="en" messages={enMessages} timeZone="UTC">
         <UnsubscribeView token={null} />
       </NextIntlClientProvider>,
     );
-    expect(screen.getByRole("alert")).toHaveTextContent("missing its token");
+    expect(await screen.findByRole("alert")).toHaveTextContent("missing its token");
     expect(api.validateUnsubscribe).not.toHaveBeenCalled();
     expect(api.confirmUnsubscribe).not.toHaveBeenCalled();
+  });
+
+  it("reads a hash token without putting it in the request URL", async () => {
+    window.history.replaceState(null, "", "/unsubscribe#token=hash%2Ftoken");
+    api.validateUnsubscribe.mockResolvedValueOnce({ valid: true });
+    render(
+      <NextIntlClientProvider locale="en" messages={enMessages} timeZone="UTC">
+        <UnsubscribeView token={null} />
+      </NextIntlClientProvider>,
+    );
+    expect(await screen.findByRole("button", { name: "Confirm unsubscribe" })).toBeInTheDocument();
+    expect(api.validateUnsubscribe).toHaveBeenCalledWith("hash/token", expect.any(AbortSignal));
+    expect(window.location.hash).toBe("");
   });
 });

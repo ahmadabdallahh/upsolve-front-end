@@ -58,17 +58,18 @@ export function trackPageview() {
 
 export function track(event: AnalyticsEvent, properties: Record<string, unknown> = {}) {
   if (typeof window === "undefined") return;
+  const tokenRoute = isTokenRoute(window.location.pathname);
   const payload = { event, properties, at: new Date().toISOString() };
-  try {
-    const queue = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "[]") as unknown[];
-    queue.push(payload);
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(queue.slice(-200)));
-  } catch {
-    // Storage can be blocked.
-  }
-  const dataLayer = (window as unknown as { dataLayer?: unknown[] }).dataLayer;
-  if (Array.isArray(dataLayer)) dataLayer.push({ event, ...properties });
-  if (!isTokenRoute(window.location.pathname)) {
+  if (!tokenRoute) {
+    try {
+      const queue = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "[]") as unknown[];
+      queue.push(payload);
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(queue.slice(-200)));
+    } catch {
+      // Storage can be blocked.
+    }
+    const dataLayer = (window as unknown as { dataLayer?: unknown[] }).dataLayer;
+    if (Array.isArray(dataLayer)) dataLayer.push({ event, ...properties });
     try {
       getPlausible()(event, { props: properties });
     } catch {

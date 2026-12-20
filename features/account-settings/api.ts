@@ -54,11 +54,11 @@ export function validateUnsubscribe(
   token: string,
   signal?: AbortSignal,
 ): Promise<z.infer<typeof unsubscribeValidationSchema>> {
-  return apiFetch(
-    `/preferences/unsubscribe?token=${encodeURIComponent(token)}`,
-    unsubscribeValidationSchema,
-    { csrf: false, signal },
-  );
+  return apiFetch("/preferences/unsubscribe", unsubscribeValidationSchema, {
+    csrf: false,
+    signal,
+    headers: { "X-Unsubscribe-Token": token },
+  });
 }
 
 export function confirmUnsubscribe(token: string): Promise<UnsubscribePreferences> {

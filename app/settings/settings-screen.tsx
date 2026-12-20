@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AccountSettingsView } from "@/features/account-settings/components/account-settings-view";
 import { SettingsView } from "@/features/ai/components/settings-view";
@@ -21,6 +22,15 @@ export function SettingsScreen({ initialTab = "account" }: { initialTab?: Settin
   const tabParam = searchParams?.get("tab");
   const tab: SettingsTab =
     tabParam === "ai" ? "ai" : searchParams?.has("tab") ? "account" : initialTab;
+  const search = searchParams?.toString() ?? "";
+
+  useEffect(() => {
+    if (!tabParam || tabParam === "ai" || tabParam === "account") return;
+    const params = new URLSearchParams(search);
+    params.delete("tab");
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }, [pathname, router, search, tabParam]);
 
   function selectTab(next: SettingsTab) {
     router.replace(next === "ai" ? `${pathname}?tab=ai` : pathname, { scroll: false });

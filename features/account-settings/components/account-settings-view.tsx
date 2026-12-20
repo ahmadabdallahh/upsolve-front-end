@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useSessionQuery } from "@/features/auth/hooks";
 import { CoachesSection } from "@/features/rbac/components/coaches-section";
@@ -36,6 +37,13 @@ export function AccountSettingsView() {
     : "profile";
   const active = sections.find((section) => section.id === activeId) ?? sections[0];
   const activeDescription = t(`${active.id}Desc`);
+
+  useEffect(() => {
+    if (!requested || !user || requested === activeId) return;
+    const params = new URLSearchParams(searchParams?.toString() ?? "");
+    params.set("section", activeId);
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  }, [activeId, pathname, requested, router, searchParams, user]);
 
   function selectSection(id: SectionId) {
     const params = new URLSearchParams(searchParams?.toString() ?? "");

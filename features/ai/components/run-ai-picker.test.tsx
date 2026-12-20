@@ -340,4 +340,25 @@ describe("RunAiPicker", () => {
     expect(screen.getByRole("combobox", { name: "Provider" })).toHaveValue("");
     expect(screen.getByTestId("selection")).toHaveTextContent("server");
   });
+
+  it("falls back to server default when a saved preference points to a dead key or model", () => {
+    const credentials: AiSettings["credentials"] = [
+      {
+        provider: "gemini",
+        keyLast4: "1234",
+        status: "valid",
+        lastValidatedAt: null,
+        baseUrl: null,
+        customName: null,
+        customModels: [],
+      },
+    ];
+    renderPicker(credentials, null, { provider: "gemini", model: "removed-model" });
+    expect(screen.getByRole("combobox", { name: "Provider" })).toHaveValue("");
+    expect(screen.getByRole("combobox", { name: "Model" })).toHaveValue("");
+
+    cleanup();
+    renderPicker([], null, { provider: "custom", model: "my-model" });
+    expect(screen.getByRole("combobox", { name: "Provider" })).toHaveValue("");
+  });
 });

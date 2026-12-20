@@ -7,6 +7,7 @@ import { PageSkeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/state-panel";
 import { useSessionExpiredRedirect } from "@/features/auth/hooks";
 import { useEffect, useRef } from "react";
+import { toast } from "sonner";
 import { track } from "@/lib/analytics";
 import {
   useNextWeekTrainingPlanMutation,
@@ -15,7 +16,7 @@ import {
   useTrainingPlanQuery,
   useUpdateTrainingItemMutation,
 } from "../hooks";
-import { loadErrorDescription } from "./training-errors";
+import { loadErrorDescription, regenerateError } from "./training-errors";
 import { TrainingHistory } from "./training-history";
 import { TrainingItems } from "./training-items";
 import { TrainingPlanHeader } from "./training-plan-header";
@@ -91,9 +92,24 @@ export function TrainingView() {
             title={t("empty.title")}
             description={t("empty.description")}
             action={
-              <Link href="/dashboard" className={buttonStyles({ compact: true })}>
-                {t("empty.action")}
-              </Link>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link href="/dashboard" className={buttonStyles({ compact: true })}>
+                  {t("empty.action")}
+                </Link>
+                <button
+                  type="button"
+                  className={buttonStyles({ compact: true, variant: "secondary" })}
+                  disabled={mutationPending}
+                  aria-busy={regenerate.isPending || undefined}
+                  onClick={() => {
+                    void regenerate.mutateAsync().catch((cause: unknown) => {
+                      toast.error(regenerateError(cause, t).description);
+                    });
+                  }}
+                >
+                  {t("empty.generate")}
+                </button>
+              </div>
             }
           />
           <TrainingHistory history={data.history} locale={locale} />

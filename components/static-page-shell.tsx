@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
+import { LanguageToggle } from "@/components/language-toggle";
 import { LegalLinks } from "@/components/legal-links";
 import { Logo } from "@/components/logo";
 import { StaticAuthLinks } from "@/components/static-auth-links";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const LINK_CLASS =
   "inline-flex min-h-control items-center font-mono text-label uppercase tracking-label text-[var(--text-2)] hover:text-[var(--accent)]";
@@ -42,8 +44,10 @@ export async function StaticPageShell({
               </Link>
             ))}
           </nav>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <StaticAuthLinks />
+            <LanguageToggle />
+            <ThemeToggle />
           </div>
         </div>
       </header>

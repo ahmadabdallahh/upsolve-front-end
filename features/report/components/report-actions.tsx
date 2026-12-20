@@ -66,7 +66,7 @@ export function ReportActions({ analysisId }: { analysisId: string }) {
             {t(item.labelKey)}
           </Button>
         ))}
-        <ShareReport analysisId={analysisId} />
+        <ShareReport key={analysisId} analysisId={analysisId} />
         <Link href="/training" className={buttonStyles({ compact: true })}>
           {tOwner("openTraining")}
         </Link>

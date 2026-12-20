@@ -98,6 +98,9 @@ describe("LandingPage", () => {
   it("renders the hero and links to the sample report", () => {
     renderLanding();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Train Smarter.");
+    expect(screen.getByText(/Free today — built for ICPC/)).toBeInTheDocument();
+    expect(document.querySelector('header a[href="/icpc"]')).toBeInTheDocument();
+    expect(document.querySelector('header a[href="#v7-pricing"]')).toBeInTheDocument();
     expect(
       screen.getByLabelText("Codeforces handle (sample illustration only)"),
     ).toBeInTheDocument();

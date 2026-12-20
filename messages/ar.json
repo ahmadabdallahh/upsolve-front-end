@@ -79,7 +79,9 @@
     "mobileMenu": "قائمة الجوال",
     "primaryNav": "التنقل الرئيسي",
     "mobilePrimaryNav": "تنقل الجوال الرئيسي",
-    "help": "المساعدة"
+    "help": "المساعدة",
+    "pricing": "الأسعار",
+    "icpc": "ICPC"
   },
   "Landing": {
     "metaTitle": "Upsolve — حلقة تدريب Codeforces",
@@ -100,7 +102,8 @@
       "handleLabel": "معرّف Codeforces (للعرض التوضيحي فقط)",
       "handlePlaceholder": "tourist",
       "trySample": "اعرض تقريرًا تجريبيًا خياليًا",
-      "sampleReport": "تقرير تجريبي"
+      "sampleReport": "تقرير تجريبي",
+      "freeNote": "مجاني اليوم — مصمم لفرق ICPC والمدربين والتصفيات الإقليمية"
     },
     "snapshot": {
       "ariaLabel": "لقطة تقرير تجريبي مع تقييم 1842 وزيادة 124 ونشاط أسبوعي وهدف أسبوعي وإتقان المواضيع",
@@ -1543,7 +1546,9 @@
         "coach_link_assigned": "تعيين رابط المدرب",
         "coach_link_unassigned": "إزالة رابط المدرب"
       }
-    }
+    },
+    "stepUpLabel": "كلمة المرور الحالية لإجراءات الإدارة",
+    "stepUpHint": "مطلوبة للحسابات المحلية قبل تغيير الأدوار أو التفعيل أو الجلسات أو روابط المدربين. اتركها فارغة إذا سجلت الدخول بجوجل خلال آخر 15 دقيقة."
   },
   "Coach": {
     "students": {
@@ -1672,7 +1677,7 @@
       "contestNotFoundTitle": "المسابقة غير موجودة",
       "contestNotFoundDescription": "هذه المسابقة ليست ضمن سجل المسابقات المقيّمة للمعرّف.",
       "historyLimitTitle": "سجل الإرسالات كبير جدًا",
-      "historyLimitDescription": "لدى هذا المعرّف أكثر من 50,000 إرسال، وهو يتجاوز حد تحليل المسابقات الحالي.",
+      "historyLimitDescription": "لدى هذا المعرّف أكثر من 200,000 إرسال، وهو يتجاوز حد تحليل المسابقات الحالي.",
       "busyTitle": "Codeforces مشغول",
       "busyDescription": "جارٍ تحميل عدد كبير من السجلات الآن. حاول بعد قليل.",
       "timeoutTitle": "انتهت مهلة طلب Codeforces",
@@ -1897,7 +1902,8 @@
     "empty": {
       "title": "لا توجد خطة تدريب بعد",
       "description": "أكمل تحليل Codeforces لتوليد خطة أسبوعية مركّزة تضم حتى 7 مسائل لحلّها.",
-      "action": "ابدأ تحليلًا"
+      "action": "ابدأ تحليلًا",
+      "generate": "أنشئ الخطة"
     },
     "header": {
       "eyebrow": "أسبوع {week}",

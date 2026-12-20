@@ -55,6 +55,17 @@
   flex: none;
 }
 
+#v7 .hero-free {
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
 /* full-bleed bar nav */
 #v7 header {
   position: sticky;
@@ -1382,7 +1393,7 @@ body.menu-open #v7 header {
   }
 }
 
-@media (max-width: 800px) {
+@media (max-width: 1279px) {
   #v7 .navbar {
     height: 58px;
     justify-content: space-between;

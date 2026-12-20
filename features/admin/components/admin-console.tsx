@@ -3,6 +3,8 @@
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { TextField } from "@/components/ui/text-field";
+import { setAdminStepUpPassword } from "@/features/rbac/step-up";
 import { AnalysesTab } from "./analyses-tab";
 import { AuditTab } from "./audit-tab";
 import { CoachLinksTab } from "./coach-links-tab";
@@ -52,6 +54,17 @@ export function AdminConsole() {
         <p className="max-w-2xl text-sm leading-6 text-[var(--text-2)] sm:text-base">
           {t("description")}
         </p>
+        <div className="max-w-md">
+          <TextField
+            id="admin-step-up-password"
+            label={t("stepUpLabel")}
+            type="password"
+            dir="ltr"
+            autoComplete="current-password"
+            description={t("stepUpHint")}
+            onChange={(event) => setAdminStepUpPassword(event.target.value)}
+          />
+        </div>
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(170px,220px)_minmax(0,1fr)]">

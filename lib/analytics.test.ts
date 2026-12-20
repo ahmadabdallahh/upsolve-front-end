@@ -58,9 +58,11 @@ describe("analytics track", () => {
     expect((window as PlausibleWindow).plausible?.q).toEqual([["pageview"]]);
 
     delete (window as PlausibleWindow).plausible;
+    window.localStorage.clear();
     window.history.replaceState(null, "", "/shared/secret-token");
     track("plan_created", { source: "shared" });
     expect((window as PlausibleWindow).plausible).toBeUndefined();
+    expect(window.localStorage.getItem("upsolve:analytics")).toBeNull();
 
     const plausible = vi.fn();
     (window as PlausibleWindow).plausible = plausible;

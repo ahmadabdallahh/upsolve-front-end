@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ByokPrompt } from "@/features/ai/components/byok-prompt";
 import { RunAiPicker } from "@/features/ai/components/run-ai-picker";
 import { useAiSettingsQuery } from "@/features/ai/hooks";
+import { validAiPreference } from "@/features/ai/helpers";
 import { useSessionQuery } from "@/features/auth/hooks";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -75,7 +76,7 @@ function DashboardContent({
   useEffect(() => {
     if (aiTouchedRef.current || !aiSettings) return;
     setAiSelection((current) => {
-      const next = aiSettings.preference;
+      const next = validAiPreference(aiSettings);
       if (current?.provider === next?.provider && current?.model === next?.model) return current;
       return next;
     });

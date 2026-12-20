@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import type { Analysis, AnalysisReport } from "@/lib/api/contracts";
 import { ReportContent } from "./report-content";
+import { ReportHeader } from "./report-header";
 import en from "@/messages/en.json";
 
 const analysis: Analysis = {
@@ -132,5 +133,27 @@ describe("ReportContent insights integration", () => {
     expect(
       screen.getByRole("article", { name: "Recommendation 1: Partitioning the Array" }),
     ).toBeInTheDocument();
+  });
+});
+
+describe("ReportHeader rank labels", () => {
+  afterEach(cleanup);
+
+  it("translates Codeforces rank names from the Report.ranks namespace", () => {
+    const rankedReport: AnalysisReport = {
+      ...report,
+      profile: {
+        ...report.profile,
+        rank: "legendary grandmaster",
+        maxRank: "legendary grandmaster",
+      },
+    };
+    render(
+      <I18nProvider initialLocale="en" initialMessages={en}>
+        <ReportHeader analysis={analysis} report={rankedReport} />
+      </I18nProvider>,
+    );
+    expect(screen.getAllByText("Legendary Grandmaster")).toHaveLength(2);
+    expect(document.body).not.toHaveTextContent(/Report\.header\.ranks/i);
   });
 });

@@ -49,11 +49,11 @@ export function Hero({
       <div className="wrap hero-in">
         <div className="hero-copy">
           <p className="kicker">{t("kicker")}</p>
+          <p className="hero-free">{t("freeNote")}</p>
           <h1>
             {t("titleBefore")}
             <span className="u">{t("titleAccent")}</span>
-            {t("titleAfter")}
-            <br />
+            {t("titleAfter")} <br />
             {t("titleSecondLine")}
           </h1>
           <p className="lead">{t("lead")}</p>

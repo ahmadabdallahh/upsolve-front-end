@@ -49,6 +49,12 @@ describe("SettingsScreen", () => {
     );
   });
 
+  it("normalizes an unknown tab query param", () => {
+    nav.search = "?tab=bogus";
+    renderScreen();
+    expect(nav.replace).toHaveBeenCalledWith("/settings", { scroll: false });
+  });
+
   it("opens the AI tab when deep-linked", () => {
     nav.search = "?tab=ai";
     renderScreen("account");

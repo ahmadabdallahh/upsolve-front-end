@@ -92,6 +92,8 @@ export function LandingHeader({
             <a href="#v7">{t("home")}</a>
             <a href="#v7-features">{t("features")}</a>
             <a href="#v7-how">{t("howItWorks")}</a>
+            <Link href="/icpc">{t("icpc")}</Link>
+            <a href="#v7-pricing">{t("pricing")}</a>
             <Link href="/about">{t("about")}</Link>
             <Link href="/help">{t("help")}</Link>
           </nav>
@@ -156,6 +158,12 @@ export function LandingHeader({
           </a>
           <a href="#v7-how" onClick={() => setMenuOpen(false)}>
             {t("howItWorks")}
+          </a>
+          <Link href="/icpc" onClick={() => setMenuOpen(false)}>
+            {t("icpc")}
+          </Link>
+          <a href="#v7-pricing" onClick={() => setMenuOpen(false)}>
+            {t("pricing")}
           </a>
           <Link href="/about" onClick={() => setMenuOpen(false)}>
             {t("about")}

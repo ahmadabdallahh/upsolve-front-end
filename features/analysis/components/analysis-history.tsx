@@ -13,7 +13,6 @@ import { useSessionExpiredRedirect } from "@/features/auth/hooks";
 import { useAnalysisHistory, useBulkDeleteAnalysesMutation } from "../hooks";
 import { AnalysisHistoryItem } from "./history-item";
 import {
-  EMPTY_FILTERS,
   HistoryFilterForm,
   readFiltersFromUrl,
   writeFiltersToUrl,
@@ -171,18 +170,6 @@ export function AnalysisHistory() {
           title={hasActiveFilters ? tFilters("emptyFilteredTitle") : t("emptyTitle")}
           description={
             hasActiveFilters ? tFilters("emptyFilteredDescription") : t("emptyDescription")
-          }
-          action={
-            hasActiveFilters ? (
-              <Button
-                compact
-                variant="secondary"
-                onClick={() => applyFilters(EMPTY_FILTERS)}
-                disabled={isFetching}
-              >
-                {tFilters("clearFilters")}
-              </Button>
-            ) : undefined
           }
         />
       ) : (

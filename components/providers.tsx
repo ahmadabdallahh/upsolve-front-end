@@ -35,10 +35,12 @@ export function Providers({
   children,
   initialLocale = "en",
   initialMessages,
+  initialComplete = true,
 }: {
   children: React.ReactNode;
   initialLocale?: Language;
   initialMessages: Messages;
+  initialComplete?: boolean;
 }) {
   const router = useRouter();
   const [offline, setOffline] = useState(false);
@@ -123,7 +125,11 @@ export function Providers({
 
   return (
     <QueryClientProvider client={queryClient}>
-      <I18nProvider initialLocale={initialLocale} initialMessages={initialMessages}>
+      <I18nProvider
+        initialLocale={initialLocale}
+        initialMessages={initialMessages}
+        initialComplete={initialComplete}
+      >
         {offline ? <OfflineBanner /> : null}
         {children}
       </I18nProvider>
