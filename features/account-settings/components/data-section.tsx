@@ -34,6 +34,7 @@ function ExportForm() {
     try {
       const blob = await exportAccountData(format, password);
       downloadBlob(blob, `upsolve-export.${format}`);
+      setPassword("");
       toast.success(t("exportDownloaded"));
     } catch (cause) {
       toast.error(errorMessage(cause, t("exportError")));
@@ -48,6 +49,7 @@ function ExportForm() {
         <TextField
           label={t("password")}
           type="password"
+          autoComplete="current-password"
           dir="ltr"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
@@ -115,6 +117,7 @@ function DeactivateForm() {
         <TextField
           label={t("password")}
           type="password"
+          autoComplete="current-password"
           dir="ltr"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
@@ -184,6 +187,7 @@ function DeleteForm() {
         <TextField
           label={t("password")}
           type="password"
+          autoComplete="current-password"
           dir="ltr"
           value={password}
           onChange={(event) => setPassword(event.target.value)}

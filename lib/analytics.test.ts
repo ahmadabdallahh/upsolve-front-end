@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { track } from "./analytics";
+import { track, trackPageview } from "./analytics";
 
 type PlausibleWindow = Window & {
-  plausible?: (event: string, options?: { props?: Record<string, unknown> }) => void;
+  plausible?: ((event: string, options?: { props?: Record<string, unknown> }) => void) & {
+    q?: unknown[][];
+  };
   dataLayer?: unknown[];
 };
 
@@ -11,6 +13,7 @@ describe("analytics track", () => {
     window.localStorage.clear();
     delete (window as PlausibleWindow).plausible;
     delete (window as PlausibleWindow).dataLayer;
+    window.history.replaceState(null, "", "/");
   });
 
   it("sends custom events to Plausible alongside local storage and dataLayer", () => {
@@ -32,6 +35,37 @@ describe("analytics track", () => {
       event: string;
     }>;
     expect(stored[0]?.event).toBe("analysis_completed");
+  });
+
+  it("queues early events before Plausible loads and drains them when it arrives", () => {
+    track("plan_created", { source: "early" });
+
+    const stub = (window as PlausibleWindow).plausible;
+    expect(stub?.q).toEqual([["plan_created", { props: { source: "early" } }]]);
+
+    const received: unknown[][] = [];
+    const loaded = vi.fn((...args: unknown[]) => {
+      received.push(args);
+    });
+    for (const args of stub?.q ?? []) loaded(...args);
+    (window as PlausibleWindow).plausible = loaded;
+
+    expect(received).toEqual([["plan_created", { props: { source: "early" } }]]);
+  });
+
+  it("queues early pageviews and ignores events on token routes", () => {
+    trackPageview();
+    expect((window as PlausibleWindow).plausible?.q).toEqual([["pageview"]]);
+
+    delete (window as PlausibleWindow).plausible;
+    window.history.replaceState(null, "", "/shared/secret-token");
+    track("plan_created", { source: "shared" });
+    expect((window as PlausibleWindow).plausible).toBeUndefined();
+
+    const plausible = vi.fn();
+    (window as PlausibleWindow).plausible = plausible;
+    trackPageview();
+    expect(plausible).not.toHaveBeenCalled();
   });
 
   it("never throws when Plausible fails or is absent", () => {

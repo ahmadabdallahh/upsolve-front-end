@@ -4,7 +4,7 @@ import { csrfResponseSchema } from "./contracts";
 const API_BASE_URL_ERROR = "NEXT_PUBLIC_API_BASE_URL must be configured.";
 export const REQUEST_TIMEOUT_MS = 15_000;
 export const LONG_REQUEST_TIMEOUT_MS = 150_000;
-export const CONTEST_REQUEST_TIMEOUT_MS = 60_000;
+export const CONTEST_REQUEST_TIMEOUT_MS = 150_000;
 export const EXPORT_REQUEST_TIMEOUT_MS = 120_000;
 
 const errorEnvelopeSchema = z.object({

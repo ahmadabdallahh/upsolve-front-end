@@ -15,6 +15,47 @@ type AnalyticsEvent =
 
 const STORAGE_KEY = "upsolve:analytics";
 
+export const TOKEN_ROUTES = [
+  "/shared",
+  "/reset-password",
+  "/auth/callback",
+  "/unsubscribe",
+  "/verify-email",
+] as const;
+
+export function isTokenRoute(pathname: string | null): boolean {
+  if (!pathname) return true;
+  const normalized = pathname.replace(/\/+$/, "") || "/";
+  return TOKEN_ROUTES.some((route) => normalized === route || normalized.startsWith(`${route}/`));
+}
+
+type PlausibleFn = ((event: string, options?: Record<string, unknown>) => void) & {
+  q?: unknown[][];
+};
+
+function getPlausible(): PlausibleFn {
+  const target = window as unknown as { plausible?: PlausibleFn };
+  if (typeof target.plausible !== "function") {
+    const queued: unknown[][] = [];
+    const stub = ((...args: unknown[]) => {
+      queued.push(args);
+    }) as PlausibleFn;
+    stub.q = queued;
+    target.plausible = stub;
+  }
+  return target.plausible;
+}
+
+export function trackPageview() {
+  if (typeof window === "undefined") return;
+  if (isTokenRoute(window.location.pathname)) return;
+  try {
+    getPlausible()("pageview");
+  } catch {
+    // Third-party analytics must never break the app.
+  }
+}
+
 export function track(event: AnalyticsEvent, properties: Record<string, unknown> = {}) {
   if (typeof window === "undefined") return;
   const payload = { event, properties, at: new Date().toISOString() };
@@ -27,15 +68,12 @@ export function track(event: AnalyticsEvent, properties: Record<string, unknown>
   }
   const dataLayer = (window as unknown as { dataLayer?: unknown[] }).dataLayer;
   if (Array.isArray(dataLayer)) dataLayer.push({ event, ...properties });
-  try {
-    const plausible = (
-      window as unknown as {
-        plausible?: (event: string, options?: { props?: Record<string, unknown> }) => void;
-      }
-    ).plausible;
-    if (typeof plausible === "function") plausible(event, { props: properties });
-  } catch {
-    // Third-party analytics must never break the app.
+  if (!isTokenRoute(window.location.pathname)) {
+    try {
+      getPlausible()(event, { props: properties });
+    } catch {
+      // Third-party analytics must never break the app.
+    }
   }
   window.dispatchEvent(new CustomEvent("upsolve:analytics", { detail: payload }));
 }

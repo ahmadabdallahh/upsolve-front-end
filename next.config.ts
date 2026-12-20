@@ -26,9 +26,33 @@ export function validateClientBaseUrl(value = process.env.NEXT_PUBLIC_API_BASE_U
 
 export { buildCsp } from "./lib/csp";
 
+const PRODUCTION_BACKEND_ORIGIN = "https://upsolve-backend.vercel.app";
+
+export function validatePreviewApiTarget(
+  options: {
+    vercelEnv?: string;
+    apiProxyTarget?: string;
+    allowPreviewProdApi?: string;
+  } = {},
+) {
+  const vercelEnv = options.vercelEnv ?? process.env.VERCEL_ENV;
+  const apiProxyTarget = options.apiProxyTarget ?? process.env.API_PROXY_TARGET;
+  const allowPreviewProdApi = options.allowPreviewProdApi ?? process.env.ALLOW_PREVIEW_PROD_API;
+  if (vercelEnv !== "preview") return;
+  const target = apiProxyTarget?.trim().replace(/\/+$/, "");
+  if (target === PRODUCTION_BACKEND_ORIGIN && allowPreviewProdApi !== "true") {
+    throw new Error(
+      "Preview deployments must not proxy to the production backend " +
+        `(${PRODUCTION_BACKEND_ORIGIN}). Set API_PROXY_TARGET to a preview backend or set ` +
+        "ALLOW_PREVIEW_PROD_API=true explicitly.",
+    );
+  }
+}
+
 // Validate NEXT_PUBLIC_API_BASE_URL at startup; CSP itself is built per request in proxy.ts.
 validateClientBaseUrl();
 const backendOrigin = requireEnv("API_PROXY_TARGET").replace(/\/$/, "");
+validatePreviewApiTarget();
 const apexHost = process.env.APEX_HOST?.trim() || "upsolve.xyz";
 const wwwHost = process.env.WWW_HOST?.trim() || `www.${apexHost}`;
 
@@ -44,6 +68,8 @@ const nextConfig: NextConfig = {
       { key: "X-Frame-Options", value: "DENY" },
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+      { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
       { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains; preload" },
     ];

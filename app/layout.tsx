@@ -47,11 +47,6 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     alternates: {
       canonical: "./",
-      languages: {
-        en: "./",
-        ar: "./",
-        "x-default": "./",
-      },
     },
     manifest: "/manifest.webmanifest",
     openGraph: {
@@ -70,7 +65,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const bootScript = `try{var t=localStorage.getItem("theme");var d=document.documentElement;if(t==="light"||t==="dark"){d.dataset.theme=t}else if(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches){d.dataset.theme="light"}else{d.dataset.theme="dark"}var m=document.getElementById("theme-color");if(m)m.setAttribute("content",d.dataset.theme==="light"?"#f2f0ea":"#101010")}catch(e){document.documentElement.dataset.theme="dark"}try{var p=JSON.parse(localStorage.getItem("upsolve:preferences")||"null");if(p&&p.tableDensity){document.documentElement.dataset.tableDensity=p.tableDensity}}catch(e){}try{var m=document.cookie.match(/(?:^|; )language=(en|ar)/);var stored=localStorage.getItem("language");var serverLang=document.documentElement.lang==="ar"?"ar":"en";var l=m?m[1]:(stored==="ar"||stored==="en"?stored:serverLang);localStorage.setItem("language",l);document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";document.cookie="language="+l+"; path=/; max-age=31536000; SameSite=Lax"}catch(e){document.documentElement.lang="en";document.documentElement.dir="ltr"}`;
+const bootScript = `try{var t=localStorage.getItem("theme");var d=document.documentElement;if(t==="light"||t==="dark"){d.dataset.theme=t}else if(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches){d.dataset.theme="light"}else{d.dataset.theme="dark"}var m=document.getElementById("theme-color");if(m)m.setAttribute("content",d.dataset.theme==="light"?"#f2f0ea":"#101010")}catch(e){document.documentElement.dataset.theme="dark"}try{var p=JSON.parse(localStorage.getItem("upsolve:preferences")||"null");if(p&&p.tableDensity){document.documentElement.dataset.tableDensity=p.tableDensity}}catch(e){}try{var m=document.cookie.match(/(?:^|; )language=(en|ar)/);var stored=localStorage.getItem("language");var serverLang=document.documentElement.lang==="ar"?"ar":"en";var l=m?m[1]:(stored==="ar"||stored==="en"?stored:serverLang);localStorage.setItem("language",l);document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";document.cookie="language="+l+"; path=/; max-age=31536000; SameSite=Lax"+(window.location.protocol==="https:"?"; Secure":"")}catch(e){document.documentElement.lang="en";document.documentElement.dir="ltr"}`;
 export const instant = false;
 
 export default async function RootLayout({ children }: { children: ReactNode }) {

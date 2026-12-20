@@ -18,7 +18,7 @@ bun dev
 
 - Frontend: `http://localhost:3001`
 - API proxy: `/api/v1/*` rewrites to `API_PROXY_TARGET` (default local `http://localhost:8000`).
-- `API_PROXY_TARGET` is required; startup fails if it is missing. Production sets the production backend explicitly in Vercel Production only.
+- `API_PROXY_TARGET` is required; startup fails if it is missing. Production sets the production backend explicitly in Vercel Production only. A Vercel Preview deployment that targets `https://upsolve-backend.vercel.app` fails startup unless `ALLOW_PREVIEW_PROD_API=true` is set explicitly.
 - `NEXT_PUBLIC_API_BASE_URL` must be `/api/v1` (proxy mode) or `http(s)://origin/api/v1` (direct mode); startup validates the shape.
 - Production should keep the same-origin proxy with a first-party `SameSite=lax` session cookie, `ALLOW_LOCALHOST_ORIGINS=false`, and HTTPS-only non-localhost `CORS_ORIGINS`.
 - Bun-only `trustedDependencies` (`unrs-resolver`) allowlist native install scripts. Tailwind v4 uses the `@tailwindcss/turbopack` loader configured in `next.config.ts`.

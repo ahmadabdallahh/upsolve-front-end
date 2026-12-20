@@ -23,6 +23,7 @@ export default function robots(): MetadataRoute.Robots {
         "/compare",
         "/reports",
         "/contests",
+        "/shared/",
       ],
     },
     sitemap: `${siteUrl()}/sitemap.xml`,

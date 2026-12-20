@@ -68,8 +68,8 @@ export function RunAiPicker({
     setCategory(nextCategory);
     if (!providerId) return;
     const nextFiltered = filterModels(models, nextCategory);
-    const nextModel = nextFiltered.some((model) => model.id === selection?.model)
-      ? (selection?.model ?? "")
+    const nextModel = nextFiltered.some((model) => model.id === selectedModel)
+      ? (selectedModel ?? "")
       : (nextFiltered[0]?.id ?? "");
     onChange({ provider: providerId, model: nextModel });
   }

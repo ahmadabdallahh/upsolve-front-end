@@ -52,7 +52,7 @@ describe("contests api", () => {
     expect(result.contest.windowSource).toBe("rating_update_cutoff");
   });
 
-  it("does not abort contest loads at 15s", async () => {
+  it("does not abort contest loads before 150s", async () => {
     vi.useFakeTimers();
     try {
       const fetchMock = vi.fn((_url: string, init?: RequestInit) => {
@@ -75,7 +75,9 @@ describe("contests api", () => {
       );
       await vi.advanceTimersByTimeAsync(15_000);
       expect(settled).toBe(false);
-      await vi.advanceTimersByTimeAsync(45_000);
+      await vi.advanceTimersByTimeAsync(115_000);
+      expect(settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(20_000);
       expect(await outcome).toMatchObject({ status: 408, code: "TIMEOUT" });
     } finally {
       vi.useRealTimers();

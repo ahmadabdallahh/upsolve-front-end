@@ -43,11 +43,14 @@ describe("DataSection export", () => {
       </I18nProvider>,
     );
 
-    await user.type(screen.getAllByLabelText("Password")[0], "secret-pass");
+    const passwordInput = screen.getAllByLabelText("Password")[0];
+    expect(passwordInput).toHaveAttribute("autocomplete", "current-password");
+    await user.type(passwordInput, "secret-pass");
     await user.click(screen.getByRole("button", { name: "Download JSON" }));
     await waitFor(() =>
       expect(mocks.exportAccountData).toHaveBeenCalledWith("json", "secret-pass"),
     );
     expect(mocks.downloadBlob).toHaveBeenCalledWith(blob, "upsolve-export.json");
+    await waitFor(() => expect(passwordInput).toHaveValue(""));
   });
 });

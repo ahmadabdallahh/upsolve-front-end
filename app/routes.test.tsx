@@ -517,6 +517,39 @@ describe("app routes smoke wiring", () => {
     );
     expect(screen.getByText(/handleLabel: sample_coder/)).toBeInTheDocument();
     expect(screen.getByText("visitorNote")).toBeInTheDocument();
+    expect(screen.queryByTestId("demo-invalid-handle")).not.toBeInTheDocument();
+  });
+
+  it("ignores an invalid demo handle and shows a clear note instead of echoing it as valid", async () => {
+    const element = await DemoPage({
+      searchParams: Promise.resolve({ handle: "bad handle!" }),
+    });
+    render(
+      <I18nProvider initialLocale="en" initialMessages={en}>
+        {element}
+      </I18nProvider>,
+    );
+    expect(screen.getByTestId("demo-invalid-handle")).toHaveTextContent("invalidHandleNote");
+    expect(screen.queryByTestId("demo-visitor-note")).not.toBeInTheDocument();
+    expect(screen.queryByText(/bad handle!/)).not.toBeInTheDocument();
+  });
+
+  it("deepens the /demo sample with five coaching cards, missed opportunities, and a weekly plan", async () => {
+    const element = await DemoPage({ searchParams: Promise.resolve({ handle: "tourist" }) });
+    render(
+      <I18nProvider initialLocale="en" initialMessages={en}>
+        {element}
+      </I18nProvider>,
+    );
+    expect(screen.getAllByTestId("demo-coaching-card")).toHaveLength(5);
+    expect(screen.getAllByTestId("demo-missed-item")).toHaveLength(3);
+    expect(screen.getAllByTestId("demo-plan-item")).toHaveLength(6);
+    const tokens = document.querySelectorAll<HTMLElement>("[data-bidi-token]");
+    expect(tokens.length).toBeGreaterThan(20);
+    for (const token of tokens) {
+      expect(token).toHaveAttribute("dir", "ltr");
+      expect(token.style.unicodeBidi).toBe("isolate");
+    }
   });
 
   it("renders /unsubscribe with the token param", async () => {

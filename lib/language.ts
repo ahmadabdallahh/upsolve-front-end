@@ -12,6 +12,10 @@ export function subscribeLanguage(callback: () => void) {
   return () => window.removeEventListener(LANGUAGE_CHANGE_EVENT, callback);
 }
 
+export function languageCookie(language: Language, secure: boolean): string {
+  return `${LANGUAGE_STORAGE_KEY}=${language}; path=/; max-age=31536000; SameSite=Lax${secure ? "; Secure" : ""}`;
+}
+
 export function applyLanguage(language: Language) {
   const root = document.documentElement;
   root.lang = language;
@@ -21,6 +25,6 @@ export function applyLanguage(language: Language) {
   } catch {
     // Language still applies when storage is unavailable.
   }
-  document.cookie = `${LANGUAGE_STORAGE_KEY}=${language}; path=/; max-age=31536000; SameSite=Lax`;
+  document.cookie = languageCookie(language, window.location.protocol === "https:");
   window.dispatchEvent(new Event(LANGUAGE_CHANGE_EVENT));
 }

@@ -10,11 +10,23 @@ import { confirmUnsubscribe, validateUnsubscribe } from "../api";
 
 type Status = "loading" | "ready" | "submitting" | "success" | "error";
 
+function stripTokenFromUrl() {
+  if (typeof window === "undefined") return;
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has("token")) return;
+  url.searchParams.delete("token");
+  window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+}
+
 export function UnsubscribeView({ token }: { token: string | null }) {
   const t = useTranslations("Unsubscribe");
   const [status, setStatus] = useState<Status>(token ? "loading" : "error");
   const [error, setError] = useState<string | null>(token ? null : "missingToken");
   const [retry, setRetry] = useState(0);
+
+  useEffect(() => {
+    stripTokenFromUrl();
+  }, []);
 
   useEffect(() => {
     if (!token) return;
@@ -35,6 +47,7 @@ export function UnsubscribeView({ token }: { token: string | null }) {
     setError(null);
     try {
       await confirmUnsubscribe(token);
+      stripTokenFromUrl();
       setStatus("success");
     } catch (cause) {
       setError(errorMessage(cause, t("errorFallback")));

@@ -35,10 +35,12 @@ describe("UnsubscribeView", () => {
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
+    window.history.replaceState(null, "", "/");
   });
 
-  it("validates the token on open without mutating, then confirms via POST", async () => {
+  it("validates the token on open without mutating, strips it from the URL, then confirms via POST", async () => {
     const user = userEvent.setup();
+    window.history.replaceState(null, "", "/unsubscribe?token=tok%2F1");
     api.validateUnsubscribe.mockResolvedValueOnce({ valid: true });
     api.confirmUnsubscribe.mockResolvedValueOnce({ weeklySummary: false });
     render(
@@ -47,6 +49,8 @@ describe("UnsubscribeView", () => {
       </NextIntlClientProvider>,
     );
     expect(screen.getByRole("status")).toHaveTextContent("Updating your weekly summary preference");
+    expect(window.location.pathname).toBe("/unsubscribe");
+    expect(window.location.search).toBe("");
     expect(await screen.findByRole("button", { name: "Confirm unsubscribe" })).toBeInTheDocument();
     expect(api.validateUnsubscribe).toHaveBeenCalledWith("tok/1", expect.any(AbortSignal));
     expect(api.confirmUnsubscribe).not.toHaveBeenCalled();
@@ -54,6 +58,7 @@ describe("UnsubscribeView", () => {
     await user.click(screen.getByRole("button", { name: "Confirm unsubscribe" }));
 
     expect(await screen.findByText("You are unsubscribed")).toBeInTheDocument();
+    expect(window.location.search).toBe("");
     expect(api.confirmUnsubscribe).toHaveBeenCalledWith("tok/1");
     expect(screen.getByRole("link", { name: "Manage email preferences" })).toHaveAttribute(
       "href",

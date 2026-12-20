@@ -224,6 +224,81 @@ describe("RunAiPicker", () => {
     expect(screen.getByRole("combobox", { name: "Model" })).toHaveValue("gemini-2.5-pro");
   });
 
+  it("preserves the saved preference model when changing category without an explicit selection", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <I18nProvider initialLocale="en" initialMessages={en}>
+        <RunAiPicker
+          settings={makeSettings(
+            [
+              {
+                provider: "gemini",
+                keyLast4: "1234",
+                status: "valid",
+                lastValidatedAt: null,
+                baseUrl: null,
+                customName: null,
+                customModels: [],
+              },
+            ],
+            { provider: "gemini", model: "gemini-2.5-pro" },
+          )}
+          selection={null}
+          onChange={onChange}
+          disabled={false}
+        />
+      </I18nProvider>,
+    );
+
+    await user.selectOptions(screen.getByRole("combobox", { name: "Category" }), "reasoning");
+
+    expect(onChange).toHaveBeenLastCalledWith({ provider: "gemini", model: "gemini-2.5-pro" });
+  });
+
+  it("syncs provider back to the saved preference when an external selection clears", () => {
+    const credentials: AiSettings["credentials"] = [
+      {
+        provider: "gemini",
+        keyLast4: "1234",
+        status: "valid",
+        lastValidatedAt: null,
+        baseUrl: null,
+        customName: null,
+        customModels: [],
+      },
+      {
+        provider: "custom",
+        keyLast4: "5678",
+        status: "valid",
+        lastValidatedAt: null,
+        baseUrl: "https://api.example.com/v1",
+        customName: null,
+        customModels: [],
+      },
+    ];
+    const settings = makeSettings(credentials, { provider: "gemini", model: "gemini-2.5-pro" });
+    const { rerender } = render(
+      <I18nProvider initialLocale="en" initialMessages={en}>
+        <RunAiPicker
+          settings={settings}
+          selection={{ provider: "custom", model: "" }}
+          onChange={vi.fn()}
+          disabled={false}
+        />
+      </I18nProvider>,
+    );
+    expect(screen.getByRole("combobox", { name: "Provider" })).toHaveValue("custom");
+
+    rerender(
+      <I18nProvider initialLocale="en" initialMessages={en}>
+        <RunAiPicker settings={settings} selection={null} onChange={vi.fn()} disabled={false} />
+      </I18nProvider>,
+    );
+    expect(screen.getByRole("combobox", { name: "Provider" })).toHaveValue("gemini");
+    expect(screen.getByRole("combobox", { name: "Model" })).toHaveValue("gemini-2.5-pro");
+  });
+
   it("lets a saved-preference picker switch back to server default", async () => {
     const user = userEvent.setup();
     const credentials: AiSettings["credentials"] = [

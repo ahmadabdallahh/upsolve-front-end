@@ -42,6 +42,12 @@ export function ShareReport({ analysisId }: { analysisId: string }) {
   }, []);
 
   useEffect(() => {
+    return () => {
+      requestIdRef.current += 1;
+    };
+  }, []);
+
+  useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -120,16 +126,19 @@ export function ShareReport({ analysisId }: { analysisId: string }) {
 
   async function handleCopy() {
     if (!publicUrl || actionsDisabled) return;
+    const requestId = ++requestIdRef.current;
     setBusy("copy");
     setError(null);
     setStatus(null);
     try {
       await copyText(publicUrl);
+      if (requestIdRef.current !== requestId) return;
       setStatus(t("copied"));
     } catch {
+      if (requestIdRef.current !== requestId) return;
       setError(t("copyError"));
     } finally {
-      setBusy(null);
+      if (requestIdRef.current === requestId) setBusy(null);
     }
   }
 

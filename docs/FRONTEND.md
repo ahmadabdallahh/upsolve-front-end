@@ -17,9 +17,9 @@ NEXT_PUBLIC_API_BASE_URL=/api/v1
 API_PROXY_TARGET=http://localhost:8000
 ```
 
-Production sets `API_PROXY_TARGET=https://upsolve-backend.vercel.app` only in the Production Vercel environment. All requests use `credentials: "include"`; the backend `HttpOnly` session cookie is first-party through the proxy.
+Production sets `API_PROXY_TARGET=https://upsolve-backend.vercel.app` only in the Production Vercel environment. Preview deployments pointing at the production backend fail startup unless `ALLOW_PREVIEW_PROD_API=true` is set explicitly. All requests use `credentials: "include"`; the backend `HttpOnly` session cookie is first-party through the proxy.
 
-Production security posture: keep the same-origin proxy topology so the session cookie stays first-party with `SameSite=lax` (do not set `SameSite=None` unless the frontend and API are genuinely cross-site). Keep `ALLOW_LOCALHOST_ORIGINS=false` and exclude localhost from `CORS_ORIGINS` in production; production CORS origins must be HTTPS. Analytics is skipped on token-bearing routes (`/reset-password`, `/auth/callback`, `/unsubscribe`, `/verify-email`), and those routes send `Referrer-Policy: no-referrer`.
+Production security posture: keep the same-origin proxy topology so the session cookie stays first-party with `SameSite=lax` (do not set `SameSite=None` unless the frontend and API are genuinely cross-site). Keep `ALLOW_LOCALHOST_ORIGINS=false` and exclude localhost from `CORS_ORIGINS` in production; production CORS origins must be HTTPS. Analytics is skipped on token-bearing routes (`/shared/*`, `/reset-password`, `/auth/callback`, `/unsubscribe`, `/verify-email`), and those routes send `Referrer-Policy: no-referrer`.
 
 ## Page map
 
@@ -45,7 +45,7 @@ Production security posture: keep the same-origin proxy topology so the session 
 ## Contracts and quality gates
 
 - Zod schemas in `lib/api/contracts.ts` are the response validation source; strict errors surface as `INVALID_RESPONSE`.
-- `apiFetch` applies a 15s timeout by default, supports per-call `timeoutMs`, propagates caller `AbortSignal`, and validates 204 only for void schemas. Long-running training generation uses 150s, contest loads 60s, and exports 120s.
+- `apiFetch` applies a 15s timeout by default, supports per-call `timeoutMs`, propagates caller `AbortSignal`, and validates 204 only for void schemas. Long-running training generation uses 150s, contest loads 150s, and exports 120s.
 - Global 401 handling clears cached account data, preserves `next`, and syncs logout across tabs.
 - A failed analysis stream at `recommendations` (`{items}` without `summary`) is covered by SSE regression tests; invalid SSE frames are skipped.
 - Quality gates run in `.github/workflows/ci.yml`: lint, typecheck, format check, unit tests, coverage, build, bundle budget, audit; Playwright smoke suite in a second job.

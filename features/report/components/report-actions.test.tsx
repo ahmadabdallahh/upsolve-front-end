@@ -379,6 +379,25 @@ describe("ReportActions", () => {
     expect(screen.getByRole("button", { name: "Create share link" })).toBeInTheDocument();
   });
 
+  it("ignores a stale load that resolves after the panel unmounts", async () => {
+    const user = userEvent.setup();
+    let resolveLoad!: (value: { share: null }) => void;
+    api.getAnalysisShare.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveLoad = resolve;
+      }),
+    );
+    const { unmount } = renderActions();
+    await user.click(screen.getByRole("button", { name: "Share report" }));
+    expect(screen.getByText("Checking share status")).toBeInTheDocument();
+    unmount();
+    await act(async () => {
+      resolveLoad({ share: null });
+      await Promise.resolve();
+    });
+    expect(api.getAnalysisShare).toHaveBeenCalledWith(analysisId);
+  });
+
   it("ignores a stale create that resolves after the link was revoked", async () => {
     const user = userEvent.setup();
     const createdShare = {

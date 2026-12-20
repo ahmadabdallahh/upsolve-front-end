@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
-import nextConfig, { buildCsp, validateClientBaseUrl } from "./next.config";
-import { proxy } from "./proxy";
+import nextConfig, {
+  buildCsp,
+  validateClientBaseUrl,
+  validatePreviewApiTarget,
+} from "./next.config";
+import { config as proxyConfig, proxy } from "./proxy";
 
 describe("security headers config", () => {
   it("sets clickjacking, nosniff, referrer, and permissions headers without duplicating CSP", async () => {
@@ -16,6 +20,8 @@ describe("security headers config", () => {
       "max-age=31536000; includeSubDomains; preload",
     );
     expect(headers.get("Referrer-Policy")).toBe("strict-origin-when-cross-origin");
+    expect(headers.get("Cross-Origin-Opener-Policy")).toBe("same-origin-allow-popups");
+    expect(headers.get("Cross-Origin-Resource-Policy")).toBe("same-origin");
     expect(headers.get("Permissions-Policy")).toContain("camera=()");
   });
 
@@ -42,6 +48,63 @@ describe("security headers config", () => {
     expect(firstCsp).toContain("connect-src 'self'");
     expect(firstCsp).not.toMatch(/script-src[^;]*unsafe-inline/);
     expect(firstCsp).not.toBe(secondCsp);
+  });
+
+  it("still sets CSP/nonce for prefetch requests and overwrites a spoofed x-nonce", () => {
+    const request = new NextRequest("http://localhost:3001/demo", {
+      headers: { purpose: "prefetch", "x-nonce": "attacker-nonce" },
+    });
+    const response = proxy(request);
+    const csp = response.headers.get("Content-Security-Policy") ?? "";
+    const forwardedNonce = response.headers.get("x-middleware-request-x-nonce");
+    const cspNonce = csp.match(/'nonce-([^']+)'/)?.[1];
+
+    expect(cspNonce).toBeTruthy();
+    expect(forwardedNonce).toBe(cspNonce);
+    expect(forwardedNonce).not.toBe("attacker-nonce");
+  });
+
+  it("matches prefetch requests by dropping matcher missing conditions", () => {
+    const matchers = Array.isArray(proxyConfig.matcher)
+      ? proxyConfig.matcher
+      : [proxyConfig.matcher];
+    for (const matcher of matchers) {
+      if (typeof matcher === "object") expect(matcher).not.toHaveProperty("missing");
+    }
+  });
+
+  it("rejects preview deployments proxying to production unless explicitly allowed", () => {
+    expect(() =>
+      validatePreviewApiTarget({
+        vercelEnv: "preview",
+        apiProxyTarget: "https://upsolve-backend.vercel.app",
+        allowPreviewProdApi: undefined,
+      }),
+    ).toThrow(/ALLOW_PREVIEW_PROD_API/);
+
+    expect(() =>
+      validatePreviewApiTarget({
+        vercelEnv: "preview",
+        apiProxyTarget: "https://upsolve-backend.vercel.app/",
+        allowPreviewProdApi: "true",
+      }),
+    ).not.toThrow();
+
+    expect(() =>
+      validatePreviewApiTarget({
+        vercelEnv: "preview",
+        apiProxyTarget: "https://preview-backend.vercel.app",
+        allowPreviewProdApi: undefined,
+      }),
+    ).not.toThrow();
+
+    expect(() =>
+      validatePreviewApiTarget({
+        vercelEnv: "production",
+        apiProxyTarget: "https://upsolve-backend.vercel.app",
+        allowPreviewProdApi: undefined,
+      }),
+    ).not.toThrow();
   });
 
   it("restricts connect-src to self and the configured API origin", () => {
