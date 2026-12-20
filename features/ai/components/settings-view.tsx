@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/state-panel";
+import { TextField } from "@/components/ui/text-field";
 import type {
   AiCatalogProvider,
   AiCredential,
@@ -117,19 +118,33 @@ function ProviderCard({
   credential?: AiCredential;
 }) {
   const t = useTranslations("Ai.settings");
+  const tStep = useTranslations("Ai.stepUp");
   const deleteMutation = useDeleteAiKeyMutation();
   const [authError, setAuthError] = useState<unknown>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [password, setPassword] = useState("");
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   useSessionExpiredRedirect(authError);
 
   async function handleDelete() {
-    setConfirmDelete(false);
+    setDeleteError(null);
     try {
-      await deleteMutation.mutateAsync(provider.id);
+      await deleteMutation.mutateAsync({
+        provider: provider.id,
+        ...(password ? { password } : {}),
+      });
+      setConfirmDelete(false);
+      setPassword("");
       toast.success(t("keyDeleted", { provider: provider.label }));
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) setAuthError(error);
-      toast.error(errorMessage(error, t("deleteKeyError")));
+      if (error instanceof ApiError && error.code === "REAUTH_REQUIRED") {
+        setDeleteError(tStep("reauthRequired"));
+      } else if (error instanceof ApiError && error.code === "INVALID_CURRENT_PASSWORD") {
+        setDeleteError(tStep("invalidCurrentPassword"));
+      } else {
+        toast.error(errorMessage(error, t("deleteKeyError")));
+      }
     }
   }
 
@@ -159,9 +174,24 @@ function ProviderCard({
               })}
             </p>
           ) : null}
-          <div className="flex flex-wrap gap-2">
-            {confirmDelete ? (
-              <>
+          {confirmDelete ? (
+            <div className="grid gap-3">
+              <TextField
+                id={`ai-delete-password-${provider.id}`}
+                label={tStep("label")}
+                type="password"
+                dir="ltr"
+                autoComplete="current-password"
+                description={tStep("hint")}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+              />
+              {deleteError ? (
+                <p role="alert" className="text-xs text-[var(--danger)]">
+                  {deleteError}
+                </p>
+              ) : null}
+              <div className="flex flex-wrap gap-2">
                 <Button
                   variant="danger"
                   className="min-h-control px-3 text-label"
@@ -171,20 +201,32 @@ function ProviderCard({
                 >
                   {t("confirmDeleteKey", { provider: provider.label })}
                 </Button>
-                <Button variant="ghost" compact onClick={() => setConfirmDelete(false)}>
+                <Button
+                  variant="ghost"
+                  compact
+                  onClick={() => {
+                    setConfirmDelete(false);
+                    setDeleteError(null);
+                  }}
+                >
                   {t("cancel")}
                 </Button>
-              </>
-            ) : (
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-2">
               <Button
                 variant="danger"
                 className="min-h-control px-3 text-label"
-                onClick={() => setConfirmDelete(true)}
+                onClick={() => {
+                  setConfirmDelete(true);
+                  setDeleteError(null);
+                }}
               >
                 {t("deleteKey")}
               </Button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       ) : null}
 
@@ -204,6 +246,9 @@ function DefaultModelSection({ settings }: { settings: AiSettings }) {
   );
   const [category, setCategory] = useState<AiModelCapability | "all">("all");
   const [modelId, setModelId] = useState(settings.preference?.model ?? "");
+  const tStep = useTranslations("Ai.stepUp");
+  const [password, setPassword] = useState("");
+  const [preferenceError, setPreferenceError] = useState<string | null>(null);
   const preferenceMutation = useSetAiPreferenceMutation();
 
   const effectiveProviderId = savedProviders.some((provider) => provider.id === providerId)
@@ -245,11 +290,23 @@ function DefaultModelSection({ settings }: { settings: AiSettings }) {
 
   async function savePreference() {
     if (!activeProvider || !visibleModelId) return;
+    setPreferenceError(null);
     try {
-      await preferenceMutation.mutateAsync({ provider: activeProvider.id, model: visibleModelId });
+      await preferenceMutation.mutateAsync({
+        provider: activeProvider.id,
+        model: visibleModelId,
+        ...(password ? { password } : {}),
+      });
+      setPassword("");
       toast.success(t("saved"));
     } catch (error) {
-      toast.error(errorMessage(error, t("saveError")));
+      if (error instanceof ApiError && error.code === "REAUTH_REQUIRED") {
+        setPreferenceError(tStep("reauthRequired"));
+      } else if (error instanceof ApiError && error.code === "INVALID_CURRENT_PASSWORD") {
+        setPreferenceError(tStep("invalidCurrentPassword"));
+      } else {
+        toast.error(errorMessage(error, t("saveError")));
+      }
     }
   }
 
@@ -336,6 +393,23 @@ function DefaultModelSection({ settings }: { settings: AiSettings }) {
           </div>
           {activeProvider && models.length === 0 ? (
             <p className="text-xs text-[var(--danger)]">{t("noModels")}</p>
+          ) : null}
+          <div className="max-w-md">
+            <TextField
+              id="ai-preference-password"
+              label={tStep("label")}
+              type="password"
+              dir="ltr"
+              autoComplete="current-password"
+              description={tStep("hint")}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+          </div>
+          {preferenceError ? (
+            <p role="alert" className="text-xs text-[var(--danger)]">
+              {preferenceError}
+            </p>
           ) : null}
           <div className="flex flex-wrap items-center gap-3">
             <Button

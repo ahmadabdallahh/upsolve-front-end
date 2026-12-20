@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -11,8 +11,8 @@ import { useValidationMessage } from "@/components/use-validation-message";
 import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/utils";
 import { useSessionExpiredRedirect } from "@/features/auth/hooks";
-import { applyLanguage, currentLanguage, subscribeLanguage } from "@/lib/language";
-import { applyPreferences, mergeStoredPreferences } from "@/lib/preferences";
+import { currentLanguage, LANGUAGE_CHANGE_EVENT, subscribeLanguage } from "@/lib/language";
+import { applyPreferences } from "@/lib/preferences";
 import type { Preferences } from "@/lib/api/contracts";
 import {
   usePreferencesQuery,
@@ -97,12 +97,42 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
   const update = useUpdatePreferencesMutation();
   const reset = useResetPreferencesMutation();
   const zones = useMemo(() => timezoneOptions(form.timezone), [form.timezone]);
+  const dirty = JSON.stringify(form) !== JSON.stringify(saved);
+  const formRef = useRef(form);
+  const savedRef = useRef(saved);
+
+  useEffect(() => {
+    formRef.current = form;
+  }, [form]);
+
+  useEffect(() => {
+    savedRef.current = saved;
+  }, [saved]);
 
   useEffect(
     () =>
       subscribeLanguage(() => {
         setForm((current) => ({ ...current, language: currentLanguage() }));
       }),
+    [],
+  );
+
+  useEffect(
+    () => () => {
+      if (JSON.stringify(formRef.current) === JSON.stringify(savedRef.current)) return;
+      const previous = savedRef.current;
+      const root = document.documentElement;
+      const resolved =
+        previous.theme === "system"
+          ? window.matchMedia?.("(prefers-color-scheme: light)").matches
+            ? "light"
+            : "dark"
+          : previous.theme;
+      root.dataset.theme = resolved;
+      root.lang = previous.language;
+      root.dir = previous.language === "ar" ? "rtl" : "ltr";
+      window.dispatchEvent(new Event(LANGUAGE_CHANGE_EVENT));
+    },
     [],
   );
 
@@ -123,13 +153,14 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
           : "dark"
         : theme;
     document.documentElement.dataset.theme = resolved;
-    mergeStoredPreferences({ theme });
   }
 
   function previewLanguage(language: Preferences["language"]) {
     setField("language", language);
-    applyLanguage(language);
-    mergeStoredPreferences({ language });
+    const root = document.documentElement;
+    root.lang = language;
+    root.dir = language === "ar" ? "rtl" : "ltr";
+    window.dispatchEvent(new Event(LANGUAGE_CHANGE_EVENT));
   }
 
   function setNotification(key: keyof Preferences["notifications"], value: boolean) {
@@ -300,7 +331,26 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
         ) : null}
       </FormSection>
 
-      <FormSection title={t("notificationsTitle")} description={t("notificationsDescription")}>
+      <FormSection
+        title={t("notificationsTitle")}
+        description={t("notificationsDescription")}
+        action={
+          <div className="flex items-center gap-3">
+            {dirty ? (
+              <span className="font-mono text-label uppercase tracking-label text-[var(--warn)]">
+                {t("unsavedChanges")}
+              </span>
+            ) : null}
+            <Button
+              pending={update.isPending}
+              pendingLabel={t("saving")}
+              onClick={() => void handleSave()}
+            >
+              {t("save")}
+            </Button>
+          </div>
+        }
+      >
         <div className="grid gap-3 sm:grid-cols-2">
           {NOTIFICATION_KEYS.map((key) => (
             <ToggleField

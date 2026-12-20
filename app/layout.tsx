@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Bricolage_Grotesque, Geist_Mono, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { Providers } from "@/components/providers";
+import { AnalyticsScript } from "@/components/analytics-script";
 import type { Language } from "@/lib/language";
 import "./globals.css";
 
@@ -81,11 +82,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <meta id="theme-color" name="theme-color" content="#101010" />
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
         {process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN ? (
-          <script
-            defer
-            data-domain={process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN}
-            src="https://plausible.io/js/script.js"
-          />
+          <AnalyticsScript domain={process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN} />
         ) : null}
       </head>
       <body className="min-h-full bg-[var(--bg)] font-sans text-[var(--text)]">

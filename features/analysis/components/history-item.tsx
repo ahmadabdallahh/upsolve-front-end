@@ -47,20 +47,12 @@ export function AnalysisHistoryItem({
   const [confirming, setConfirming] = useState(false);
   const [authError, setAuthError] = useState<unknown>(null);
   const confirmRef = useRef<HTMLButtonElement>(null);
-  const undoTimerRef = useRef<number | null>(null);
   useSessionExpiredRedirect(authError);
   const deleteMutation = useDeleteAnalysisMutation();
 
   useEffect(() => {
     if (confirming) confirmRef.current?.focus();
   }, [confirming]);
-
-  useEffect(
-    () => () => {
-      if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
-    },
-    [],
-  );
 
   async function commitDelete() {
     try {
@@ -77,23 +69,27 @@ export function AnalysisHistoryItem({
   function handleDeleteWithUndo() {
     setConfirming(false);
     let undone = false;
-    const timer = window.setTimeout(() => {
-      undoTimerRef.current = null;
-      if (!undone) void commitDelete();
-    }, 5000);
-    undoTimerRef.current = timer;
-    toast(t("removedUndo"), {
+    let committed = false;
+    let timer = 0;
+    const toastId = toast(t("removedUndo"), {
       action: {
         label: t("undo"),
         onClick: () => {
+          if (committed) return;
           undone = true;
           window.clearTimeout(timer);
-          undoTimerRef.current = null;
+          toast.dismiss(toastId);
           toast.success(t("restored"));
         },
       },
-      duration: 5500,
+      duration: 5000,
     });
+    timer = window.setTimeout(() => {
+      if (undone) return;
+      committed = true;
+      toast.dismiss(toastId);
+      void commitDelete();
+    }, 5000);
   }
 
   return (

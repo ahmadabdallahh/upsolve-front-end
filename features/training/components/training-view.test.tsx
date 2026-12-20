@@ -9,6 +9,17 @@ import { TrainingView } from "./training-view";
 import { baseStats, makeItem, makePlan, makeResult } from "@/test/fixtures/training";
 import en from "@/messages/en.json";
 
+const testMessages = {
+  ...en,
+  Training: {
+    ...en.Training,
+    header: {
+      ...en.Training.header,
+      goal: "Goal: {current} → {target}, {weekly}/week",
+    },
+  },
+};
+
 const state = vi.hoisted(() => ({
   query: {
     data: undefined as TrainingPlanResult | undefined,
@@ -61,7 +72,7 @@ vi.mock("@/features/auth/hooks", () => ({
 
 function renderView() {
   return render(
-    <I18nProvider initialLocale="en" initialMessages={en}>
+    <I18nProvider initialLocale="en" initialMessages={testMessages}>
       <TrainingView />
     </I18nProvider>,
   );
@@ -174,6 +185,19 @@ describe("TrainingView", () => {
     expect(screen.getByText("Rating 1200")).toBeInTheDocument();
     expect(screen.getByText("dp")).toBeInTheDocument();
     expect(screen.getByText("Build confidence with arrays.")).toBeInTheDocument();
+  });
+
+  it("surfaces saved onboarding goals in the training header", async () => {
+    window.localStorage.setItem(
+      "upsolve:onboarding:22222222-2222-4222-8222-222222222222",
+      JSON.stringify({ currentRating: "1400", targetRating: "1900", weeklyBudget: "6" }),
+    );
+    state.query.data = makeResult();
+    renderView();
+
+    const goal = await screen.findByTestId("onboarding-goal");
+    expect(goal).toHaveTextContent("Goal: 1400 → 1900, 6/week");
+    window.localStorage.removeItem("upsolve:onboarding:22222222-2222-4222-8222-222222222222");
   });
 
   it("shows a query error and retries", async () => {

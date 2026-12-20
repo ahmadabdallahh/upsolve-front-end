@@ -3,15 +3,16 @@ import { resetCsrfToken } from "@/lib/api/client";
 import {
   checkUsernameAvailability,
   confirmTwoFactor,
+  confirmUnsubscribe,
   disableTwoFactor,
   enableTwoFactor,
   exportAccountData,
   listActivity,
   removeAvatar,
   revokeSession,
-  unsubscribeWeeklySummary,
   updateProfile,
   uploadAvatar,
+  validateUnsubscribe,
 } from "./api";
 
 function json(body: unknown, status = 200) {
@@ -116,6 +117,7 @@ describe("account settings api", () => {
   it("returns a blob for CSV exports", async () => {
     const fetchMock = vi
       .fn()
+      .mockResolvedValueOnce(json({ data: { csrfToken: "token-1" } }))
       .mockResolvedValueOnce(
         new Response("record_type,username\nprofile,coder_17", { status: 200 }),
       );
@@ -124,20 +126,28 @@ describe("account settings api", () => {
     const blob = await exportAccountData("csv");
 
     expect(await blob.text()).toContain("record_type,username");
-    expect(fetchMock.mock.calls[0][0]).toBe(
+    expect(fetchMock.mock.calls[1][0]).toBe(
       "http://localhost:8000/api/v1/users/me/export?format=csv",
     );
+    expect((fetchMock.mock.calls[1][1] as RequestInit).method).toBe("POST");
+    expect(headers(fetchMock.mock.calls[1]).get("X-CSRF-Token")).toBe("token-1");
   });
 
-  it("sends the export step-up password when provided", async () => {
-    const fetchMock = vi.fn().mockResolvedValueOnce(new Response("{}", { status: 200 }));
+  it("sends the export step-up password in the POST body", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json({ data: { csrfToken: "token-1" } }))
+      .mockResolvedValueOnce(new Response("{}", { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
 
     await exportAccountData("json", "p@ss word");
 
-    expect(fetchMock.mock.calls[0][0]).toBe(
-      "http://localhost:8000/api/v1/users/me/export?format=json&password=p%40ss%20word",
+    expect(fetchMock.mock.calls[1][0]).toBe(
+      "http://localhost:8000/api/v1/users/me/export?format=json",
     );
+    const init = fetchMock.mock.calls[1][1] as RequestInit;
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(init.body as string)).toEqual({ password: "p@ss word" });
   });
 
   it("unwraps avatar deletion and preference updates", async () => {
@@ -185,15 +195,31 @@ describe("account settings api", () => {
     expect((fetchMock.mock.calls[3][1] as RequestInit).method).toBe("DELETE");
   });
 
-  it("unsubscribes from weekly summaries via the public token endpoint", async () => {
-    const fetchMock = vi.fn().mockResolvedValueOnce(json({ data: { weeklySummary: false } }));
+  it("validates and confirms unsubscribe with separate GET preview and POST mutation", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(json({ data: { valid: true } }));
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(unsubscribeWeeklySummary("a/b+c")).resolves.toEqual({ weeklySummary: false });
+    await expect(validateUnsubscribe("a/b+c")).resolves.toEqual({ valid: true });
     expect(fetchMock).toHaveBeenCalledOnce();
     expect(fetchMock.mock.calls[0][0]).toBe(
       "http://localhost:8000/api/v1/preferences/unsubscribe?token=a%2Fb%2Bc",
     );
+    expect((fetchMock.mock.calls[0][1] as RequestInit).method).toBe("GET");
     expect(headers(fetchMock.mock.calls[0]).has("X-CSRF-Token")).toBe(false);
+
+    const confirmFetch = vi
+      .fn()
+      .mockResolvedValueOnce(json({ data: { csrfToken: "token-1" } }))
+      .mockResolvedValueOnce(json({ data: { weeklySummary: false } }));
+    vi.stubGlobal("fetch", confirmFetch);
+    await expect(confirmUnsubscribe("a/b+c")).resolves.toEqual({ weeklySummary: false });
+    expect(confirmFetch.mock.calls[1][0]).toBe(
+      "http://localhost:8000/api/v1/preferences/unsubscribe",
+    );
+    expect((confirmFetch.mock.calls[1][1] as RequestInit).method).toBe("POST");
+    expect(headers(confirmFetch.mock.calls[1]).get("X-CSRF-Token")).toBe("token-1");
+    expect(JSON.parse((confirmFetch.mock.calls[1][1] as RequestInit).body as string)).toEqual({
+      token: "a/b+c",
+    });
   });
 });

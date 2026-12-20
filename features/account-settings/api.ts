@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { apiFetch } from "@/lib/api/client";
+import { apiFetch, ApiError, getCsrfToken } from "@/lib/api/client";
 import { fetchBlob, json } from "@/lib/api/http";
 import {
   authResponseSchema,
@@ -48,14 +48,24 @@ export function resetPreferences() {
   return apiFetch("/users/me/preferences", preferencesResponseSchema, { method: "DELETE" });
 }
 
-export function unsubscribeWeeklySummary(
+const unsubscribeValidationSchema = z.object({ valid: z.literal(true) });
+
+export function validateUnsubscribe(
   token: string,
   signal?: AbortSignal,
-): Promise<UnsubscribePreferences> {
+): Promise<z.infer<typeof unsubscribeValidationSchema>> {
   return apiFetch(
     `/preferences/unsubscribe?token=${encodeURIComponent(token)}`,
-    unsubscribePreferencesSchema,
+    unsubscribeValidationSchema,
     { csrf: false, signal },
+  );
+}
+
+export function confirmUnsubscribe(token: string): Promise<UnsubscribePreferences> {
+  return apiFetch(
+    "/preferences/unsubscribe",
+    unsubscribePreferencesSchema,
+    json("POST", { token }),
   );
 }
 
@@ -132,10 +142,23 @@ export function disableTwoFactor(payload: { password?: string }) {
   return apiFetch("/users/me/two-factor", authResponseSchema, json("DELETE", payload));
 }
 
-export function exportAccountData(format: "json" | "csv", password?: string): Promise<Blob> {
-  const credentials = password ? `&password=${encodeURIComponent(password)}` : "";
-  return fetchBlob(
-    `/users/me/export?format=${format}${credentials}`,
-    format === "csv" ? "text/csv" : "application/json",
-  );
+export async function exportAccountData(format: "json" | "csv", password?: string): Promise<Blob> {
+  const path = `/users/me/export?format=${format}`;
+  const accept = format === "csv" ? "text/csv" : "application/json";
+  const init = (token: string): RequestInit => {
+    const request = json("POST", password ? { password } : {});
+    return {
+      ...request,
+      headers: {
+        ...(request.headers as Record<string, string>),
+        "X-CSRF-Token": token,
+      },
+    };
+  };
+  try {
+    return await fetchBlob(path, accept, init(await getCsrfToken()));
+  } catch (error) {
+    if (!(error instanceof ApiError) || error.code !== "CSRF_INVALID") throw error;
+    return fetchBlob(path, accept, init(await getCsrfToken(true)));
+  }
 }

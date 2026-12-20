@@ -6,6 +6,17 @@ import type { Preferences } from "@/lib/api/contracts";
 import { PreferencesSection } from "./preferences-section";
 import en from "@/messages/en.json";
 
+const messages = {
+  ...en,
+  Settings: {
+    ...en.Settings,
+    preferences: {
+      ...en.Settings.preferences,
+      unsavedChanges: "Unsaved changes",
+    },
+  },
+} as typeof en;
+
 const mocks = vi.hoisted(() => ({
   reset: vi.fn(),
   update: vi.fn(),
@@ -75,7 +86,7 @@ vi.mock("../hooks", () => ({
 
 function renderPreferences() {
   return render(
-    <I18nProvider initialLocale="en" initialMessages={en}>
+    <I18nProvider initialLocale="en" initialMessages={messages}>
       <PreferencesSection />
     </I18nProvider>,
   );
@@ -87,6 +98,8 @@ describe("PreferencesSection", () => {
     mocks.update.mockReset().mockResolvedValue({ preferences: savedPreferences });
     mocks.toast.mockReset();
     mocks.refresh.mockReset();
+    document.documentElement.lang = "en";
+    document.documentElement.dir = "ltr";
   });
   afterEach(cleanup);
 
@@ -113,5 +126,49 @@ describe("PreferencesSection", () => {
     action.onClick();
 
     await waitFor(() => expect(mocks.update).toHaveBeenCalledWith(savedPreferences));
+  });
+
+  it("saves notification toggles from the notifications section", async () => {
+    const user = userEvent.setup();
+    renderPreferences();
+
+    await user.click(screen.getByRole("checkbox", { name: /Weekly summary/ }));
+    const saveButtons = screen.getAllByRole("button", { name: "Save preferences" });
+    expect(saveButtons.length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("Unsaved changes")).toBeInTheDocument();
+    await user.click(saveButtons[saveButtons.length - 1]);
+
+    await waitFor(() =>
+      expect(mocks.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          notifications: expect.objectContaining({ weeklySummary: false }),
+        }),
+      ),
+    );
+  });
+
+  it("previews theme and language without persisting and reverts unsaved previews on unmount", async () => {
+    window.localStorage.clear();
+    document.documentElement.dataset.theme = "light";
+    document.documentElement.lang = "en";
+    document.documentElement.dir = "ltr";
+    const user = userEvent.setup();
+    const view = renderPreferences();
+
+    await user.selectOptions(screen.getByLabelText("Theme"), "dark");
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(screen.getByLabelText("Language")).toHaveValue("ar");
+    await user.selectOptions(screen.getByLabelText("Language"), "en");
+    expect(document.documentElement.lang).toBe("en");
+    expect(document.documentElement.dir).toBe("ltr");
+    expect(window.localStorage.getItem("upsolve:preferences")).toBeNull();
+    expect(window.localStorage.getItem("language")).toBeNull();
+    expect(document.cookie).not.toContain("language=en");
+
+    view.unmount();
+
+    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(document.documentElement.lang).toBe("ar");
+    expect(document.documentElement.dir).toBe("rtl");
   });
 });

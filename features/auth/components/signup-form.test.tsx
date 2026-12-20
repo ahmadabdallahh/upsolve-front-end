@@ -46,7 +46,7 @@ describe("SignupForm", () => {
     expect(screen.getByLabelText("البريد الإلكتروني")).toBeInTheDocument();
     expect(screen.getByLabelText("كلمة المرور")).toBeInTheDocument();
     expect(screen.getByLabelText("تأكيد كلمة المرور")).toBeInTheDocument();
-    expect(screen.getByLabelText("حساب Codeforces (اختياري)")).toBeInTheDocument();
+    expect(screen.getByLabelText("معرّف Codeforces (اختياري)")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "إنشاء حساب" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "نسيت كلمة المرور" })).not.toBeInTheDocument();
     expect(screen.queryByText("Username")).not.toBeInTheDocument();

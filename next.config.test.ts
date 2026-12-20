@@ -16,6 +16,9 @@ describe("security headers config", () => {
     expect(csp).not.toContain("connect-src 'self' http: https:");
     expect(headers.get("X-Frame-Options")).toBe("DENY");
     expect(headers.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(headers.get("Strict-Transport-Security")).toBe(
+      "max-age=31536000; includeSubDomains; preload",
+    );
     expect(headers.get("Referrer-Policy")).toBe("strict-origin-when-cross-origin");
     expect(headers.get("Permissions-Policy")).toContain("camera=()");
   });
@@ -38,7 +41,7 @@ describe("security headers config", () => {
 
   it("uses no-referrer on token-bearing routes", async () => {
     const rules = await nextConfig.headers!();
-    for (const source of ["/auth/callback", "/reset-password"]) {
+    for (const source of ["/auth/callback", "/reset-password", "/unsubscribe", "/verify-email"]) {
       const rule = rules.find((entry) => entry.source === source);
       expect(rule?.headers).toContainEqual({ key: "Referrer-Policy", value: "no-referrer" });
     }

@@ -42,7 +42,8 @@ export function useSaveAiKeyMutation() {
 export function useDeleteAiKeyMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (provider: AiProviderId) => deleteAiKey(provider),
+    mutationFn: ({ provider, password }: { provider: AiProviderId; password?: string }) =>
+      deleteAiKey(provider, password),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.aiSettings });
     },
@@ -52,8 +53,15 @@ export function useDeleteAiKeyMutation() {
 export function useSetAiPreferenceMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ provider, model }: { provider: AiProviderId; model: string }) =>
-      setAiPreference(provider, model),
+    mutationFn: ({
+      provider,
+      model,
+      password,
+    }: {
+      provider: AiProviderId;
+      model: string;
+      password?: string;
+    }) => setAiPreference(provider, model, password),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.aiSettings });
     },

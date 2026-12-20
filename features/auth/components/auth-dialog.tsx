@@ -26,10 +26,9 @@ export function AuthDialog({
     previousFocusRef.current = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const container = modalRef.current?.parentElement;
-    const siblings = container
-      ? Array.from(container.children).filter((child) => child !== container)
-      : [];
+    const backdrop = modalRef.current?.parentElement;
+    const host = backdrop?.parentElement;
+    const siblings = host ? Array.from(host.children).filter((child) => child !== backdrop) : [];
     const previousInert = siblings.map((element) => (element as HTMLElement).inert);
     siblings.forEach((element) => {
       (element as HTMLElement).inert = true;

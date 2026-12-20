@@ -115,11 +115,31 @@ export function mergeStoredPreferences(partial: Partial<RuntimePreferences>) {
   if (existing) storeRuntimePreferences({ ...existing, ...partial });
 }
 
+const ACCOUNT_STORAGE_KEYS = [
+  "upsolve:analytics",
+  "upsolve:feedback",
+  "upsolve:first-analysis-started",
+  "upsolve:onboarding",
+  "upsolve:pending-handle",
+];
+
 /** Account-scoped preferences are cleared on logout so shared browsers do not leak them. */
 export function clearAccountPreferences() {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.removeItem(PREFERENCES_STORAGE_KEY);
+    for (let index = window.localStorage.length - 1; index >= 0; index -= 1) {
+      const key = window.localStorage.key(index);
+      if (key?.startsWith("upsolve:") && key !== LOGOUT_EVENT_KEY) {
+        window.localStorage.removeItem(key);
+      }
+    }
+    for (const key of ACCOUNT_STORAGE_KEYS) {
+      window.sessionStorage.removeItem(key);
+    }
+    for (let index = window.sessionStorage.length - 1; index >= 0; index -= 1) {
+      const key = window.sessionStorage.key(index);
+      if (key?.startsWith("upsolve:")) window.sessionStorage.removeItem(key);
+    }
     window.localStorage.removeItem("theme");
     window.localStorage.removeItem(LANGUAGE_STORAGE_KEY);
     document.cookie = `${LANGUAGE_STORAGE_KEY}=; path=/; max-age=0; SameSite=Lax`;

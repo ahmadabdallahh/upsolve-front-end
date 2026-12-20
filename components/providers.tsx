@@ -4,6 +4,7 @@ import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-qu
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Toaster, toast } from "sonner";
 import { ApiError, resetCsrfToken } from "@/lib/api/client";
 import { I18nProvider, type Messages } from "@/components/i18n-provider";
@@ -123,14 +124,7 @@ export function Providers({
   return (
     <QueryClientProvider client={queryClient}>
       <I18nProvider initialLocale={initialLocale} initialMessages={initialMessages}>
-        {offline ? (
-          <p
-            role="status"
-            className="border-b border-[var(--warn)] bg-[var(--surface)] px-4 py-1 text-center font-mono text-label uppercase tracking-label text-[var(--warn)]"
-          >
-            You are offline — changes will sync when connection returns.
-          </p>
-        ) : null}
+        {offline ? <OfflineBanner /> : null}
         {children}
       </I18nProvider>
       <Toaster
@@ -154,3 +148,15 @@ export function Providers({
 }
 
 export { broadcastLogout, toast };
+
+function OfflineBanner() {
+  const t = useTranslations("Common");
+  return (
+    <p
+      role="status"
+      className="border-b border-[var(--warn)] bg-[var(--surface)] px-4 py-1 text-center font-mono text-label uppercase tracking-label text-[var(--warn)]"
+    >
+      {t("offlineBanner")}
+    </p>
+  );
+}

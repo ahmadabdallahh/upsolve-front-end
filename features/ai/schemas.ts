@@ -15,6 +15,7 @@ export const providerKeyFormSchema = z.object({
   baseUrl: z.string().trim().max(500, "Use at most 500 characters.").optional(),
   customName: z.string().trim().max(80, "Use at most 80 characters.").optional(),
   customModelsText: z.string().optional(),
+  currentPassword: z.string().max(72, "Password must not exceed 72 UTF-8 bytes.").optional(),
 });
 
 export type ProviderKeyFormValues = z.infer<typeof providerKeyFormSchema>;

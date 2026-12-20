@@ -60,6 +60,7 @@ export const aiReportProviderSchema = z.enum([
   "deepseek",
   "opencode",
   "custom",
+  "deterministic",
 ]);
 export const aiModelTierSchema = z.enum(["free", "paid"]);
 export const aiModelCapabilitySchema = z.enum(["fast", "reasoning", "coding"]);

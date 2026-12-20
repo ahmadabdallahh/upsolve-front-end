@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  aiReportProviderSchema,
   analysisReportSchema,
   analysisResponseSchema,
   analysisStatusSchema,
@@ -105,6 +106,19 @@ const problem = {
 };
 
 describe("analysis contracts", () => {
+  it("accepts deterministic as a stored report AI provider", () => {
+    expect(aiReportProviderSchema.parse("deterministic")).toBe("deterministic");
+    expect(
+      analysisReportSchema.safeParse({
+        ...report,
+        metadata: {
+          ...report.metadata,
+          ai: { ...report.metadata.ai, provider: "deterministic" },
+        },
+      }).success,
+    ).toBe(true);
+  });
+
   it("accepts the documented empty-history report shape", () => {
     expect(analysisReportSchema.parse(report)).toEqual(report);
   });

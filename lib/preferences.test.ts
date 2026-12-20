@@ -2,7 +2,9 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Preferences } from "@/lib/api/contracts";
 import {
   applyPreferences,
+  clearAccountPreferences,
   getRuntimePreferences,
+  LOGOUT_EVENT_KEY,
   PREFERENCES_STORAGE_KEY,
   preferredLandingPath,
 } from "./preferences";
@@ -60,5 +62,32 @@ describe("runtime preferences", () => {
     expect(formatDate("2026-01-03T10:15:00.000Z", { dateStyle: "medium" }, "en")).toBe(
       "2026-01-03",
     );
+  });
+
+  it("clears account-scoped localStorage and sessionStorage keys on logout", () => {
+    window.localStorage.setItem("upsolve:analytics", "[]");
+    window.localStorage.setItem("upsolve:feedback", "[]");
+    window.localStorage.setItem("upsolve:first-analysis-started", "1");
+    window.localStorage.setItem("upsolve:onboarding", "done");
+    window.localStorage.setItem("upsolve:pending-handle", "tourist");
+    window.localStorage.setItem(LOGOUT_EVENT_KEY, "123");
+    window.localStorage.setItem("device-preference", "keep");
+    window.sessionStorage.setItem("upsolve:pending-handle", "tourist");
+    window.sessionStorage.setItem("upsolve:byok-toast:user-1", "1");
+
+    clearAccountPreferences();
+
+    expect(window.localStorage.getItem("upsolve:analytics")).toBeNull();
+    expect(window.localStorage.getItem("upsolve:feedback")).toBeNull();
+    expect(window.localStorage.getItem("upsolve:first-analysis-started")).toBeNull();
+    expect(window.localStorage.getItem("upsolve:onboarding")).toBeNull();
+    expect(window.localStorage.getItem("upsolve:pending-handle")).toBeNull();
+    expect(window.localStorage.getItem(PREFERENCES_STORAGE_KEY)).toBeNull();
+    expect(window.localStorage.getItem(LOGOUT_EVENT_KEY)).toBe("123");
+    expect(window.localStorage.getItem("device-preference")).toBe("keep");
+    expect(window.sessionStorage.getItem("upsolve:pending-handle")).toBeNull();
+    expect(window.sessionStorage.getItem("upsolve:byok-toast:user-1")).toBeNull();
+    window.sessionStorage.clear();
+    window.localStorage.removeItem("device-preference");
   });
 });

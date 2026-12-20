@@ -6,9 +6,9 @@ import { useEffect, useState } from "react";
 import { LegalLinks } from "@/components/legal-links";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { errorMessage } from "@/lib/utils";
-import { unsubscribeWeeklySummary } from "../api";
+import { confirmUnsubscribe, validateUnsubscribe } from "../api";
 
-type Status = "loading" | "success" | "error";
+type Status = "loading" | "ready" | "submitting" | "success" | "error";
 
 export function UnsubscribeView({ token }: { token: string | null }) {
   const t = useTranslations("Unsubscribe");
@@ -19,8 +19,8 @@ export function UnsubscribeView({ token }: { token: string | null }) {
   useEffect(() => {
     if (!token) return;
     const controller = new AbortController();
-    unsubscribeWeeklySummary(token, controller.signal)
-      .then(() => setStatus("success"))
+    validateUnsubscribe(token, controller.signal)
+      .then(() => setStatus("ready"))
       .catch((cause: unknown) => {
         if (controller.signal.aborted) return;
         setError(errorMessage(cause, t("errorFallback")));
@@ -28,6 +28,19 @@ export function UnsubscribeView({ token }: { token: string | null }) {
       });
     return () => controller.abort();
   }, [retry, t, token]);
+
+  async function handleConfirm() {
+    if (!token) return;
+    setStatus("submitting");
+    setError(null);
+    try {
+      await confirmUnsubscribe(token);
+      setStatus("success");
+    } catch (cause) {
+      setError(errorMessage(cause, t("errorFallback")));
+      setStatus("error");
+    }
+  }
 
   return (
     <div className="min-h-dvh">
@@ -49,6 +62,19 @@ export function UnsubscribeView({ token }: { token: string | null }) {
           <p role="status" className="text-sm leading-6 text-[var(--text-2)]">
             {t("loading")}
           </p>
+        ) : status === "ready" || status === "submitting" ? (
+          <div className="grid gap-3 border border-[var(--line-2)] bg-[var(--surface)] p-4">
+            <p className="text-sm leading-6 text-[var(--text-2)]">{t("confirmBody")}</p>
+            <div>
+              <Button
+                pending={status === "submitting"}
+                pendingLabel={t("submitting")}
+                onClick={() => void handleConfirm()}
+              >
+                {t("confirm")}
+              </Button>
+            </div>
+          </div>
         ) : status === "success" ? (
           <div role="status" className="grid gap-2 border border-[var(--accent)] p-4">
             <p className="text-base font-semibold text-[var(--text)]">{t("successTitle")}</p>

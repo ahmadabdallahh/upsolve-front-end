@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
+import { PREFERENCES_STORAGE_KEY } from "@/lib/preferences";
 import en from "@/messages/en.json";
 import { AiQuotaNotice } from "./quota-notice";
 import { ProviderKeyForm } from "./provider-key-form";
@@ -53,7 +54,10 @@ function renderWithQuery(ui: React.ReactNode) {
 }
 
 describe("AI quota UI", () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    window.localStorage.removeItem(PREFERENCES_STORAGE_KEY);
+  });
 
   it("shows remaining quota, reset time, BYOK bypass path, and pricing link before hitting the limit", () => {
     renderWithQuery(<AiQuotaNotice />);
@@ -69,6 +73,15 @@ describe("AI quota UI", () => {
       "href",
       "/help#pricing",
     );
+  });
+
+  it("formats the reset clock in UTC even when the account timezone differs", () => {
+    window.localStorage.setItem(
+      PREFERENCES_STORAGE_KEY,
+      JSON.stringify({ timezone: "America/New_York" }),
+    );
+    renderWithQuery(<AiQuotaNotice />);
+    expect(screen.getByText(/Quota resets Jan 4, 2026, 12:00 AM \(UTC\)/)).toBeInTheDocument();
   });
 
   it("shows loading and unavailable states", () => {

@@ -535,4 +535,17 @@ describe("app routes smoke wiring", () => {
     await renderPage(NotFound());
     expect(screen.getByTestId("auth-page-shell")).toBeInTheDocument();
   });
+
+  it("renders /demo links with the server-safe button styles", async () => {
+    const element = await DemoPage({ searchParams: Promise.resolve({}) });
+    render(
+      <I18nProvider initialLocale="en" initialMessages={en}>
+        {element}
+      </I18nProvider>,
+    );
+    expect(screen.getByRole("link", { name: "cta" })).toHaveClass("inline-flex");
+    cleanup();
+    await renderPage(NotFound());
+    expect(screen.getByRole("link", { name: "home" })).toHaveClass("inline-flex");
+  });
 });

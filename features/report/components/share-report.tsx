@@ -27,6 +27,7 @@ export function ShareReport({ analysisId }: { analysisId: string }) {
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState<"create" | "copy" | "revoke" | null>(null);
+  const [confirmRevoke, setConfirmRevoke] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
 
@@ -115,6 +116,7 @@ export function ShareReport({ analysisId }: { analysisId: string }) {
 
   async function handleRevoke() {
     setBusy("revoke");
+    setConfirmRevoke(false);
     setError(null);
     setStatus(null);
     try {
@@ -233,16 +235,37 @@ export function ShareReport({ analysisId }: { analysisId: string }) {
                   >
                     {t("copy")}
                   </Button>
-                  <Button
-                    compact
-                    variant="danger"
-                    disabled={busy !== null}
-                    pending={busy === "revoke"}
-                    pendingLabel={t("revoking")}
-                    onClick={() => void handleRevoke()}
-                  >
-                    {t("revoke")}
-                  </Button>
+                  {confirmRevoke ? (
+                    <>
+                      <Button
+                        compact
+                        variant="danger"
+                        disabled={busy !== null}
+                        pending={busy === "revoke"}
+                        pendingLabel={t("revoking")}
+                        onClick={() => void handleRevoke()}
+                      >
+                        {t("confirmRevoke")}
+                      </Button>
+                      <Button
+                        compact
+                        variant="ghost"
+                        disabled={busy !== null}
+                        onClick={() => setConfirmRevoke(false)}
+                      >
+                        {t("cancel")}
+                      </Button>
+                    </>
+                  ) : (
+                    <Button
+                      compact
+                      variant="danger"
+                      disabled={busy !== null}
+                      onClick={() => setConfirmRevoke(true)}
+                    >
+                      {t("revoke")}
+                    </Button>
+                  )}
                 </div>
               </div>
               <p className="font-mono text-label text-[var(--muted)]">

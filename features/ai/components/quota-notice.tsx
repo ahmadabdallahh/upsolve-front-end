@@ -38,7 +38,11 @@ export function AiQuotaNotice() {
       </p>
       <p>
         {t("reset", {
-          date: formatDate(usage.resetAt, { dateStyle: "medium", timeStyle: "short" }),
+          date: formatDate(usage.resetAt, {
+            dateStyle: "medium",
+            timeStyle: "short",
+            timeZone: "UTC",
+          }),
         })}
       </p>
       <p>

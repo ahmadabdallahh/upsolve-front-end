@@ -19,6 +19,7 @@ export interface SaveAiKeyPayload {
   baseUrl?: string;
   customName?: string;
   customModels?: CustomAiModel[];
+  password?: string;
 }
 
 export function getAiSettings(signal?: AbortSignal): Promise<AiSettings> {
@@ -36,10 +37,22 @@ export function saveAiKey(
   return apiFetch(`/ai/keys/${provider}`, aiCredentialSchema, json("PUT", payload));
 }
 
-export function deleteAiKey(provider: AiProviderId) {
-  return apiFetch(`/ai/keys/${provider}`, aiDeleteKeyResponseSchema, { method: "DELETE" });
+export function deleteAiKey(provider: AiProviderId, password?: string) {
+  return apiFetch(
+    `/ai/keys/${provider}`,
+    aiDeleteKeyResponseSchema,
+    json("DELETE", password ? { password } : {}),
+  );
 }
 
-export function setAiPreference(provider: AiProviderId, model: string): Promise<AiPreference> {
-  return apiFetch("/ai/preference", aiPreferenceSchema, json("PUT", { provider, model }));
+export function setAiPreference(
+  provider: AiProviderId,
+  model: string,
+  password?: string,
+): Promise<AiPreference> {
+  return apiFetch(
+    "/ai/preference",
+    aiPreferenceSchema,
+    json("PUT", { provider, model, ...(password ? { password } : {}) }),
+  );
 }

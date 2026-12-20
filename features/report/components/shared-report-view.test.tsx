@@ -62,7 +62,10 @@ describe("SharedReportView", () => {
     expect(
       screen.getByRole("link", { name: "Create free account to save & train" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Analyze your handle" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Analyze your own handle" })).toHaveAttribute(
+      "href",
+      "/signup",
+    );
   });
 
   it("renders the shared report content when ready", async () => {

@@ -45,6 +45,25 @@ describe("AuthDialog", () => {
     expect(screen.getByRole("dialog", { name: "Welcome back" })).toBeInTheDocument();
   });
 
+  it("leaves the modal interactable and inerts sibling content instead of the modal", async () => {
+    const user = userEvent.setup();
+    render(
+      <I18nProvider initialLocale="en" initialMessages={en}>
+        <Harness onClose={vi.fn()} />
+      </I18nProvider>,
+    );
+    const trigger = screen.getByRole("button", { name: "Open auth" });
+    await user.click(trigger);
+
+    const dialog = screen.getByRole("dialog", { name: "Welcome back" });
+    expect((dialog as HTMLElement).inert).not.toBe(true);
+    expect(dialog.closest("[inert]")).toBeNull();
+    expect((trigger as HTMLElement).inert).toBe(true);
+    const input = screen.getByRole("textbox", { name: "Identifier" });
+    await user.type(input, "alice@example.com");
+    expect(input).toHaveValue("alice@example.com");
+  });
+
   it("calls onClose on Escape", async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();

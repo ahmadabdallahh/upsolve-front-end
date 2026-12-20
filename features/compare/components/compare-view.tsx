@@ -102,6 +102,16 @@ function optionLabel(
   return `${date} — ${selectionLabel(item.selection, t)}`;
 }
 
+function alternateAnalysisId(options: AnalysisHistoryItem[], id: string) {
+  const selected = options.find((item) => item.id === id);
+  if (!selected) return "";
+  const byDateDesc = [...options].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+  const sameHandle = byDateDesc.find(
+    (item) => item.id !== id && item.codeforcesUsername === selected.codeforcesUsername,
+  );
+  return (sameHandle ?? byDateDesc.find((item) => item.id !== id))?.id ?? "";
+}
+
 export function CompareView({
   initialBaseId = "",
   initialTargetId = "",
@@ -188,8 +198,15 @@ export function CompareView({
     return { baseId: sameHandle[1]?.id ?? "", targetId: sameHandle[0]?.id ?? "" };
   }, [options, user?.codeforcesHandle]);
 
-  const baseId = selectedBaseId || defaultPair.baseId;
-  const targetId = selectedTargetId || defaultPair.targetId;
+  let baseId = selectedBaseId || defaultPair.baseId;
+  let targetId = selectedTargetId || defaultPair.targetId;
+  if (selectedBaseId && !selectedTargetId) {
+    targetId = alternateAnalysisId(options, selectedBaseId) || defaultPair.targetId;
+  } else if (!selectedBaseId && selectedTargetId) {
+    baseId = alternateAnalysisId(options, selectedTargetId) || defaultPair.baseId;
+  } else if (!selectedBaseId && !selectedTargetId && baseId === targetId) {
+    targetId = alternateAnalysisId(options, baseId);
+  }
   const unresolvedProvided =
     Boolean(initialBaseId && !options.some((item) => item.id === initialBaseId)) ||
     Boolean(initialTargetId && !options.some((item) => item.id === initialTargetId));

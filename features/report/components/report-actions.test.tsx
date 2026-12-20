@@ -7,6 +7,18 @@ import { ApiError } from "@/lib/api/client";
 import { ReportActions } from "./report-actions";
 import en from "@/messages/en.json";
 
+const messages = {
+  ...en,
+  ReportExtra: {
+    ...en.ReportExtra,
+    share: {
+      ...en.ReportExtra.share,
+      confirmRevoke: "Confirm revoke",
+      cancel: "Cancel",
+    },
+  },
+} as typeof en;
+
 const analysisId = "3f8c7a2e-9d6f-4b3a-b2d1-9d5e6f1a2b3c";
 
 const api = vi.hoisted(() => ({
@@ -29,7 +41,7 @@ function renderActions() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const view = render(
     <QueryClientProvider client={queryClient}>
-      <I18nProvider initialLocale="en" initialMessages={en}>
+      <I18nProvider initialLocale="en" initialMessages={messages}>
         <ReportActions analysisId={analysisId} />
       </I18nProvider>
     </QueryClientProvider>,
@@ -143,6 +155,8 @@ describe("ReportActions", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("Link copied.");
 
     await user.click(screen.getByRole("button", { name: "Revoke link" }));
+    expect(api.revokeAnalysisShare).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Confirm revoke" }));
     await waitFor(() => expect(api.revokeAnalysisShare).toHaveBeenCalledWith(analysisId));
     expect(await screen.findByRole("status")).toHaveTextContent("Share link revoked.");
     expect(await screen.findByRole("button", { name: "Create share link" })).toBeInTheDocument();
@@ -280,6 +294,7 @@ describe("ReportActions", () => {
     await user.click(await screen.findByRole("button", { name: "Create share link" }));
     await screen.findByRole("textbox", { name: "Public share link" });
     await user.click(screen.getByRole("button", { name: "Revoke link" }));
+    await user.click(screen.getByRole("button", { name: "Confirm revoke" }));
 
     await waitFor(() => expect(auth.refetch).toHaveBeenCalled());
     expect(nav.replace).toHaveBeenCalledWith(expect.stringContaining("/login"));

@@ -108,7 +108,7 @@ export function SharedReportView({ token }: { token: string }) {
             <Link href="/signup" className={buttonStyles({ compact: true })}>
               {t("signupCta")}
             </Link>
-            <Link href="/demo" className={buttonStyles({ variant: "secondary", compact: true })}>
+            <Link href="/signup" className={buttonStyles({ variant: "secondary", compact: true })}>
               {t("analyzeCta")}
             </Link>
           </div>

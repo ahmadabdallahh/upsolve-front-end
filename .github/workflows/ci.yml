@@ -12,11 +12,11 @@ jobs:
       NEXT_PUBLIC_API_BASE_URL: /api/v1
       API_PROXY_TARGET: http://localhost:8000
     steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.5
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
       - run: bun install --frozen-lockfile
@@ -30,18 +30,17 @@ jobs:
         run: bun run check:bundle
       - name: Audit dependencies
         run: bun audit --audit-level=high
-        continue-on-error: true
   e2e:
     runs-on: ubuntu-latest
     env:
       NEXT_PUBLIC_API_BASE_URL: /api/v1
       API_PROXY_TARGET: http://localhost:8000
     steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.5
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
       - run: bun install --frozen-lockfile

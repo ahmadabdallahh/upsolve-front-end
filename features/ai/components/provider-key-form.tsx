@@ -40,6 +40,7 @@ export function ProviderKeyForm({
   credential?: AiCredential;
 }) {
   const t = useTranslations("Ai.keyForm");
+  const tStep = useTranslations("Ai.stepUp");
   const translate = useValidationMessage();
   const saveMutation = useSaveAiKeyMutation();
   const [authError, setAuthError] = useState<unknown>(null);
@@ -58,6 +59,7 @@ export function ProviderKeyForm({
       baseUrl: credential?.baseUrl ?? "",
       customName: credential?.customName ?? "",
       customModelsText: customModelsText(credential),
+      currentPassword: "",
     },
     mode: "onTouched",
   });
@@ -90,6 +92,7 @@ export function ProviderKeyForm({
         provider: provider.id,
         payload: {
           apiKey: values.apiKey,
+          ...(values.currentPassword ? { password: values.currentPassword } : {}),
           ...(isCustom
             ? {
                 baseUrl: values.baseUrl,
@@ -105,10 +108,17 @@ export function ProviderKeyForm({
         baseUrl: values.baseUrl ?? "",
         customName: values.customName ?? "",
         customModelsText: values.customModelsText ?? "",
+        currentPassword: "",
       });
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) setAuthError(error);
-      setError("root", { message: errorMessage(error, t("saveError")) });
+      const message =
+        error instanceof ApiError && error.code === "REAUTH_REQUIRED"
+          ? tStep("reauthRequired")
+          : error instanceof ApiError && error.code === "INVALID_CURRENT_PASSWORD"
+            ? tStep("invalidCurrentPassword")
+            : errorMessage(error, t("saveError"));
+      setError("root", { message });
     }
   });
 
@@ -125,6 +135,16 @@ export function ProviderKeyForm({
         maxLength={512}
         error={errors.apiKey?.message}
         {...register("apiKey")}
+      />
+      <TextField
+        id={`ai-current-password-${provider.id}`}
+        label={tStep("label")}
+        type="password"
+        dir="ltr"
+        autoComplete="current-password"
+        description={tStep("hint")}
+        error={errors.currentPassword?.message}
+        {...register("currentPassword")}
       />
       <div className="grid gap-1.5">
         <p className="text-xs leading-5 text-[var(--muted)]">{t("keyHandlingNote")}</p>

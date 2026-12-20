@@ -6,8 +6,30 @@ import en from "@/messages/en.json";
 import ar from "@/messages/ar.json";
 import { UnsubscribeView } from "./unsubscribe-view";
 
-const api = vi.hoisted(() => ({ unsubscribeWeeklySummary: vi.fn() }));
+const api = vi.hoisted(() => ({
+  validateUnsubscribe: vi.fn(),
+  confirmUnsubscribe: vi.fn(),
+}));
 vi.mock("../api", () => api);
+
+const enMessages = {
+  ...en,
+  Unsubscribe: {
+    ...en.Unsubscribe,
+    confirmBody: "Confirm that you want to unsubscribe from the weekly summary.",
+    confirm: "Confirm unsubscribe",
+    submitting: "Unsubscribing",
+  },
+} as typeof en;
+const arMessages = {
+  ...ar,
+  Unsubscribe: {
+    ...ar.Unsubscribe,
+    confirmBody: "أكّد أنك تريد إلغاء الاشتراك في الملخص الأسبوعي.",
+    confirm: "تأكيد إلغاء الاشتراك",
+    submitting: "جارٍ إلغاء الاشتراك",
+  },
+} as typeof ar;
 
 describe("UnsubscribeView", () => {
   afterEach(() => {
@@ -15,45 +37,55 @@ describe("UnsubscribeView", () => {
     vi.clearAllMocks();
   });
 
-  it("calls the public unsubscribe endpoint and shows success", async () => {
-    api.unsubscribeWeeklySummary.mockResolvedValueOnce({ weeklySummary: false });
+  it("validates the token on open without mutating, then confirms via POST", async () => {
+    const user = userEvent.setup();
+    api.validateUnsubscribe.mockResolvedValueOnce({ valid: true });
+    api.confirmUnsubscribe.mockResolvedValueOnce({ weeklySummary: false });
     render(
-      <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
+      <NextIntlClientProvider locale="en" messages={enMessages} timeZone="UTC">
         <UnsubscribeView token="tok/1" />
       </NextIntlClientProvider>,
     );
     expect(screen.getByRole("status")).toHaveTextContent("Updating your weekly summary preference");
+    expect(await screen.findByRole("button", { name: "Confirm unsubscribe" })).toBeInTheDocument();
+    expect(api.validateUnsubscribe).toHaveBeenCalledWith("tok/1", expect.any(AbortSignal));
+    expect(api.confirmUnsubscribe).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Confirm unsubscribe" }));
+
     expect(await screen.findByText("You are unsubscribed")).toBeInTheDocument();
-    expect(api.unsubscribeWeeklySummary).toHaveBeenCalledWith("tok/1", expect.any(AbortSignal));
+    expect(api.confirmUnsubscribe).toHaveBeenCalledWith("tok/1");
     expect(screen.getByRole("link", { name: "Manage email preferences" })).toHaveAttribute(
       "href",
       "/settings?tab=account&section=preferences",
     );
   });
 
-  it("shows a localized Arabic error and retries", async () => {
+  it("shows a localized Arabic error and retries validation", async () => {
     const user = userEvent.setup();
-    api.unsubscribeWeeklySummary
+    api.validateUnsubscribe
       .mockRejectedValueOnce(new Error("server down"))
-      .mockResolvedValueOnce({ weeklySummary: false });
+      .mockResolvedValueOnce({ valid: true });
     render(
-      <NextIntlClientProvider locale="ar" messages={ar} timeZone="UTC">
+      <NextIntlClientProvider locale="ar" messages={arMessages} timeZone="UTC">
         <UnsubscribeView token="tok" />
       </NextIntlClientProvider>,
     );
     expect(await screen.findByRole("alert")).toHaveTextContent("تعذر إلغاء الاشتراك");
     await user.click(screen.getByRole("button", { name: "حاول مرة أخرى" }));
-    await waitFor(() => expect(api.unsubscribeWeeklySummary).toHaveBeenCalledTimes(2));
-    expect(await screen.findByText("تم إلغاء الاشتراك")).toBeInTheDocument();
+    await waitFor(() => expect(api.validateUnsubscribe).toHaveBeenCalledTimes(2));
+    expect(await screen.findByRole("button", { name: "تأكيد إلغاء الاشتراك" })).toBeInTheDocument();
+    expect(api.confirmUnsubscribe).not.toHaveBeenCalled();
   });
 
   it("shows a missing-token error without calling the API", () => {
     render(
-      <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
+      <NextIntlClientProvider locale="en" messages={enMessages} timeZone="UTC">
         <UnsubscribeView token={null} />
       </NextIntlClientProvider>,
     );
     expect(screen.getByRole("alert")).toHaveTextContent("missing its token");
-    expect(api.unsubscribeWeeklySummary).not.toHaveBeenCalled();
+    expect(api.validateUnsubscribe).not.toHaveBeenCalled();
+    expect(api.confirmUnsubscribe).not.toHaveBeenCalled();
   });
 });

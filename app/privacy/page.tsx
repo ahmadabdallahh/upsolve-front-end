@@ -11,6 +11,9 @@ export default async function PrivacyPage() {
   const t = await getTranslations("StaticPages.privacy");
   return (
     <StaticPageShell eyebrow={t("eyebrow")} title={t("title")}>
+      <p className="font-mono text-label uppercase tracking-label text-[var(--muted)]">
+        {t("lastUpdated")}
+      </p>
       <p>{t("lead")}</p>
       <h2 id="operator">{t("operatorTitle")}</h2>
       <p>{t("operatorBody")}</p>

@@ -51,7 +51,9 @@ describe("LandingPage", () => {
   it("renders the hero and links to the sample report", () => {
     renderLanding();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Train Smarter.");
-    expect(screen.getByLabelText("Codeforces handle")).toBeInTheDocument();
+    expect(
+      screen.getByLabelText("Codeforces handle (sample illustration only)"),
+    ).toBeInTheDocument();
     const main = screen.getByRole("main");
     expect(within(main).getByRole("link", { name: "Sample report" })).toHaveAttribute(
       "href",
@@ -63,16 +65,16 @@ describe("LandingPage", () => {
   it("routes the entered handle to the demo report", async () => {
     const user = userEvent.setup();
     renderLanding();
-    const input = screen.getByLabelText("Codeforces handle");
+    const input = screen.getByLabelText("Codeforces handle (sample illustration only)");
     await user.type(input, "  tourist  ");
-    await user.click(screen.getByRole("button", { name: "See sample report" }));
+    await user.click(screen.getByRole("button", { name: "View fictional sample report" }));
     expect(mocks.push).toHaveBeenCalledWith("/demo?handle=tourist");
   });
 
   it("routes to plain demo when handle is empty", async () => {
     const user = userEvent.setup();
     renderLanding();
-    await user.click(screen.getByRole("button", { name: "See sample report" }));
+    await user.click(screen.getByRole("button", { name: "View fictional sample report" }));
     expect(mocks.push).toHaveBeenCalledWith("/demo");
   });
 

@@ -7,28 +7,20 @@ import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { useSessionQuery } from "@/features/auth/hooks";
 import { useUpdateProfileMutation } from "@/features/account-settings/hooks";
+import { hasCompletedOnboarding, saveOnboardingGoals, skipOnboarding } from "@/lib/onboarding";
 import { codeforcesHandleSchema } from "../schemas";
-
-const ONBOARDING_KEY = "upsolve:onboarding";
 
 export function OnboardingCard() {
   const t = useTranslations("Analysis.onboarding");
   const { data: user } = useSessionQuery();
   const update = useUpdateProfileMutation();
-  const [dismissed, setDismissed] = useState(() => {
-    if (typeof window === "undefined") return true;
-    try {
-      return Boolean(window.localStorage.getItem(`${ONBOARDING_KEY}:${user?.id ?? "anon"}`));
-    } catch {
-      return false;
-    }
-  });
+  const [dismissed, setDismissed] = useState(false);
   const [handle, setHandle] = useState(user?.codeforcesHandle ?? "");
   const [currentRating, setCurrentRating] = useState("");
   const [targetRating, setTargetRating] = useState("");
   const [weeklyBudget, setWeeklyBudget] = useState("5");
 
-  if (!user || dismissed) return null;
+  if (!user || dismissed || hasCompletedOnboarding(user.id)) return null;
 
   async function save() {
     const parsed = codeforcesHandleSchema.safeParse(handle);
@@ -43,10 +35,11 @@ export function OnboardingCard() {
       ) {
         await update.mutateAsync({ codeforcesHandle: parsed.data });
       }
-      window.localStorage.setItem(
-        `${ONBOARDING_KEY}:${user?.id ?? "anon"}`,
-        JSON.stringify({ currentRating, targetRating, weeklyBudget }),
-      );
+      saveOnboardingGoals(user?.id, {
+        currentRating: currentRating.trim(),
+        targetRating: targetRating.trim(),
+        weeklyBudget: weeklyBudget.trim(),
+      });
       setDismissed(true);
       toast.success(t("saved"));
     } catch {
@@ -66,7 +59,14 @@ export function OnboardingCard() {
             {t("title")}
           </h2>
         </div>
-        <Button compact variant="ghost" onClick={() => setDismissed(true)}>
+        <Button
+          compact
+          variant="ghost"
+          onClick={() => {
+            skipOnboarding(user.id);
+            setDismissed(true);
+          }}
+        >
           {t("skip")}
         </Button>
       </div>
@@ -97,6 +97,7 @@ export function OnboardingCard() {
           inputMode="numeric"
         />
       </div>
+      <p className="text-xs leading-5 text-[var(--muted)]">{t("localOnlyNote")}</p>
       <div>
         <Button compact pending={update.isPending} onClick={() => void save()}>
           {t("save")}

@@ -104,12 +104,12 @@ const compareData = {
   },
 };
 
-function renderView() {
+function renderView(props: { initialBaseId?: string; initialTargetId?: string } = {}) {
   const queryClient = new QueryClient();
   return render(
     <QueryClientProvider client={queryClient}>
       <I18nProvider initialLocale="en" initialMessages={en}>
-        <CompareView />
+        <CompareView {...props} />
       </I18nProvider>
     </QueryClientProvider>,
   );
@@ -157,6 +157,31 @@ describe("CompareView", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Choose two different analyses to compare.",
     );
+  });
+
+  it("auto-selects the previous same-handle analysis when a deep link base is newest", async () => {
+    optionsMock.mockReturnValue(
+      queryResult({ analyses: [summaries[1], summaries[0]], nextCursor: null }) as never,
+    );
+    compareMock.mockReturnValue(queryResult(compareData) as never);
+    renderView({ initialBaseId: summaries[1].id });
+
+    await waitFor(() => expect(compareMock).toHaveBeenCalledWith(summaries[1].id, summaries[0].id));
+    expect(screen.getByLabelText("Base analysis (before)")).toHaveValue(summaries[1].id);
+    expect(screen.getByLabelText("Target analysis (after)")).toHaveValue(summaries[0].id);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("chooses a different target when only a base deep link is supplied", async () => {
+    optionsMock.mockReturnValue(
+      queryResult({ analyses: [summaries[1], summaries[0]], nextCursor: null }) as never,
+    );
+    compareMock.mockReturnValue(queryResult(compareData) as never);
+    renderView({ initialBaseId: summaries[0].id });
+
+    await waitFor(() => expect(compareMock).toHaveBeenCalledWith(summaries[0].id, summaries[1].id));
+    expect(screen.getByLabelText("Target analysis (after)")).toHaveValue(summaries[1].id);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("maps compare errors to readable copy", async () => {

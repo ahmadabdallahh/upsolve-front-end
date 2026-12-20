@@ -21,7 +21,8 @@
       "terms": "Terms",
       "about": "About",
       "support": "Support"
-    }
+    },
+    "offlineBanner": "You are offline — changes may fail until you reconnect."
   },
   "Logo": {
     "home": "Upsolve home"
@@ -83,16 +84,16 @@
       "titleAccent": "Smarter",
       "titleAfter": ".",
       "titleSecondLine": "Compete Better.",
-      "lead": "After every contest, see what was left on the table, get this week’s 7-problem plan, and track solves automatically. Arabic and RTL included.",
+      "lead": "After every contest, see what was left on the table, get this week’s 7-problem plan, and track solves automatically. Arabic and RTL included. The sample report below uses fictional data; create a free account to analyze your own handle.",
       "getStarted": "Get Started",
       "exploreFeatures": "Explore Features",
       "metaSeason": "Report — ",
       "metaWeek": "5 coaching sections",
       "metaStatus": "Weekly plan — ",
       "metaActive": "7 problems",
-      "handleLabel": "Codeforces handle",
+      "handleLabel": "Codeforces handle (sample illustration only)",
       "handlePlaceholder": "tourist",
-      "trySample": "See sample report",
+      "trySample": "View fictional sample report",
       "sampleReport": "Sample report"
     },
     "snapshot": {
@@ -545,7 +546,8 @@
       "save": "Save setup",
       "saved": "Setup saved.",
       "saveError": "Could not save setup. Try again.",
-      "invalidHandle": "Enter a valid Codeforces handle."
+      "invalidHandle": "Enter a valid Codeforces handle.",
+      "localOnlyNote": "Goals and weekly budget are saved on this device only. The weekly budget is shown in your training plan header."
     }
   },
   "Report": {
@@ -1023,7 +1025,8 @@
       "confirmReset": "Confirm reset all preferences",
       "cancel": "Cancel",
       "undo": "Undo",
-      "undoSuccess": "Preferences restored."
+      "undoSuccess": "Preferences restored.",
+      "unsavedChanges": "Unsaved changes"
     },
     "security": {
       "validationFallback": "Check the fields and try again.",
@@ -1188,7 +1191,7 @@
       "recommendedNote": "Recommended default: Gemini 2.5 Flash for quick drafts, or a reasoning model for deeper coaching. Quality varies by provider and model.",
       "quotaEyebrow": "Free tier and quota",
       "quotaTitle": "Server AI usage today",
-      "quotaDescription": "Server Gemini analyses use a shared per-account daily allowance. Adding your own provider key bypasses this server quota; you pay your own provider directly."
+      "quotaDescription": "Server Gemini analyses use a shared per-account daily allowance. All server-key analyses also share a server-wide ceiling of 1,000 requests per day, reset at 00:00 UTC. Adding your own provider key bypasses these server quotas; you pay your own provider directly."
     },
     "defaultModel": {
       "saved": "Default model saved.",
@@ -1260,9 +1263,15 @@
       "unavailable": "Daily AI quota is unavailable right now. Server Gemini still works within its daily limit.",
       "remaining": "Server Gemini quota: {remaining} of {limit} analyses left today ({used} used)",
       "reset": "Quota resets {date} (UTC).",
-      "byok": "Free tier includes {limit} server Gemini analyses per day. Bring your own API key to bypass this server quota and use your provider directly:",
+      "byok": "Free tier includes {limit} server Gemini analyses per day per account, plus a shared server-wide ceiling of 1,000 requests per day; if that ceiling is reached, server AI pauses until 00:00 UTC. Bring your own API key to bypass these server quotas and use your provider directly:",
       "addKey": "Add a key in Settings → AI",
       "pricing": "Free-tier and BYOK details"
+    },
+    "stepUp": {
+      "label": "Current password",
+      "hint": "Required for password accounts. Google-only accounts can leave this blank after a recent Google sign-in.",
+      "reauthRequired": "Re-enter your password or sign in with Google again, then retry.",
+      "invalidCurrentPassword": "Current password is incorrect. Local accounts need their password."
     }
   },
   "Validation": {
@@ -1879,7 +1888,8 @@
       "nextWeek": "Start next week",
       "startingNextWeek": "Starting next week",
       "reanalyze": "Run new analysis",
-      "compareWeek": "Compare with last week"
+      "compareWeek": "Compare with last week",
+      "goal": "Your goal (saved on this device): current rating {current}, target rating {target}, {weekly} problems per week."
     },
     "progress": {
       "label": "Weekly progress",
@@ -1986,7 +1996,9 @@
       "badgeLabel": "README badge (Markdown)",
       "loading": "Checking share status",
       "loadError": "Could not load share status. Try again.",
-      "retry": "Retry"
+      "retry": "Retry",
+      "confirmRevoke": "Confirm revoke",
+      "cancel": "Cancel"
     },
     "ownerActions": {
       "label": "Report actions",
@@ -2005,7 +2017,7 @@
     "sharedBadge": "Public read-only link",
     "privateNote": "Personal identifiers are limited to the report content shown here.",
     "signupCta": "Create free account to save & train",
-    "analyzeCta": "Analyze your handle"
+    "analyzeCta": "Analyze your own handle"
   },
   "TwoFactor": {
     "title": "Two-factor authentication",
@@ -2189,14 +2201,15 @@
       "rightsTitle": "Contact",
       "rightsBody": "Questions or deletion requests: support@upsolve.xyz. You can export or delete your data from Settings. We never sell personal data.",
       "operatorTitle": "Operator and jurisdiction",
-      "operatorBody": "Upsolve is operated by the Upsolve team, an independent team of competitive-programming enthusiasts. You can reach us about this policy, jurisdiction, or your data at support@upsolve.xyz. Where local data-protection law gives you stronger rights, those rights apply regardless of where the Upsolve team is located.",
+      "operatorBody": "Upsolve is operated by the Upsolve team, an independent team of competitive-programming enthusiasts based in Egypt. You can reach us about this policy, jurisdiction, or your data at support@upsolve.xyz. This policy is governed by the laws of the Arab Republic of Egypt, and where local data-protection law gives you stronger rights, those rights still apply.",
       "byokBody": "If you bring your own key (BYOK), the key and any custom base URL or model list are encrypted at rest in the backend, only the last four characters are shown back to you, and analysis context is sent directly to your selected provider using your key. Your key bypasses the server Gemini quota. Deleting the key in Settings removes it from the backend; you can revoke it at your provider at any time.",
       "cookiesTitle": "Cookies and local storage",
       "cookiesBody": "We use a session cookie to keep you signed in, a language cookie (one year) to remember English or Arabic, and a theme preference in localStorage. We also store preferences, the last-visit timestamp, feedback, and analytics events in localStorage. We do not use advertising cookies.",
       "analyticsTitle": "Analytics disclosure",
-      "analyticsBody": "Product analytics events such as report views, plan creation, plan completion, and training item completion are stored locally in your browser (localStorage, up to 200 recent events) and sent to window.dataLayer when a tag manager is present. When NEXT_PUBLIC_PLAUSIBLE_DOMAIN is configured, we also load Plausible Analytics, a privacy-friendly cookieless analytics script that processes aggregate page views and sends your IP address to Plausible. No advertising trackers are used.",
+      "analyticsBody": "Product analytics events such as report views, plan creation, plan completion, and training item completion are stored locally in your browser (localStorage, up to 200 recent events) and sent to window.dataLayer when a tag manager is present. When NEXT_PUBLIC_PLAUSIBLE_DOMAIN is configured, we also load Plausible Analytics, a privacy-friendly cookieless analytics script that processes aggregate page views and sends your IP address to Plausible. Analytics is not loaded on password-reset, OAuth callback, email-verification, or unsubscribe token pages, so tokens in those URLs are not sent to Plausible. No advertising trackers are used.",
       "minorsTitle": "Minors",
-      "minorsBody": "Upsolve is intended for competitive programmers of all ages. If you are under 16 (or the age of digital consent in your jurisdiction), use Upsolve with a parent or guardian's consent. We store only the account and Codeforces data described above; contact support@upsolve.xyz to request deletion."
+      "minorsBody": "Upsolve is intended for competitive programmers of all ages. If you are under 16 (or the age of digital consent in your jurisdiction), use Upsolve with a parent or guardian's consent. We store only the account and Codeforces data described above; contact support@upsolve.xyz to request deletion.",
+      "lastUpdated": "Last updated: December 20, 2026"
     },
     "terms": {
       "eyebrow": "Terms of use",
@@ -2207,7 +2220,10 @@
       "aiTitle": "AI content",
       "aiBody": "AI interpretation and generated plans are suggestions, not guarantees. Review recommendations before relying on them, and follow your AI provider’s terms when using BYOK keys.",
       "accountTitle": "Accounts",
-      "accountBody": "One account per person; keep your email verified. You may deactivate or permanently delete your account from Settings at any time."
+      "accountBody": "One account per person; keep your email verified. You may deactivate or permanently delete your account from Settings at any time.",
+      "lastUpdated": "Last updated: December 20, 2026",
+      "operatorTitle": "Operator and jurisdiction",
+      "operatorBody": "Upsolve is operated by the Upsolve team, an independent team of competitive-programming enthusiasts based in Egypt. These terms are governed by the laws of the Arab Republic of Egypt. Contact support@upsolve.xyz with any questions."
     },
     "help": {
       "eyebrow": "Help & methodology",
@@ -2221,9 +2237,9 @@
       "freshnessBody": "Each analysis uses the snapshot fetched when it runs. Contests and training sync fetch fresh public data. Windows may use rating-update cutoffs when contest metadata is unavailable.",
       "supportTitle": "Support",
       "supportBody": "Email support@upsolve.xyz with your username and analysis ID if something looks wrong.",
-      "keyBody": "BYOK keys are encrypted at rest in the backend, only the last four characters are returned to the UI, and requests go to your chosen provider with your key. Custom base URLs and model lists are stored with the key. Deleting a key in Settings removes it from the backend; your key bypasses the server Gemini daily quota, while server-key analyses share a daily per-account quota.",
+      "keyBody": "BYOK keys are encrypted at rest in the backend, only the last four characters are returned to the UI, and requests go to your chosen provider with your key. Custom base URLs and model lists are stored with the key. Deleting a key in Settings removes it from the backend; your key bypasses the server Gemini daily quota, while server-key analyses share a daily per-account quota. These server-key analyses also share a server-wide ceiling of 1,000 requests per day, which can pause server AI earlier on busy days.",
       "pricingTitle": "Free tier, limits, and pricing model",
-      "pricingBody": "The free tier includes 50 server Gemini analyses per day per account (the current limit is always shown in Settings → AI and resets at 00:00 UTC). Percentages in the report stay deterministic. Bringing your own AI API key (BYOK) bypasses the server quota and lets you use your own provider models; you pay that provider directly under its pricing. There is no paid Upsolve subscription yet."
+      "pricingBody": "The free tier includes 50 server Gemini analyses per day per account (the current limit is always shown in Settings → AI and resets at 00:00 UTC). Server-key analyses also share a server-wide ceiling of 1,000 requests per day; if that ceiling is reached first, server AI pauses until 00:00 UTC. Percentages in the report stay deterministic. Bringing your own AI API key (BYOK) bypasses the server quotas and lets you use your own provider models; you pay that provider directly under its pricing. There is no paid Upsolve subscription yet."
     },
     "support": {
       "eyebrow": "Support",
@@ -2266,6 +2282,9 @@
     "retry": "Try again",
     "managePreferences": "Manage email preferences",
     "backHome": "Back to home",
-    "home": "Home"
+    "home": "Home",
+    "confirmBody": "Confirm that you want to stop receiving the weekly training summary email. This only changes your weekly summary preference.",
+    "confirm": "Confirm unsubscribe",
+    "submitting": "Unsubscribing"
   }
 }

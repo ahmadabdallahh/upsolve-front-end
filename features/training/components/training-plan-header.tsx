@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Button, buttonStyles } from "@/components/ui/button";
 import type { TrainingPlan } from "@/lib/api/contracts";
+import { readOnboardingGoals, type OnboardingGoals } from "@/lib/onboarding";
 import { formatDate } from "@/lib/utils";
 import { formatWeekStart, isPlanWeekEnded } from "../format";
 import type {
@@ -37,6 +38,7 @@ export function TrainingPlanHeader({
   const [error, setError] = useState<ActionError | null>(null);
   const [syncFailure, setSyncFailure] = useState<string | null>(null);
   const [confirmRegenerate, setConfirmRegenerate] = useState(false);
+  const [goals] = useState<OnboardingGoals | null>(() => readOnboardingGoals(plan.userId));
   const syncedPlanId = useRef<string | null>(null);
 
   useEffect(() => {
@@ -120,6 +122,15 @@ export function TrainingPlanHeader({
                   })
                 : t("header.notSynced")}
             </span>
+            {goals ? (
+              <span data-testid="onboarding-goal">
+                {t("header.goal", {
+                  current: goals.currentRating || "—",
+                  target: goals.targetRating || "—",
+                  weekly: goals.weeklyBudget || "—",
+                })}
+              </span>
+            ) : null}
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">

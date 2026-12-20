@@ -19,6 +19,8 @@ API_PROXY_TARGET=http://localhost:8000
 
 Production sets `API_PROXY_TARGET=https://upsolve-backend.vercel.app` only in the Production Vercel environment. All requests use `credentials: "include"`; the backend `HttpOnly` session cookie is first-party through the proxy.
 
+Production security posture: keep the same-origin proxy topology so the session cookie stays first-party with `SameSite=lax` (do not set `SameSite=None` unless the frontend and API are genuinely cross-site). Keep `ALLOW_LOCALHOST_ORIGINS=false` and exclude localhost from `CORS_ORIGINS` in production; production CORS origins must be HTTPS. Analytics is skipped on token-bearing routes (`/reset-password`, `/auth/callback`, `/unsubscribe`, `/verify-email`), and those routes send `Referrer-Policy: no-referrer`.
+
 ## Page map
 
 | Route | Access | Summary |
