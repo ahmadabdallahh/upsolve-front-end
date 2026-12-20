@@ -59,4 +59,34 @@ describe("AnalysisScopeFields", () => {
       "The end date must be on or after the start date.",
     );
   });
+
+  it("hides required errors before date range input and uses a clear example placeholder", () => {
+    const state = { ...EMPTY_SCOPE_FORM, mode: "dateRange" as const };
+    const { rerender } = render(
+      <I18nProvider initialLocale="en" initialMessages={en}>
+        <AnalysisScopeFields
+          value={state}
+          validation={validateScopeForm(state)}
+          onChange={vi.fn()}
+        />
+      </I18nProvider>,
+    );
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+
+    const contests = { ...EMPTY_SCOPE_FORM, mode: "contestIds" as const };
+    rerender(
+      <I18nProvider initialLocale="en" initialMessages={en}>
+        <AnalysisScopeFields
+          value={contests}
+          validation={validateScopeForm(contests)}
+          onChange={vi.fn()}
+        />
+      </I18nProvider>,
+    );
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Contest IDs" })).toHaveAttribute(
+      "placeholder",
+      "e.g. 1900, 1901, 1902",
+    );
+  });
 });

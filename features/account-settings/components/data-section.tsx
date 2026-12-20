@@ -209,6 +209,7 @@ function DeleteForm() {
             variant="danger"
             pending={remove.isPending}
             pendingLabel={t("deleting")}
+            disabled={!password.trim() || confirmation.trim().toUpperCase() !== "DELETE"}
             onClick={() => void handleDelete()}
           >
             {t("deleteAccount")}

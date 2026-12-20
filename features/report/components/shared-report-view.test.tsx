@@ -53,9 +53,13 @@ describe("SharedReportView", () => {
   });
 
   it("renders theme and language controls in the header", () => {
+    document.documentElement.dataset.theme = "dark";
     api.getSharedAnalysis.mockReturnValue(new Promise(() => undefined));
     renderShared();
-    expect(screen.getByRole("button", { name: "Switch to light theme" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Dark theme" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
     expect(screen.getByRole("button", { name: "Switch language to Arabic" })).toHaveTextContent(
       "عربي",
     );

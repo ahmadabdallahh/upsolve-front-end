@@ -64,3 +64,36 @@ export function formatTimestamp(value: string | null, locale?: string): string {
   if (Number.isNaN(date.getTime())) return value;
   return date.toLocaleString(formattingLocale(locale));
 }
+
+export function describeDevice(userAgent?: string | null): string | null {
+  if (!userAgent) return null;
+  let browser: string | null = null;
+  if (/Edg\//i.test(userAgent)) browser = "Edge";
+  else if (/OPR\//i.test(userAgent)) browser = "Opera";
+  else if (/Firefox\//i.test(userAgent)) browser = "Firefox";
+  else if (/Chrome\//i.test(userAgent) || /CriOS\//i.test(userAgent)) browser = "Chrome";
+  else if (/Safari\//i.test(userAgent)) browser = "Safari";
+  else if (/curl\//i.test(userAgent)) browser = "curl";
+
+  let os: string | null = null;
+  if (/iPhone|iPad|iPod/i.test(userAgent)) os = "iOS";
+  else if (/Android/i.test(userAgent)) os = "Android";
+  else if (/Windows NT/i.test(userAgent)) os = "Windows";
+  else if (/CrOS/i.test(userAgent)) os = "ChromeOS";
+  else if (/Mac OS X|Macintosh/i.test(userAgent)) os = "macOS";
+  else if (/Linux/i.test(userAgent)) os = "Linux";
+
+  if (browser && os) return `${browser} on ${os}`;
+  return browser ?? os;
+}
+
+export function maskIp(ip?: string | null): string | null {
+  if (!ip) return null;
+  if (ip.includes(":")) {
+    const groups = ip.split(":").filter(Boolean);
+    return groups.length > 1 ? `${groups.slice(0, 2).join(":")}:…` : "IPv6";
+  }
+  const parts = ip.split(".");
+  if (parts.length === 4) return `${parts[0]}.${parts[1]}.${parts[2]}.x`;
+  return ip;
+}

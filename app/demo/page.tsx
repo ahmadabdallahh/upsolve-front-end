@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { StaticPageShell } from "@/components/static-page-shell";
+import { SessionCtaLink } from "@/components/session-cta-link";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { codeforcesHandleSchema } from "@/features/analysis/schemas";
 
@@ -103,6 +104,7 @@ export default async function DemoPage({
   searchParams: Promise<{ handle?: string | string[] }>;
 }) {
   const t = await getTranslations("StaticPages.demo");
+  const tHeader = await getTranslations("LandingHeader");
   const params = await searchParams;
   const rawHandle = Array.isArray(params.handle) ? params.handle[0] : params.handle;
   const trimmedHandle = rawHandle?.trim() ?? "";
@@ -346,9 +348,7 @@ export default async function DemoPage({
         {t("loopBodyPrefix")} <LtrToken>{t("weeklyPlanRange")}</LtrToken> {t("loopBodySuffix")}
       </p>
       <div className="flex flex-wrap gap-3">
-        <Link href="/signup" className={buttonStyles({})}>
-          {t("cta")}
-        </Link>
+        <SessionCtaLink guestLabel={t("cta")} signedInLabel={tHeader("openDashboard")} />
         <Link href="/" className={buttonStyles({ variant: "secondary" })}>
           {t("back")}
         </Link>

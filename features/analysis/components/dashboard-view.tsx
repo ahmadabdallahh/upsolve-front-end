@@ -45,6 +45,7 @@ function DashboardContent({
   retryAi: () => void;
 }) {
   const t = useTranslations("Analysis.dashboard");
+  const tScope = useTranslations("Analysis.scope");
   const { data: user } = useSessionQuery();
   const { state, start, retry, reset, cancel, cancelling, cancelError, pollError } =
     useAnalysisStream();
@@ -83,6 +84,16 @@ function DashboardContent({
   const aiSummary = aiSelection
     ? `${aiSelection.provider} / ${aiSelection.model || "—"}`
     : t("serverDefaultSummary");
+  const scopeSummary =
+    scope.mode === "full"
+      ? tScope("full")
+      : scope.mode === "dateRange"
+        ? scope.from && scope.to
+          ? `${scope.from} → ${scope.to}`
+          : tScope("dateRange")
+        : scope.contestIds.trim()
+          ? `${tScope("contestIds")}: ${scope.contestIds.trim()}`
+          : tScope("contestIds");
 
   return (
     <main
@@ -157,7 +168,7 @@ function DashboardContent({
           className="grid gap-3 border border-[var(--line)] bg-[var(--surface)] p-4"
         >
           <summary className="cursor-pointer font-mono text-label-strong font-semibold uppercase tracking-label text-[var(--text-2)]">
-            {t("advancedOptions")} · {aiSummary}
+            {t("advancedOptions")} · {aiSummary} · {scopeSummary}
           </summary>
           <div className="mt-4 grid gap-4">
             {!aiPending && !aiError ? (

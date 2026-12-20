@@ -5,7 +5,13 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { OpenAuth } from "./types";
 
-export function CtaSection({ onOpenAuth }: { onOpenAuth: OpenAuth }) {
+export function CtaSection({
+  onOpenAuth,
+  authenticated,
+}: {
+  onOpenAuth: OpenAuth;
+  authenticated: boolean;
+}) {
   const t = useTranslations("Landing.cta");
 
   return (
@@ -15,7 +21,13 @@ export function CtaSection({ onOpenAuth }: { onOpenAuth: OpenAuth }) {
           <p className="kicker rv">{t("kicker")}</p>
           <h2 className="rv">{t("title")}</h2>
           <p className="rv">{t("body")}</p>
-          <Link className="btn rv" href="/signup" onClick={(event) => onOpenAuth("signup", event)}>
+          <Link
+            className="btn rv"
+            href={authenticated ? "/dashboard" : "/signup"}
+            onClick={(event) => {
+              if (!authenticated) onOpenAuth("signup", event);
+            }}
+          >
             {t("button")}
             <span className="btn-ico">
               <ArrowRight size={16} weight="light" aria-hidden />

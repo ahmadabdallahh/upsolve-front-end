@@ -119,6 +119,7 @@ function ChangePasswordForm() {
         <Button
           pending={mutation.isPending}
           pendingLabel={t("saving")}
+          disabled={!form.newPassword || !form.confirmPassword}
           onClick={() => void handleSubmit()}
         >
           {t("changePassword")}

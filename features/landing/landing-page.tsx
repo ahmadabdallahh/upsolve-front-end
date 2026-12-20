@@ -46,15 +46,19 @@ export function LandingPage() {
           onOpenAuth={openAuth}
         />
         <main id="main-content" tabIndex={-1}>
-          <Hero onOpenAuth={openAuth} />
+          <Hero onOpenAuth={openAuth} authenticated={Boolean(session.data)} />
           <Marquee />
           <StatsSection />
           <FeaturesSection />
           <StepsSection />
           <CommunityPricingSection />
-          <CtaSection onOpenAuth={openAuth} />
+          <CtaSection onOpenAuth={openAuth} authenticated={Boolean(session.data)} />
         </main>
-        <LandingFooter onOpenAuth={openAuth} />
+        <LandingFooter
+          onOpenAuth={openAuth}
+          authenticated={Boolean(session.data)}
+          sessionPending={session.isPending}
+        />
       </div>
       {authMode ? <AuthDialog initialMode={authMode} onClose={closeAuth} /> : null}
     </>

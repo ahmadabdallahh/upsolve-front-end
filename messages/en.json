@@ -34,7 +34,9 @@
   "ThemeToggle": {
     "switchTheme": "Switch color theme",
     "switchToLight": "Switch to light theme",
-    "switchToDark": "Switch to dark theme"
+    "switchToDark": "Switch to dark theme",
+    "lightTheme": "Light theme",
+    "darkTheme": "Dark theme"
   },
   "AppHeader": {
     "primaryNav": "Primary",
@@ -51,7 +53,11 @@
     "role_user": "User",
     "contests": "Contests",
     "training": "Training",
-    "compare": "Compare"
+    "compare": "Compare",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "mobileMenu": "Mobile menu",
+    "mobilePrimaryNav": "Mobile primary"
   },
   "AuthPageShell": {
     "backToHome": "Back to home",
@@ -84,7 +90,7 @@
       "titleAccent": "Smarter",
       "titleAfter": ".",
       "titleSecondLine": "Compete Better.",
-      "lead": "After every contest, see what was left on the table, get this week’s 5–7-problem plan, and track solves automatically. Arabic and RTL included. The sample report below uses fictional data; create a free account to analyze your own handle.",
+      "lead": "After every contest, see what was left on the table, get this week’s 5–7-problem plan, and track solves automatically. Arabic and RTL included. The sample report below uses fictional data; analyze your own handle whenever you’re ready.",
       "getStarted": "Get Started",
       "exploreFeatures": "Explore Features",
       "metaSeason": "Report — ",
@@ -366,7 +372,7 @@
       "handleHeading": "Codeforces handle",
       "fixScope": "Fix analysis scope to run.",
       "fixAiSelection": "Choose an AI model or server default to run.",
-      "serverDefaultSummary": "Server default AI · full history",
+      "serverDefaultSummary": "Server default AI",
       "advancedOptions": "Advanced options",
       "loadingAi": "Loading AI settings",
       "aiLoadError": "Could not load AI settings. Using server default.",
@@ -550,7 +556,7 @@
       "toLabel": "To date (UTC)",
       "dateRangeDescription": "Include submissions and rating changes inside the inclusive UTC date range.",
       "contestIdsLabel": "Contest IDs",
-      "contestIdsPlaceholder": "1900, 1901, 1902",
+      "contestIdsPlaceholder": "e.g. 1900, 1901, 1902",
       "contestIdsDescription": "Enter 1–100 unique positive contest IDs separated by commas or spaces.",
       "errors": {
         "dateRequired": "Choose a date.",
@@ -1133,7 +1139,9 @@
         "account_deleted": "Account deleted",
         "session_revoked": "Session revoked",
         "sessions_revoked": "Other sessions signed out"
-      }
+      },
+      "otherDevice": "Other device",
+      "ipLabel": "IP {ip}"
     },
     "data": {
       "exportDownloaded": "Export downloaded.",
@@ -2281,7 +2289,7 @@
     "demo": {
       "eyebrow": "Sample illustration",
       "title": "A fictional sample Codeforces report",
-      "lead": "This is a static sample illustration for a fictional handle. It is not real data for your handle and not an analysis of your account. Create a free account to run a real analysis from your public Codeforces data.",
+      "lead": "This is a static sample illustration for a fictional handle. It is not real data for your handle and not an analysis of your account. Run a real analysis from your public Codeforces data.",
       "handleLabel": "Fictional sample handle",
       "rows": {
         "rating": "Current rating",

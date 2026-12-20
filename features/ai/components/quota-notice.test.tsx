@@ -96,7 +96,7 @@ describe("AI quota UI", () => {
     );
   });
 
-  it("links BYOK key form to privacy/help key handling and legal pages", () => {
+  it("links BYOK key form to privacy and help key handling", () => {
     hooks.query = {
       isPending: false,
       isError: false,
@@ -130,9 +130,5 @@ describe("AI quota UI", () => {
       "href",
       "/help#ai-key",
     );
-    expect(screen.getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy");
-    expect(screen.getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/terms");
-    expect(screen.getByRole("link", { name: "About" })).toHaveAttribute("href", "/about");
-    expect(screen.getByRole("link", { name: "Support" })).toHaveAttribute("href", "/support");
   });
 });

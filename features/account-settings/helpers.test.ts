@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { User } from "@/lib/api/contracts";
-import { avatarSrc, buildProfileUpdate, profileFormFromUser } from "./helpers";
+import {
+  avatarSrc,
+  buildProfileUpdate,
+  describeDevice,
+  maskIp,
+  profileFormFromUser,
+} from "./helpers";
 
 const user: User = {
   id: "fc2ca7ec-42b7-4e31-b71d-76df5f5272ac",
@@ -52,4 +58,19 @@ describe("account settings helpers", () => {
     );
     expect(avatarSrc(null)).toBeNull();
   });
+});
+
+it("describes user agents and masks IP addresses for session lists", () => {
+  expect(
+    describeDevice(
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36",
+    ),
+  ).toBe("Chrome on Windows");
+  expect(describeDevice("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Safari/604.1")).toBe(
+    "Safari on iOS",
+  );
+  expect(describeDevice(null)).toBeNull();
+  expect(maskIp("203.0.113.42")).toBe("203.0.113.x");
+  expect(maskIp("2001:db8:85a3::8a2e")).toBe("2001:db8:…");
+  expect(maskIp(null)).toBeNull();
 });

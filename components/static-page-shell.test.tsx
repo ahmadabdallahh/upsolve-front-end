@@ -70,12 +70,12 @@ describe("StaticPageShell", () => {
     expect(screen.getByRole("link", { name: "About" })).toHaveAttribute("href", "/about");
   });
 
-  it("keeps login and signup visible while the session request is pending", async () => {
+  it("avoids showing guest auth links while the session request is pending", async () => {
     mocks.session = { data: undefined, isPending: true };
     await renderShell();
 
-    expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login");
-    expect(screen.getByRole("link", { name: "Sign up" })).toHaveAttribute("href", "/signup");
+    expect(screen.queryByRole("link", { name: "Log in" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Sign up" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Dashboard" })).not.toBeInTheDocument();
   });
 

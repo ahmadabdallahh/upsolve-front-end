@@ -11,8 +11,15 @@ import { codeforcesHandleSchema } from "@/features/analysis/schemas";
 import { SnapshotCard } from "./snapshot-card";
 import type { OpenAuth } from "./types";
 
-export function Hero({ onOpenAuth }: { onOpenAuth: OpenAuth }) {
+export function Hero({
+  onOpenAuth,
+  authenticated,
+}: {
+  onOpenAuth: OpenAuth;
+  authenticated: boolean;
+}) {
   const t = useTranslations("Landing.hero");
+  const tHeader = useTranslations("LandingHeader");
   const translate = useValidationMessage();
   const router = useRouter();
   const [handle, setHandle] = useState("");
@@ -87,10 +94,12 @@ export function Hero({ onOpenAuth }: { onOpenAuth: OpenAuth }) {
           <div className="cta-row">
             <Link
               className="btn btn-p"
-              href="/signup"
-              onClick={(event) => onOpenAuth("signup", event)}
+              href={authenticated ? "/dashboard" : "/signup"}
+              onClick={(event) => {
+                if (!authenticated) onOpenAuth("signup", event);
+              }}
             >
-              {t("getStarted")}
+              {authenticated ? tHeader("openDashboard") : t("getStarted")}
               <span className="btn-ico">
                 <ArrowRight size={16} weight="light" aria-hidden />
               </span>

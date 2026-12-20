@@ -24,9 +24,7 @@ export async function StaticPageShell({
   const navLinks = [
     { href: "/", label: t("home") },
     { href: "/help", label: tFooter("help") },
-    { href: "/privacy", label: tFooter("privacy") },
-    { href: "/terms", label: tFooter("terms") },
-    { href: "/support", label: tFooter("support") },
+    { href: "/icpc", label: tFooter("icpc") },
   ];
 
   return (
@@ -58,16 +56,6 @@ export async function StaticPageShell({
       </main>
       <footer className="border-t border-[var(--line-2)] bg-[var(--surface)]">
         <div className="mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-3 px-5 py-6 sm:px-8">
-          <nav
-            aria-label={tFooter("company")}
-            className="flex flex-wrap items-center gap-x-4 gap-y-1"
-          >
-            {navLinks.map((link) => (
-              <Link key={link.href} href={link.href} className={LINK_CLASS}>
-                {link.label}
-              </Link>
-            ))}
-          </nav>
           <LegalLinks className="justify-start" />
         </div>
       </footer>

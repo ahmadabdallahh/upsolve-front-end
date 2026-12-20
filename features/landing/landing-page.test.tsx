@@ -82,6 +82,17 @@ describe("LandingPage", () => {
       "/dashboard",
     );
     expect(within(header).queryByRole("link", { name: "Sign up" })).not.toBeInTheDocument();
+    const main = screen.getByRole("main");
+    expect(main).not.toHaveTextContent(/Create a free account/i);
+    for (const link of within(main).getAllByRole("link", { name: "Open dashboard" })) {
+      expect(link).toHaveAttribute("href", "/dashboard");
+    }
+    const footer = document.querySelector("footer") as HTMLElement;
+    expect(within(footer).getByRole("link", { name: "Open dashboard" })).toHaveAttribute(
+      "href",
+      "/dashboard",
+    );
+    expect(within(footer).queryByRole("link", { name: "Log in" })).not.toBeInTheDocument();
   });
 
   it("renders the hero and links to the sample report", () => {

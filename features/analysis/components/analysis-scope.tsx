@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import type { ScopeFormState, ScopeValidation, ScopeMode } from "../selection";
 
 const MODES: ScopeMode[] = ["full", "dateRange", "contestIds"];
@@ -18,6 +19,14 @@ export function AnalysisScopeFields({
 }) {
   const t = useTranslations("Analysis.scope");
   const today = new Date().toISOString().slice(0, 10);
+  const [touched, setTouched] = useState({ dateRange: false, contestIds: false });
+  const showDateErrors = touched.dateRange || value.from.trim() !== "" || value.to.trim() !== "";
+  const showContestErrors = touched.contestIds || value.contestIds.trim() !== "";
+  const errors = {
+    from: showDateErrors ? validation.errors.from : undefined,
+    to: showDateErrors ? validation.errors.to : undefined,
+    contestIds: showContestErrors ? validation.errors.contestIds : undefined,
+  };
 
   function update(patch: Partial<ScopeFormState>) {
     onChange({ ...value, ...patch });
@@ -46,7 +55,10 @@ export function AnalysisScopeFields({
               name="analysis-scope"
               value={mode}
               checked={value.mode === mode}
-              onChange={() => update({ mode })}
+              onChange={() => {
+                setTouched({ dateRange: false, contestIds: false });
+                update({ mode });
+              }}
               className="accent-[var(--accent)]"
             />
             {t(mode)}
@@ -73,18 +85,22 @@ export function AnalysisScopeFields({
               min="2000-01-01"
               max={today}
               value={value.from}
-              onChange={(event) => update({ from: event.target.value })}
-              aria-invalid={validation.errors.from ? true : undefined}
-              aria-describedby={validation.errors.from ? "analysis-scope-from-error" : undefined}
+              onChange={(event) => {
+                setTouched((current) => ({ ...current, dateRange: true }));
+                update({ from: event.target.value });
+              }}
+              onBlur={() => setTouched((current) => ({ ...current, dateRange: true }))}
+              aria-invalid={errors.from ? true : undefined}
+              aria-describedby={errors.from ? "analysis-scope-from-error" : undefined}
               className="h-11 w-full border border-[var(--line-2)] bg-[var(--bg)] px-3 font-mono text-xs text-[var(--text)] outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]"
             />
-            {validation.errors.from ? (
+            {errors.from ? (
               <p
                 id="analysis-scope-from-error"
                 role="alert"
                 className="text-xs text-[var(--danger)]"
               >
-                {t(`errors.${validation.errors.from}`)}
+                {t(`errors.${errors.from}`)}
               </p>
             ) : null}
           </div>
@@ -101,14 +117,18 @@ export function AnalysisScopeFields({
               min="2000-01-01"
               max={today}
               value={value.to}
-              onChange={(event) => update({ to: event.target.value })}
-              aria-invalid={validation.errors.to ? true : undefined}
-              aria-describedby={validation.errors.to ? "analysis-scope-to-error" : undefined}
+              onChange={(event) => {
+                setTouched((current) => ({ ...current, dateRange: true }));
+                update({ to: event.target.value });
+              }}
+              onBlur={() => setTouched((current) => ({ ...current, dateRange: true }))}
+              aria-invalid={errors.to ? true : undefined}
+              aria-describedby={errors.to ? "analysis-scope-to-error" : undefined}
               className="h-11 w-full border border-[var(--line-2)] bg-[var(--bg)] px-3 font-mono text-xs text-[var(--text)] outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]"
             />
-            {validation.errors.to ? (
+            {errors.to ? (
               <p id="analysis-scope-to-error" role="alert" className="text-xs text-[var(--danger)]">
-                {t(`errors.${validation.errors.to}`)}
+                {t(`errors.${errors.to}`)}
               </p>
             ) : null}
           </div>
@@ -129,23 +149,25 @@ export function AnalysisScopeFields({
           <input
             id="analysis-scope-contests"
             value={value.contestIds}
-            onChange={(event) => update({ contestIds: event.target.value })}
+            onChange={(event) => {
+              setTouched((current) => ({ ...current, contestIds: true }));
+              update({ contestIds: event.target.value });
+            }}
+            onBlur={() => setTouched((current) => ({ ...current, contestIds: true }))}
             placeholder={t("contestIdsPlaceholder")}
             dir="ltr"
             autoComplete="off"
-            aria-invalid={validation.errors.contestIds ? true : undefined}
-            aria-describedby={
-              validation.errors.contestIds ? "analysis-scope-contests-error" : undefined
-            }
+            aria-invalid={errors.contestIds ? true : undefined}
+            aria-describedby={errors.contestIds ? "analysis-scope-contests-error" : undefined}
             className="h-11 w-full border border-[var(--line-2)] bg-[var(--bg)] px-3 font-mono text-xs text-[var(--text)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]"
           />
-          {validation.errors.contestIds ? (
+          {errors.contestIds ? (
             <p
               id="analysis-scope-contests-error"
               role="alert"
               className="text-xs text-[var(--danger)]"
             >
-              {t(`errors.${validation.errors.contestIds}`)}
+              {t(`errors.${errors.contestIds}`)}
             </p>
           ) : null}
           <p className="text-xs leading-5 text-[var(--muted)]">{t("contestIdsDescription")}</p>

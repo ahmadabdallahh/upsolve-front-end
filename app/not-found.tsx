@@ -16,7 +16,6 @@ export default async function NotFound() {
   return (
     <AuthPageShell eyebrow={t("eyebrow")} title={t("title")} description={t("description")}>
       <div className="ups-auth-panel grid gap-4">
-        <p className="ups-auth-sub">{t("description")}</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <Link href="/" className={buttonStyles({ compact: true })}>
             {t("home")}

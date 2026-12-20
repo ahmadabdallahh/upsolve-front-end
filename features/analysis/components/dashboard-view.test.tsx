@@ -163,4 +163,19 @@ describe("DashboardView AI settings states", () => {
     await waitFor(() => expect(state.pickerSelection).toEqual(preference));
     expect(screen.getByText(/gemini \/ gemini-2\.5-pro/)).toBeInTheDocument();
   });
+
+  it("updates the advanced summary when a date range is chosen", async () => {
+    state.ai = { data: readySettings, isPending: false, isError: false, refetch: vi.fn() };
+    const user = userEvent.setup();
+    renderDashboard();
+
+    const details = document.querySelector("details") as HTMLElement;
+    const summary = details.querySelector("summary") as HTMLElement;
+    expect(summary).toHaveTextContent("Full history");
+    await user.click(summary);
+    await user.click(screen.getByRole("radio", { name: "Date range" }));
+    expect(summary).toHaveTextContent("Date range");
+    expect(summary).not.toHaveTextContent("Full history");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
 });

@@ -5,10 +5,9 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useSessionExpiredRedirect } from "@/features/auth/hooks";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { LegalLinks } from "@/components/legal-links";
 import { TextField } from "@/components/ui/text-field";
 import type { AiCatalogProvider, AiCredential } from "@/lib/api/contracts";
 import { useValidationMessage } from "@/components/use-validation-message";
@@ -51,6 +50,7 @@ export function ProviderKeyForm({
     handleSubmit,
     reset,
     setError,
+    control,
     formState: { errors },
   } = useForm<ProviderKeyFormValues>({
     resolver: zodResolver(providerKeyFormSchema),
@@ -63,6 +63,10 @@ export function ProviderKeyForm({
     },
     mode: "onTouched",
   });
+
+  const apiKeyValue = useWatch({ control, name: "apiKey" }) ?? "";
+  const baseUrlValue = useWatch({ control, name: "baseUrl" }) ?? "";
+  const customModelsValue = useWatch({ control, name: "customModelsText" }) ?? "";
 
   const onSubmit = handleSubmit(async (values) => {
     if (isCustom) {
@@ -219,11 +223,13 @@ export function ProviderKeyForm({
           className="min-h-control px-4 text-label"
           pending={saveMutation.isPending}
           pendingLabel={t("validating")}
+          disabled={
+            !apiKeyValue.trim() || (isCustom && (!baseUrlValue.trim() || !customModelsValue.trim()))
+          }
         >
           {credential ? t("replaceKey") : t("saveKey")}
         </Button>
       </div>
-      <LegalLinks className="justify-start" />
     </form>
   );
 }

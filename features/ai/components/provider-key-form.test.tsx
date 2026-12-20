@@ -47,7 +47,9 @@ describe("ProviderKeyForm", () => {
     );
 
     expect(screen.getByLabelText("Current password")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save key" })).toBeDisabled();
     await user.type(screen.getByLabelText("API key"), "key-1234");
+    expect(screen.getByRole("button", { name: "Save key" })).toBeEnabled();
     await user.type(screen.getByLabelText("Current password"), "secret");
     await user.click(screen.getByRole("button", { name: "Save key" }));
 

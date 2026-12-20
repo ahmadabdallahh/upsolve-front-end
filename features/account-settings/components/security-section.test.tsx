@@ -181,4 +181,16 @@ describe("SecuritySection two-factor settings", () => {
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(await screen.findByRole("button", { name: "Enable two-factor" })).toHaveFocus();
   });
+
+  it("disables password change until both password fields are filled", async () => {
+    const user = userEvent.setup();
+    renderSection();
+    const submit = screen.getByRole("button", { name: "Change password" });
+    expect(submit).toBeDisabled();
+
+    await user.type(screen.getByLabelText("New password"), "a-new-password-123");
+    expect(submit).toBeDisabled();
+    await user.type(screen.getByLabelText("Confirm password"), "a-new-password-123");
+    expect(submit).toBeEnabled();
+  });
 });

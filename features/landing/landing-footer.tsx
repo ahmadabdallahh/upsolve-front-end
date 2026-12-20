@@ -5,8 +5,17 @@ import { useTranslations } from "next-intl";
 import { Logo } from "@/components/logo";
 import type { OpenAuth } from "./types";
 
-export function LandingFooter({ onOpenAuth }: { onOpenAuth: OpenAuth }) {
+export function LandingFooter({
+  onOpenAuth,
+  authenticated,
+  sessionPending = false,
+}: {
+  onOpenAuth: OpenAuth;
+  authenticated: boolean;
+  sessionPending?: boolean;
+}) {
   const t = useTranslations("Landing.footer");
+  const tHeader = useTranslations("LandingHeader");
   const year = new Date().getFullYear();
 
   return (
@@ -36,7 +45,12 @@ export function LandingFooter({ onOpenAuth }: { onOpenAuth: OpenAuth }) {
                 <Link href="/icpc">{t("icpc")}</Link>
               </li>
               <li>
-                <Link href="/signup" onClick={(event) => onOpenAuth("signup", event)}>
+                <Link
+                  href={authenticated ? "/dashboard" : "/signup"}
+                  onClick={(event) => {
+                    if (!authenticated) onOpenAuth("signup", event);
+                  }}
+                >
                   {t("getStarted")}
                 </Link>
               </li>
@@ -61,9 +75,18 @@ export function LandingFooter({ onOpenAuth }: { onOpenAuth: OpenAuth }) {
                 <Link href="/support">{t("support")}</Link>
               </li>
               <li>
-                <Link href="/login" onClick={(event) => onOpenAuth("login", event)}>
-                  {t("login")}
-                </Link>
+                {authenticated ? (
+                  <Link href="/dashboard">{tHeader("openDashboard")}</Link>
+                ) : sessionPending ? (
+                  <span
+                    aria-hidden
+                    className="inline-block h-4 w-14 animate-pulse bg-[var(--elev)]"
+                  />
+                ) : (
+                  <Link href="/login" onClick={(event) => onOpenAuth("login", event)}>
+                    {t("login")}
+                  </Link>
+                )}
               </li>
             </ul>
           </div>

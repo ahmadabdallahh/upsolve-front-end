@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { render, screen, cleanup } from "@testing-library/react";
+import { render, screen, cleanup, fireEvent, within } from "@testing-library/react";
 import { I18nProvider } from "@/components/i18n-provider";
 import { AppHeader } from "./app-header";
 import en from "@/messages/en.json";
@@ -61,5 +61,28 @@ describe("AppHeader role navigation", () => {
     );
     expect(screen.getByRole("link", { name: "Coach" })).toHaveAttribute("href", "/coach");
     expect(screen.getByRole("link", { name: "Training" })).toHaveAttribute("href", "/training");
+  });
+
+  it("uses a menu button below the desktop breakpoint and keeps the email out of the header", () => {
+    session.user.role = "user";
+    render(
+      <I18nProvider initialLocale="en" initialMessages={en}>
+        <AppHeader />
+      </I18nProvider>,
+    );
+    expect(screen.queryByText("coder@example.com")).not.toBeInTheDocument();
+    const menuButton = screen.getByRole("button", { name: "Open menu" });
+    expect(menuButton).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(menuButton);
+    expect(screen.getByRole("button", { name: "Close menu" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    const panel = document.getElementById("app-mobile-menu") as HTMLElement;
+    expect(within(panel).getByRole("link", { name: "Settings" })).toHaveAttribute(
+      "href",
+      "/settings",
+    );
+    expect(within(panel).getByRole("button", { name: "Log out" })).toBeInTheDocument();
   });
 });

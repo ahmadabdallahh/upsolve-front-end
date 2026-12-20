@@ -12,7 +12,7 @@ import { ApiError, resetCsrfToken } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/query-keys";
 import { useSessionExpiredRedirect } from "@/features/auth/hooks";
 import { errorMessage } from "@/lib/utils";
-import { formatTimestamp } from "../helpers";
+import { describeDevice, formatTimestamp, maskIp } from "../helpers";
 import {
   useActivityQuery,
   useRevokeOtherSessionsMutation,
@@ -122,33 +122,38 @@ function SessionsPanel() {
         </p>
       ) : (
         <ul className="grid gap-2" role="list">
-          {data.sessions.map((session) => (
-            <li
-              key={session.id}
-              className="flex flex-wrap items-center justify-between gap-3 border border-[var(--line)] bg-[var(--surface-2)] p-3"
-            >
-              <div className="grid min-w-0 gap-0.5">
-                <p className="font-mono text-label-strong uppercase tracking-[0.06em] text-[var(--text-2)]">
-                  {session.current ? t("thisDevice") : session.id.slice(0, 8)}
-                </p>
-                <p className="break-words text-xs text-[var(--muted)]">
-                  {session.ip ?? t("unknownIp")} · {session.userAgent ?? t("unknownDevice")}
-                </p>
-                <p className="text-xs text-[var(--muted)]">
-                  {t("lastSeen", { time: formatTimestamp(session.lastSeenAt, locale) })}
-                </p>
-              </div>
-              <Button
-                compact
-                variant={session.current ? "secondary" : "danger"}
-                pending={revokeOne.isPending}
-                pendingLabel={t("revoking")}
-                onClick={() => void handleRevoke(session.id, session.current)}
+          {data.sessions.map((session) => {
+            const device = describeDevice(session.userAgent);
+            const ip = maskIp(session.ip);
+            return (
+              <li
+                key={session.id}
+                className="flex flex-wrap items-center justify-between gap-3 border border-[var(--line)] bg-[var(--surface-2)] p-3"
               >
-                {session.current ? t("signOutHere") : t("revoke")}
-              </Button>
-            </li>
-          ))}
+                <div className="grid min-w-0 gap-0.5">
+                  <p className="font-mono text-label-strong uppercase tracking-[0.06em] text-[var(--text-2)]">
+                    {session.current ? t("thisDevice") : (device ?? t("otherDevice"))}
+                  </p>
+                  <p className="break-words text-xs text-[var(--muted)]">
+                    {session.current && device ? `${device} · ` : null}
+                    {t("lastSeen", { time: formatTimestamp(session.lastSeenAt, locale) })}
+                  </p>
+                  <p className="text-xs text-[var(--muted)]">
+                    {ip ? t("ipLabel", { ip }) : t("unknownIp")}
+                  </p>
+                </div>
+                <Button
+                  compact
+                  variant={session.current ? "secondary" : "danger"}
+                  pending={revokeOne.isPending}
+                  pendingLabel={t("revoking")}
+                  onClick={() => void handleRevoke(session.id, session.current)}
+                >
+                  {session.current ? t("signOutHere") : t("revoke")}
+                </Button>
+              </li>
+            );
+          })}
         </ul>
       )}
     </FormSection>
@@ -209,8 +214,8 @@ function ActivityPanel() {
               </p>
               <p className="break-words text-xs text-[var(--muted)]">
                 <span dir="ltr">{formatTimestamp(event.createdAt, locale)}</span> ·{" "}
-                <span dir="ltr">{event.ip ?? t("unknownIp")}</span> ·{" "}
-                {event.userAgent ?? t("unknownDevice")}
+                {describeDevice(event.userAgent) ?? t("unknownDevice")} ·{" "}
+                {maskIp(event.ip) ? t("ipLabel", { ip: maskIp(event.ip) ?? "" }) : t("unknownIp")}
               </p>
             </li>
           ))}

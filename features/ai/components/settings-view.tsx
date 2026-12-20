@@ -5,6 +5,7 @@ import { useSessionExpiredRedirect } from "@/features/auth/hooks";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { LegalLinks } from "@/components/legal-links";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/state-panel";
 import { TextField } from "@/components/ui/text-field";
@@ -106,6 +107,7 @@ export function SettingsView() {
       </section>
 
       <DefaultModelSection settings={data} />
+      <LegalLinks className="justify-start" />
     </main>
   );
 }
