@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { StaticPageShell } from "@/components/static-page-shell";
 
@@ -16,6 +17,11 @@ export default async function AboutPage() {
       <p>{t("whatBody")}</p>
       <h2>{t("whoTitle")}</h2>
       <p>{t("whoBody")}</p>
+      <h2>{t("icpcTitle")}</h2>
+      <p>{t("icpcBody")}</p>
+      <p>
+        <Link href="/icpc">{t("icpcLink")}</Link>
+      </p>
       <p>
         <a href="mailto:support@upsolve.xyz">support@upsolve.xyz</a>
       </p>

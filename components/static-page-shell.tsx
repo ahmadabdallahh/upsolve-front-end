@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { cookies } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { LegalLinks } from "@/components/legal-links";
 import { Logo } from "@/components/logo";
-import { buttonStyles } from "@/components/ui/button-styles";
+import { StaticAuthLinks } from "@/components/static-auth-links";
 
 const LINK_CLASS =
   "inline-flex min-h-control items-center font-mono text-label uppercase tracking-label text-[var(--text-2)] hover:text-[var(--accent)]";
@@ -21,8 +20,6 @@ export async function StaticPageShell({
   const t = await getTranslations("StaticPages");
   const tFooter = await getTranslations("Landing.footer");
   const tHeader = await getTranslations("LandingHeader");
-  const tApp = await getTranslations("AppHeader");
-  const hasSession = (await cookies()).has("cfai.sid");
 
   const navLinks = [
     { href: "/", label: t("home") },
@@ -31,20 +28,6 @@ export async function StaticPageShell({
     { href: "/terms", label: tFooter("terms") },
     { href: "/support", label: tFooter("support") },
   ];
-  const authLinks = hasSession ? (
-    <Link href="/dashboard" className={buttonStyles({ compact: true })}>
-      {tApp("dashboard")}
-    </Link>
-  ) : (
-    <>
-      <Link href="/login" className={LINK_CLASS}>
-        {tFooter("login")}
-      </Link>
-      <Link href="/signup" className={buttonStyles({ compact: true })}>
-        {tHeader("signup")}
-      </Link>
-    </>
-  );
 
   return (
     <div className="min-h-dvh">
@@ -61,7 +44,9 @@ export async function StaticPageShell({
               </Link>
             ))}
           </nav>
-          <div className="flex flex-wrap items-center gap-3">{authLinks}</div>
+          <div className="flex flex-wrap items-center gap-3">
+            <StaticAuthLinks />
+          </div>
         </div>
       </header>
       <main id="main-content" className="mx-auto grid w-full max-w-4xl gap-6 px-5 py-12 sm:px-8">

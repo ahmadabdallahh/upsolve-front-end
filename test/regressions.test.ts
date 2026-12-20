@@ -107,10 +107,21 @@ describe("new regression coverage", () => {
         byokEndpoint: "/api/v1/ai/keys/:provider",
       }),
     );
-    expect(message).toContain("50 of 50");
+    expect(message).toContain("Daily AI section request limit reached: 50 of 50");
     expect(message).toContain("/api/v1/ai/keys/:provider");
     expect(message).not.toMatch(/tomorrow/i);
     document.documentElement.lang = "ar";
+    expect(
+      errorMessage(
+        new ApiError("quota", 429, "AI_USER_BUDGET_EXCEEDED", {
+          limit: 50,
+          used: 50,
+          remaining: 0,
+          resetAt: "2026-01-04T00:00:00.000Z",
+          byokEndpoint: "/api/v1/ai/keys/:provider",
+        }),
+      ),
+    ).toContain("طلبات أقسام الذكاء الاصطناعي");
     expect(
       errorMessage(
         new ApiError("quota", 429, "AI_USER_BUDGET_EXCEEDED", {

@@ -30,14 +30,13 @@ import PrivacyPage from "./privacy/page";
 import TermsPage from "./terms/page";
 import SupportPage from "./support/page";
 import DemoPage from "./demo/page";
+import IcpcPage from "./icpc/page";
 import UnsubscribePage from "./unsubscribe/page";
 import NotFound from "./not-found";
 
-const state = vi.hoisted(() => ({ hasSessionCookie: false }));
-
 vi.mock("next/headers", () => ({
   cookies: vi.fn(async () => ({
-    has: (name: string) => name === "cfai.sid" && state.hasSessionCookie,
+    has: () => false,
     get: (name: string) => (name === "language" ? { value: "en" } : undefined),
   })),
   headers: vi.fn(async () => new Headers({ "accept-language": "en" })),
@@ -53,9 +52,11 @@ vi.mock("next/navigation", () => ({
 }));
 
 vi.mock("@/features/landing/landing-page", () => ({
-  LandingPage: ({ hasSessionCookie }: { hasSessionCookie?: boolean }) => (
-    <div data-testid="landing" data-session-cookie={String(Boolean(hasSessionCookie))} />
-  ),
+  LandingPage: () => <div data-testid="landing" />,
+}));
+
+vi.mock("@/features/icpc/components/icpc-contests-list", () => ({
+  IcpcContestsList: () => <div data-testid="icpc-contests-list" />,
 }));
 
 vi.mock("@/features/auth/components/app-header", () => ({
@@ -250,16 +251,11 @@ async function renderPage(element: React.ReactNode) {
 describe("app routes smoke wiring", () => {
   afterEach(() => {
     cleanup();
-    state.hasSessionCookie = false;
   });
 
-  it("renders / and passes the session cookie to LandingPage", async () => {
+  it("renders / with LandingPage", async () => {
     await renderPage(Home());
-    expect(screen.getByTestId("landing")).toHaveAttribute("data-session-cookie", "false");
-    cleanup();
-    state.hasSessionCookie = true;
-    await renderPage(Home());
-    expect(screen.getByTestId("landing")).toHaveAttribute("data-session-cookie", "true");
+    expect(screen.getByTestId("landing")).toBeInTheDocument();
   });
 
   it("renders /login with parsed search params", async () => {
@@ -507,6 +503,17 @@ describe("app routes smoke wiring", () => {
       expect(screen.getByTestId("static-page-shell")).toBeInTheDocument();
     });
   }
+
+  it("renders /icpc as a public page with the ICPC contest list", async () => {
+    await renderPage(IcpcPage());
+    expect(screen.getByTestId("static-page-shell")).toBeInTheDocument();
+    expect(screen.getByTestId("icpc-contests-list")).toBeInTheDocument();
+  });
+
+  it("links About to the ICPC Gym page", async () => {
+    await renderPage(AboutPage());
+    expect(screen.getByRole("link", { name: "icpcLink" })).toHaveAttribute("href", "/icpc");
+  });
 
   it("renders /demo as a fictional sample and labels the entered handle as illustrative", async () => {
     const element = await DemoPage({ searchParams: Promise.resolve({ handle: "tourist" }) });

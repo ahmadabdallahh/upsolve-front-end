@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetCsrfToken } from "@/lib/api/client";
-import { getContest, listContests } from "./api";
+import { getContest, listContests, listIcpcContests } from "./api";
 import { contestDetailFixture, contestSummaryFixture } from "@/test/fixtures/contests";
 
 function json(body: unknown, status = 200) {
@@ -33,6 +33,34 @@ describe("contests api", () => {
       new Headers((fetchMock.mock.calls[0][1] as RequestInit).headers).has("X-CSRF-Token"),
     ).toBe(false);
     expect(result.contests[0]?.contestId).toBe(1900);
+  });
+
+  it("loads the public ICPC contest list without CSRF", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(
+      json({
+        data: {
+          contests: [
+            {
+              contestId: 105000,
+              name: "ICPC Regional 2027",
+              phase: "BEFORE",
+              startTimeSeconds: 1767225600,
+              durationSeconds: 18000,
+              url: "https://codeforces.com/gym/105000",
+            },
+          ],
+        },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await listIcpcContests();
+
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8000/api/v1/contests/icpc");
+    expect(
+      new Headers((fetchMock.mock.calls[0][1] as RequestInit).headers).has("X-CSRF-Token"),
+    ).toBe(false);
+    expect(result.contests[0]?.contestId).toBe(105000);
   });
 
   it("loads a contest detail with optional handle override", async () => {

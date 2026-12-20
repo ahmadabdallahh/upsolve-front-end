@@ -79,7 +79,7 @@
     "metaTitle": "Upsolve — Codeforces Training Loop",
     "metaDescription": "Turn each Codeforces contest into next week’s training plan: missed opportunities, evidence-backed coaching, and Arabic/RTL support.",
     "hero": {
-      "kicker": "Built for competitive programmers · Arabic & RTL ready",
+      "kicker": "Built for ICPC teams & competitive programmers · Arabic & RTL ready",
       "titleBefore": "Train ",
       "titleAccent": "Smarter",
       "titleAfter": ".",
@@ -161,7 +161,8 @@
       "login": "Log in",
       "copyright": "© {year} Upsolve. All rights reserved.",
       "tagline": "Analyze · Fix · Train weekly",
-      "pricing": "Pricing & limits"
+      "pricing": "Pricing & limits",
+      "icpc": "ICPC Gym & regionals"
     },
     "marquee": {
       "ariaLabel": "Tracked topics",
@@ -197,10 +198,10 @@
       "kicker": "Free tier & pricing honesty",
       "title": "Free today. No paid tier yet.",
       "body": "Core training is free. Here are the exact AI limits, with no hidden upsell.",
-      "freeTitle": "50 analyses / day per account",
-      "freeBody": "50 server-key Gemini analyses per day per account. The remaining count is shown in Settings → AI and resets at 00:00 UTC.",
-      "sharedTitle": "Shared 1,000 / day ceiling",
-      "sharedBody": "Server-key analyses share a server-wide ceiling of 1,000 requests per day. If busy days hit it first, server AI pauses until 00:00 UTC.",
+      "freeTitle": "50 AI section requests / day (~10 analyses)",
+      "freeBody": "50 server-key Gemini AI section requests per day per account (each analysis uses up to 5 sections, about 10 analyses per day). Up to 10 new analyses per hour. The remaining count is shown in Settings → AI and resets at 00:00 UTC.",
+      "sharedTitle": "Shared 1,000 AI section requests / day ceiling",
+      "sharedBody": "Server-key AI section requests share a server-wide ceiling of 1,000 section requests per day. If busy days hit it first, server AI pauses until 00:00 UTC.",
       "byokTitle": "Bring your own key (BYOK)",
       "byokBody": "Add your own AI provider key to bypass server quotas and use your preferred models. You pay that provider directly.",
       "note": "There is no paid Upsolve subscription yet. Deterministic metrics and percentages are always free of AI quotas.",
@@ -471,7 +472,7 @@
       "errors": {
         "AI_INVALID_OUTPUT": "The AI returned an invalid response. Try again.",
         "AI_RATE_LIMITED": "The AI provider is receiving too many requests. Wait and try again.",
-        "AI_BUDGET_EXCEEDED": "The daily AI request budget was reached. Wait for the reset or add your own API key in Settings → AI.",
+        "AI_BUDGET_EXCEEDED": "The daily AI section request budget was reached. Wait for the reset or add your own API key in Settings → AI.",
         "AI_CONFIGURATION_ERROR": "The AI service is not configured correctly.",
         "CODEFORCES_HANDLE_REQUIRED": "Enter a Codeforces handle first.",
         "CODEFORCES_INVALID_HANDLE": "The Codeforces handle is invalid.",
@@ -524,7 +525,7 @@
         "AI_BASE_URL_REQUIRED": "Enter a base URL for the custom AI provider.",
         "ANALYSIS_SELECTION_EMPTY": "Choose at least one contest or a date range.",
         "TIMEOUT": "The request timed out. Try again.",
-        "AI_USER_BUDGET_EXCEEDED": "Daily AI limit reached. Add your own API key in Settings → AI to bypass the server quota, or wait for the reset."
+        "AI_USER_BUDGET_EXCEEDED": "Daily AI section request limit reached. Add your own API key in Settings → AI to bypass the server quota, or wait for the reset."
       },
       "cancelAnalysis": "Cancel analysis",
       "cancelling": "Cancelling",
@@ -537,7 +538,7 @@
       "errorHeading": "Analysis failed",
       "technicalDetails": "Technical details",
       "retryHint": "Retry reuses the original handle and scope.",
-      "quotaExceeded": "Daily AI limit reached: {used} of {limit} used ({remaining} remaining). Quota resets {reset}. Add your own API key via {byok} to bypass the server quota. Deterministic metrics are unaffected."
+      "quotaExceeded": "Daily AI section request limit reached: {used} of {limit} used ({remaining} remaining). Quota resets {reset}. Add your own API key via {byok} to bypass the server quota. Deterministic metrics are unaffected."
     },
     "scope": {
       "legend": "Analysis scope",
@@ -1214,9 +1215,9 @@
       "confirmDeleteKey": "Delete {provider} key?",
       "cancel": "Cancel",
       "recommendedNote": "Recommended default: Gemini 2.5 Flash for quick drafts, or a reasoning model for deeper coaching. Quality varies by provider and model.",
-      "quotaEyebrow": "Free tier and quota",
-      "quotaTitle": "Server AI usage today",
-      "quotaDescription": "Server Gemini analyses use a shared per-account daily allowance. All server-key analyses also share a server-wide ceiling of 1,000 requests per day, reset at 00:00 UTC. Adding your own provider key bypasses these server quotas; you pay your own provider directly."
+      "quotaEyebrow": "Free tier and section quota",
+      "quotaTitle": "Server AI section requests today",
+      "quotaDescription": "Server Gemini AI section requests use a shared per-account daily allowance of 50 per day (each analysis uses up to 5 sections, about 10 analyses per day). All server-key section requests also share a server-wide ceiling of 1,000 AI section requests per day, reset at 00:00 UTC. Up to 10 new analyses can be started per hour. Adding your own provider key bypasses these server quotas; you pay your own provider directly."
     },
     "defaultModel": {
       "saved": "Default model saved.",
@@ -1258,7 +1259,7 @@
       "validating": "Validating",
       "replaceKey": "Replace key",
       "saveKey": "Save key",
-      "keyHandlingNote": "Keys are encrypted at rest in the backend, only the last 4 characters are shown to you, and analysis context is sent directly to your selected provider. Your key bypasses the server Gemini daily quota, and deleting it removes it from the backend.",
+      "keyHandlingNote": "Keys are encrypted at rest in the backend, only the last 4 characters are shown to you, and analysis context is sent directly to your selected provider. Your key bypasses the server Gemini daily section-request quota, and deleting it removes it from the backend.",
       "keyHandlingLink": "How your key is handled",
       "keyHandlingHelpLink": "AI key help"
     },
@@ -1283,12 +1284,12 @@
       "action": "Add AI key"
     },
     "quota": {
-      "label": "Daily AI quota and free tier",
-      "loading": "Loading daily AI quota",
-      "unavailable": "Daily AI quota is unavailable right now. Server Gemini still works within its daily limit.",
-      "remaining": "Server Gemini quota: {remaining} of {limit} analyses left today ({used} used)",
+      "label": "Daily AI section request quota and free tier",
+      "loading": "Loading daily AI section request quota",
+      "unavailable": "Daily AI section request quota is unavailable right now. Server Gemini still works within its daily limit.",
+      "remaining": "Server AI section requests: {remaining} of {limit} left today ({used} used)",
       "reset": "Quota resets {date} (UTC).",
-      "byok": "Free tier includes {limit} server Gemini analyses per day per account, plus a shared server-wide ceiling of 1,000 requests per day; if that ceiling is reached, server AI pauses until 00:00 UTC. Bring your own API key to bypass these server quotas and use your provider directly:",
+      "byok": "Free tier includes {limit} server Gemini AI section requests per day per account (each analysis uses up to 5 sections, about 10 analyses per day), plus a shared server-wide ceiling of 1,000 AI section requests per day; if that ceiling is reached, server AI pauses until 00:00 UTC. Up to 10 new analyses can be started per hour. Bring your own API key to bypass these server quotas and use your provider directly:",
       "addKey": "Add a key in Settings → AI",
       "pricing": "Free-tier and BYOK details"
     },
@@ -2208,11 +2209,14 @@
     "about": {
       "eyebrow": "About",
       "title": "Upsolve turns every contest into next week’s training.",
-      "lead": "Upsolve is an independent Codeforces coaching tool built around one loop: review what a contest exposed, fix the biggest gap, and follow a weekly training plan.",
+      "lead": "Upsolve is an ICPC training loop powered by public Codeforces data: review what a contest exposed, fix the biggest gap, and follow a weekly training plan.",
       "whatTitle": "What it does",
       "whatBody": "It computes deterministic metrics from your public Codeforces submissions and rating history, adds evidence-backed AI interpretation, and turns the gaps into a practical weekly plan with automatic solve sync.",
       "whoTitle": "Who runs it",
-      "whoBody": "Upsolve is maintained by a small independent team of competitive-programming enthusiasts. Contact us at support@upsolve.xyz."
+      "whoBody": "Upsolve is maintained by a small independent team of competitive-programming enthusiasts. Contact us at support@upsolve.xyz.",
+      "icpcTitle": "Built for ICPC teams, regionals, and coaches",
+      "icpcBody": "Upsolve is used by ICPC teams, coaches, and competitive programmers preparing for regionals. Coaches can review assigned students read-only, while each programmer follows their own contest review, weekly plan, and progress using public Codeforces data. Browse upcoming ICPC-format Gym and regional contests in the public ICPC Gym list.",
+      "icpcLink": "Browse ICPC Gym & regional contests"
     },
     "privacy": {
       "eyebrow": "Privacy policy",
@@ -2221,14 +2225,14 @@
       "dataTitle": "Account, Codeforces, and device data",
       "dataBody": "We store your username, email, optional profile fields and avatar, saved Codeforces handle, preferences, analyses and training plans. Analyses use public Codeforces handles, submissions, and rating history. Security sessions and activity logs store IP address and user-agent. We also send account, verification, security, and weekly digest emails to your email address.",
       "aiTitle": "AI provider data flow and BYOK keys",
-      "aiBody": "Server-key analyses send submission and metric context to the configured AI provider (Gemini) and are limited by a daily per-account quota shown in Settings → AI. Reports record the provider and model used. No payment details are collected by Upsolve.",
+      "aiBody": "Server-key AI section requests send submission and metric context to the configured AI provider (Gemini) and are limited by a daily per-account quota of 50 AI section requests per day (about 10 analyses; each analysis uses up to 5 sections), plus a shared server-wide ceiling of 1,000 AI section requests per day, with the current usage shown in Settings → AI. Reports record the provider and model used. No payment details are collected by Upsolve.",
       "retentionTitle": "Retention periods and deletion",
       "retentionBody": "Account and profile data: kept while your account is active. Deactivated accounts remain stored until you reactivate or permanently delete them. Analyses, reports, and training plans: kept until you delete each item or delete your account; regenerated plans archive previous weeks in your plan history. Security sessions and activity logs (IP address and user-agent): kept until you delete your account. BYOK keys: kept until you delete the key or your account. Local browser analytics events: up to the 200 most recent events remain in localStorage until you clear site data. Weekly digest unsubscribe state: kept while your account exists. Deleting your account permanently removes account data after password re-authentication; Export JSON or CSV from Settings at any time.",
       "rightsTitle": "Contact",
       "rightsBody": "Questions or deletion requests: support@upsolve.xyz. You can export or delete your data from Settings. We never sell personal data.",
       "operatorTitle": "Operator and jurisdiction",
       "operatorBody": "Upsolve is operated by the Upsolve team, an independent team of competitive-programming enthusiasts based in Egypt. You can reach us about this policy, jurisdiction, or your data at support@upsolve.xyz. This policy is governed by the laws of the Arab Republic of Egypt, and where local data-protection law gives you stronger rights, those rights still apply.",
-      "byokBody": "If you bring your own key (BYOK), the key and any custom base URL or model list are encrypted at rest in the backend, only the last four characters are shown back to you, and analysis context is sent directly to your selected provider using your key. Your key bypasses the server Gemini quota. Deleting the key in Settings removes it from the backend; you can revoke it at your provider at any time.",
+      "byokBody": "If you bring your own key (BYOK), the key and any custom base URL or model list are encrypted at rest in the backend, only the last four characters are shown back to you, and analysis context is sent directly to your selected provider using your key. Your key bypasses the server Gemini daily section-request quota. Deleting the key in Settings removes it from the backend; you can revoke it at your provider at any time.",
       "cookiesTitle": "Cookies and local storage",
       "cookiesBody": "We use a session cookie to keep you signed in, a language cookie (one year) to remember English or Arabic, and a theme preference in localStorage. We also store preferences, the last-visit timestamp, feedback, and analytics events in localStorage. We do not use advertising cookies.",
       "analyticsTitle": "Analytics disclosure",
@@ -2263,9 +2267,9 @@
       "freshnessBody": "Each analysis uses the snapshot fetched when it runs. Contests and training sync fetch fresh public data. Windows may use rating-update cutoffs when contest metadata is unavailable.",
       "supportTitle": "Support",
       "supportBody": "Email support@upsolve.xyz with your username and analysis ID if something looks wrong.",
-      "keyBody": "BYOK keys are encrypted at rest in the backend, only the last four characters are returned to the UI, and requests go to your chosen provider with your key. Custom base URLs and model lists are stored with the key. Deleting a key in Settings removes it from the backend; your key bypasses the server Gemini daily quota, while server-key analyses share a daily per-account quota. These server-key analyses also share a server-wide ceiling of 1,000 requests per day, which can pause server AI earlier on busy days.",
+      "keyBody": "BYOK keys are encrypted at rest in the backend, only the last four characters are returned to the UI, and requests go to your chosen provider with your key. Custom base URLs and model lists are stored with the key. Deleting a key in Settings removes it from the backend; your key bypasses the server Gemini daily section-request quota, while server-key AI section requests share a quota of 50 per day per account (each analysis uses up to 5 sections, about 10 analyses per day). These server-key requests also share a server-wide ceiling of 1,000 AI section requests per day, which can pause server AI earlier on busy days. Up to 10 new analyses can be started per hour.",
       "pricingTitle": "Free tier, limits, and pricing model",
-      "pricingBody": "The free tier includes 50 server Gemini analyses per day per account (the current limit is always shown in Settings → AI and resets at 00:00 UTC). Server-key analyses also share a server-wide ceiling of 1,000 requests per day; if that ceiling is reached first, server AI pauses until 00:00 UTC. Percentages in the report stay deterministic. Bringing your own AI API key (BYOK) bypasses the server quotas and lets you use your own provider models; you pay that provider directly under its pricing. There is no paid Upsolve subscription yet."
+      "pricingBody": "The free tier includes 50 server Gemini AI section requests per day per account (each analysis uses up to 5 AI sections, so about 10 analyses per day; the current limit is always shown in Settings → AI and resets at 00:00 UTC). Up to 10 new analyses can be started per hour. Server-key section requests also share a server-wide ceiling of 1,000 AI section requests per day; if that ceiling is reached first, server AI pauses until 00:00 UTC. Percentages in the report stay deterministic. Bringing your own AI API key (BYOK) bypasses the server quotas and lets you use your own provider models; you pay that provider directly under its pricing. There is no paid Upsolve subscription yet."
     },
     "support": {
       "eyebrow": "Support",
@@ -2348,7 +2352,24 @@
         "problem6": "Binary search on the answer"
       }
     },
-    "home": "Home"
+    "home": "Home",
+    "icpc": {
+      "eyebrow": "ICPC Gym & regionals",
+      "title": "ICPC Gym & regional contests",
+      "lead": "Live list from Codeforces Gym contest.list filtered to ICPC-format contests.",
+      "loading": "Loading ICPC contests…",
+      "error": "Could not load ICPC contests from Codeforces. Try again.",
+      "retrying": "Retrying…",
+      "retry": "Try again",
+      "empty": "No ICPC contests are listed right now.",
+      "contestIdLabel": "Contest ID",
+      "startLabel": "Start",
+      "durationLabel": "Duration",
+      "openLink": "Open in Codeforces Gym",
+      "sourceNote": "Public data from the Codeforces Gym contest list (type ICPC). Times are shown in your local timezone when available.",
+      "signupCta": "Create a free account",
+      "back": "Back to home"
+    }
   },
   "Unsubscribe": {
     "metaTitle": "Unsubscribe from weekly digest",

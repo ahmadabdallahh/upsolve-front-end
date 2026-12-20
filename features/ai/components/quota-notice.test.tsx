@@ -61,9 +61,9 @@ describe("AI quota UI", () => {
 
   it("shows remaining quota, reset time, BYOK bypass path, and pricing link before hitting the limit", () => {
     renderWithQuery(<AiQuotaNotice />);
-    expect(
-      screen.getByText(/Server Gemini quota: 38 of 50 analyses left today/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Server AI section requests: 38 of 50 left today/)).toBeInTheDocument();
+    expect(screen.getByText(/about 10 analyses per day/)).toBeInTheDocument();
+    expect(screen.getByText(/Up to 10 new analyses can be started per hour/)).toBeInTheDocument();
     expect(screen.getByText(/Quota resets/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Add a key in Settings → AI" })).toHaveAttribute(
       "href",
@@ -87,11 +87,13 @@ describe("AI quota UI", () => {
   it("shows loading and unavailable states", () => {
     hooks.query = { ...hooks.query, isPending: true, data: undefined };
     renderWithQuery(<AiQuotaNotice />);
-    expect(screen.getByRole("status")).toHaveTextContent("Loading daily AI quota");
+    expect(screen.getByRole("status")).toHaveTextContent("Loading daily AI section request quota");
     cleanup();
     hooks.query = { ...hooks.query, isPending: false, isError: true, data: undefined };
     renderWithQuery(<AiQuotaNotice />);
-    expect(screen.getByRole("status")).toHaveTextContent("Daily AI quota is unavailable right now");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Daily AI section request quota is unavailable right now",
+    );
   });
 
   it("links BYOK key form to privacy/help key handling and legal pages", () => {

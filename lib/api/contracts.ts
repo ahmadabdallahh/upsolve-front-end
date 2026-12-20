@@ -664,6 +664,18 @@ export const contestsResponseSchema = z.object({
   nextCursor: z.string().nullable(),
 });
 
+export const icpcContestSchema = z.object({
+  contestId: positiveInt,
+  name: z.string().min(1),
+  phase: z.string().min(1),
+  startTimeSeconds: z.number().int().nonnegative().nullable().optional(),
+  durationSeconds: z.number().int().nonnegative().nullable().optional(),
+  url: z.string().url(),
+});
+export const icpcContestsResponseSchema = z.object({
+  contests: z.array(icpcContestSchema),
+});
+
 export const contestProblemSchema = z.object({
   problemIdentity: z.string(),
   problemIndex: z.string(),
@@ -905,6 +917,7 @@ export type CoachLinkStudent = z.infer<
   typeof adminCoachLinkStudentsResponseSchema
 >["students"][number];
 export type ContestSummary = z.infer<typeof contestSummarySchema>;
+export type IcpcContest = z.infer<typeof icpcContestSchema>;
 export type ContestWindowSource = z.infer<typeof contestWindowSourceSchema>;
 export type ContestProblemStatus = z.infer<typeof contestProblemStatusSchema>;
 export type MissedOpportunityPriority = z.infer<typeof missedOpportunityPrioritySchema>;

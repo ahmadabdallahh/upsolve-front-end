@@ -5,13 +5,11 @@ import en from "@/messages/en.json";
 import { StaticPageShell } from "./static-page-shell";
 
 const mocks = vi.hoisted(() => ({
-  hasSession: false,
+  session: { data: undefined as unknown, isPending: false },
 }));
 
-vi.mock("next/headers", () => ({
-  cookies: async () => ({
-    has: (name: string) => name === "cfai.sid" && mocks.hasSession,
-  }),
+vi.mock("@/features/auth/hooks", () => ({
+  useSessionQuery: () => mocks.session,
 }));
 
 vi.mock("next-intl/server", async () => {
@@ -45,7 +43,7 @@ async function renderShell() {
 
 describe("StaticPageShell", () => {
   beforeEach(() => {
-    mocks.hasSession = false;
+    mocks.session = { data: undefined, isPending: false };
   });
 
   afterEach(() => cleanup());
@@ -66,13 +64,26 @@ describe("StaticPageShell", () => {
     }
     expect(screen.getAllByRole("link", { name: "Log in" })[0]).toHaveAttribute("href", "/login");
     expect(screen.getAllByRole("link", { name: "Sign up" })[0]).toHaveAttribute("href", "/signup");
+    expect(screen.queryByRole("link", { name: "Dashboard" })).not.toBeInTheDocument();
     expect(header).toBeInTheDocument();
     expect(document.querySelector("footer")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "About" })).toHaveAttribute("href", "/about");
   });
 
-  it("shows the dashboard link when the session cookie is present", async () => {
-    mocks.hasSession = true;
+  it("keeps login and signup visible while the session request is pending", async () => {
+    mocks.session = { data: undefined, isPending: true };
+    await renderShell();
+
+    expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login");
+    expect(screen.getByRole("link", { name: "Sign up" })).toHaveAttribute("href", "/signup");
+    expect(screen.queryByRole("link", { name: "Dashboard" })).not.toBeInTheDocument();
+  });
+
+  it("shows the dashboard link only when the session resolves", async () => {
+    mocks.session = {
+      data: { id: "user-1", username: "coder" },
+      isPending: false,
+    };
     await renderShell();
 
     expect(screen.getByRole("link", { name: "Dashboard" })).toHaveAttribute("href", "/dashboard");

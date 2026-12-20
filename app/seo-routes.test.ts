@@ -26,7 +26,16 @@ describe("SEO routes", () => {
   it("publishes public pages in sitemap.xml", () => {
     const urls = sitemap().map((entry) => new URL(entry.url).pathname);
     expect(urls).toEqual(
-      expect.arrayContaining(["/", "/demo", "/about", "/help", "/privacy", "/terms", "/support"]),
+      expect.arrayContaining([
+        "/",
+        "/demo",
+        "/icpc",
+        "/about",
+        "/help",
+        "/privacy",
+        "/terms",
+        "/support",
+      ]),
     );
     expect(urls).not.toContain("/login");
     expect(urls).not.toContain("/signup");

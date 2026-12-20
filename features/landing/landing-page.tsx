@@ -17,10 +17,10 @@ import { StepsSection } from "./steps-section";
 import type { OpenAuth } from "./types";
 import { useLandingMotion } from "./use-landing-motion";
 
-export function LandingPage({ hasSessionCookie = false }: { hasSessionCookie?: boolean }) {
+export function LandingPage() {
   const rootRef = useRef<HTMLDivElement>(null);
   const [authMode, setAuthMode] = useState<AuthMode | null>(null);
-  const session = useSessionQuery(hasSessionCookie);
+  const session = useSessionQuery();
   const locale = useLocale();
   useLandingMotion(rootRef, locale);
 
@@ -42,7 +42,7 @@ export function LandingPage({ hasSessionCookie = false }: { hasSessionCookie?: b
       <div id="v7" ref={rootRef}>
         <LandingHeader
           user={session.data}
-          sessionPending={hasSessionCookie && session.isPending}
+          sessionPending={session.isPending}
           onOpenAuth={openAuth}
         />
         <main id="main-content" tabIndex={-1}>

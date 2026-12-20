@@ -33,6 +33,9 @@ export function LandingFooter({ onOpenAuth }: { onOpenAuth: OpenAuth }) {
                 <Link href="/demo">{t("sample")}</Link>
               </li>
               <li>
+                <Link href="/icpc">{t("icpc")}</Link>
+              </li>
+              <li>
                 <Link href="/signup" onClick={(event) => onOpenAuth("signup", event)}>
                   {t("getStarted")}
                 </Link>

@@ -4,6 +4,7 @@ import {
   analysisReportSchema,
   analysisResponseSchema,
   analysisStatusSchema,
+  icpcContestsResponseSchema,
   recommendedProblemSchema,
   trainingPlanItemSchema,
   trainingPlanResultSchema,
@@ -327,5 +328,39 @@ describe("training contracts", () => {
         stats: { ...stats, completionRatio: 1 },
       }).success,
     ).toBe(true);
+  });
+
+  it("validates the public ICPC contest list contract", () => {
+    const payload = {
+      contests: [
+        {
+          contestId: 105000,
+          name: "ICPC Regional 2027",
+          phase: "BEFORE",
+          startTimeSeconds: 1767225600,
+          durationSeconds: 18000,
+          url: "https://codeforces.com/gym/105000",
+        },
+        {
+          contestId: 105001,
+          name: "ICPC Warmup",
+          phase: "FINISHED",
+          startTimeSeconds: null,
+          durationSeconds: null,
+          url: "https://codeforces.com/gym/105001",
+        },
+      ],
+    };
+    expect(icpcContestsResponseSchema.parse(payload).contests).toHaveLength(2);
+    expect(
+      icpcContestsResponseSchema.safeParse({
+        contests: [{ ...payload.contests[0], url: "not-a-url" }],
+      }).success,
+    ).toBe(false);
+    expect(
+      icpcContestsResponseSchema.safeParse({
+        contests: [{ ...payload.contests[0], contestId: 0 }],
+      }).success,
+    ).toBe(false);
   });
 });

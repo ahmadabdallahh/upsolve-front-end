@@ -87,6 +87,21 @@ describe("SettingsView BYOK step-up", () => {
     mocks.setPreference.mockReset();
   });
 
+  it("explains the server AI section request quota and analysis rate limit", () => {
+    render(
+      <I18nProvider initialLocale="en" initialMessages={messages}>
+        <SettingsView />
+      </I18nProvider>,
+    );
+
+    expect(
+      screen.getByRole("heading", { name: "Server AI section requests today" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/50 per day/)).toBeInTheDocument();
+    expect(screen.getByText(/1,000 AI section requests per day/)).toBeInTheDocument();
+    expect(screen.getByText(/Up to 10 new analyses can be started per hour/)).toBeInTheDocument();
+  });
+
   it("collects the current password for key deletion and default model changes", async () => {
     mocks.deleteKey.mockResolvedValueOnce({ provider: "gemini" });
     mocks.setPreference.mockResolvedValueOnce({

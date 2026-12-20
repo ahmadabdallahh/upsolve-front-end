@@ -7,7 +7,7 @@ export function cn(...values: Array<string | false | null | undefined>) {
 
 const EN_API_ERRORS: Record<string, string> = {
   AI_USER_BUDGET_EXCEEDED:
-    "Daily server AI limit reached. Add your own API key in Settings → AI to bypass the server quota, or wait for the reset.",
+    "Daily server AI section request limit reached. Add your own API key in Settings → AI to bypass the server quota, or wait for the reset.",
   AI_KEY_INVALID: "The API key was rejected by the provider. Check it and try again.",
   AI_BASE_URL_INVALID: "The custom base URL is invalid.",
   AI_BASE_URL_REQUIRED: "Enter a base URL for the custom provider.",
@@ -29,9 +29,9 @@ const AR_API_ERRORS: Record<string, string> = {
   AI_INVALID_OUTPUT: "أعاد الذكاء الاصطناعي استجابة غير صالحة. حاول مرة أخرى.",
   AI_RATE_LIMITED: "يتلقى مزوّد الذكاء الاصطناعي طلبات كثيرة. انتظر ثم حاول مرة أخرى.",
   AI_USER_BUDGET_EXCEEDED:
-    "تم الوصول إلى الحد اليومي للذكاء الاصطناعي على الخادم. أضف مفتاح API خاصًا بك من الإعدادات ← الذكاء الاصطناعي لتجاوز حصة الخادم، أو انتظر إعادة التعيين.",
+    "تم الوصول إلى الحد اليومي لطلبات أقسام الذكاء الاصطناعي على الخادم. أضف مفتاح API خاصًا بك من الإعدادات ← الذكاء الاصطناعي لتجاوز حصة الخادم، أو انتظر إعادة التعيين.",
   AI_BUDGET_EXCEEDED:
-    "تم الوصول إلى الحد اليومي لطلبات الذكاء الاصطناعي. انتظر إعادة التعيين أو أضف مفتاح API خاصًا بك من الإعدادات ← الذكاء الاصطناعي.",
+    "تم الوصول إلى الحد اليومي لطلبات أقسام الذكاء الاصطناعي. انتظر إعادة التعيين أو أضف مفتاح API خاصًا بك من الإعدادات ← الذكاء الاصطناعي.",
   AI_CONFIGURATION_ERROR: "لم تتم تهيئة خدمة الذكاء الاصطناعي بشكل صحيح.",
   AI_KEY_INVALID: "رفض المزوّد مفتاح API. تحقق منه وحاول مرة أخرى.",
   AI_BASE_URL_INVALID: "عنوان URL الأساسي للمزوّد المخصص غير صالح.",
@@ -112,8 +112,8 @@ function quotaErrorMessage(details: unknown, arabic: boolean) {
     }
   })();
   return arabic
-    ? `تم الوصول إلى الحد اليومي للذكاء الاصطناعي: استُخدم ${used} من ${limit} (${remaining} متبقٍ). يعود الحد في ${reset}. أضف مفتاح API خاصًا بك عبر ${byokEndpoint} لتجاوز الحصة. المقاييس الحتمية لا تتأثر.`
-    : `Daily AI limit reached: ${used} of ${limit} used (${remaining} remaining). Quota resets ${reset}. Add your own API key via ${byokEndpoint} to bypass the server quota. Deterministic metrics are unaffected.`;
+    ? `تم الوصول إلى الحد اليومي لطلبات أقسام الذكاء الاصطناعي: استُخدم ${used} من ${limit} (${remaining} متبقٍ). يعود الحد في ${reset}. أضف مفتاح API خاصًا بك عبر ${byokEndpoint} لتجاوز الحصة. المقاييس الحتمية لا تتأثر.`
+    : `Daily AI section request limit reached: ${used} of ${limit} used (${remaining} remaining). Quota resets ${reset}. Add your own API key via ${byokEndpoint} to bypass the server quota. Deterministic metrics are unaffected.`;
 }
 
 export function errorMessage(error: unknown, fallback = "Something went wrong. Try again.") {

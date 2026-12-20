@@ -161,6 +161,7 @@ describe("AnalysisProgress quota errors", () => {
         />
       </I18nProvider>,
     );
+    expect(screen.getByRole("alert")).toHaveTextContent("Daily AI section request limit reached");
     expect(screen.getByRole("alert")).toHaveTextContent("50 of 50 used");
     expect(screen.getByRole("alert")).toHaveTextContent("/api/v1/ai/keys/:provider");
     expect(screen.getByRole("alert")).toHaveTextContent("Deterministic metrics are unaffected.");

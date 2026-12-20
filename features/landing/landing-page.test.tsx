@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   refresh: vi.fn(),
   track: vi.fn(),
   useLandingMotion: vi.fn(),
+  session: { data: undefined as unknown, isPending: false },
 }));
 
 vi.mock("next/navigation", () => ({
@@ -19,7 +20,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/lib/analytics", () => ({ track: mocks.track }));
 vi.mock("@/features/auth/hooks", () => ({
-  useSessionQuery: () => ({ data: undefined, isPending: false }),
+  useSessionQuery: () => mocks.session,
 }));
 vi.mock("@/features/auth/components/auth-dialog", () => ({
   AuthDialog: ({ initialMode, onClose }: { initialMode: string; onClose: () => void }) => (
@@ -45,8 +46,43 @@ function renderLanding() {
 describe("LandingPage", () => {
   beforeEach(() => {
     mocks.useLandingMotion.mockClear();
+    mocks.session = { data: undefined, isPending: false };
   });
   afterEach(cleanup);
+
+  it("shows login and signup to logged-out visitors even with a pending session", () => {
+    renderLanding();
+    const header = document.querySelector("header") as HTMLElement;
+    expect(within(header).getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login");
+    expect(within(header).getByRole("link", { name: "Sign up" })).toHaveAttribute(
+      "href",
+      "/signup",
+    );
+    expect(within(header).queryByRole("link", { name: "Open dashboard" })).not.toBeInTheDocument();
+
+    cleanup();
+    mocks.session = { data: undefined, isPending: true };
+    renderLanding();
+    const pendingHeader = document.querySelector("header") as HTMLElement;
+    expect(
+      within(pendingHeader).queryByRole("link", { name: "Open dashboard" }),
+    ).not.toBeInTheDocument();
+    expect(within(pendingHeader).queryByRole("link", { name: "Sign up" })).not.toBeInTheDocument();
+  });
+
+  it("shows the dashboard link to logged-in users", () => {
+    mocks.session = {
+      data: { id: "user-1", username: "coder" },
+      isPending: false,
+    };
+    renderLanding();
+    const header = document.querySelector("header") as HTMLElement;
+    expect(within(header).getByRole("link", { name: "Open dashboard" })).toHaveAttribute(
+      "href",
+      "/dashboard",
+    );
+    expect(within(header).queryByRole("link", { name: "Sign up" })).not.toBeInTheDocument();
+  });
 
   it("renders the hero and links to the sample report", () => {
     renderLanding();
@@ -120,10 +156,10 @@ describe("LandingPage", () => {
           kicker: "Free tier & pricing honesty",
           title: "Free today. No paid tier yet.",
           body: "Core training is free.",
-          freeTitle: "50 analyses / day per account",
-          freeBody: "50 server-key Gemini analyses per day per account.",
-          sharedTitle: "Shared 1,000 / day ceiling",
-          sharedBody: "Server-key analyses share 1,000 requests per day.",
+          freeTitle: "50 AI section requests / day (~10 analyses)",
+          freeBody: "50 server-key Gemini AI section requests per day per account.",
+          sharedTitle: "Shared 1,000 AI section requests / day ceiling",
+          sharedBody: "Server-key AI section requests share 1,000 section requests per day.",
           byokTitle: "Bring your own key (BYOK)",
           byokBody: "Add your own AI provider key to bypass server quotas.",
           note: "There is no paid Upsolve subscription yet.",
@@ -146,8 +182,8 @@ describe("LandingPage", () => {
     expect(
       screen.getByRole("heading", { name: "Free today. No paid tier yet." }),
     ).toBeInTheDocument();
-    expect(screen.getByText("50 analyses / day per account")).toBeInTheDocument();
-    expect(screen.getByText("Shared 1,000 / day ceiling")).toBeInTheDocument();
+    expect(screen.getByText("50 AI section requests / day (~10 analyses)")).toBeInTheDocument();
+    expect(screen.getByText("Shared 1,000 AI section requests / day ceiling")).toBeInTheDocument();
     expect(screen.getByText("Bring your own key (BYOK)")).toBeInTheDocument();
     expect(screen.getByText("There is no paid Upsolve subscription yet.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Read full limits & methodology" })).toHaveAttribute(
@@ -188,6 +224,7 @@ describe("LandingPage", () => {
     renderLanding();
     const footer = document.querySelector("footer") as HTMLElement;
     expect(within(footer).getByRole("link", { name: "About" })).toHaveAttribute("href", "/about");
+    expect(footer.querySelector('a[href="/icpc"]')).toHaveTextContent(/ICPC|icpc/);
     expect(within(footer).getByRole("link", { name: "Help & Methodology" })).toHaveAttribute(
       "href",
       "/help",
