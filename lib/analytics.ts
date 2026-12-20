@@ -7,6 +7,8 @@ type AnalyticsEvent =
   | "first_analysis_started"
   | "analysis_completed"
   | "plan_created"
+  | "plan_completed"
+  | "training_item_completed"
   | "week2_return"
   | "report_useful"
   | "training_item_feedback";

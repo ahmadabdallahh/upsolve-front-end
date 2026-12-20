@@ -74,16 +74,53 @@ describe("new regression coverage", () => {
     expect(parseCustomModelsText(many).error).toMatch(/50/);
   });
 
-  it("does not require the backend share path field", () => {
+  it("validates share fields including path and createdAt", () => {
     expect(
       analysisShareSchema.parse({
         analysisId: "3f8c7a2e-9d6f-4b3a-b2d1-9d5e6f1a2b3c",
         token: "t",
         path: "/api/v1/shared/t",
+        createdAt: "2026-01-03T10:15:00.000Z",
       }),
     ).toEqual({
       analysisId: "3f8c7a2e-9d6f-4b3a-b2d1-9d5e6f1a2b3c",
       token: "t",
+      path: "/api/v1/shared/t",
+      createdAt: "2026-01-03T10:15:00.000Z",
     });
+    expect(
+      analysisShareSchema.safeParse({
+        analysisId: "3f8c7a2e-9d6f-4b3a-b2d1-9d5e6f1a2b3c",
+        token: "t",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("formats AI_USER_BUDGET_EXCEEDED details instead of try again tomorrow", () => {
+    document.documentElement.lang = "en";
+    const message = errorMessage(
+      new ApiError("quota", 429, "AI_USER_BUDGET_EXCEEDED", {
+        limit: 50,
+        used: 50,
+        remaining: 0,
+        resetAt: "2026-01-04T00:00:00.000Z",
+        byokEndpoint: "/api/v1/ai/keys/:provider",
+      }),
+    );
+    expect(message).toContain("50 of 50");
+    expect(message).toContain("/api/v1/ai/keys/:provider");
+    expect(message).not.toMatch(/tomorrow/i);
+    document.documentElement.lang = "ar";
+    expect(
+      errorMessage(
+        new ApiError("quota", 429, "AI_USER_BUDGET_EXCEEDED", {
+          limit: 50,
+          used: 50,
+          remaining: 0,
+          resetAt: "2026-01-04T00:00:00.000Z",
+          byokEndpoint: "/api/v1/ai/keys/:provider",
+        }),
+      ),
+    ).toContain("50");
   });
 });

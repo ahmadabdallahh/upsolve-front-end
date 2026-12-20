@@ -3,6 +3,7 @@ import { resetCsrfToken } from "@/lib/api/client";
 import {
   createAnalysisShare,
   fetchAnalysisExport,
+  getAnalysisShare,
   getSharedAnalysis,
   revokeAnalysisShare,
 } from "./api";
@@ -75,8 +76,48 @@ describe("report api", () => {
     expect((fetchMock.mock.calls[0][1] as RequestInit).credentials).toBe("include");
   });
 
+  it("reads existing share state without creating a link", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json({ data: { share: null } }))
+      .mockResolvedValueOnce(
+        json({
+          data: {
+            share: {
+              analysisId,
+              token: "base64url-token",
+              path: "/api/v1/shared/base64url-token",
+              createdAt: "2026-01-03T10:15:00.000Z",
+            },
+          },
+        }),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(getAnalysisShare(analysisId)).resolves.toEqual({ share: null });
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      `http://localhost:8000/api/v1/analyses/${analysisId}/share`,
+    );
+    expect((fetchMock.mock.calls[0][1] as RequestInit).method).toBe("GET");
+    expect(headers(fetchMock.mock.calls[0]).has("X-CSRF-Token")).toBe(false);
+
+    await expect(getAnalysisShare(analysisId)).resolves.toEqual({
+      share: {
+        analysisId,
+        token: "base64url-token",
+        path: "/api/v1/shared/base64url-token",
+        createdAt: "2026-01-03T10:15:00.000Z",
+      },
+    });
+  });
+
   it("creates and revokes a share link with CSRF", async () => {
-    const share = { analysisId, token: "base64url-token", path: "/api/v1/shared/base64url-token" };
+    const share = {
+      analysisId,
+      token: "base64url-token",
+      path: "/api/v1/shared/base64url-token",
+      createdAt: "2026-01-03T10:15:00.000Z",
+    };
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(json({ data: { csrfToken: "token-1" } }))
@@ -84,10 +125,7 @@ describe("report api", () => {
       .mockResolvedValueOnce(new Response(null, { status: 204 }));
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(createAnalysisShare(analysisId)).resolves.toEqual({
-      analysisId,
-      token: "base64url-token",
-    });
+    await expect(createAnalysisShare(analysisId)).resolves.toEqual(share);
     expect(fetchMock.mock.calls[1][0]).toBe(
       `http://localhost:8000/api/v1/analyses/${analysisId}/share`,
     );

@@ -5,15 +5,14 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { useSessionQuery } from "@/features/auth/hooks";
-import { useAiSettingsQuery } from "../hooks";
+import type { AiSettings } from "@/lib/api/contracts";
 
 const STORAGE_PREFIX = "upsolve:byok-toast:";
 
-export function ByokPrompt() {
+export function ByokPrompt({ aiSettings }: { aiSettings: AiSettings | undefined }) {
   const t = useTranslations("Ai.byokPrompt");
   const router = useRouter();
   const { data: user } = useSessionQuery();
-  const { data: aiSettings } = useAiSettingsQuery();
   const userId = user?.id;
   const needsKey = aiSettings !== undefined && aiSettings.credentials.length === 0;
 

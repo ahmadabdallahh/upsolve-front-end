@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { queryKeys } from "@/lib/api/query-keys";
 import type { TrainingPlanResult } from "@/lib/api/contracts";
 import {
+  useNextWeekTrainingPlanMutation,
   useRegenerateTrainingPlanMutation,
   useSyncTrainingPlanMutation,
   useUpdateTrainingItemMutation,
@@ -12,6 +13,7 @@ import {
 
 const mocks = vi.hoisted(() => ({
   regenerateTrainingPlan: vi.fn(),
+  nextWeekTrainingPlan: vi.fn(),
   syncTrainingPlan: vi.fn(),
   updateTrainingItem: vi.fn(),
 }));
@@ -45,8 +47,10 @@ function setup() {
 describe("training hooks", () => {
   afterEach(() => {
     mocks.regenerateTrainingPlan.mockReset();
+    mocks.nextWeekTrainingPlan.mockReset();
     mocks.syncTrainingPlan.mockReset();
     mocks.updateTrainingItem.mockReset();
+    window.localStorage.clear();
   });
 
   it("caches the regenerated plan on success", async () => {
@@ -135,5 +139,35 @@ describe("training hooks", () => {
     await waitFor(() =>
       expect(queryClient.getQueryState(queryKeys.trainingPlan)?.isInvalidated).toBe(true),
     );
+  });
+
+  it("caches next week's plan and tracks plan_created only on mutation success", async () => {
+    const { queryClient, wrapper } = setup();
+    mocks.nextWeekTrainingPlan.mockResolvedValueOnce(result);
+    const { result: hook } = renderHook(() => useNextWeekTrainingPlanMutation(), { wrapper });
+
+    await hook.current.mutateAsync();
+
+    expect(queryClient.getQueryData(queryKeys.trainingPlan)).toEqual(result);
+    const events = JSON.parse(window.localStorage.getItem("upsolve:analytics") ?? "[]") as {
+      event: string;
+      properties: Record<string, unknown>;
+    }[];
+    expect(events.map((entry) => entry.event)).toContain("plan_created");
+    expect(events.find((entry) => entry.event === "plan_created")?.properties).toEqual({
+      source: "next_week",
+    });
+  });
+
+  it("tracks training_item_completed when an item is marked done", async () => {
+    const { wrapper } = setup();
+    mocks.updateTrainingItem.mockResolvedValueOnce(result);
+    const { result: hook } = renderHook(() => useUpdateTrainingItemMutation(), { wrapper });
+
+    await hook.current.mutateAsync({ itemId: "item-1", status: "done" });
+    const events = JSON.parse(window.localStorage.getItem("upsolve:analytics") ?? "[]") as {
+      event: string;
+    }[];
+    expect(events.map((entry) => entry.event)).toContain("training_item_completed");
   });
 });

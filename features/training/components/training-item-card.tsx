@@ -5,7 +5,11 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { recordFeedback } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
-import type { TrainingPlanItem, TrainingPlanItemStatus } from "@/lib/api/contracts";
+import type {
+  TrainingPlanItem,
+  TrainingPlanItemStatus,
+  TrainingItemOrigin,
+} from "@/lib/api/contracts";
 
 export type TrainingItemAction = TrainingPlanItemStatus;
 
@@ -25,6 +29,11 @@ export function TrainingItemCard({
     pending: t("items.pending"),
     done: t("items.done"),
     skipped: t("items.skipped"),
+  };
+  const originLabel: Record<TrainingItemOrigin, string> = {
+    missed_contest: t("items.origin.missed_contest"),
+    attempted_unsolved: t("items.origin.attempted_unsolved"),
+    weak_tag: t("items.origin.weak_tag"),
   };
   const pending = pendingStatus !== null;
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -83,9 +92,12 @@ export function TrainingItemCard({
           </span>
         </div>
 
-        <p className="border-t border-[var(--line)] pt-3 text-sm leading-6 text-[var(--text-2)]">
-          {item.reason}
-        </p>
+        <div className="grid gap-1.5 border-t border-[var(--line)] pt-3">
+          <p className="font-mono text-label-strong uppercase tracking-[0.08em] text-[var(--accent)]">
+            {originLabel[item.origin]}
+          </p>
+          <p className="text-sm leading-6 text-[var(--text-2)]">{item.reason}</p>
+        </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-mono text-label uppercase tracking-label text-[var(--muted)]">

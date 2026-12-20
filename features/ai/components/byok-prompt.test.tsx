@@ -15,9 +15,6 @@ const state = vi.hoisted(() => ({
 vi.mock("@/features/auth/hooks", () => ({
   useSessionQuery: () => ({ data: state.user }),
 }));
-vi.mock("../hooks", () => ({
-  useAiSettingsQuery: () => ({ data: state.aiSettings }),
-}));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: state.push }),
 }));
@@ -37,10 +34,10 @@ function settingsWithKeys(count: number) {
   } as unknown as AiSettings;
 }
 
-function renderPrompt() {
+function renderPrompt(aiSettings: AiSettings | undefined = state.aiSettings) {
   return render(
     <I18nProvider initialLocale="en" initialMessages={en}>
-      <ByokPrompt />
+      <ByokPrompt aiSettings={aiSettings} />
     </I18nProvider>,
   );
 }
@@ -95,7 +92,7 @@ describe("ByokPrompt", () => {
     state.user = undefined;
     rerender(
       <I18nProvider initialLocale="en" initialMessages={en}>
-        <ByokPrompt />
+        <ByokPrompt aiSettings={state.aiSettings} />
       </I18nProvider>,
     );
     await waitFor(() => expect(state.toast).not.toHaveBeenCalled());

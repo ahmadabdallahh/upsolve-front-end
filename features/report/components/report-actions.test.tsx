@@ -11,6 +11,7 @@ const analysisId = "3f8c7a2e-9d6f-4b3a-b2d1-9d5e6f1a2b3c";
 
 const api = vi.hoisted(() => ({
   fetchAnalysisExport: vi.fn(),
+  getAnalysisShare: vi.fn(),
   createAnalysisShare: vi.fn(),
   revokeAnalysisShare: vi.fn(),
 }));
@@ -39,10 +40,12 @@ function renderActions() {
 describe("ReportActions", () => {
   beforeEach(() => {
     api.fetchAnalysisExport.mockResolvedValue(new Blob(["report"]));
+    api.getAnalysisShare.mockResolvedValue({ share: null });
     api.createAnalysisShare.mockResolvedValue({
       analysisId,
       token: "share-token",
       path: "/api/v1/shared/share-token",
+      createdAt: "2026-01-03T10:15:00.000Z",
     });
     api.revokeAnalysisShare.mockResolvedValue(undefined);
   });
@@ -103,7 +106,15 @@ describe("ReportActions", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Unauthorized");
   });
 
-  it("opens the share panel, creates a link, copies, and revokes it", async () => {
+  it("links directly to the training plan", () => {
+    renderActions();
+    expect(screen.getByRole("link", { name: "Open training plan" })).toHaveAttribute(
+      "href",
+      "/training",
+    );
+  });
+
+  it("opens the share panel, reads state without creating, creates only on click, copies, and revokes it", async () => {
     const user = userEvent.setup();
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
@@ -114,14 +125,18 @@ describe("ReportActions", () => {
 
     const region = await screen.findByRole("region", { name: "Public share link" });
     expect(region).not.toHaveAttribute("aria-modal");
+    expect(api.getAnalysisShare).toHaveBeenCalledWith(analysisId);
+    expect(api.createAnalysisShare).not.toHaveBeenCalled();
+    const createButton = await screen.findByRole("button", { name: "Create share link" });
     expect(api.createAnalysisShare).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole("button", { name: "Create share link" }));
+    await user.click(createButton);
 
     const input = await screen.findByRole("textbox", { name: "Public share link" });
     expect(api.createAnalysisShare).toHaveBeenCalledWith(analysisId);
     const expectedUrl = `${window.location.origin}/shared/share-token`;
     expect(input).toHaveValue(expectedUrl);
+    expect(screen.getByText(/Created/)).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Copy link" }));
     expect(writeText).toHaveBeenCalledWith(expectedUrl);
@@ -130,8 +145,51 @@ describe("ReportActions", () => {
     await user.click(screen.getByRole("button", { name: "Revoke link" }));
     await waitFor(() => expect(api.revokeAnalysisShare).toHaveBeenCalledWith(analysisId));
     expect(await screen.findByRole("status")).toHaveTextContent("Share link revoked.");
+    expect(await screen.findByRole("button", { name: "Create share link" })).toBeInTheDocument();
     expect(screen.queryByRole("textbox", { name: "Public share link" })).not.toBeInTheDocument();
     expect(queryClient.getQueryData(["shared", "report", "share-token"])).toBeUndefined();
+  });
+
+  it("shows an existing share with its real createdAt and revokes it", async () => {
+    api.getAnalysisShare.mockResolvedValueOnce({
+      share: {
+        analysisId,
+        token: "existing-token",
+        path: "/api/v1/shared/existing-token",
+        createdAt: "2026-01-03T10:15:00.000Z",
+      },
+    });
+    const user = userEvent.setup();
+    renderActions();
+    await user.click(screen.getByRole("button", { name: "Share report" }));
+
+    const input = await screen.findByRole("textbox", { name: "Public share link" });
+    expect(input).toHaveValue(`${window.location.origin}/shared/existing-token`);
+    expect(api.createAnalysisShare).not.toHaveBeenCalled();
+    expect(screen.getByText(/2026/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Revoke link" })).toBeInTheDocument();
+  });
+
+  it("shows loading and load-error states for existing share state", async () => {
+    let resolve!: (value: unknown) => void;
+    api.getAnalysisShare.mockReturnValueOnce(
+      new Promise((res) => {
+        resolve = res;
+      }),
+    );
+    const user = userEvent.setup();
+    renderActions();
+    await user.click(screen.getByRole("button", { name: "Share report" }));
+    expect(screen.getByText("Checking share status")).toBeInTheDocument();
+    resolve({ share: null });
+    expect(await screen.findByRole("button", { name: "Create share link" })).toBeInTheDocument();
+
+    cleanup();
+    api.getAnalysisShare.mockRejectedValueOnce(new Error("load boom"));
+    renderActions();
+    await user.click(screen.getByRole("button", { name: "Share report" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("load boom");
+    expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
   });
 
   it("moves focus into the region and restores it on Escape", async () => {
@@ -164,7 +222,7 @@ describe("ReportActions", () => {
     renderActions();
 
     await user.click(screen.getByRole("button", { name: "Share report" }));
-    await user.click(screen.getByRole("button", { name: "Create share link" }));
+    await user.click(await screen.findByRole("button", { name: "Create share link" }));
     await screen.findByRole("textbox", { name: "Public share link" });
     await user.click(screen.getByRole("button", { name: "Copy link" }));
 
@@ -185,7 +243,7 @@ describe("ReportActions", () => {
     renderActions();
 
     await user.click(screen.getByRole("button", { name: "Share report" }));
-    await user.click(screen.getByRole("button", { name: "Create share link" }));
+    await user.click(await screen.findByRole("button", { name: "Create share link" }));
     await screen.findByRole("textbox", { name: "Public share link" });
     await user.click(screen.getByRole("button", { name: "Copy link" }));
 
@@ -198,7 +256,7 @@ describe("ReportActions", () => {
     renderActions();
 
     await user.click(screen.getByRole("button", { name: "Share report" }));
-    await user.click(screen.getByRole("button", { name: "Create share link" }));
+    await user.click(await screen.findByRole("button", { name: "Create share link" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("boom");
     expect(screen.getByRole("button", { name: "Create share link" })).toBeEnabled();
@@ -219,7 +277,7 @@ describe("ReportActions", () => {
     renderActions();
 
     await user.click(screen.getByRole("button", { name: "Share report" }));
-    await user.click(screen.getByRole("button", { name: "Create share link" }));
+    await user.click(await screen.findByRole("button", { name: "Create share link" }));
     await screen.findByRole("textbox", { name: "Public share link" });
     await user.click(screen.getByRole("button", { name: "Revoke link" }));
 

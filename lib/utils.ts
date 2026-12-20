@@ -1,10 +1,13 @@
 import { getRuntimePreferences } from "@/lib/preferences";
+import { aiQuotaDetailsSchema } from "@/lib/api/contracts";
 
 export function cn(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
 }
 
 const EN_API_ERRORS: Record<string, string> = {
+  AI_USER_BUDGET_EXCEEDED:
+    "Daily server AI limit reached. Add your own API key in Settings → AI to bypass the server quota, or wait for the reset.",
   AI_KEY_INVALID: "The API key was rejected by the provider. Check it and try again.",
   AI_BASE_URL_INVALID: "The custom base URL is invalid.",
   AI_BASE_URL_REQUIRED: "Enter a base URL for the custom provider.",
@@ -25,7 +28,10 @@ const EN_API_ERRORS: Record<string, string> = {
 const AR_API_ERRORS: Record<string, string> = {
   AI_INVALID_OUTPUT: "أعاد الذكاء الاصطناعي استجابة غير صالحة. حاول مرة أخرى.",
   AI_RATE_LIMITED: "يتلقى مزوّد الذكاء الاصطناعي طلبات كثيرة. انتظر ثم حاول مرة أخرى.",
-  AI_BUDGET_EXCEEDED: "تم الوصول إلى الحد اليومي لطلبات الذكاء الاصطناعي. حاول غدًا.",
+  AI_USER_BUDGET_EXCEEDED:
+    "تم الوصول إلى الحد اليومي للذكاء الاصطناعي على الخادم. أضف مفتاح API خاصًا بك من الإعدادات ← الذكاء الاصطناعي لتجاوز حصة الخادم، أو انتظر إعادة التعيين.",
+  AI_BUDGET_EXCEEDED:
+    "تم الوصول إلى الحد اليومي لطلبات الذكاء الاصطناعي. انتظر إعادة التعيين أو أضف مفتاح API خاصًا بك من الإعدادات ← الذكاء الاصطناعي.",
   AI_CONFIGURATION_ERROR: "لم تتم تهيئة خدمة الذكاء الاصطناعي بشكل صحيح.",
   AI_KEY_INVALID: "رفض المزوّد مفتاح API. تحقق منه وحاول مرة أخرى.",
   AI_BASE_URL_INVALID: "عنوان URL الأساسي للمزوّد المخصص غير صالح.",
@@ -89,9 +95,34 @@ const AR_API_ERRORS: Record<string, string> = {
   PAYLOAD_TOO_LARGE: "البيانات المرسلة كبيرة جدًا.",
 };
 
+function quotaErrorMessage(details: unknown, arabic: boolean) {
+  const parsed = aiQuotaDetailsSchema.safeParse(details);
+  if (!parsed.success) return null;
+  const { limit, used, remaining, resetAt, byokEndpoint } = parsed.data;
+  const reset = (() => {
+    const date = new Date(resetAt);
+    if (Number.isNaN(date.getTime())) return resetAt;
+    try {
+      return new Intl.DateTimeFormat(formattingLocale(), {
+        dateStyle: "medium",
+        timeStyle: "short",
+      }).format(date);
+    } catch {
+      return resetAt;
+    }
+  })();
+  return arabic
+    ? `تم الوصول إلى الحد اليومي للذكاء الاصطناعي: استُخدم ${used} من ${limit} (${remaining} متبقٍ). يعود الحد في ${reset}. أضف مفتاح API خاصًا بك عبر ${byokEndpoint} لتجاوز الحصة. المقاييس الحتمية لا تتأثر.`
+    : `Daily AI limit reached: ${used} of ${limit} used (${remaining} remaining). Quota resets ${reset}. Add your own API key via ${byokEndpoint} to bypass the server quota. Deterministic metrics are unaffected.`;
+}
+
 export function errorMessage(error: unknown, fallback = "Something went wrong. Try again.") {
   const arabic = formattingLocale() === "ar-u-nu-latn";
   if (error && typeof error === "object" && "code" in error && typeof error.code === "string") {
+    if (error.code === "AI_USER_BUDGET_EXCEEDED" && "details" in error) {
+      const detailed = quotaErrorMessage(error.details, arabic);
+      if (detailed) return detailed;
+    }
     const map = arabic ? AR_API_ERRORS : EN_API_ERRORS;
     const localized = map[error.code];
     if (localized) return localized;

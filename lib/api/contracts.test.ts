@@ -197,6 +197,7 @@ describe("analysis contracts", () => {
 
 const planId = "8b2f7c55-0f8f-4a4d-9d9d-7f9f32a1b2c3";
 const trainingItem = {
+  origin: "weak_tag",
   id: "c4721c7d-5b90-4743-8db9-7ab3dfd95754",
   planId,
   problemIdentity: "1920C",
@@ -258,9 +259,15 @@ describe("training contracts", () => {
     ).toBe(true);
   });
 
-  it("rejects invalid statuses and malformed UUIDs", () => {
+  it("rejects invalid statuses, origins, and malformed UUIDs", () => {
     expect(trainingPlanItemSchema.safeParse({ ...trainingItem, status: "unknown" }).success).toBe(
       false,
+    );
+    expect(trainingPlanItemSchema.safeParse({ ...trainingItem, origin: "other" }).success).toBe(
+      false,
+    );
+    expect(trainingPlanItemSchema.parse({ ...trainingItem, origin: "missed_contest" }).origin).toBe(
+      "missed_contest",
     );
     expect(trainingPlanSchema.safeParse({ ...plan, status: "closed" }).success).toBe(false);
     expect(trainingPlanSchema.safeParse({ ...plan, id: "not-a-uuid" }).success).toBe(false);

@@ -29,6 +29,7 @@ export function makeItem(overrides: Partial<TrainingPlanItem> = {}): TrainingPla
     rating: 1200,
     tags: ["dp"],
     reason: "Build confidence with arrays.",
+    origin: "weak_tag",
     status: "pending",
     completedAt: null,
     skippedAt: null,

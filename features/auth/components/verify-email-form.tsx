@@ -10,6 +10,7 @@ import { TextField } from "@/components/ui/text-field";
 import { useValidationMessage } from "@/components/use-validation-message";
 import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/utils";
+import { safeNextPath } from "@/lib/return-to";
 import { track } from "@/lib/analytics";
 import { useResendVerificationMutation, useVerifyEmailMutation } from "../hooks";
 import {
@@ -34,6 +35,7 @@ export function VerifyEmailForm({
   const router = useRouter();
   const verifyMutation = useVerifyEmailMutation();
   const resendMutation = useResendVerificationMutation();
+  const next = safeNextPath(initialNext);
   const [resendMessage, setResendMessage] = useState<string | null>(null);
   const [resendKind, setResendKind] = useState<"success" | "error">("success");
   const [cooldown, setCooldown] = useState(0);
@@ -71,7 +73,7 @@ export function VerifyEmailForm({
       await verifyMutation.mutateAsync(toVerifyEmailPayload(values));
       track("email_verified");
       const params = new URLSearchParams({ email: values.email, verified: "1" });
-      if (initialNext) params.set("next", initialNext);
+      if (next) params.set("next", next);
       router.replace(`/login?${params.toString()}`);
     } catch (error) {
       setError("root", { message: errorMessage(error, t("verifyError")) });

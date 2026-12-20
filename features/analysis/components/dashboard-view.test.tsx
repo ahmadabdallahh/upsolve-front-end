@@ -1,0 +1,133 @@
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { I18nProvider } from "@/components/i18n-provider";
+import type { AiSettings } from "@/lib/api/contracts";
+import { DashboardView } from "./dashboard-view";
+import en from "@/messages/en.json";
+
+const state = vi.hoisted(() => ({
+  ai: {
+    data: undefined as AiSettings | undefined,
+    isPending: true,
+    isError: false,
+    refetch: vi.fn(),
+  },
+  aiCalls: 0,
+  user: { id: "22222222-2222-4222-8222-222222222222", codeforcesHandle: "" },
+  streamPhase: "idle",
+  push: vi.fn(),
+  toast: vi.fn(),
+}));
+
+vi.mock("@/features/ai/hooks", () => ({
+  useAiSettingsQuery: () => {
+    state.aiCalls += 1;
+    return state.ai;
+  },
+}));
+vi.mock("@/features/auth/hooks", () => ({
+  useSessionQuery: () => ({ data: state.user }),
+}));
+vi.mock("../use-analysis-stream", () => ({
+  useAnalysisStream: () => ({
+    state: { phase: state.streamPhase },
+    start: vi.fn(),
+    retry: vi.fn(),
+    reset: vi.fn(),
+    cancel: vi.fn(),
+    cancelling: false,
+    cancelError: false,
+    pollError: null,
+  }),
+}));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: state.push }),
+}));
+vi.mock("sonner", () => ({ toast: (...args: unknown[]) => state.toast(...args) }));
+vi.mock("@/lib/analytics", () => ({ trackReturnVisit: vi.fn() }));
+vi.mock("@/features/ai/components/run-ai-picker", () => ({
+  RunAiPicker: () => <div data-testid="run-ai-picker" />,
+}));
+vi.mock("./onboarding-card", () => ({ OnboardingCard: () => null }));
+vi.mock("./next-training-action", () => ({ NextTrainingAction: () => null }));
+vi.mock("./analysis-history", () => ({ AnalysisHistory: () => null }));
+vi.mock("./analysis-progress", () => ({ AnalysisProgress: () => null }));
+
+function renderDashboard() {
+  return render(
+    <I18nProvider initialLocale="en" initialMessages={en}>
+      <DashboardView />
+    </I18nProvider>,
+  );
+}
+
+const readySettings = {
+  credentials: [],
+  preference: null,
+  catalog: { providers: [], capabilities: [] },
+} as unknown as AiSettings;
+
+describe("DashboardView AI settings states", () => {
+  beforeEach(() => {
+    state.ai = {
+      data: undefined,
+      isPending: true,
+      isError: false,
+      refetch: vi.fn(),
+    };
+    state.aiCalls = 0;
+    state.user = { id: "22222222-2222-4222-8222-222222222222", codeforcesHandle: "" };
+    state.streamPhase = "idle";
+    state.push = vi.fn();
+    state.toast = vi.fn();
+    window.sessionStorage.clear();
+  });
+  afterEach(cleanup);
+
+  it("shows AI settings failure visibly while Advanced options are collapsed and retries", async () => {
+    const user = userEvent.setup();
+    const refetch = vi.fn();
+    state.ai = { data: undefined, isPending: false, isError: true, refetch };
+    renderDashboard();
+
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent("Could not load AI settings. Using server default.");
+    const details = document.querySelector("details");
+    expect(details).not.toHaveAttribute("open");
+    await user.click(screen.getByRole("button", { name: "Retry" }));
+    expect(refetch).toHaveBeenCalledOnce();
+  });
+
+  it("shows loading visibly outside collapsed details and keeps typed handle and focus", async () => {
+    const user = userEvent.setup();
+    const { rerender } = renderDashboard();
+
+    expect(document.querySelector("details")).not.toHaveAttribute("open");
+    expect(screen.getByRole("status", { name: "Loading AI settings" })).toBeInTheDocument();
+
+    const input = screen.getByRole("textbox", { name: "Codeforces handle" });
+    await user.type(input, "tourist");
+    expect(input).toHaveFocus();
+
+    state.ai = { data: readySettings, isPending: false, isError: false, refetch: vi.fn() };
+    rerender(
+      <I18nProvider initialLocale="en" initialMessages={en}>
+        <DashboardView />
+      </I18nProvider>,
+    );
+
+    const inputAfter = screen.getByRole("textbox", { name: "Codeforces handle" });
+    expect(inputAfter).toHaveValue("tourist");
+    expect(inputAfter).toHaveFocus();
+  });
+
+  it("passes AI settings to ByokPrompt without a duplicate settings query", async () => {
+    state.streamPhase = "streaming";
+    state.ai = { data: readySettings, isPending: false, isError: false, refetch: vi.fn() };
+    renderDashboard();
+
+    await waitFor(() => expect(state.toast).toHaveBeenCalled());
+    expect(state.aiCalls).toBe(1);
+  });
+});

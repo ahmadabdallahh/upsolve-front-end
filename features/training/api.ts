@@ -14,6 +14,10 @@ export function regenerateTrainingPlan(): Promise<TrainingPlanResult> {
   return apiFetch("/training/plan/regenerate", trainingPlanResultSchema, { method: "POST" });
 }
 
+export function nextWeekTrainingPlan(): Promise<TrainingPlanResult> {
+  return apiFetch("/training/plan/next-week", trainingPlanResultSchema, { method: "POST" });
+}
+
 export function syncTrainingPlan(): Promise<TrainingPlanResult> {
   return apiFetch("/training/plan/sync", trainingPlanResultSchema, { method: "POST" });
 }

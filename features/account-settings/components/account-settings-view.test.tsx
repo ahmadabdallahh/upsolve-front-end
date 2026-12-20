@@ -145,6 +145,7 @@ describe("AccountSettingsView", () => {
 
     expect(screen.getByRole("combobox", { name: "Theme" })).toHaveValue("system");
     expect(screen.getByRole("checkbox", { name: /Analysis emails/ })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: /Weekly summary/ })).toBeChecked();
     expect(screen.getByRole("button", { name: "Reset to defaults" })).toBeInTheDocument();
   });
 

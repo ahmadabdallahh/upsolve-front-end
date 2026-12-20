@@ -6,9 +6,10 @@ import { buttonStyles } from "@/components/ui/button";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/state-panel";
 import { useSessionExpiredRedirect } from "@/features/auth/hooks";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { track } from "@/lib/analytics";
 import {
+  useNextWeekTrainingPlanMutation,
   useRegenerateTrainingPlanMutation,
   useSyncTrainingPlanMutation,
   useTrainingPlanQuery,
@@ -25,15 +26,22 @@ export function TrainingView() {
   const locale = useLocale();
   const query = useTrainingPlanQuery();
   const regenerate = useRegenerateTrainingPlanMutation();
+  const nextWeek = useNextWeekTrainingPlanMutation();
   const sync = useSyncTrainingPlanMutation();
   const updateItem = useUpdateTrainingItemMutation();
   const sessionExpired = useSessionExpiredRedirect(query.error);
-  const mutationPending = regenerate.isPending || sync.isPending || updateItem.isPending;
+  const mutationPending =
+    regenerate.isPending || nextWeek.isPending || sync.isPending || updateItem.isPending;
 
-  const planId = query.data?.plan?.id;
+  const plan = query.data?.plan ?? null;
+  const completedPlanId = useRef<string | null>(null);
   useEffect(() => {
-    if (planId) track("plan_created");
-  }, [planId]);
+    if (!plan || plan.items.length === 0) return;
+    const done = plan.items.every((item) => item.status === "done");
+    if (!done || completedPlanId.current === plan.id) return;
+    completedPlanId.current = plan.id;
+    track("plan_completed", { planId: plan.id });
+  }, [plan]);
 
   if (query.isPending) return <PageSkeleton label={t("loading")} />;
 
@@ -96,6 +104,7 @@ export function TrainingView() {
             plan={data.plan}
             locale={locale}
             regenerate={regenerate}
+            nextWeek={nextWeek}
             sync={sync}
             disabled={mutationPending}
           />

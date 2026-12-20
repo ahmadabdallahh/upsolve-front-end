@@ -6,7 +6,7 @@ import { ApiError } from "@/lib/api/client";
 import type { TrainingPlanResult } from "@/lib/api/contracts";
 import { formatDate } from "@/lib/utils";
 import { TrainingView } from "./training-view";
-import { makeHistory, makeItem, makePlan, makeResult } from "@/test/fixtures/training";
+import { baseStats, makeHistory, makeItem, makePlan, makeResult } from "@/test/fixtures/training";
 import en from "@/messages/en.json";
 
 const state = vi.hoisted(() => ({
@@ -19,6 +19,12 @@ const state = vi.hoisted(() => ({
     refetch: vi.fn(),
   },
   regenerate: {
+    mutateAsync: vi.fn(),
+    mutate: vi.fn(),
+    isPending: false,
+    variables: undefined as unknown,
+  },
+  nextWeek: {
     mutateAsync: vi.fn(),
     mutate: vi.fn(),
     isPending: false,
@@ -45,6 +51,7 @@ const state = vi.hoisted(() => ({
 vi.mock("../hooks", () => ({
   useTrainingPlanQuery: () => state.query,
   useRegenerateTrainingPlanMutation: () => state.regenerate,
+  useNextWeekTrainingPlanMutation: () => state.nextWeek,
   useSyncTrainingPlanMutation: () => state.sync,
   useUpdateTrainingItemMutation: () => state.updateItem,
 }));
@@ -71,6 +78,12 @@ describe("TrainingView actions", () => {
       refetch: vi.fn(),
     };
     state.regenerate = {
+      mutateAsync: vi.fn(),
+      mutate: vi.fn(),
+      isPending: false,
+      variables: undefined,
+    };
+    state.nextWeek = {
       mutateAsync: vi.fn(),
       mutate: vi.fn(),
       isPending: false,
@@ -196,6 +209,32 @@ describe("TrainingView actions", () => {
     expect(screen.getAllByRole("button", { name: "Regenerate plan" }).length).toBeGreaterThan(0);
   });
 
+  it("requires confirmation before regenerating from the all-skipped state", async () => {
+    const user = userEvent.setup();
+    const skipped = makeItem({ id: "item-skipped", status: "skipped" });
+    state.query.data = makeResult({
+      plan: makePlan({ items: [skipped] }),
+      stats: {
+        totalItems: 1,
+        doneItems: 0,
+        skippedItems: 1,
+        pendingItems: 0,
+        completionRatio: 0,
+        weeklyStreak: 0,
+      },
+    });
+    renderView();
+
+    const buttons = screen.getAllByRole("button", { name: "Regenerate plan" });
+    await user.click(buttons[buttons.length - 1]);
+    expect(state.regenerate.mutate).not.toHaveBeenCalled();
+
+    await user.click(
+      screen.getByRole("button", { name: "Confirm regenerate (archives progress)" }),
+    );
+    expect(state.regenerate.mutate).toHaveBeenCalledOnce();
+  });
+
   it("shows archived history, then empty history and summary fallback", () => {
     const entry = makeHistory();
     state.query.data = makeResult({ history: [entry] });
@@ -218,5 +257,61 @@ describe("TrainingView actions", () => {
       screen.getByText("Follow the plan below to turn your analysis into deliberate practice."),
     ).toBeInTheDocument();
     expect(screen.getByText("No archived weeks yet.")).toBeInTheDocument();
+  });
+
+  it("renders localized origin labels for training items", () => {
+    const item = makeItem({ id: "item-origin", origin: "missed_contest" });
+    state.query.data = makeResult({ plan: makePlan({ items: [item] }) });
+    renderView();
+    expect(screen.getByText("From a missed contest problem")).toBeInTheDocument();
+  });
+
+  it("shows next-week prompt when the plan is complete and calls next-week on click", async () => {
+    const user = userEvent.setup();
+    const done = makeItem({ id: "item-done", status: "done" });
+    state.query.data = makeResult({
+      plan: makePlan({ items: [done] }),
+      stats: { ...baseStats, totalItems: 1, doneItems: 1, pendingItems: 0, completionRatio: 1 },
+    });
+    renderView();
+    expect(screen.getByText("This week's plan is complete")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Run new analysis" })).toHaveAttribute(
+      "href",
+      "/dashboard",
+    );
+    expect(screen.getByRole("link", { name: "Compare with last week" })).toHaveAttribute(
+      "href",
+      "/compare?baseId=analysis-1",
+    );
+    await user.click(screen.getByRole("button", { name: "Start next week" }));
+    expect(state.nextWeek.mutateAsync).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows a week-ended prompt for stale plan weeks", () => {
+    state.query.data = makeResult({
+      plan: makePlan({ weekStart: "2020-01-06", items: [makeItem()] }),
+    });
+    renderView();
+    expect(screen.getByText("This plan week has ended")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Start next week" })).toBeInTheDocument();
+  });
+
+  it("tracks plan_completed once per completed plan", () => {
+    window.localStorage.clear();
+    const done = makeItem({ id: "item-done", status: "done" });
+    state.query.data = makeResult({
+      plan: makePlan({ items: [done] }),
+      stats: { ...baseStats, totalItems: 1, doneItems: 1, pendingItems: 0, completionRatio: 1 },
+    });
+    const { rerender } = renderView();
+    rerender(
+      <I18nProvider initialLocale="en" initialMessages={en}>
+        <TrainingView />
+      </I18nProvider>,
+    );
+    const events = JSON.parse(window.localStorage.getItem("upsolve:analytics") ?? "[]") as {
+      event: string;
+    }[];
+    expect(events.filter((entry) => entry.event === "plan_completed")).toHaveLength(1);
   });
 });

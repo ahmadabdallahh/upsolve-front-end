@@ -10,7 +10,9 @@ import {
   sessionsResponseSchema,
   usernameAvailabilitySchema,
   activityResponseSchema,
+  unsubscribePreferencesSchema,
   type Preferences,
+  type UnsubscribePreferences,
 } from "@/lib/api/contracts";
 import type { DeactivateValues, EmailChangeValues, EmailConfirmValues } from "./schemas";
 
@@ -44,6 +46,17 @@ export function updatePreferences(payload: Partial<Preferences>) {
 
 export function resetPreferences() {
   return apiFetch("/users/me/preferences", preferencesResponseSchema, { method: "DELETE" });
+}
+
+export function unsubscribeWeeklySummary(
+  token: string,
+  signal?: AbortSignal,
+): Promise<UnsubscribePreferences> {
+  return apiFetch(
+    `/preferences/unsubscribe?token=${encodeURIComponent(token)}`,
+    unsubscribePreferencesSchema,
+    { csrf: false, signal },
+  );
 }
 
 export function uploadAvatar(file: File) {
@@ -119,9 +132,10 @@ export function disableTwoFactor(payload: { password?: string }) {
   return apiFetch("/users/me/two-factor", authResponseSchema, json("DELETE", payload));
 }
 
-export function exportAccountData(format: "json" | "csv"): Promise<Blob> {
+export function exportAccountData(format: "json" | "csv", password?: string): Promise<Blob> {
+  const credentials = password ? `&password=${encodeURIComponent(password)}` : "";
   return fetchBlob(
-    `/users/me/export?format=${format}`,
+    `/users/me/export?format=${format}${credentials}`,
     format === "csv" ? "text/csv" : "application/json",
   );
 }

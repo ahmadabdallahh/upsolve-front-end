@@ -30,6 +30,7 @@ import PrivacyPage from "./privacy/page";
 import TermsPage from "./terms/page";
 import SupportPage from "./support/page";
 import DemoPage from "./demo/page";
+import UnsubscribePage from "./unsubscribe/page";
 import NotFound from "./not-found";
 
 const state = vi.hoisted(() => ({ hasSessionCookie: false }));
@@ -147,8 +148,12 @@ vi.mock("@/features/auth/components/reset-password-form", () => ({
   ),
 }));
 vi.mock("@/features/auth/components/verify-email-form", () => ({
-  VerifyEmailForm: ({ initialEmail }: Record<string, unknown>) => (
-    <div data-testid="verify-email-form" data-email={String(initialEmail)} />
+  VerifyEmailForm: ({ initialEmail, initialNext }: Record<string, unknown>) => (
+    <div
+      data-testid="verify-email-form"
+      data-email={String(initialEmail)}
+      data-next={String(initialNext)}
+    />
   ),
 }));
 vi.mock("@/features/auth/components/oauth-callback", () => ({
@@ -221,6 +226,11 @@ vi.mock("@/features/coach/components/coach-report-view", () => ({
 vi.mock("@/features/training/components/training-view", () => ({
   TrainingView: () => <div data-testid="training-view" />,
 }));
+vi.mock("@/features/account-settings/components/unsubscribe-view", () => ({
+  UnsubscribeView: ({ token }: Record<string, unknown>) => (
+    <div data-testid="unsubscribe-view" data-token={String(token)} />
+  ),
+}));
 
 vi.mock("@/app/settings/settings-screen", () => ({
   SettingsScreen: ({ initialTab }: { initialTab?: string }) => (
@@ -280,7 +290,10 @@ describe("app routes smoke wiring", () => {
   });
 
   it("renders /verify-email with the email param", async () => {
-    const searchParams = Promise.resolve({ email: "verify@example.com" });
+    const searchParams = Promise.resolve({
+      email: "verify@example.com",
+      next: "/reports/analysis-1",
+    });
     const element = await VerifyEmailPage({ searchParams });
     render(
       <I18nProvider initialLocale="en" initialMessages={en}>
@@ -288,6 +301,7 @@ describe("app routes smoke wiring", () => {
       </I18nProvider>,
     );
     expect(screen.getByRole("status")).toHaveAttribute("aria-label", "loadingVerificationForm");
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/login?next=%2Freports%2Fanalysis-1");
     // VerifyEmailField is an async server component; invoke it directly since jsdom cannot render async components.
     const shellChildren = element.props.children as React.ReactNode[];
     const suspense = shellChildren.find(
@@ -311,6 +325,10 @@ describe("app routes smoke wiring", () => {
     expect(screen.getByTestId("verify-email-form")).toHaveAttribute(
       "data-email",
       "verify@example.com",
+    );
+    expect(screen.getByTestId("verify-email-form")).toHaveAttribute(
+      "data-next",
+      "/reports/analysis-1",
     );
   });
 
@@ -490,14 +508,27 @@ describe("app routes smoke wiring", () => {
     });
   }
 
-  it("renders /demo with handle param", async () => {
+  it("renders /demo as a fictional sample and labels the entered handle as illustrative", async () => {
     const element = await DemoPage({ searchParams: Promise.resolve({ handle: "tourist" }) });
     render(
       <I18nProvider initialLocale="en" initialMessages={en}>
         {element}
       </I18nProvider>,
     );
-    expect(screen.getByText(/handleLabel: tourist/)).toBeInTheDocument();
+    expect(screen.getByText(/handleLabel: sample_coder/)).toBeInTheDocument();
+    expect(screen.getByText("visitorNote")).toBeInTheDocument();
+  });
+
+  it("renders /unsubscribe with the token param", async () => {
+    const element = await UnsubscribePage({
+      searchParams: Promise.resolve({ token: "unsub-token" }),
+    });
+    render(
+      <I18nProvider initialLocale="en" initialMessages={en}>
+        {element}
+      </I18nProvider>,
+    );
+    expect(screen.getByTestId("unsubscribe-view")).toHaveAttribute("data-token", "unsub-token");
   });
 
   it("renders not-found", async () => {

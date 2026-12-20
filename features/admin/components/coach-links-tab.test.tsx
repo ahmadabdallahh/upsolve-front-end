@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
@@ -45,9 +45,17 @@ const link = {
 const state = vi.hoisted(() => ({
   optionsError: null as unknown,
   students: undefined as undefined | (typeof student | typeof unverifiedStudent)[],
+  assign: vi.fn(),
+  remove: vi.fn(),
+  toast: vi.fn(),
 }));
 
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock("sonner", () => ({
+  toast: Object.assign((...args: unknown[]) => state.toast(...args), {
+    success: (...args: unknown[]) => state.toast(...args),
+    error: vi.fn(),
+  }),
+}));
 vi.mock("@/features/rbac/hooks", () => ({
   useSessionExpiredRedirect: () => false,
   useAdminUserOptionsQuery: (role: "coach" | "user") => ({
@@ -78,9 +86,9 @@ vi.mock("@/features/rbac/hooks", () => ({
     isFetchingNextPage: false,
     isFetchNextPageError: false,
   }),
-  useAssignCoachStudentMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useAssignCoachStudentMutation: () => ({ mutateAsync: state.assign, isPending: false }),
   useRemoveCoachStudentMutation: () => ({
-    mutateAsync: vi.fn(),
+    mutateAsync: state.remove,
     isPending: false,
     variables: undefined,
   }),
@@ -99,6 +107,9 @@ describe("CoachLinksTab", () => {
     cleanup();
     state.optionsError = null;
     state.students = undefined;
+    state.assign.mockReset().mockResolvedValue(undefined);
+    state.remove.mockReset().mockResolvedValue(undefined);
+    state.toast.mockReset();
   });
 
   it("shows stored links and keeps the placeholder coach selection", async () => {
@@ -139,5 +150,22 @@ describe("CoachLinksTab", () => {
     state.optionsError = new ApiError("Forbidden", 403, "FORBIDDEN");
     renderTab();
     expect(screen.getByRole("heading", { name: "Wrong role for this page" })).toBeInTheDocument();
+  });
+
+  it("confirms unlink by name and offers an undo that re-assigns the student", async () => {
+    const user = userEvent.setup();
+    renderTab();
+
+    await user.click(screen.getByRole("button", { name: "Remove" }));
+    await user.click(screen.getByRole("button", { name: "Confirm remove student_1" }));
+    await waitFor(() => expect(state.remove).toHaveBeenCalledWith(student.id));
+
+    const toastCall = state.toast.mock.calls.find(
+      (call) => (call[1] as { action?: { onClick?: () => void } })?.action?.onClick,
+    );
+    if (!toastCall) throw new Error("unlink undo toast not found");
+    (toastCall[1] as { action: { onClick: () => void } }).action.onClick();
+
+    await waitFor(() => expect(state.assign).toHaveBeenCalledWith(student.id));
   });
 });

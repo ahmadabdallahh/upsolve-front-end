@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AuthPageShell } from "@/features/auth/components/auth-page-shell";
 import { VerifyEmailForm } from "@/features/auth/components/verify-email-form";
+import { loginPath, safeNextPath } from "@/lib/return-to";
 import "@/features/auth/auth.css";
 
 export const instant = false;
@@ -33,6 +34,9 @@ export default async function VerifyEmailPage({
 }) {
   const t = await getTranslations("AuthPages.verify");
   const tCommon = await getTranslations("Common");
+  const params = await searchParams;
+  const rawNext = Array.isArray(params.next) ? params.next[0] : params.next;
+  const next = safeNextPath(rawNext);
 
   return (
     <AuthPageShell eyebrow={t("eyebrow")} title={t("title")} description={t("description")}>
@@ -62,7 +66,7 @@ export default async function VerifyEmailPage({
         <VerifyEmailField searchParams={searchParams} />
       </Suspense>
       <p className="ups-auth-switch">
-        {t("switchText")} <Link href="/login">{t("switchLink")}</Link>
+        {t("switchText")} <Link href={loginPath(next)}>{t("switchLink")}</Link>
       </p>
     </AuthPageShell>
   );

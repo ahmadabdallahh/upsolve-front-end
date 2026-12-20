@@ -14,8 +14,11 @@ export default async function HelpPage() {
       <p>{t("lead")}</p>
       <h2>{t("metricsTitle")}</h2>
       <p>{t("metricsBody")}</p>
-      <h2>{t("aiTitle")}</h2>
+      <h2 id="ai-key">{t("aiTitle")}</h2>
       <p>{t("aiBody")}</p>
+      <p>{t("keyBody")}</p>
+      <h2 id="pricing">{t("pricingTitle")}</h2>
+      <p>{t("pricingBody")}</p>
       <h2>{t("freshnessTitle")}</h2>
       <p>{t("freshnessBody")}</p>
       <h2>{t("supportTitle")}</h2>

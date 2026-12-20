@@ -28,12 +28,15 @@ vi.mock("../hooks", () => ({
   usePostLoginRoute: () => mocks.landing,
 }));
 
-function renderForm(onSuccess?: () => void) {
+function renderForm(
+  onSuccess?: () => void,
+  props: Partial<React.ComponentProps<typeof LoginForm>> = {},
+) {
   const queryClient = new QueryClient();
   return render(
     <QueryClientProvider client={queryClient}>
       <I18nProvider initialLocale="en" initialMessages={en}>
-        <LoginForm onSuccess={onSuccess} />
+        <LoginForm onSuccess={onSuccess} {...props} />
       </I18nProvider>
     </QueryClientProvider>,
   );
@@ -170,5 +173,72 @@ describe("LoginForm", () => {
     await user.click(screen.getByRole("button", { name: "Log in" }));
 
     await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/settings"));
+  });
+
+  it("preserves a validated next destination when login requires email verification", async () => {
+    const user = userEvent.setup();
+    mocks.login.mockRejectedValueOnce(new ApiError("Verify", 403, "EMAIL_VERIFICATION_REQUIRED"));
+    renderForm(undefined, {
+      initialIdentifier: "coder@example.com",
+      initialNext: "/reports/analysis-1?tab=topics",
+    });
+
+    await user.type(screen.getByLabelText("Password"), "correct horse battery");
+    await user.click(screen.getByRole("button", { name: "Log in" }));
+
+    await waitFor(() =>
+      expect(mocks.push).toHaveBeenCalledWith(
+        "/verify-email?email=coder%40example.com&next=%2Freports%2Fanalysis-1%3Ftab%3Dtopics",
+      ),
+    );
+  });
+
+  it("rejects an external next destination after login", async () => {
+    const user = userEvent.setup();
+    mocks.login.mockResolvedValueOnce({
+      user: {
+        id: "fc2ca7ec-42b7-4e31-b71d-76df5f5272ac",
+        username: "coder_17",
+        email: "coder@example.com",
+        role: "user",
+        isVerified: true,
+        createdAt: "2026-01-03T10:15:00.000Z",
+      },
+    });
+    renderForm(undefined, { initialNext: "//evil.example/reports" });
+
+    await user.type(screen.getByLabelText("Username or email"), "coder_17");
+    await user.type(screen.getByLabelText("Password"), "correct horse battery");
+    await user.click(screen.getByRole("button", { name: "Log in" }));
+
+    await waitFor(() => expect(mocks.landing).toHaveBeenCalled());
+    expect(mocks.push).toHaveBeenCalledWith("/dashboard");
+  });
+
+  it("honours a validated next destination after two-factor verification", async () => {
+    const user = userEvent.setup();
+    mocks.login.mockResolvedValueOnce({
+      twoFactorRequired: true,
+      email: "coder@example.com",
+      challengeToken: "challenge-1",
+    });
+    mocks.verify.mockResolvedValueOnce({
+      id: "fc2ca7ec-42b7-4e31-b71d-76df5f5272ac",
+      username: "coder_17",
+      email: "coder@example.com",
+      role: "user",
+      isVerified: true,
+      createdAt: "2026-01-03T10:15:00.000Z",
+      twoFactorEnabled: true,
+    });
+    renderForm(undefined, { initialNext: "/training?week=1" });
+
+    await user.type(screen.getByLabelText("Username or email"), "coder_17");
+    await user.type(screen.getByLabelText("Password"), "correct horse battery");
+    await user.click(screen.getByRole("button", { name: "Log in" }));
+    await screen.findByText("Check your email");
+    await user.type(screen.getByLabelText("Verification code"), "038451");
+
+    await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/training?week=1"));
   });
 });

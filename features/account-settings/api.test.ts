@@ -9,6 +9,7 @@ import {
   listActivity,
   removeAvatar,
   revokeSession,
+  unsubscribeWeeklySummary,
   updateProfile,
   uploadAvatar,
 } from "./api";
@@ -128,6 +129,17 @@ describe("account settings api", () => {
     );
   });
 
+  it("sends the export step-up password when provided", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await exportAccountData("json", "p@ss word");
+
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      "http://localhost:8000/api/v1/users/me/export?format=json&password=p%40ss%20word",
+    );
+  });
+
   it("unwraps avatar deletion and preference updates", async () => {
     const fetchMock = vi
       .fn()
@@ -171,5 +183,17 @@ describe("account settings api", () => {
     await expect(disableTwoFactor({})).resolves.toEqual({ user });
     expect(fetchMock.mock.calls[3][0]).toBe("http://localhost:8000/api/v1/users/me/two-factor");
     expect((fetchMock.mock.calls[3][1] as RequestInit).method).toBe("DELETE");
+  });
+
+  it("unsubscribes from weekly summaries via the public token endpoint", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(json({ data: { weeklySummary: false } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(unsubscribeWeeklySummary("a/b+c")).resolves.toEqual({ weeklySummary: false });
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      "http://localhost:8000/api/v1/preferences/unsubscribe?token=a%2Fb%2Bc",
+    );
+    expect(headers(fetchMock.mock.calls[0]).has("X-CSRF-Token")).toBe(false);
   });
 });

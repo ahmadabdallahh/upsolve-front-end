@@ -3,8 +3,10 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import type { TrainingPlanItemStatus, TrainingPlanResult } from "@/lib/api/contracts";
 import { queryKeys } from "@/lib/api/query-keys";
+import { track } from "@/lib/analytics";
 import {
   getTrainingPlan,
+  nextWeekTrainingPlan,
   regenerateTrainingPlan,
   syncTrainingPlan,
   updateTrainingItem,
@@ -50,7 +52,23 @@ export function useRegenerateTrainingPlanMutation() {
   return useMutation({
     mutationFn: regenerateTrainingPlan,
     onMutate: () => beginPlanMutation(queryClient),
-    onSuccess: (data, _variables, context) => applyPlanResult(queryClient, data, context),
+    onSuccess: (data, _variables, context) => {
+      applyPlanResult(queryClient, data, context);
+      track("plan_created", { source: "regenerate" });
+    },
+    onSettled: (_data, _error, _variables, context) => settlePlanMutation(queryClient, context),
+  });
+}
+
+export function useNextWeekTrainingPlanMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: nextWeekTrainingPlan,
+    onMutate: () => beginPlanMutation(queryClient),
+    onSuccess: (data, _variables, context) => {
+      applyPlanResult(queryClient, data, context);
+      track("plan_created", { source: "next_week" });
+    },
     onSettled: (_data, _error, _variables, context) => settlePlanMutation(queryClient, context),
   });
 }
@@ -71,7 +89,12 @@ export function useUpdateTrainingItemMutation() {
     mutationFn: ({ itemId, status }: { itemId: string; status: TrainingPlanItemStatus }) =>
       updateTrainingItem(itemId, status),
     onMutate: () => beginPlanMutation(queryClient),
-    onSuccess: (data, _variables, context) => applyPlanResult(queryClient, data, context),
+    onSuccess: (data, variables, context) => {
+      applyPlanResult(queryClient, data, context);
+      if (variables.status === "done") {
+        track("training_item_completed", { itemId: variables.itemId });
+      }
+    },
     onSettled: (_data, _error, _variables, context) => settlePlanMutation(queryClient, context),
   });
 }

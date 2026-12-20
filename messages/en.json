@@ -14,7 +14,14 @@
     "skipToContent": "Skip to main content",
     "yes": "Yes",
     "no": "No",
-    "emailPlaceholder": "you@example.com"
+    "emailPlaceholder": "you@example.com",
+    "legal": {
+      "label": "Legal and company links",
+      "privacy": "Privacy",
+      "terms": "Terms",
+      "about": "About",
+      "support": "Support"
+    }
   },
   "Logo": {
     "home": "Upsolve home"
@@ -438,7 +445,7 @@
       "errors": {
         "AI_INVALID_OUTPUT": "The AI returned an invalid response. Try again.",
         "AI_RATE_LIMITED": "The AI provider is receiving too many requests. Wait and try again.",
-        "AI_BUDGET_EXCEEDED": "The daily AI request budget was reached. Try again tomorrow.",
+        "AI_BUDGET_EXCEEDED": "The daily AI request budget was reached. Wait for the reset or add your own API key in Settings → AI.",
         "AI_CONFIGURATION_ERROR": "The AI service is not configured correctly.",
         "CODEFORCES_HANDLE_REQUIRED": "Enter a Codeforces handle first.",
         "CODEFORCES_INVALID_HANDLE": "The Codeforces handle is invalid.",
@@ -490,7 +497,8 @@
         "AI_BASE_URL_INVALID": "The custom AI base URL is invalid.",
         "AI_BASE_URL_REQUIRED": "Enter a base URL for the custom AI provider.",
         "ANALYSIS_SELECTION_EMPTY": "Choose at least one contest or a date range.",
-        "TIMEOUT": "The request timed out. Try again."
+        "TIMEOUT": "The request timed out. Try again.",
+        "AI_USER_BUDGET_EXCEEDED": "Daily AI limit reached. Add your own API key in Settings → AI to bypass the server quota, or wait for the reset."
       },
       "cancelAnalysis": "Cancel analysis",
       "cancelling": "Cancelling",
@@ -502,7 +510,8 @@
       "timeExpectation": "Typically 1–3 minutes. Safe to leave — analysis continues and is saved to history.",
       "errorHeading": "Analysis failed",
       "technicalDetails": "Technical details",
-      "retryHint": "Retry reuses the original handle and scope."
+      "retryHint": "Retry reuses the original handle and scope.",
+      "quotaExceeded": "Daily AI limit reached: {used} of {limit} used ({remaining} remaining). Quota resets {reset}. Add your own API key via {byok} to bypass the server quota. Deterministic metrics are unaffected."
     },
     "scope": {
       "legend": "Analysis scope",
@@ -877,7 +886,7 @@
     "chartBoundary": {
       "title": "Could not render this chart",
       "description": "The rest of the report is still available below.",
-      "retry": "Reload report"
+      "retry": "Try again"
     },
     "ranksNote": "Codeforces rank names remain in English; topic and tag labels use Codeforces canonical English tags.",
     "ranks": {
@@ -1004,7 +1013,7 @@
       "analysisEmails": "Analysis emails",
       "analysisEmailsDesc": "Results when an analysis finishes or fails.",
       "weeklySummary": "Weekly summary",
-      "weeklySummaryDesc": "Saved for future weekly digests.",
+      "weeklySummaryDesc": "A weekly summary of your progress.",
       "productUpdates": "Product updates",
       "productUpdatesDesc": "Saved for future release news.",
       "mentions": "Mentions",
@@ -1012,7 +1021,9 @@
       "resetTitle": "Reset preferences",
       "resetDescription": "Return theme, language, timezone, and analysis defaults to their defaults.",
       "confirmReset": "Confirm reset all preferences",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "undo": "Undo",
+      "undoSuccess": "Preferences restored."
     },
     "security": {
       "validationFallback": "Check the fields and try again.",
@@ -1130,7 +1141,8 @@
       "deleteAccount": "Delete account",
       "deleting": "Deleting",
       "deleted": "Account deleted.",
-      "deleteError": "Could not delete your account. Try again."
+      "deleteError": "Could not delete your account. Try again.",
+      "exportPasswordHint": "Confirm with your current password to download a full export. Google-only accounts can leave this empty if they signed in recently."
     },
     "coaches": {
       "title": "Assigned coaches",
@@ -1173,7 +1185,10 @@
       "statusInvalid": "invalid",
       "confirmDeleteKey": "Delete {provider} key?",
       "cancel": "Cancel",
-      "recommendedNote": "Recommended default: Gemini 2.5 Flash for quick drafts, or a reasoning model for deeper coaching. Quality varies by provider and model."
+      "recommendedNote": "Recommended default: Gemini 2.5 Flash for quick drafts, or a reasoning model for deeper coaching. Quality varies by provider and model.",
+      "quotaEyebrow": "Free tier and quota",
+      "quotaTitle": "Server AI usage today",
+      "quotaDescription": "Server Gemini analyses use a shared per-account daily allowance. Adding your own provider key bypasses this server quota; you pay your own provider directly."
     },
     "defaultModel": {
       "saved": "Default model saved.",
@@ -1215,7 +1230,9 @@
       "validating": "Validating",
       "replaceKey": "Replace key",
       "saveKey": "Save key",
-      "keyHandlingNote": "Keys are encrypted at rest in the backend, only the last 4 characters are shown to you, and analysis context is sent directly to your selected provider."
+      "keyHandlingNote": "Keys are encrypted at rest in the backend, only the last 4 characters are shown to you, and analysis context is sent directly to your selected provider. Your key bypasses the server Gemini daily quota, and deleting it removes it from the backend.",
+      "keyHandlingLink": "How your key is handled",
+      "keyHandlingHelpLink": "AI key help"
     },
     "runPicker": {
       "label": "AI provider and model (this run only)",
@@ -1236,6 +1253,16 @@
     "byokPrompt": {
       "message": "Add your AI API key to use your own or custom models. The server default still works.",
       "action": "Add AI key"
+    },
+    "quota": {
+      "label": "Daily AI quota and free tier",
+      "loading": "Loading daily AI quota",
+      "unavailable": "Daily AI quota is unavailable right now. Server Gemini still works within its daily limit.",
+      "remaining": "Server Gemini quota: {remaining} of {limit} analyses left today ({used} used)",
+      "reset": "Quota resets {date} (UTC).",
+      "byok": "Free tier includes {limit} server Gemini analyses per day. Bring your own API key to bypass this server quota and use your provider directly:",
+      "addKey": "Add a key in Settings → AI",
+      "pricing": "Free-tier and BYOK details"
     }
   },
   "Validation": {
@@ -1375,7 +1402,8 @@
       "roleNotEligible": "This account must be verified and active before changing role.",
       "confirmDeactivate": "Confirm deactivate {user}",
       "confirmRevokeSessions": "Confirm revoke all sessions for {user}",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "undo": "Undo"
     },
     "coachLinks": {
       "title": "Coach-student links",
@@ -1411,7 +1439,8 @@
       "unverifiedHint": "Unverified accounts are listed but cannot be linked until they verify their email.",
       "notEligible": "Choose a verified, active student to link.",
       "confirmRemove": "Confirm remove {user}",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "undo": "Undo"
     },
     "analyses": {
       "title": "Analyses",
@@ -1809,7 +1838,7 @@
     "eyebrow": "Weekly action loop",
     "titleBefore": "Train with ",
     "titleAccent": "intent.",
-    "description": "Your latest analysis becomes a focused set of unsolved Codeforces problems. Mark progress, keep your streak, and regenerate when you are ready.",
+    "description": "Your latest analysis becomes a focused set of unsolved Codeforces problems. Mark progress, keep your streak, start next week when the week ends, and compare new analyses over time.",
     "loading": "Loading training plan",
     "errors": {
       "loadTitle": "Could not load your training plan",
@@ -1841,7 +1870,16 @@
       "notSynced": "Not synced yet",
       "summaryFallback": "Follow the plan below to turn your analysis into deliberate practice.",
       "confirmRegenerate": "Confirm regenerate (archives progress)",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "nextWeekEyebrow": "Next week",
+      "completedTitle": "This week's plan is complete",
+      "completedBody": "Start next week with a fresh plan, or run a new analysis and compare it with this week to see what changed.",
+      "weekEndedTitle": "This plan week has ended",
+      "weekEndedBody": "Start next week with a fresh plan, or re-analyze and compare with last week before planning again.",
+      "nextWeek": "Start next week",
+      "startingNextWeek": "Starting next week",
+      "reanalyze": "Run new analysis",
+      "compareWeek": "Compare with last week"
     },
     "progress": {
       "label": "Weekly progress",
@@ -1884,7 +1922,12 @@
       "feedbackThanks": "Saved.",
       "feedback_easy": "Too easy",
       "feedback_hard": "Too hard",
-      "feedback_irrelevant": "Not relevant"
+      "feedback_irrelevant": "Not relevant",
+      "origin": {
+        "missed_contest": "From a missed contest problem",
+        "attempted_unsolved": "From an attempted but unsolved problem",
+        "weak_tag": "From a weak topic"
+      }
     },
     "history": {
       "eyebrow": "Plan history",
@@ -1904,7 +1947,7 @@
       "emptyDescription": "Complete an analysis to generate your first weekly training plan.",
       "emptyAction": "Start an analysis",
       "completedTitle": "Weekly plan complete",
-      "completedDescription": "You have no pending problems left in this plan. Open Training to regenerate or review history.",
+      "completedDescription": "You have no pending problems left in this plan. Start next week's plan, or run a fresh analysis and compare progress with last week.",
       "openTraining": "Open Training",
       "streak": "Streak: {count, plural, one {# week} other {# weeks}}",
       "progress": "{done} of {total} done",
@@ -1940,10 +1983,14 @@
       "notSharedYet": "Not shared yet. Creating a link makes it readable by anyone with the URL.",
       "createdOn": "Created {date}",
       "noExpiry": "No expiry",
-      "badgeLabel": "README badge (Markdown)"
+      "badgeLabel": "README badge (Markdown)",
+      "loading": "Checking share status",
+      "loadError": "Could not load share status. Try again.",
+      "retry": "Retry"
     },
     "ownerActions": {
-      "label": "Report actions"
+      "label": "Report actions",
+      "openTraining": "Open training plan"
     }
   },
   "SharedReport": {
@@ -2132,15 +2179,24 @@
     "privacy": {
       "eyebrow": "Privacy policy",
       "title": "Privacy policy",
-      "lead": "Upsolve stores only what it needs to run your account and coaching loop.",
+      "lead": "Upsolve stores only what it needs to run your account and coaching loop. This policy explains who operates Upsolve, what data we store, how long we keep it, and how analytics and AI keys work.",
       "dataTitle": "Account, Codeforces, and device data",
-      "dataBody": "We store your username, email, optional profile fields/avatar, and preferences. Analyses use public Codeforces handles, submissions, and rating history. Security sessions and activity logs store IP address and user-agent.",
-      "aiTitle": "AI provider data flow",
-      "aiBody": "Server-key analyses send submission and metric context to the configured AI provider. If you bring your own key (BYOK), it is encrypted at rest in the backend, only the last four characters are shown back to you, and requests use your selected provider directly. Reports record the provider and model used.",
-      "retentionTitle": "Retention and deletion",
-      "retentionBody": "Deactivating keeps your data so you can reactivate. Deleting your account permanently removes it with password re-authentication. Export JSON or CSV from Settings at any time.",
+      "dataBody": "We store your username, email, optional profile fields and avatar, saved Codeforces handle, preferences, analyses and training plans. Analyses use public Codeforces handles, submissions, and rating history. Security sessions and activity logs store IP address and user-agent. We also send account, verification, security, and weekly digest emails to your email address.",
+      "aiTitle": "AI provider data flow and BYOK keys",
+      "aiBody": "Server-key analyses send submission and metric context to the configured AI provider (Gemini) and are limited by a daily per-account quota shown in Settings → AI. Reports record the provider and model used. No payment details are collected by Upsolve.",
+      "retentionTitle": "Retention periods and deletion",
+      "retentionBody": "Account and profile data: kept while your account is active. Deactivated accounts remain stored until you reactivate or permanently delete them. Analyses, reports, and training plans: kept until you delete each item or delete your account; regenerated plans archive previous weeks in your plan history. Security sessions and activity logs (IP address and user-agent): kept until you delete your account. BYOK keys: kept until you delete the key or your account. Local browser analytics events: up to the 200 most recent events remain in localStorage until you clear site data. Weekly digest unsubscribe state: kept while your account exists. Deleting your account permanently removes account data after password re-authentication; Export JSON or CSV from Settings at any time.",
       "rightsTitle": "Contact",
-      "rightsBody": "Questions or deletion requests: support@upsolve.xyz. We never sell personal data."
+      "rightsBody": "Questions or deletion requests: support@upsolve.xyz. You can export or delete your data from Settings. We never sell personal data.",
+      "operatorTitle": "Operator and jurisdiction",
+      "operatorBody": "Upsolve is operated by the Upsolve team, an independent team of competitive-programming enthusiasts. You can reach us about this policy, jurisdiction, or your data at support@upsolve.xyz. Where local data-protection law gives you stronger rights, those rights apply regardless of where the Upsolve team is located.",
+      "byokBody": "If you bring your own key (BYOK), the key and any custom base URL or model list are encrypted at rest in the backend, only the last four characters are shown back to you, and analysis context is sent directly to your selected provider using your key. Your key bypasses the server Gemini quota. Deleting the key in Settings removes it from the backend; you can revoke it at your provider at any time.",
+      "cookiesTitle": "Cookies and local storage",
+      "cookiesBody": "We use a session cookie to keep you signed in, a language cookie (one year) to remember English or Arabic, and a theme preference in localStorage. We also store preferences, the last-visit timestamp, feedback, and analytics events in localStorage. We do not use advertising cookies.",
+      "analyticsTitle": "Analytics disclosure",
+      "analyticsBody": "Product analytics events such as report views, plan creation, plan completion, and training item completion are stored locally in your browser (localStorage, up to 200 recent events) and sent to window.dataLayer when a tag manager is present. When NEXT_PUBLIC_PLAUSIBLE_DOMAIN is configured, we also load Plausible Analytics, a privacy-friendly cookieless analytics script that processes aggregate page views and sends your IP address to Plausible. No advertising trackers are used.",
+      "minorsTitle": "Minors",
+      "minorsBody": "Upsolve is intended for competitive programmers of all ages. If you are under 16 (or the age of digital consent in your jurisdiction), use Upsolve with a parent or guardian's consent. We store only the account and Codeforces data described above; contact support@upsolve.xyz to request deletion."
     },
     "terms": {
       "eyebrow": "Terms of use",
@@ -2164,7 +2220,10 @@
       "freshnessTitle": "Data freshness",
       "freshnessBody": "Each analysis uses the snapshot fetched when it runs. Contests and training sync fetch fresh public data. Windows may use rating-update cutoffs when contest metadata is unavailable.",
       "supportTitle": "Support",
-      "supportBody": "Email support@upsolve.xyz with your username and analysis ID if something looks wrong."
+      "supportBody": "Email support@upsolve.xyz with your username and analysis ID if something looks wrong.",
+      "keyBody": "BYOK keys are encrypted at rest in the backend, only the last four characters are returned to the UI, and requests go to your chosen provider with your key. Custom base URLs and model lists are stored with the key. Deleting a key in Settings removes it from the backend; your key bypasses the server Gemini daily quota, while server-key analyses share a daily per-account quota.",
+      "pricingTitle": "Free tier, limits, and pricing model",
+      "pricingBody": "The free tier includes 50 server Gemini analyses per day per account (the current limit is always shown in Settings → AI and resets at 00:00 UTC). Percentages in the report stay deterministic. Bringing your own AI API key (BYOK) bypasses the server quota and lets you use your own provider models; you pay that provider directly under its pricing. There is no paid Upsolve subscription yet."
     },
     "support": {
       "eyebrow": "Support",
@@ -2174,10 +2233,10 @@
       "helpLink": "Read the help & methodology page"
     },
     "demo": {
-      "eyebrow": "Sample report",
-      "title": "A sample Codeforces report",
-      "lead": "This is a limited sample preview of the deterministic metrics and weekly plan (one handle, capped AI). Create a free account to run full analyses and save or claim reports.",
-      "handleLabel": "Handle",
+      "eyebrow": "Sample illustration",
+      "title": "A fictional sample Codeforces report",
+      "lead": "This is a static sample illustration for a fictional handle. It is not real data for your handle and not an analysis of your account. Create a free account to run a real analysis from your public Codeforces data.",
+      "handleLabel": "Fictional sample handle",
       "rows": {
         "rating": "Current rating",
         "solveRate": "Solve rate",
@@ -2186,9 +2245,27 @@
       },
       "loopTitle": "From report to weekly plan",
       "loopBody": "The report flags missed contest opportunities, ranks topic gaps, and feeds a 7-problem weekly plan. Solving on Codeforces is detected automatically.",
-      "cta": "Analyze your handle",
-      "back": "Back to home"
+      "cta": "Analyze your real handle",
+      "back": "Back to home",
+      "sampleBadge": "Sample illustration · fictional handle · not real data",
+      "visitorNote": "You entered @{handle}. The numbers below are illustrative sample data for @{sample}, not real data for @{handle}."
     },
+    "home": "Home"
+  },
+  "Unsubscribe": {
+    "metaTitle": "Unsubscribe from weekly digest",
+    "metaDescription": "Stop receiving Upsolve weekly training summary emails.",
+    "eyebrow": "Email preferences",
+    "title": "Unsubscribe from the weekly summary",
+    "loading": "Updating your weekly summary preference",
+    "successTitle": "You are unsubscribed",
+    "successBody": "You will no longer receive weekly training summary emails. You can turn them back on any time in Settings → Account → Preferences.",
+    "errorTitle": "Could not unsubscribe",
+    "errorFallback": "Could not update your weekly summary preference. Try again.",
+    "missingTokenBody": "This unsubscribe link is missing its token. Open the link from your latest weekly email or manage preferences in Settings.",
+    "retry": "Try again",
+    "managePreferences": "Manage email preferences",
+    "backHome": "Back to home",
     "home": "Home"
   }
 }

@@ -3,26 +3,33 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonStyles } from "@/components/ui/button";
 import type { TrainingPlan } from "@/lib/api/contracts";
 import { formatDate } from "@/lib/utils";
-import { formatWeekStart } from "../format";
-import type { useRegenerateTrainingPlanMutation, useSyncTrainingPlanMutation } from "../hooks";
+import { formatWeekStart, isPlanWeekEnded } from "../format";
+import type {
+  useNextWeekTrainingPlanMutation,
+  useRegenerateTrainingPlanMutation,
+  useSyncTrainingPlanMutation,
+} from "../hooks";
 import { regenerateError, syncError, type ActionError } from "./training-errors";
 
 type RegenerateMutation = ReturnType<typeof useRegenerateTrainingPlanMutation>;
+type NextWeekMutation = ReturnType<typeof useNextWeekTrainingPlanMutation>;
 type SyncMutation = ReturnType<typeof useSyncTrainingPlanMutation>;
 
 export function TrainingPlanHeader({
   plan,
   locale,
   regenerate,
+  nextWeek,
   sync,
   disabled = false,
 }: {
   plan: TrainingPlan;
   locale: string;
   regenerate: RegenerateMutation;
+  nextWeek: NextWeekMutation;
   sync: SyncMutation;
   disabled?: boolean;
 }) {
@@ -51,6 +58,15 @@ export function TrainingPlanHeader({
     }
   }
 
+  async function handleNextWeek() {
+    setError(null);
+    try {
+      await nextWeek.mutateAsync();
+    } catch (cause) {
+      setError(regenerateError(cause, t));
+    }
+  }
+
   function handleSync() {
     if (sync.isPending) return;
     setSyncFailure(null);
@@ -61,6 +77,9 @@ export function TrainingPlanHeader({
 
   const summary = plan.summary.trim() || t("header.summaryFallback");
   const lastSyncedAt = plan.lastSyncedAt ?? null;
+  const allDone = plan.items.length > 0 && plan.items.every((item) => item.status === "done");
+  const weekEnded = isPlanWeekEnded(plan.weekStart);
+  const showNextWeek = allDone || weekEnded;
 
   return (
     <section
@@ -165,6 +184,45 @@ export function TrainingPlanHeader({
             >
               {t("header.retrySync")}
             </Button>
+          </div>
+        </div>
+      ) : null}
+
+      {showNextWeek ? (
+        <div className="grid gap-3 border border-[var(--accent)] bg-[var(--surface-2)] p-4">
+          <div className="grid gap-1">
+            <p className="eyebrow">{t("header.nextWeekEyebrow")}</p>
+            <p className="text-sm font-semibold text-[var(--text)]">
+              {allDone ? t("header.completedTitle") : t("header.weekEndedTitle")}
+            </p>
+            <p className="text-sm leading-6 text-[var(--text-2)]">
+              {allDone ? t("header.completedBody") : t("header.weekEndedBody")}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              compact
+              disabled={disabled}
+              pending={nextWeek.isPending}
+              pendingLabel={t("header.startingNextWeek")}
+              onClick={() => void handleNextWeek()}
+            >
+              {t("header.nextWeek")}
+            </Button>
+            <Link
+              href="/dashboard"
+              className={buttonStyles({ compact: true, variant: "secondary" })}
+            >
+              {t("header.reanalyze")}
+            </Link>
+            {plan.analysisId ? (
+              <Link
+                href={`/compare?baseId=${encodeURIComponent(plan.analysisId)}`}
+                className={buttonStyles({ compact: true, variant: "secondary" })}
+              >
+                {t("header.compareWeek")}
+              </Link>
+            ) : null}
           </div>
         </div>
       ) : null}

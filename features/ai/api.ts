@@ -5,10 +5,12 @@ import {
   aiDeleteKeyResponseSchema,
   aiPreferenceSchema,
   aiSettingsSchema,
+  aiUsageSchema,
   type AiCredential,
   type AiPreference,
   type AiProviderId,
   type AiSettings,
+  type AiUsage,
   type CustomAiModel,
 } from "@/lib/api/contracts";
 
@@ -21,6 +23,10 @@ export interface SaveAiKeyPayload {
 
 export function getAiSettings(signal?: AbortSignal): Promise<AiSettings> {
   return apiFetch("/ai/settings", aiSettingsSchema, { csrf: false, signal });
+}
+
+export function getAiUsage(signal?: AbortSignal): Promise<AiUsage> {
+  return apiFetch("/ai/usage", aiUsageSchema, { csrf: false, signal });
 }
 
 export function saveAiKey(

@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { LegalLinks } from "@/components/legal-links";
 import { TextField } from "@/components/ui/text-field";
 import { useValidationMessage } from "@/components/use-validation-message";
 import { errorMessage } from "@/lib/utils";
@@ -128,6 +129,7 @@ export function SignupForm({ onSuccess }: { onSuccess?: () => void }) {
         {t("submit")}
       </Button>
       <GoogleButton disabled={isSubmitting || signupMutation.isPending} />
+      <LegalLinks />
     </form>
   );
 }

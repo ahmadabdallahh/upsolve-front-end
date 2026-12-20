@@ -12,7 +12,7 @@ import { TextField } from "@/components/ui/text-field";
 import { useValidationMessage } from "@/components/use-validation-message";
 import type { User } from "@/lib/api/contracts";
 import { ApiError } from "@/lib/api/client";
-import { safeNextPath } from "@/lib/return-to";
+import { safeNextPath, verifyEmailPath } from "@/lib/return-to";
 import { errorMessage } from "@/lib/utils";
 import { useLoginMutation, usePostLoginRoute } from "../hooks";
 import {
@@ -103,7 +103,7 @@ export function LoginForm({
       }
       if (error instanceof ApiError && error.code === "EMAIL_VERIFICATION_REQUIRED") {
         const email = emailFromIdentifier(values.identifier);
-        router.push(email ? `/verify-email?email=${encodeURIComponent(email)}` : "/verify-email");
+        router.push(verifyEmailPath(email, next));
         return;
       }
       setError("root", { message: errorMessage(error, t("couldNotLogin")) });

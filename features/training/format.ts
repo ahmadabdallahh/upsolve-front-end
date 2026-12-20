@@ -8,3 +8,15 @@ export function formatWeekStart(value: string, locale?: string) {
   }
   return formatDate(value, { dateStyle: "medium" }, locale);
 }
+
+export function weekStartUtc(date: Date = new Date()): string {
+  const day = date.getUTCDay();
+  const offset = (day + 6) % 7;
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() - offset))
+    .toISOString()
+    .slice(0, 10);
+}
+
+export function isPlanWeekEnded(weekStart: string, now: Date = new Date()): boolean {
+  return weekStart.slice(0, 10) < weekStartUtc(now);
+}

@@ -86,9 +86,30 @@ export function CoachLinksTab() {
     try {
       await remove.mutateAsync(studentId);
       setFeedback(t("removed"));
-      toast.success(t("removed"));
+      toast.success(t("removed"), {
+        action: {
+          label: t("undo"),
+          onClick: () => void handleUndoRemove(studentId),
+        },
+      });
     } catch (cause) {
       const message = errorMessage(cause, t("actionError"));
+      setFeedback(message);
+      toast.error(message);
+    }
+  }
+
+  async function handleUndoRemove(studentId: string) {
+    setFeedback(null);
+    try {
+      await assign.mutateAsync(studentId);
+      setFeedback(t("assigned"));
+      toast.success(t("assigned"));
+    } catch (cause) {
+      const message =
+        cause instanceof ApiError && cause.code === "COACH_LINK_NOT_ELIGIBLE"
+          ? t("notEligible")
+          : errorMessage(cause, t("actionError"));
       setFeedback(message);
       toast.error(message);
     }

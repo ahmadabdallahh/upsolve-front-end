@@ -115,6 +115,40 @@ export const aiSettingsSchema = z.object({
 
 export const aiDeleteKeyResponseSchema = z.object({ provider: aiProviderIdSchema });
 
+export const aiQuotaDetailsSchema = z.object({
+  limit: z.number().int().nonnegative(),
+  used: z.number().int().nonnegative(),
+  remaining: z.number().int().nonnegative(),
+  resetAt: z.string(),
+  byokEndpoint: z.string(),
+});
+
+export const aiUsageSchema = z.object({
+  day: z.string(),
+  limit: z.number().int().nonnegative(),
+  used: z.number().int().nonnegative(),
+  remaining: z.number().int().nonnegative(),
+  resetAt: z.string(),
+  appliesTo: z.literal("server_gemini"),
+  byokBypassesQuota: z.literal(true),
+  byokEndpoint: z.string(),
+});
+
+export const analysisShareSchema = z.object({
+  analysisId: z.string().uuid(),
+  token: z.string().min(1),
+  path: z.string(),
+  createdAt: z.string(),
+});
+
+export const analysisShareResponseSchema = z.object({
+  share: analysisShareSchema.nullable(),
+});
+
+export const unsubscribePreferencesSchema = z.object({
+  weeklySummary: z.boolean(),
+});
+
 export const analysisStatusSchema = z.enum([
   "pending",
   "processing",
@@ -755,6 +789,11 @@ export const googleAccountsResponseSchema = z.object({ accounts: z.array(googleA
 export const reactivateResponseSchema = z.object({ user: userSchema, message: z.string() });
 
 export const trainingPlanItemStatusSchema = z.enum(["pending", "done", "skipped"]);
+export const trainingItemOriginSchema = z.enum([
+  "missed_contest",
+  "attempted_unsolved",
+  "weak_tag",
+]);
 export const trainingPlanStatusSchema = z.enum(["active", "archived"]);
 
 export const trainingPlanItemSchema = z.object({
@@ -767,6 +806,7 @@ export const trainingPlanItemSchema = z.object({
   rating: z.number().int().nullable(),
   tags: z.array(z.string()),
   reason: z.string(),
+  origin: trainingItemOriginSchema.default("weak_tag"),
   status: trainingPlanItemStatusSchema,
   completedAt: z.string().nullable(),
   skippedAt: z.string().nullable(),
@@ -828,6 +868,10 @@ export type AiCatalog = z.infer<typeof aiCatalogSchema>;
 export type AiCredential = z.infer<typeof aiCredentialSchema>;
 export type AiPreference = z.infer<typeof aiPreferenceSchema>;
 export type AiSettings = z.infer<typeof aiSettingsSchema>;
+export type AiUsage = z.infer<typeof aiUsageSchema>;
+export type AiQuotaDetails = z.infer<typeof aiQuotaDetailsSchema>;
+export type AnalysisShare = z.infer<typeof analysisShareSchema>;
+export type UnsubscribePreferences = z.infer<typeof unsubscribePreferencesSchema>;
 export type AnalysisStatus = z.infer<typeof analysisStatusSchema>;
 export type AnalysisHistoryItem = z.infer<typeof analysisHistoryItemSchema>;
 export type AnalysisHistory = z.infer<typeof analysisHistorySchema>;
@@ -866,6 +910,7 @@ export type ContestProblem = z.infer<typeof contestProblemSchema>;
 export type ContestMissedOpportunity = z.infer<typeof contestMissedOpportunitySchema>;
 export type ContestDetail = z.infer<typeof contestDetailSchema>;
 export type TrainingPlanItemStatus = z.infer<typeof trainingPlanItemStatusSchema>;
+export type TrainingItemOrigin = z.infer<typeof trainingItemOriginSchema>;
 export type TrainingPlanStatus = z.infer<typeof trainingPlanStatusSchema>;
 export type TrainingPlanItem = z.infer<typeof trainingPlanItemSchema>;
 export type TrainingPlan = z.infer<typeof trainingPlanSchema>;

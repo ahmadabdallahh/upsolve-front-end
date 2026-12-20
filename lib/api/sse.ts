@@ -70,6 +70,7 @@ export const analysisStreamEventSchema = z.discriminatedUnion("event", [
       retryable: z.boolean(),
       stage: z.string().optional(),
       section: analysisSectionNameSchema.optional(),
+      details: z.unknown().optional(),
     }),
   }),
 ]);

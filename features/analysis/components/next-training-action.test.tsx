@@ -49,6 +49,7 @@ const plan: TrainingPlanResult = {
         rating: 800,
         tags: ["math"],
         reason: "Builds basics.",
+        origin: "weak_tag",
         status: "pending",
         completedAt: null,
         skippedAt: null,

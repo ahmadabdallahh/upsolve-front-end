@@ -12,12 +12,21 @@ export default async function PrivacyPage() {
   return (
     <StaticPageShell eyebrow={t("eyebrow")} title={t("title")}>
       <p>{t("lead")}</p>
+      <h2 id="operator">{t("operatorTitle")}</h2>
+      <p>{t("operatorBody")}</p>
       <h2>{t("dataTitle")}</h2>
       <p>{t("dataBody")}</p>
-      <h2>{t("aiTitle")}</h2>
+      <h2 id="ai-key">{t("aiTitle")}</h2>
       <p>{t("aiBody")}</p>
+      <p>{t("byokBody")}</p>
       <h2>{t("retentionTitle")}</h2>
       <p>{t("retentionBody")}</p>
+      <h2>{t("cookiesTitle")}</h2>
+      <p>{t("cookiesBody")}</p>
+      <h2>{t("analyticsTitle")}</h2>
+      <p>{t("analyticsBody")}</p>
+      <h2>{t("minorsTitle")}</h2>
+      <p>{t("minorsBody")}</p>
       <h2>{t("rightsTitle")}</h2>
       <p>{t("rightsBody")}</p>
     </StaticPageShell>

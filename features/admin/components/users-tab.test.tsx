@@ -33,7 +33,12 @@ const mutateRole = vi.fn().mockResolvedValue({ user: target });
 const capturedFilters = vi.hoisted(() => ({
   current: undefined as undefined | { query?: string; role?: string; status?: string },
 }));
-const state = vi.hoisted(() => ({ users: undefined as undefined | (typeof target)[] }));
+const state = vi.hoisted(() => ({
+  users: undefined as undefined | (typeof target)[],
+  deactivate: vi.fn(),
+  reactivate: vi.fn(),
+  toast: vi.fn(),
+}));
 
 vi.mock("@/features/auth/hooks", () => ({
   useSessionQuery: () => ({
@@ -47,7 +52,13 @@ vi.mock("@/features/auth/hooks", () => ({
     },
   }),
 }));
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
+vi.mock("sonner", () => ({
+  toast: Object.assign((...args: unknown[]) => state.toast(...args), {
+    success: (...args: unknown[]) => state.toast(...args),
+    error: (...args: unknown[]) => state.toast(...args),
+    info: vi.fn(),
+  }),
+}));
 vi.mock("@/features/rbac/hooks", () => ({
   useSessionExpiredRedirect: () => false,
   useAdminUsersInfiniteQuery: (filters: { query?: string; role?: string; status?: string }) => {
@@ -74,8 +85,8 @@ vi.mock("@/features/rbac/hooks", () => ({
     isFetching: false,
   }),
   useUpdateRoleMutation: () => ({ mutateAsync: mutateRole, isPending: false }),
-  useDeactivateUserMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
-  useReactivateUserMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useDeactivateUserMutation: () => ({ mutateAsync: state.deactivate, isPending: false }),
+  useReactivateUserMutation: () => ({ mutateAsync: state.reactivate, isPending: false }),
   useRevokeUserSessionsMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
@@ -93,6 +104,9 @@ describe("UsersTab", () => {
     mutateRole.mockClear();
     capturedFilters.current = undefined;
     state.users = undefined;
+    state.deactivate.mockReset().mockResolvedValue(undefined);
+    state.reactivate.mockReset().mockResolvedValue(undefined);
+    state.toast.mockReset();
   });
 
   it("lists users and applies a role change from the detail panel", async () => {
@@ -149,5 +163,23 @@ describe("UsersTab", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent("Use at most 100 characters.");
     expect(capturedFilters.current?.query).toBeUndefined();
+  });
+
+  it("names the target user when confirming deactivate and offers undo by reactivating", async () => {
+    const user = userEvent.setup();
+    renderTab();
+
+    await user.click(screen.getByRole("button", { name: "View detail" }));
+    await user.click(screen.getByRole("button", { name: "Deactivate" }));
+    await user.click(screen.getByRole("button", { name: "Confirm deactivate Student One" }));
+    await waitFor(() => expect(state.deactivate).toHaveBeenCalledOnce());
+
+    const toastCall = state.toast.mock.calls.find(
+      (call) => (call[1] as { action?: { onClick?: () => void } })?.action?.onClick,
+    );
+    if (!toastCall) throw new Error("deactivate undo toast not found");
+    (toastCall[1] as { action: { onClick: () => void } }).action.onClick();
+
+    await waitFor(() => expect(state.reactivate).toHaveBeenCalledOnce());
   });
 });

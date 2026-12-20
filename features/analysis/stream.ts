@@ -108,6 +108,7 @@ export interface AnalysisFailure {
   retryable: boolean;
   stage?: string;
   section?: AnalysisSectionName;
+  details?: unknown;
 }
 
 export interface StreamState {
@@ -230,6 +231,7 @@ export function toStreamFailure(error: unknown): AnalysisFailure {
       code: error.code,
       message: error.message,
       retryable: isRetryableCode(error.code, error.retryAfter),
+      ...(error.details !== undefined ? { details: error.details } : {}),
     };
   }
   return {

@@ -7,6 +7,7 @@ export const queryKeys = {
   sharedReport: (token: string) => [...sharedReports, token] as const,
   session: ["auth", "me"] as const,
   aiSettings: ["ai", "settings"] as const,
+  aiUsage: ["ai", "usage"] as const,
   analysisHistory: ["analyses", "history"] as const,
   analysisCompareOptions: ["analyses", "compare", "options"] as const,
   analysisCompare: (baseId: string, targetId: string) =>

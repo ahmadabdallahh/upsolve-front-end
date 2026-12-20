@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { AiModelCapability, AiSettings } from "@/lib/api/contracts";
+import { AiQuotaNotice } from "./quota-notice";
 import {
   CAPABILITY_KEYS,
   credentialModels,
@@ -22,11 +23,13 @@ export function RunAiPicker({
   selection,
   onChange,
   disabled,
+  showQuota = false,
 }: {
   settings: AiSettings | undefined;
   selection: RunAiSelectionValue | null;
   onChange: (selection: RunAiSelectionValue | null) => void;
   disabled: boolean;
+  showQuota?: boolean;
 }) {
   const t = useTranslations("Ai.runPicker");
   const tCap = useTranslations("Ai.capabilities");
@@ -151,6 +154,7 @@ export function RunAiPicker({
         <p className="text-xs text-[var(--danger)]">{t("addModels")}</p>
       ) : null}
       <p className="text-xs leading-5 text-[var(--muted)]">{t("recommendedNote")}</p>
+      {showQuota ? <AiQuotaNotice /> : null}
     </div>
   );
 }

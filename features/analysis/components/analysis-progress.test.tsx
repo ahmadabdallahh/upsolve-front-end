@@ -133,3 +133,36 @@ describe("AnalysisProgress Arabic copy", () => {
     expect(screen.getByText("Backend English failure.")).toBeInTheDocument();
   });
 });
+describe("AnalysisProgress quota errors", () => {
+  afterEach(cleanup);
+
+  it("renders quota details and deterministic-only note for AI_USER_BUDGET_EXCEEDED", () => {
+    render(
+      <I18nProvider initialLocale="en" initialMessages={en}>
+        <AnalysisProgress
+          state={{
+            ...initialStreamState,
+            phase: "failed",
+            error: {
+              code: "AI_USER_BUDGET_EXCEEDED",
+              message: "Analysis could not be completed.",
+              retryable: false,
+              details: {
+                limit: 50,
+                used: 50,
+                remaining: 0,
+                resetAt: "2026-01-04T00:00:00.000Z",
+                byokEndpoint: "/api/v1/ai/keys/:provider",
+              },
+            },
+          }}
+          onRetry={vi.fn()}
+          onReset={vi.fn()}
+        />
+      </I18nProvider>,
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent("50 of 50 used");
+    expect(screen.getByRole("alert")).toHaveTextContent("/api/v1/ai/keys/:provider");
+    expect(screen.getByRole("alert")).toHaveTextContent("Deterministic metrics are unaffected.");
+  });
+});

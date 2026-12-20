@@ -25,6 +25,7 @@ import { FormSection, SelectField, ToggleField } from "./fields";
 const NOTIFICATION_KEYS: (keyof Preferences["notifications"])[] = [
   "securityAlerts",
   "analysisEmails",
+  "weeklySummary",
 ];
 
 const FALLBACK_TIMEZONES = [
@@ -168,15 +169,34 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
 
   async function handleReset() {
     setConfirmReset(false);
+    const previous = saved;
     try {
       const result = await reset.mutateAsync();
       setForm(result.preferences);
       applyPreferences(result.preferences);
       router.refresh();
-      toast.success(t("resetSuccess"));
+      toast.success(t("resetSuccess"), {
+        action: {
+          label: t("undo"),
+          onClick: () => void handleUndoReset(previous),
+        },
+      });
     } catch (cause) {
       if (cause instanceof ApiError && cause.status === 401) setAuthError(cause);
       toast.error(errorMessage(cause, t("resetError")));
+    }
+  }
+
+  async function handleUndoReset(previous: PreferencesFormValues) {
+    try {
+      const result = await update.mutateAsync(previous);
+      setForm(result.preferences);
+      applyPreferences(result.preferences);
+      router.refresh();
+      toast.success(t("undoSuccess"));
+    } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 401) setAuthError(cause);
+      toast.error(errorMessage(cause, t("saveError")));
     }
   }
 

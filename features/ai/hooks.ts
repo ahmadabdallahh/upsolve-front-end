@@ -6,6 +6,7 @@ import { queryKeys } from "@/lib/api/query-keys";
 import {
   deleteAiKey,
   getAiSettings,
+  getAiUsage,
   saveAiKey,
   setAiPreference,
   type SaveAiKeyPayload,
@@ -15,6 +16,14 @@ export function useAiSettingsQuery() {
   return useQuery({
     queryKey: queryKeys.aiSettings,
     queryFn: ({ signal }) => getAiSettings(signal),
+    retry: false,
+  });
+}
+
+export function useAiUsageQuery() {
+  return useQuery({
+    queryKey: queryKeys.aiUsage,
+    queryFn: ({ signal }) => getAiUsage(signal),
     retry: false,
   });
 }

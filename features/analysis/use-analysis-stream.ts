@@ -190,6 +190,7 @@ export function useAnalysisStream() {
                   retryable: event.data.retryable,
                   stage: event.data.stage,
                   section: event.data.section,
+                  details: event.data.details,
                 },
               });
               return;

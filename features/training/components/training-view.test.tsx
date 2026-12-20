@@ -24,6 +24,12 @@ const state = vi.hoisted(() => ({
     isPending: false,
     variables: undefined as unknown,
   },
+  nextWeek: {
+    mutateAsync: vi.fn(),
+    mutate: vi.fn(),
+    isPending: false,
+    variables: undefined as unknown,
+  },
   sync: {
     mutate: vi.fn(),
     mutateAsync: vi.fn(),
@@ -45,6 +51,7 @@ const state = vi.hoisted(() => ({
 vi.mock("../hooks", () => ({
   useTrainingPlanQuery: () => state.query,
   useRegenerateTrainingPlanMutation: () => state.regenerate,
+  useNextWeekTrainingPlanMutation: () => state.nextWeek,
   useSyncTrainingPlanMutation: () => state.sync,
   useUpdateTrainingItemMutation: () => state.updateItem,
 }));
@@ -71,6 +78,12 @@ describe("TrainingView", () => {
       refetch: vi.fn(),
     };
     state.regenerate = {
+      mutateAsync: vi.fn(),
+      mutate: vi.fn(),
+      isPending: false,
+      variables: undefined,
+    };
+    state.nextWeek = {
       mutateAsync: vi.fn(),
       mutate: vi.fn(),
       isPending: false,

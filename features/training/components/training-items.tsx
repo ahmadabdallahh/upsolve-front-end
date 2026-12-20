@@ -26,6 +26,7 @@ export function TrainingItems({
 }) {
   const t = useTranslations("Training");
   const [error, setError] = useState<string | null>(null);
+  const [confirmRegenerate, setConfirmRegenerate] = useState(false);
   const skippedList = plan.items.filter((item) => item.status === "skipped");
   const skippedItems = skippedList.length || stats.skippedItems;
   const visibleItems = plan.items.filter((item) => item.status !== "skipped");
@@ -83,9 +84,38 @@ export function TrainingItems({
                   {t("items.restoreAll")}
                 </Button>
                 {onRegenerate ? (
-                  <Button compact variant="secondary" onClick={onRegenerate} disabled={disabled}>
-                    {t("items.regenerate")}
-                  </Button>
+                  confirmRegenerate ? (
+                    <>
+                      <Button
+                        compact
+                        variant="danger"
+                        onClick={() => {
+                          setConfirmRegenerate(false);
+                          onRegenerate();
+                        }}
+                        disabled={disabled}
+                      >
+                        {t("header.confirmRegenerate")}
+                      </Button>
+                      <Button
+                        compact
+                        variant="ghost"
+                        onClick={() => setConfirmRegenerate(false)}
+                        disabled={disabled}
+                      >
+                        {t("header.cancel")}
+                      </Button>
+                    </>
+                  ) : (
+                    <Button
+                      compact
+                      variant="secondary"
+                      onClick={() => setConfirmRegenerate(true)}
+                      disabled={disabled}
+                    >
+                      {t("items.regenerate")}
+                    </Button>
+                  )
                 ) : null}
               </div>
             }

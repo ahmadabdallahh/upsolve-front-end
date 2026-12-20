@@ -26,3 +26,12 @@ export function loginPath(next?: string | null, reason?: "expired" | "required")
   const query = params.toString();
   return query ? `/login?${query}` : "/login";
 }
+
+export function verifyEmailPath(email?: string | null, next?: string | null): string {
+  const params = new URLSearchParams();
+  if (email) params.set("email", email);
+  const safe = safeNextPath(next);
+  if (safe) params.set("next", safe);
+  const query = params.toString();
+  return query ? `/verify-email?${query}` : "/verify-email";
+}

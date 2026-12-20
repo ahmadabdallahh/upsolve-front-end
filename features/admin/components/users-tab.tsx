@@ -349,7 +349,26 @@ function UserDetailContent({ user }: { user: AdminUserDetail }) {
     try {
       await deactivate.mutateAsync();
       setFeedback(t("userDeactivated"));
-      toast.success(t("userDeactivated"));
+      toast.success(t("userDeactivated"), {
+        action: {
+          label: t("undo"),
+          onClick: () => void handleUndoDeactivate(),
+        },
+      });
+    } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 401) setAuthError(cause);
+      const message = errorMessage(cause, t("actionError"));
+      setFeedback(message);
+      toast.error(message);
+    }
+  }
+
+  async function handleUndoDeactivate() {
+    setFeedback(null);
+    try {
+      await reactivate.mutateAsync();
+      setFeedback(t("userReactivated"));
+      toast.success(t("userReactivated"));
     } catch (cause) {
       if (cause instanceof ApiError && cause.status === 401) setAuthError(cause);
       const message = errorMessage(cause, t("actionError"));

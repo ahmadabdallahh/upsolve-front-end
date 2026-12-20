@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { Button, buttonStyles } from "@/components/ui/button";
 import { useSessionQuery } from "@/features/auth/hooks";
 import { ApiError } from "@/lib/api/client";
 import { currentPathWithSearch, loginPath } from "@/lib/return-to";
@@ -66,6 +67,9 @@ export function ReportActions({ analysisId }: { analysisId: string }) {
           </Button>
         ))}
         <ShareReport analysisId={analysisId} />
+        <Link href="/training" className={buttonStyles({ compact: true })}>
+          {tOwner("openTraining")}
+        </Link>
       </div>
       {message ? (
         <p

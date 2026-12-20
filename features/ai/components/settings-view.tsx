@@ -25,6 +25,7 @@ import {
 } from "../helpers";
 import { useAiSettingsQuery, useDeleteAiKeyMutation, useSetAiPreferenceMutation } from "../hooks";
 import { ProviderKeyForm } from "./provider-key-form";
+import { AiQuotaNotice } from "./quota-notice";
 
 export function SettingsView() {
   const t = useTranslations("Ai.settings");
@@ -65,6 +66,22 @@ export function SettingsView() {
           {t("description")}
         </p>
       </header>
+
+      <section aria-labelledby="quota-heading" className="grid gap-4">
+        <div className="grid gap-2">
+          <p className="eyebrow">{t("quotaEyebrow")}</p>
+          <h2
+            id="quota-heading"
+            className="text-xl font-extrabold uppercase tracking-[-0.02em] sm:text-2xl"
+          >
+            {t("quotaTitle")}
+          </h2>
+          <p className="max-w-2xl text-sm leading-6 text-[var(--text-2)]">
+            {t("quotaDescription")}
+          </p>
+        </div>
+        <AiQuotaNotice />
+      </section>
 
       <section aria-labelledby="provider-keys-heading" className="grid gap-5">
         <div className="grid gap-2">

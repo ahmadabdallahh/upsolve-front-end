@@ -28,6 +28,10 @@ describe("SignupForm", () => {
     );
     expect(screen.getByLabelText("Codeforces handle (optional)")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Forgot password" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy");
+    expect(screen.getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/terms");
+    expect(screen.getByRole("link", { name: "About" })).toHaveAttribute("href", "/about");
+    expect(screen.getByRole("link", { name: "Support" })).toHaveAttribute("href", "/support");
   });
 
   it("renders Arabic labels without English UI copy", () => {

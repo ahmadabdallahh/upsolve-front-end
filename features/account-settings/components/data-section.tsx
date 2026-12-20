@@ -27,11 +27,12 @@ export function DataSection() {
 function ExportForm() {
   const t = useTranslations("Settings.data");
   const [pending, setPending] = useState<"json" | "csv" | null>(null);
+  const [password, setPassword] = useState("");
 
   async function handleExport(format: "json" | "csv") {
     setPending(format);
     try {
-      const blob = await exportAccountData(format);
+      const blob = await exportAccountData(format, password);
       downloadBlob(blob, `upsolve-export.${format}`);
       toast.success(t("exportDownloaded"));
     } catch (cause) {
@@ -43,25 +44,37 @@ function ExportForm() {
 
   return (
     <FormSection title={t("exportTitle")} description={t("exportDescription")}>
-      <div className="flex flex-wrap gap-3">
-        <Button
-          variant="secondary"
-          compact
-          pending={pending === "json"}
-          pendingLabel={t("preparing")}
-          onClick={() => void handleExport("json")}
-        >
-          {t("downloadJson")}
-        </Button>
-        <Button
-          variant="secondary"
-          compact
-          pending={pending === "csv"}
-          pendingLabel={t("preparing")}
-          onClick={() => void handleExport("csv")}
-        >
-          {t("downloadCsv")}
-        </Button>
+      <div className="grid max-w-md gap-4">
+        <TextField
+          label={t("password")}
+          type="password"
+          dir="ltr"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+        />
+        <p className="text-xs leading-5 text-[var(--text-2)]">{t("exportPasswordHint")}</p>
+        <div className="flex flex-wrap gap-3">
+          <Button
+            variant="secondary"
+            compact
+            disabled={pending !== null}
+            pending={pending === "json"}
+            pendingLabel={t("preparing")}
+            onClick={() => void handleExport("json")}
+          >
+            {t("downloadJson")}
+          </Button>
+          <Button
+            variant="secondary"
+            compact
+            disabled={pending !== null}
+            pending={pending === "csv"}
+            pendingLabel={t("preparing")}
+            onClick={() => void handleExport("csv")}
+          >
+            {t("downloadCsv")}
+          </Button>
+        </div>
       </div>
     </FormSection>
   );

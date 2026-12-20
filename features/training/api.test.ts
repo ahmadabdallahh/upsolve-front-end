@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetCsrfToken } from "@/lib/api/client";
 import {
   getTrainingPlan,
+  nextWeekTrainingPlan,
   regenerateTrainingPlan,
   syncTrainingPlan,
   updateTrainingItem,
@@ -45,6 +46,7 @@ const result = {
         rating: 1600,
         tags: ["math"],
         reason: "Practice number theory.",
+        origin: "weak_tag" as const,
         status: "pending" as const,
         completedAt: null,
         skippedAt: null,
@@ -97,6 +99,22 @@ describe("training api", () => {
     expect((call[1] as RequestInit).method).toBe("POST");
     expect(headers(call).get("Accept")).toBe("application/json");
     expect(headers(call).get("X-CSRF-Token")).toBe("token-1");
+    expect(parsed).toEqual(result);
+  });
+
+  it("starts next week's plan with POST and CSRF", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json({ data: { csrfToken: "token-next" } }))
+      .mockResolvedValueOnce(json({ data: result }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const parsed = await nextWeekTrainingPlan();
+
+    const call = fetchMock.mock.calls[1];
+    expect(call[0]).toBe("http://localhost:8000/api/v1/training/plan/next-week");
+    expect((call[1] as RequestInit).method).toBe("POST");
+    expect(headers(call).get("X-CSRF-Token")).toBe("token-next");
     expect(parsed).toEqual(result);
   });
 

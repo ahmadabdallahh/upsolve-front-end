@@ -43,4 +43,36 @@ describe("VerifyEmailForm", () => {
       expect(mocks.replace).toHaveBeenCalledWith("/login?email=coder%40example.com&verified=1"),
     );
   });
+
+  it("preserves a validated next destination through login", async () => {
+    const user = userEvent.setup();
+    render(
+      <I18nProvider initialLocale="en" initialMessages={en}>
+        <VerifyEmailForm initialEmail="coder@example.com" initialNext="/training?week=2" />
+      </I18nProvider>,
+    );
+
+    await user.type(screen.getByLabelText("Verification code"), "038451");
+
+    await waitFor(() =>
+      expect(mocks.replace).toHaveBeenCalledWith(
+        "/login?email=coder%40example.com&verified=1&next=%2Ftraining%3Fweek%3D2",
+      ),
+    );
+  });
+
+  it("drops an unsafe next destination", async () => {
+    const user = userEvent.setup();
+    render(
+      <I18nProvider initialLocale="en" initialMessages={en}>
+        <VerifyEmailForm initialEmail="coder@example.com" initialNext="https://evil.example/x" />
+      </I18nProvider>,
+    );
+
+    await user.type(screen.getByLabelText("Verification code"), "038451");
+
+    await waitFor(() =>
+      expect(mocks.replace).toHaveBeenCalledWith("/login?email=coder%40example.com&verified=1"),
+    );
+  });
 });

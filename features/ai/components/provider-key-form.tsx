@@ -1,12 +1,14 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useSessionExpiredRedirect } from "@/features/auth/hooks";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { LegalLinks } from "@/components/legal-links";
 import { TextField } from "@/components/ui/text-field";
 import type { AiCatalogProvider, AiCredential } from "@/lib/api/contracts";
 import { useValidationMessage } from "@/components/use-validation-message";
@@ -124,7 +126,20 @@ export function ProviderKeyForm({
         error={errors.apiKey?.message}
         {...register("apiKey")}
       />
-      <p className="text-xs leading-5 text-[var(--muted)]">{t("keyHandlingNote")}</p>
+      <div className="grid gap-1.5">
+        <p className="text-xs leading-5 text-[var(--muted)]">{t("keyHandlingNote")}</p>
+        <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs leading-5">
+          <Link
+            href="/privacy#ai-key"
+            className="text-[var(--accent)] underline underline-offset-2"
+          >
+            {t("keyHandlingLink")}
+          </Link>
+          <Link href="/help#ai-key" className="text-[var(--accent)] underline underline-offset-2">
+            {t("keyHandlingHelpLink")}
+          </Link>
+        </p>
+      </div>
       {isCustom ? (
         <>
           <TextField
@@ -188,6 +203,7 @@ export function ProviderKeyForm({
           {credential ? t("replaceKey") : t("saveKey")}
         </Button>
       </div>
+      <LegalLinks className="justify-start" />
     </form>
   );
 }

@@ -3,7 +3,8 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
+import { aiQuotaDetailsSchema } from "@/lib/api/contracts";
 import type { StreamState } from "../stream";
 import type { AnalysisSectionName } from "@/lib/api/sse";
 
@@ -92,6 +93,7 @@ const ERROR_KEYS = new Set([
   "AI_INVALID_OUTPUT",
   "AI_RATE_LIMITED",
   "AI_BUDGET_EXCEEDED",
+  "AI_USER_BUDGET_EXCEEDED",
   "AI_CONFIGURATION_ERROR",
   "AI_KEY_INVALID",
   "AI_MODEL_INVALID",
@@ -167,12 +169,24 @@ export function AnalysisProgress({
         ? t("completeMessage")
         : (stageMessage ?? t("workingFallback"));
   const errorCode = state.error?.code ?? "";
+  const quota =
+    errorCode === "AI_USER_BUDGET_EXCEEDED"
+      ? aiQuotaDetailsSchema.safeParse(state.error?.details)
+      : null;
   const errorKey = ERROR_MESSAGE_KEYS[errorCode];
-  const errorText = errorKey
-    ? t(errorKey)
-    : ERROR_KEYS.has(errorCode)
-      ? t(`errors.${errorCode}`)
-      : t("analysisFailed");
+  const errorText = quota?.success
+    ? t("quotaExceeded", {
+        limit: quota.data.limit,
+        used: quota.data.used,
+        remaining: quota.data.remaining,
+        reset: formatDate(quota.data.resetAt, { dateStyle: "medium", timeStyle: "short" }),
+        byok: quota.data.byokEndpoint,
+      })
+    : errorKey
+      ? t(errorKey)
+      : ERROR_KEYS.has(errorCode)
+        ? t(`errors.${errorCode}`)
+        : t("analysisFailed");
 
   return (
     <section

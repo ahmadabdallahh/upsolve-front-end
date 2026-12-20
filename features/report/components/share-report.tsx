@@ -11,7 +11,8 @@ import { ApiError } from "@/lib/api/client";
 import { currentPathWithSearch, loginPath } from "@/lib/return-to";
 import { queryKeys } from "@/lib/api/query-keys";
 import { formatDate, errorMessage } from "@/lib/utils";
-import { createAnalysisShare, revokeAnalysisShare } from "../api";
+import { createAnalysisShare, getAnalysisShare, revokeAnalysisShare } from "../api";
+import type { AnalysisShare } from "@/lib/api/contracts";
 import { copyText } from "./share-report-utils";
 
 export function ShareReport({ analysisId }: { analysisId: string }) {
@@ -22,8 +23,9 @@ export function ShareReport({ analysisId }: { analysisId: string }) {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
-  const [token, setToken] = useState<string | null>(null);
-  const [createdAt, setCreatedAt] = useState<string | null>(null);
+  const [share, setShare] = useState<AnalysisShare | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState<"create" | "copy" | "revoke" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
@@ -41,9 +43,9 @@ export function ShareReport({ analysisId }: { analysisId: string }) {
   }, [open]);
 
   const publicUrl =
-    token === null
+    share === null
       ? null
-      : `${typeof window === "undefined" ? "" : window.location.origin}/shared/${token}`;
+      : `${typeof window === "undefined" ? "" : window.location.origin}/shared/${share.token}`;
 
   function handleUnauthorized(cause: unknown) {
     if (cause instanceof ApiError && cause.status === 401) {
@@ -52,14 +54,27 @@ export function ShareReport({ analysisId }: { analysisId: string }) {
     }
   }
 
-  async function loadShare() {
+  async function loadShareState() {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const result = await getAnalysisShare(analysisId);
+      setShare(result.share);
+    } catch (cause) {
+      setLoadError(errorMessage(cause, t("loadError")));
+      handleUnauthorized(cause);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleCreate() {
     setBusy("create");
     setError(null);
     setStatus(null);
     try {
-      const share = await createAnalysisShare(analysisId);
-      setToken(share.token);
-      setCreatedAt(new Date().toISOString());
+      const created = await createAnalysisShare(analysisId);
+      setShare(created);
     } catch (cause) {
       setError(errorMessage(cause, t("createError")));
       handleUnauthorized(cause);
@@ -75,8 +90,11 @@ export function ShareReport({ analysisId }: { analysisId: string }) {
     }
     triggerRef.current = event.currentTarget;
     setOpen(true);
+    setShare(null);
     setError(null);
     setStatus(null);
+    setLoadError(null);
+    void loadShareState();
     window.setTimeout(() => panelRef.current?.focus(), 0);
   }
 
@@ -101,8 +119,7 @@ export function ShareReport({ analysisId }: { analysisId: string }) {
     setStatus(null);
     try {
       await revokeAnalysisShare(analysisId);
-      setToken(null);
-      setCreatedAt(null);
+      setShare(null);
       queryClient.removeQueries({ queryKey: queryKeys.sharedReports });
       setStatus(t("revoked"));
       toast.success(t("revoked"));
@@ -162,7 +179,25 @@ export function ShareReport({ analysisId }: { analysisId: string }) {
             </Button>
           </div>
 
-          {token === null ? (
+          {loading ? (
+            <p role="status" className="text-xs leading-5 text-[var(--text-2)]">
+              {t("loading")}
+            </p>
+          ) : loadError ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <p role="alert" className="text-xs leading-5 text-[var(--danger)]">
+                {loadError}
+              </p>
+              <Button
+                compact
+                variant="secondary"
+                disabled={busy !== null}
+                onClick={() => void loadShareState()}
+              >
+                {t("retry")}
+              </Button>
+            </div>
+          ) : share === null ? (
             <div className="flex flex-wrap items-center gap-2">
               <p className="text-xs leading-5 text-[var(--text-2)]">{t("notSharedYet")}</p>
               <Button
@@ -170,7 +205,7 @@ export function ShareReport({ analysisId }: { analysisId: string }) {
                 disabled={busy !== null}
                 pending={busy === "create"}
                 pendingLabel={t("creating")}
-                onClick={() => void loadShare()}
+                onClick={() => void handleCreate()}
               >
                 {t("create")}
               </Button>
@@ -211,8 +246,7 @@ export function ShareReport({ analysisId }: { analysisId: string }) {
                 </div>
               </div>
               <p className="font-mono text-label text-[var(--muted)]">
-                {t("createdOn", { date: createdAt ? formatDate(createdAt) : "—" })} ·{" "}
-                {t("noExpiry")}
+                {t("createdOn", { date: formatDate(share.createdAt) })} · {t("noExpiry")}
               </p>
               {badgeMarkdown ? (
                 <div className="grid gap-1">

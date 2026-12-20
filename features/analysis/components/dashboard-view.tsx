@@ -103,7 +103,7 @@ function DashboardContent({
 
       <OnboardingCard />
 
-      {state.phase !== "idle" ? <ByokPrompt /> : null}
+      {state.phase !== "idle" ? <ByokPrompt aiSettings={aiSettings} /> : null}
 
       <NextTrainingAction />
 
@@ -131,6 +131,23 @@ function DashboardContent({
           onStart={(handle) => start(handle, aiSelection, scopeValidation.selection)}
         />
 
+        {aiPending ? (
+          <div role="status" aria-label={t("loadingAi")} className="grid gap-2">
+            <span className="sr-only">{t("loadingAi")}</span>
+            <Skeleton className="h-10 w-full" />
+          </div>
+        ) : aiError ? (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-2 border border-[var(--danger)] p-3 text-sm text-[var(--danger)]"
+          >
+            <span>{t("aiLoadError")}</span>
+            <Button compact variant="secondary" onClick={retryAi}>
+              {t("retry")}
+            </Button>
+          </div>
+        ) : null}
+
         <details
           open={advancedOpen}
           onToggle={(event) => setAdvancedOpen(event.currentTarget.open)}
@@ -140,21 +157,7 @@ function DashboardContent({
             {t("advancedOptions")} · {aiSummary}
           </summary>
           <div className="mt-4 grid gap-4">
-            {aiPending ? (
-              <div role="status" aria-label={t("loadingAi")}>
-                <Skeleton className="h-28 w-full" />
-              </div>
-            ) : aiError ? (
-              <div
-                role="alert"
-                className="flex flex-wrap items-center justify-between gap-2 border border-[var(--danger)] p-3 text-sm text-[var(--danger)]"
-              >
-                <span>{t("aiLoadError")}</span>
-                <Button compact variant="secondary" onClick={retryAi}>
-                  {t("retry")}
-                </Button>
-              </div>
-            ) : (
+            {!aiPending && !aiError ? (
               <RunAiPicker
                 settings={aiSettings}
                 selection={aiSelection}
@@ -163,8 +166,9 @@ function DashboardContent({
                   setAiSelection(next);
                 }}
                 disabled={isLocked}
+                showQuota
               />
-            )}
+            ) : null}
             <AnalysisScopeFields
               value={scope}
               validation={scopeValidation}
