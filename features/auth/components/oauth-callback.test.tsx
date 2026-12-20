@@ -25,6 +25,10 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: mocks.replace, push: vi.fn(), refresh: vi.fn() }),
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock("@/lib/api/client", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/api/client")>();
+  return { ...actual, getCsrfToken: vi.fn(async () => "csrf-token") };
+});
 vi.mock("@/features/account-settings/api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/features/account-settings/api")>();
   return {
@@ -127,29 +131,29 @@ describe("OAuthCallback", () => {
     expect(screen.queryByRole("button", { name: "Try Google again" })).not.toBeInTheDocument();
   });
 
-  it("retries verified login errors through the Google login URL", () => {
+  it("retries verified login errors through the Google login URL", async () => {
     renderCallback("error", "EMAIL_VERIFICATION_REQUIRED");
     fireEvent.click(screen.getByRole("button", { name: "Try Google again" }));
-    expect(mocks.googleLoginUrl).toHaveBeenCalled();
+    await waitFor(() => expect(mocks.googleLoginUrl).toHaveBeenCalled());
     expect(mocks.googleLinkUrl).not.toHaveBeenCalled();
     expect(window.location.hash).toBe("#google-login");
   });
 
-  it("retries link-only callback errors through the Google link URL only for link intent", () => {
+  it("retries link-only callback errors through the Google link URL only for link intent", async () => {
     setOAuthLinkIntent();
     renderCallback("error", "OAUTH_EMAIL_MISMATCH");
     fireEvent.click(screen.getByRole("button", { name: "Try Google again" }));
-    expect(mocks.googleLinkUrl).toHaveBeenCalled();
+    await waitFor(() => expect(mocks.googleLinkUrl).toHaveBeenCalled());
     expect(mocks.googleLoginUrl).not.toHaveBeenCalled();
     expect(window.location.hash).toBe("#google-link");
     expect(window.sessionStorage.getItem(OAUTH_LINK_INTENT_KEY)).toBeNull();
   });
 
-  it("uses the Google link URL for EMAIL_VERIFICATION_REQUIRED when linking with intent", () => {
+  it("uses the Google link URL for EMAIL_VERIFICATION_REQUIRED when linking with intent", async () => {
     setOAuthLinkIntent();
     renderCallback("error", "EMAIL_VERIFICATION_REQUIRED");
     fireEvent.click(screen.getByRole("button", { name: "Try Google again" }));
-    expect(mocks.googleLinkUrl).toHaveBeenCalled();
+    await waitFor(() => expect(mocks.googleLinkUrl).toHaveBeenCalled());
     expect(mocks.googleLoginUrl).not.toHaveBeenCalled();
     expect(window.location.hash).toBe("#google-link");
   });

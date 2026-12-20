@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { SessionCtaPending } from "@/components/session-cta-pending";
 import { Button } from "@/components/ui/button";
 import { useValidationMessage } from "@/components/use-validation-message";
 import { codeforcesHandleSchema } from "@/features/analysis/schemas";
@@ -14,9 +15,11 @@ import type { OpenAuth } from "./types";
 export function Hero({
   onOpenAuth,
   authenticated,
+  sessionPending = false,
 }: {
   onOpenAuth: OpenAuth;
   authenticated: boolean;
+  sessionPending?: boolean;
 }) {
   const t = useTranslations("Landing.hero");
   const tHeader = useTranslations("LandingHeader");
@@ -92,18 +95,22 @@ export function Hero({
             ) : null}
           </form>
           <div className="cta-row">
-            <Link
-              className="btn btn-p"
-              href={authenticated ? "/dashboard" : "/signup"}
-              onClick={(event) => {
-                if (!authenticated) onOpenAuth("signup", event);
-              }}
-            >
-              {authenticated ? tHeader("openDashboard") : t("getStarted")}
-              <span className="btn-ico">
-                <ArrowRight size={16} weight="light" aria-hidden />
-              </span>
-            </Link>
+            {sessionPending ? (
+              <SessionCtaPending className="btn btn-p min-w-44" />
+            ) : (
+              <Link
+                className="btn btn-p"
+                href={authenticated ? "/dashboard" : "/signup"}
+                onClick={(event) => {
+                  if (!authenticated) onOpenAuth("signup", event);
+                }}
+              >
+                {authenticated ? tHeader("openDashboard") : t("getStarted")}
+                <span className="btn-ico">
+                  <ArrowRight size={16} weight="light" aria-hidden />
+                </span>
+              </Link>
+            )}
             <a className="btn btn-g" href="#v7-features">
               {t("exploreFeatures")}
             </a>

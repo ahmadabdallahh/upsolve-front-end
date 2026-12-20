@@ -3,13 +3,15 @@
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { isTokenRoute, trackPageview } from "@/lib/analytics";
+import { hasTokenInSearch, isTokenRoute, trackPageview } from "@/lib/analytics";
 
 export { isTokenRoute } from "@/lib/analytics";
 
 export function AnalyticsScript({ domain }: { domain: string }) {
   const pathname = usePathname();
-  const excluded = isTokenRoute(pathname);
+  const excluded =
+    isTokenRoute(pathname) ||
+    (typeof window !== "undefined" && hasTokenInSearch(window.location.search));
 
   useEffect(() => {
     if (!excluded) trackPageview();

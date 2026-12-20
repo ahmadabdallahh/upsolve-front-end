@@ -6,6 +6,7 @@ import {
   loginResponseSchema,
   meResponseSchema,
   messageResponseSchema,
+  reactivateCompletedResponseSchema,
   reactivateResponseSchema,
   type LoginResponse,
   type User,
@@ -57,8 +58,9 @@ export function googleLoginUrl(): string {
   return apiUrl("/auth/google");
 }
 
-export function googleLinkUrl(): string {
-  return apiUrl("/auth/google/link");
+export function googleLinkUrl(csrfToken?: string): string {
+  const base = apiUrl("/auth/google/link");
+  return csrfToken ? `${base}?csrfToken=${encodeURIComponent(csrfToken)}` : base;
 }
 
 export async function verifyTwoFactor(
@@ -84,4 +86,15 @@ export async function logout(): Promise<void> {
 
 export function reactivateAccount(payload: { email: string; password: string }) {
   return apiFetch("/auth/reactivate", reactivateResponseSchema, jsonPost(payload));
+}
+
+export async function verifyReactivateTwoFactor(
+  payload: TwoFactorCodeFormValues & { email: string; challengeToken: string },
+): Promise<User> {
+  const response = await apiFetch(
+    "/auth/reactivate/two-factor",
+    reactivateCompletedResponseSchema,
+    jsonPost(payload),
+  );
+  return response.user;
 }

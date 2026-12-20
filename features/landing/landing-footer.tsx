@@ -51,7 +51,7 @@ export function LandingFooter({
                     if (!authenticated) onOpenAuth("signup", event);
                   }}
                 >
-                  {t("getStarted")}
+                  {authenticated ? tHeader("openDashboard") : t("getStarted")}
                 </Link>
               </li>
             </ul>
@@ -76,7 +76,7 @@ export function LandingFooter({
               </li>
               <li>
                 {authenticated ? (
-                  <Link href="/dashboard">{tHeader("openDashboard")}</Link>
+                  <span aria-hidden className="inline-block h-4 w-14" />
                 ) : sessionPending ? (
                   <span
                     aria-hidden

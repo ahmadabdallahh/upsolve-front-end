@@ -11,19 +11,38 @@ import { I18nProvider, type Messages } from "@/components/i18n-provider";
 import type { Language } from "@/lib/language";
 import { clearAccountPreferences, LOGOUT_EVENT_KEY } from "@/lib/preferences";
 import { currentPathWithSearch, loginPath } from "@/lib/return-to";
+import { SessionPreferencesSync } from "@/components/session-preferences-sync";
 
 let clientRedirecting = false;
+type LogoutReason = "manual" | "expired";
 
-function broadcastLogout() {
+function parseLogoutReason(raw: unknown): LogoutReason {
+  if (typeof raw === "string") {
+    try {
+      const parsed = JSON.parse(raw) as { reason?: unknown };
+      if (parsed?.reason === "manual") return "manual";
+    } catch {
+      // Legacy timestamp values are treated as expiry broadcasts.
+    }
+  }
+  if (raw && typeof raw === "object" && "reason" in raw) {
+    const reason = (raw as { reason?: unknown }).reason;
+    if (reason === "manual") return "manual";
+  }
+  return "expired";
+}
+
+function broadcastLogout(reason: LogoutReason = "manual") {
+  const payload = JSON.stringify({ at: Date.now(), reason });
   try {
-    window.localStorage.setItem(LOGOUT_EVENT_KEY, String(Date.now()));
+    window.localStorage.setItem(LOGOUT_EVENT_KEY, payload);
   } catch {
     // Storage can be blocked.
   }
   try {
     if (typeof BroadcastChannel !== "undefined") {
       const channel = new BroadcastChannel("upsolve-auth");
-      channel.postMessage("logout");
+      channel.postMessage({ type: "logout", reason });
       channel.close();
     }
   } catch {
@@ -56,7 +75,7 @@ export function Providers({
           resetCsrfToken();
           clearAccountPreferences();
           client.removeQueries();
-          broadcastLogout();
+          broadcastLogout("expired");
           const here = currentPathWithSearch();
           if (!here.startsWith("/login")) {
             router.replace(loginPath(here, "expired"));
@@ -83,23 +102,34 @@ export function Providers({
   });
 
   useEffect(() => {
-    const syncLogout = () => {
+    const syncLogout = (rawReason: unknown) => {
+      const reason = parseLogoutReason(rawReason);
       resetCsrfToken();
       clearAccountPreferences();
       queryClient.clear();
+      if (reason === "manual") {
+        if (window.location.pathname !== "/" && window.location.pathname !== "/login") {
+          router.replace("/");
+        }
+        return;
+      }
       if (window.location.pathname !== "/" && window.location.pathname !== "/login") {
         router.replace(loginPath(currentPathWithSearch(), "expired"));
       }
     };
     const onStorage = (event: StorageEvent) => {
-      if (event.key === LOGOUT_EVENT_KEY && event.newValue) syncLogout();
+      if (event.key === LOGOUT_EVENT_KEY && event.newValue) syncLogout(event.newValue);
     };
     let channel: BroadcastChannel | undefined;
     try {
       if (typeof BroadcastChannel !== "undefined") {
         channel = new BroadcastChannel("upsolve-auth");
         channel.onmessage = (event) => {
-          if (event.data === "logout") syncLogout();
+          if (typeof event.data === "string" && event.data === "logout") {
+            syncLogout({ reason: "expired" });
+          } else if (event.data?.type === "logout") {
+            syncLogout(event.data);
+          }
         };
       }
     } catch {
@@ -125,6 +155,7 @@ export function Providers({
 
   return (
     <QueryClientProvider client={queryClient}>
+      <SessionPreferencesSync />
       <I18nProvider
         initialLocale={initialLocale}
         initialMessages={initialMessages}

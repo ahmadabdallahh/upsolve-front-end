@@ -19,7 +19,7 @@ describe("security headers config", () => {
     expect(headers.get("Strict-Transport-Security")).toBe(
       "max-age=31536000; includeSubDomains; preload",
     );
-    expect(headers.get("Referrer-Policy")).toBe("strict-origin-when-cross-origin");
+    expect(headers.get("Referrer-Policy")).toBe("no-referrer");
     expect(headers.get("Cross-Origin-Opener-Policy")).toBe("same-origin-allow-popups");
     expect(headers.get("Cross-Origin-Resource-Policy")).toBe("same-origin");
     expect(headers.get("Permissions-Policy")).toContain("camera=()");
@@ -120,6 +120,28 @@ describe("security headers config", () => {
         allowPreviewProdApi: undefined,
       }),
     ).not.toThrow();
+
+    for (const target of [
+      "https://UPSOLVE-BACKEND.VERCEL.APP",
+      "https://upsolve-backend.vercel.app.",
+      "https://upsolve-backend.vercel.app:443",
+      "http://upsolve-backend.vercel.app",
+      "https://upsolve-backend%2evercel.app",
+    ]) {
+      expect(() =>
+        validatePreviewApiTarget({
+          vercelEnv: "preview",
+          apiProxyTarget: target,
+          allowPreviewProdApi: undefined,
+        }),
+      ).toThrow(/ALLOW_PREVIEW_PROD_API/);
+    }
+    expect(() =>
+      validatePreviewApiTarget({
+        vercelEnv: "preview",
+        apiProxyTarget: "https://user:pass@upsolve-backend.vercel.app",
+      }),
+    ).toThrow(/API_PROXY_TARGET/);
 
     expect(() =>
       validatePreviewApiTarget({

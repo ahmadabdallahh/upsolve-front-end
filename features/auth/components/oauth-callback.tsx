@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { getCsrfToken, resetCsrfToken } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/query-keys";
 import { applyPreferences, preferredLandingPath } from "@/lib/preferences";
 import { safeNextPath } from "@/lib/return-to";
@@ -59,7 +60,8 @@ export function OAuthCallback({
     void getSessionUser()
       .then(async (user) => {
         if (cancelled) return;
-        // A new OAuth session must not inherit cached data from the previous account.
+        // A new OAuth session must not inherit cached data or a pre-login CSRF token.
+        resetCsrfToken();
         queryClient.removeQueries();
         queryClient.setQueryData(queryKeys.session, user);
         let preferenceLanding = preferredLandingPath();
@@ -95,12 +97,12 @@ export function OAuthCallback({
     };
   }, [kind, queryClient]);
 
-  function handleRetry() {
+  async function handleRetry() {
     try {
       setRetrying(true);
+      const linkRetry = Boolean(linkIntent && code && LINK_RETRY_CODES.has(code));
       clearOAuthLinkIntent();
-      const url =
-        linkIntent && code && LINK_RETRY_CODES.has(code) ? googleLinkUrl() : googleLoginUrl();
+      const url = linkRetry ? googleLinkUrl(await getCsrfToken()) : googleLoginUrl();
       window.location.assign(url);
     } catch {
       setRetrying(false);

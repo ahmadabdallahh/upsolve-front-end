@@ -1,5 +1,6 @@
 import { cookies, headers } from "next/headers";
 import { getRequestConfig } from "next-intl/server";
+import { loadLocaleCatalog } from "@/lib/locale-catalog";
 
 export async function resolveLocale(): Promise<"en" | "ar"> {
   const cookieLocale = (await cookies()).get("language")?.value;
@@ -13,6 +14,6 @@ export default getRequestConfig(async () => {
 
   return {
     locale,
-    messages: (await import(`../messages/${locale}.json`)).default,
+    messages: await loadLocaleCatalog(locale),
   };
 });

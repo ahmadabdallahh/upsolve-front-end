@@ -10,6 +10,20 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/features/auth/hooks", () => ({
   useSessionQuery: () => mocks.session,
+  sessionState: (session: {
+    data?: unknown;
+    isPending?: boolean;
+    isError?: boolean;
+    error?: unknown;
+  }) => {
+    if (session.data) return "signedIn";
+    if (session.isPending) return "pending";
+    if (session.isError)
+      return session.error && (session.error as { status?: number }).status === 401
+        ? "guest"
+        : "pending";
+    return "guest";
+  },
 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }),

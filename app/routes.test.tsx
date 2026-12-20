@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { I18nProvider } from "@/components/i18n-provider";
 import en from "@/messages/en.json";
 import React, { Suspense, type ReactNode } from "react";
@@ -33,6 +34,11 @@ import DemoPage from "./demo/page";
 import IcpcPage from "./icpc/page";
 import UnsubscribePage from "./unsubscribe/page";
 import NotFound from "./not-found";
+
+vi.mock("@/features/auth/hooks", () => ({
+  useSessionQuery: () => ({ data: { id: "user-1", role: "user" }, isPending: false }),
+  sessionState: () => "signedIn",
+}));
 
 vi.mock("next/headers", () => ({
   cookies: vi.fn(async () => ({
@@ -242,9 +248,11 @@ vi.mock("@/app/settings/settings-screen", () => ({
 async function renderPage(element: React.ReactNode) {
   const resolved = await element;
   return render(
-    <I18nProvider initialLocale="en" initialMessages={en}>
-      {resolved}
-    </I18nProvider>,
+    <QueryClientProvider client={new QueryClient()}>
+      <I18nProvider initialLocale="en" initialMessages={en}>
+        {resolved}
+      </I18nProvider>
+    </QueryClientProvider>,
   );
 }
 
@@ -464,9 +472,11 @@ describe("app routes smoke wiring", () => {
   it("renders /coach/students/[studentId]", async () => {
     const element = await CoachStudentPage({ params: Promise.resolve({ studentId: "s-1" }) });
     render(
-      <I18nProvider initialLocale="en" initialMessages={en}>
-        {element}
-      </I18nProvider>,
+      <QueryClientProvider client={new QueryClient()}>
+        <I18nProvider initialLocale="en" initialMessages={en}>
+          {element}
+        </I18nProvider>
+      </QueryClientProvider>,
     );
     expect(screen.getByTestId("role-gate")).toHaveAttribute("data-role", "coach");
     expect(screen.getByTestId("coach-student-view")).toHaveAttribute("data-student", "s-1");
@@ -477,9 +487,11 @@ describe("app routes smoke wiring", () => {
       params: Promise.resolve({ studentId: "s-1", analysisId: "an-3" }),
     });
     render(
-      <I18nProvider initialLocale="en" initialMessages={en}>
-        {element}
-      </I18nProvider>,
+      <QueryClientProvider client={new QueryClient()}>
+        <I18nProvider initialLocale="en" initialMessages={en}>
+          {element}
+        </I18nProvider>
+      </QueryClientProvider>,
     );
     const view = screen.getByTestId("coach-report-view");
     expect(view).toHaveAttribute("data-student", "s-1");

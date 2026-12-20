@@ -2,7 +2,7 @@ const SECURITY_TXT = [
   "Contact: mailto:support@upsolve.xyz",
   "Expires: 2027-12-31T23:59:59.000Z",
   "Preferred-Languages: en, ar",
-  "Canonical: https://upsolve.xyz/security.txt",
+  "Canonical: https://upsolve.xyz/.well-known/security.txt",
   "",
 ].join("\n");
 

@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -38,9 +39,11 @@ describe("DataSection export", () => {
     mocks.exportAccountData.mockResolvedValueOnce(blob);
     const user = userEvent.setup();
     render(
-      <I18nProvider initialLocale="en" initialMessages={en}>
-        <DataSection />
-      </I18nProvider>,
+      <QueryClientProvider client={new QueryClient()}>
+        <I18nProvider initialLocale="en" initialMessages={en}>
+          <DataSection />
+        </I18nProvider>
+      </QueryClientProvider>,
     );
 
     const passwordInput = screen.getAllByLabelText("Password")[0];
@@ -57,9 +60,11 @@ describe("DataSection export", () => {
   it("disables permanent deletion until the password and DELETE confirmation are filled", async () => {
     const user = userEvent.setup();
     render(
-      <I18nProvider initialLocale="en" initialMessages={en}>
-        <DataSection />
-      </I18nProvider>,
+      <QueryClientProvider client={new QueryClient()}>
+        <I18nProvider initialLocale="en" initialMessages={en}>
+          <DataSection />
+        </I18nProvider>
+      </QueryClientProvider>,
     );
     const deleteButton = screen.getByRole("button", { name: "Delete account" });
     expect(deleteButton).toBeDisabled();

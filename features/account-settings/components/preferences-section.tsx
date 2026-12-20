@@ -107,6 +107,7 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
 
   useEffect(() => {
     savedRef.current = saved;
+    queueMicrotask(() => setForm(saved));
   }, [saved]);
 
   useEffect(

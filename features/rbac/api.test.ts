@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetCsrfToken } from "@/lib/api/client";
-import { setAdminStepUpPassword } from "./step-up";
+import { bindStepUpPassword } from "./step-up";
 import {
   assignCoachStudent,
   deactivateAdminUser,
@@ -46,12 +46,21 @@ const coach = {
 };
 
 describe("rbac api", () => {
+  let stepUp = "";
+  let unbind: (() => void) | undefined;
+
   beforeEach(() => {
     resetCsrfToken();
-    setAdminStepUpPassword("");
+    stepUp = "";
+    unbind = bindStepUpPassword(
+      () => stepUp,
+      () => {
+        stepUp = "";
+      },
+    );
   });
   afterEach(() => {
-    setAdminStepUpPassword("");
+    unbind?.();
     vi.unstubAllGlobals();
   });
 
@@ -109,8 +118,8 @@ describe("rbac api", () => {
     expect(JSON.parse(init.body as string)).toEqual({ role: "admin" });
   });
 
-  it("includes the admin step-up password in mutation bodies when entered", async () => {
-    setAdminStepUpPassword("  step-up-secret  ");
+  it("sends the admin step-up password verbatim, including whitespace", async () => {
+    stepUp = "  step-up-secret  ";
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(json({ data: { csrfToken: "token-1" } }))
@@ -121,7 +130,7 @@ describe("rbac api", () => {
 
     expect(JSON.parse((fetchMock.mock.calls[1][1] as RequestInit).body as string)).toEqual({
       role: "admin",
-      password: "step-up-secret",
+      password: "  step-up-secret  ",
     });
   });
 

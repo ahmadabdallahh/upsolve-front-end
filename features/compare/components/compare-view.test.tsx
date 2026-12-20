@@ -136,6 +136,32 @@ describe("CompareView", () => {
     ).toBeInTheDocument();
   });
 
+  it("does not auto-pick different handles as the default comparison", () => {
+    optionsMock.mockReturnValue(
+      queryResult({
+        analyses: [
+          {
+            ...summaries[0],
+            id: "33333333-3333-4333-8333-333333333333",
+            codeforcesUsername: "Um_nik",
+          },
+          {
+            ...summaries[1],
+            id: "44444444-4444-4444-8444-444444444444",
+            codeforcesUsername: "tourist",
+          },
+        ],
+        nextCursor: null,
+      }) as never,
+    );
+    compareMock.mockReturnValue({ ...queryResult(undefined), isPending: true } as never);
+    renderView();
+    expect(
+      screen.getByRole("heading", { name: "Need two completed analyses" }),
+    ).toBeInTheDocument();
+    expect(compareMock).toHaveBeenCalledWith("", "");
+  });
+
   it("renders comparison metrics and filters unchanged collections", async () => {
     const user = userEvent.setup();
     optionsMock.mockReturnValue(

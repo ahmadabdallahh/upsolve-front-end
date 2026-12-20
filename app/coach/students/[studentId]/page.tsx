@@ -4,6 +4,7 @@ import { AppHeader } from "@/features/auth/components/app-header";
 import { RequireAuth } from "@/features/auth/components/require-auth";
 import { CoachStudentView } from "@/features/coach/components/coach-student-view";
 import { RoleGate } from "@/features/rbac/components/role-gate";
+import { PrivilegedStepUpGate } from "@/features/rbac/step-up-gate";
 
 export const instant = false;
 
@@ -23,7 +24,9 @@ export default async function CoachStudentPage({
       <AppHeader />
       <RequireAuth>
         <RoleGate role="coach">
-          <CoachStudentView studentId={studentId} />
+          <PrivilegedStepUpGate>
+            <CoachStudentView studentId={studentId} />
+          </PrivilegedStepUpGate>
         </RoleGate>
       </RequireAuth>
     </>

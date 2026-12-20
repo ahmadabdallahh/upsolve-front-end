@@ -10,18 +10,20 @@ export async function generateMetadata({
   params: Promise<{ token: string }>;
 }): Promise<Metadata> {
   const t = await getTranslations("SharedReport");
-  const { token } = await params;
+  await params;
   const title = t("eyebrow");
   const description = t("description");
-  const image = `/shared/${token}/opengraph-image`;
+  const image = "/opengraph-image";
   return {
     title,
     description,
     robots: { index: false },
+    alternates: { canonical: "/" },
     openGraph: {
       title,
       description,
       type: "article",
+      url: "/",
       images: [{ url: image, width: 1200, height: 630, alt: title }],
     },
     twitter: { card: "summary_large_image", title, description, images: [image] },

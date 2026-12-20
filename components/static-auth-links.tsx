@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useSessionQuery } from "@/features/auth/hooks";
+import { sessionState, useSessionQuery } from "@/features/auth/hooks";
+import { SessionCtaPending } from "@/components/session-cta-pending";
 import { buttonStyles } from "@/components/ui/button-styles";
 
 const LINK_CLASS =
@@ -14,12 +15,11 @@ export function StaticAuthLinks() {
   const tHeader = useTranslations("LandingHeader");
   const tApp = useTranslations("AppHeader");
 
-  if (session.isPending) {
-    return <span aria-hidden className="inline-block h-9 w-24 animate-pulse bg-[var(--elev)]" />;
-  }
+  const state = sessionState(session);
+  if (state === "pending") return <SessionCtaPending className="h-9 w-24" />;
 
-  // Never treat a pending or 401 session as logged in.
-  if (session.data) {
+  // Never treat a pending or failed session as logged in.
+  if (state === "signedIn") {
     return (
       <Link href="/dashboard" className={buttonStyles({ compact: true })}>
         {tApp("dashboard")}

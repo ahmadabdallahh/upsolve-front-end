@@ -1,6 +1,7 @@
 {
   "Common": {
     "loadingPage": "جارٍ تحميل الصفحة",
+    "checkingSession": "جارٍ التحقق من الجلسة",
     "loadingDashboard": "جارٍ تحميل لوحة التحكم",
     "loadingReport": "جارٍ تحميل التقرير",
     "loadingVerificationForm": "جارٍ تحميل نموذج التحقق",
@@ -1373,7 +1374,9 @@
     "loadMoreError": "تعذر تحميل المزيد. حاول مرة أخرى.",
     "invalidEyebrow": "422 · رابط غير صالح",
     "invalidTitle": "معرّف تقرير غير صالح",
-    "invalidDescription": "معرّف التقرير في هذا الرابط ليس UUID صالحًا."
+    "invalidDescription": "معرّف التقرير في هذا الرابط ليس UUID صالحًا.",
+    "stepUpLabel": "كلمة المرور الحالية للوصول إلى بيانات الإدارة",
+    "stepUpHint": "مطلوبة للحسابات المحلية قبل قراءة أو تصدير بيانات الإدارة والمدرب. اتركها فارغة لحسابات جوجل بعد تسجيل دخول حديث."
   },
   "Admin": {
     "eyebrow": "الإدارة",
@@ -1544,7 +1547,9 @@
         "user_reactivated": "إعادة تفعيل المستخدم",
         "user_sessions_revoked": "إبطال جلسات المستخدم",
         "coach_link_assigned": "تعيين رابط المدرب",
-        "coach_link_unassigned": "إزالة رابط المدرب"
+        "coach_link_unassigned": "إزالة رابط المدرب",
+        "privileged_data_read": "قراءة بيانات مقيّدة",
+        "privileged_data_exported": "تصدير بيانات مقيّدة"
       }
     },
     "stepUpLabel": "كلمة المرور الحالية لإجراءات الإدارة",

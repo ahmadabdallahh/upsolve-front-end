@@ -83,7 +83,9 @@ export function LoginForm({
   async function handleSignedIn(user: User) {
     toast.success(t("welcomeBack", { username: user.username }));
     onSuccess?.();
-    router.push(next ?? (await resolveLanding()));
+    // Always resolve preferences before navigation (even with `next`) so theme/language match the account.
+    const landing = await resolveLanding();
+    router.push(next ?? landing);
   }
 
   const onSubmit = handleSubmit(async (values) => {

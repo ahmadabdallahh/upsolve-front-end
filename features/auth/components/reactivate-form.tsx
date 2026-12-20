@@ -6,10 +6,12 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { useValidationMessage } from "@/components/use-validation-message";
+import { verifyReactivateTwoFactor } from "../api";
 import { reactivateFormSchema } from "@/features/account-settings/schemas";
 import { errorMessage } from "@/lib/utils";
 import { useReactivateAccountMutation } from "../hooks";
 import { PasswordField } from "./password-field";
+import { TwoFactorForm } from "./two-factor-form";
 
 export function ReactivateForm({
   defaultEmail = "",
@@ -28,6 +30,9 @@ export function ReactivateForm({
   const [email, setEmail] = useState(defaultEmail);
   const [password, setPassword] = useState(defaultPassword);
   const [error, setError] = useState<string | null>(null);
+  const [challenge, setChallenge] = useState<{ email: string; challengeToken: string } | null>(
+    null,
+  );
 
   async function handleSubmit() {
     setError(null);
@@ -37,13 +42,32 @@ export function ReactivateForm({
       return;
     }
     try {
-      await reactivate.mutateAsync(parsed.data);
+      const result = await reactivate.mutateAsync(parsed.data);
+      if ("twoFactorRequired" in result) {
+        setChallenge({ email: result.email, challengeToken: result.challengeToken });
+        return;
+      }
       toast.success(t("success"));
       onReactivated(parsed.data.email);
     } catch (cause) {
       const message = errorMessage(cause, t("error"));
       setError(message);
     }
+  }
+
+  if (challenge) {
+    return (
+      <TwoFactorForm
+        email={challenge.email}
+        challengeToken={challenge.challengeToken}
+        verifyCode={verifyReactivateTwoFactor}
+        onVerified={() => {
+          toast.success(t("success"));
+          onReactivated(challenge.email);
+        }}
+        onBack={() => setChallenge(null)}
+      />
+    );
   }
 
   return (

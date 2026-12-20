@@ -29,6 +29,9 @@ const SHARED_NAMESPACES = [
   "AuthExtra",
   "AuthPageShell",
   "Validation",
+  // The app error boundary and RBAC/report chrome can render on any route.
+  "ErrorPage",
+  "Rbac",
 ] as const;
 const AUTH_NAMESPACES = [...SHARED_NAMESPACES, "AuthPagesExtra", "TwoFactor"] as const;
 
@@ -67,7 +70,7 @@ const ROUTE_NAMESPACES: ReadonlyArray<{ prefix: string; namespaces: readonly str
   },
   {
     prefix: "/coach",
-    namespaces: [...SHARED_NAMESPACES, "Coach", "Report", "ReportExtra"],
+    namespaces: [...SHARED_NAMESPACES, "Coach", "Report", "ReportExtra", "Settings"],
   },
 ];
 
@@ -104,6 +107,8 @@ export function pickClientMessages(
       AppHeader: source.AppHeader,
       Landing: { footer: source.Landing.footer },
       StaticPages: { icpc: source.StaticPages.icpc },
+      ErrorPage: source.ErrorPage,
+      Rbac: source.Rbac,
     } as unknown as Messages;
   }
   const matched = ROUTE_NAMESPACES.find(

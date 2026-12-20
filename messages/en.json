@@ -1,6 +1,7 @@
 {
   "Common": {
     "loadingPage": "Loading page",
+    "checkingSession": "Checking session",
     "loadingDashboard": "Loading dashboard",
     "loadingReport": "Loading report",
     "loadingVerificationForm": "Loading verification form",
@@ -1373,7 +1374,9 @@
     "loadMoreError": "Could not load more. Try again.",
     "invalidEyebrow": "422 · Invalid link",
     "invalidTitle": "Invalid report ID",
-    "invalidDescription": "The report ID in this link is not a valid UUID."
+    "invalidDescription": "The report ID in this link is not a valid UUID.",
+    "stepUpLabel": "Current password for privileged data",
+    "stepUpHint": "Required for local accounts before admin/coach reads and exports. Google-only accounts can leave this blank after a recent login."
   },
   "Admin": {
     "eyebrow": "Administration",
@@ -1544,7 +1547,9 @@
         "user_reactivated": "User reactivated",
         "user_sessions_revoked": "User sessions revoked",
         "coach_link_assigned": "Coach link assigned",
-        "coach_link_unassigned": "Coach link unassigned"
+        "coach_link_unassigned": "Coach link unassigned",
+        "privileged_data_read": "Privileged data read",
+        "privileged_data_exported": "Privileged data exported"
       }
     },
     "stepUpLabel": "Current password for admin actions",

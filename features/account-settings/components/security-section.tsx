@@ -9,6 +9,7 @@ import { ErrorState } from "@/components/ui/state-panel";
 import { TextField } from "@/components/ui/text-field";
 import { useValidationMessage } from "@/components/use-validation-message";
 import { googleLinkUrl } from "@/features/auth/api";
+import { getCsrfToken } from "@/lib/api/client";
 import { clearOAuthLinkIntent, setOAuthLinkIntent } from "@/features/auth/oauth-callback-status";
 import { useSessionExpiredRedirect } from "@/features/auth/hooks";
 import { ApiError } from "@/lib/api/client";
@@ -249,12 +250,13 @@ function GoogleAccountsForm() {
   const [linkError, setLinkError] = useState<string | null>(null);
   const unlink = useUnlinkGoogleMutation();
 
-  function handleLinkGoogle() {
+  async function handleLinkGoogle() {
     setLinkError(null);
     try {
       setLinking(true);
       setOAuthLinkIntent();
-      window.location.assign(googleLinkUrl());
+      const csrfToken = await getCsrfToken();
+      window.location.assign(googleLinkUrl(csrfToken));
     } catch {
       setLinking(false);
       clearOAuthLinkIntent();

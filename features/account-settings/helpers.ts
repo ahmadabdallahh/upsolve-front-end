@@ -89,6 +89,8 @@ export function describeDevice(userAgent?: string | null): string | null {
 
 export function maskIp(ip?: string | null): string | null {
   if (!ip) return null;
+  const mappedIpv4 = ip.match(/(?:^|:)((?:\d{1,3}\.){3}\d{1,3})$/);
+  if (mappedIpv4) ip = mappedIpv4[1];
   if (ip.includes(":")) {
     const groups = ip.split(":").filter(Boolean);
     return groups.length > 1 ? `${groups.slice(0, 2).join(":")}:…` : "IPv6";

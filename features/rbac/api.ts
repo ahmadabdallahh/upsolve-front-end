@@ -27,7 +27,7 @@ import {
   type UserRole,
 } from "@/lib/api/contracts";
 import { fetchExport, json, queryString, type ScopedExportFormat } from "./request";
-import { adminStepUpBody } from "./step-up";
+import { adminStepUpBody, stepUpHeaders } from "./step-up";
 export type { AdminUsersQuery, AdminAnalysesQuery, AdminAuditQuery };
 
 export {
@@ -49,12 +49,14 @@ export function listAdminUsers(
 ): Promise<{ users: AdminUser[]; nextCursor: string | null }> {
   return apiFetch(`/admin/users${queryString({ ...params })}`, adminUsersResponseSchema, {
     csrf: false,
+    headers: stepUpHeaders(),
   });
 }
 
 export function getAdminUser(userId: string): Promise<{ user: AdminUserDetail }> {
   return apiFetch(`/admin/users/${encodeURIComponent(userId)}`, adminUserDetailResponseSchema, {
     csrf: false,
+    headers: stepUpHeaders(),
   });
 }
 
@@ -99,7 +101,7 @@ export function listAdminCoachStudents(
   return apiFetch(
     `/admin/coaches/${encodeURIComponent(coachId)}/students${queryString({ ...params })}`,
     adminCoachLinkStudentsResponseSchema,
-    { csrf: false },
+    { csrf: false, headers: stepUpHeaders() },
   );
 }
 
@@ -127,6 +129,7 @@ export function listAdminAnalyses(
 ): Promise<{ analyses: AdminAnalysisSummary[]; nextCursor: string | null }> {
   return apiFetch(`/admin/analyses${queryString({ ...params })}`, adminAnalysesResponseSchema, {
     csrf: false,
+    headers: stepUpHeaders(),
   });
 }
 
@@ -134,7 +137,7 @@ export function getAdminAnalysis(analysisId: string): Promise<{ analysis: AdminA
   return apiFetch(
     `/admin/analyses/${encodeURIComponent(analysisId)}`,
     adminAnalysisResponseSchema,
-    { csrf: false },
+    { csrf: false, headers: stepUpHeaders() },
   );
 }
 
@@ -146,6 +149,7 @@ export function getAdminAnalysisStatus(
     analysisStatusResponseSchema,
     {
       csrf: false,
+      headers: stepUpHeaders(),
     },
   );
 }
@@ -154,7 +158,11 @@ export function fetchAdminAnalysisExport(
   analysisId: string,
   format: ScopedExportFormat,
 ): Promise<Blob> {
-  return fetchExport(`/admin/analyses/${encodeURIComponent(analysisId)}/export`, format);
+  return fetchExport(
+    `/admin/analyses/${encodeURIComponent(analysisId)}/export`,
+    format,
+    stepUpHeaders(),
+  );
 }
 
 export function listAdminAuditEvents(
@@ -162,5 +170,6 @@ export function listAdminAuditEvents(
 ): Promise<{ events: AuditEvent[]; nextCursor: string | null }> {
   return apiFetch(`/admin/audit-events${queryString({ ...params })}`, auditEventsResponseSchema, {
     csrf: false,
+    headers: stepUpHeaders(),
   });
 }

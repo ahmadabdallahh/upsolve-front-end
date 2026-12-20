@@ -5,6 +5,7 @@ import { queryKeys } from "@/lib/api/query-keys";
 import type { AdminAnalysisSummary, AuditAction, UserRole } from "@/lib/api/contracts";
 import { useSessionExpiredRedirect } from "@/features/auth/hooks";
 import { listCoachContests } from "./coach-api";
+import { clearStepUpPassword } from "./step-up";
 
 export { useSessionExpiredRedirect };
 import {
@@ -79,6 +80,7 @@ export function useUpdateRoleMutation(userId?: string) {
   return useMutation({
     mutationFn: (role: UserRole) => updateAdminUserRole(userId ?? "", role),
     onSuccess: invalidate,
+    onError: clearStepUpPassword,
   });
 }
 
@@ -87,6 +89,7 @@ export function useDeactivateUserMutation(userId?: string) {
   return useMutation({
     mutationFn: () => deactivateAdminUser(userId ?? ""),
     onSuccess: invalidate,
+    onError: clearStepUpPassword,
   });
 }
 
@@ -95,6 +98,7 @@ export function useReactivateUserMutation(userId?: string) {
   return useMutation({
     mutationFn: () => reactivateAdminUser(userId ?? ""),
     onSuccess: invalidate,
+    onError: clearStepUpPassword,
   });
 }
 
@@ -103,6 +107,7 @@ export function useRevokeUserSessionsMutation(userId?: string) {
   return useMutation({
     mutationFn: () => revokeAdminUserSessions(userId ?? ""),
     onSuccess: invalidate,
+    onError: clearStepUpPassword,
   });
 }
 
@@ -131,6 +136,7 @@ export function useAssignCoachStudentMutation(coachId: string) {
   return useMutation({
     mutationFn: (studentId: string) => assignCoachStudent(coachId, studentId),
     onSuccess: invalidate,
+    onError: clearStepUpPassword,
   });
 }
 
@@ -139,6 +145,7 @@ export function useRemoveCoachStudentMutation(coachId: string) {
   return useMutation({
     mutationFn: (studentId: string) => removeCoachStudent(coachId, studentId),
     onSuccess: invalidate,
+    onError: clearStepUpPassword,
   });
 }
 

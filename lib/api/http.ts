@@ -49,8 +49,12 @@ export async function fetchBlob(
   return response.blob();
 }
 
-export function fetchExport(path: string, format: ExportFormat): Promise<Blob> {
-  return fetchBlob(`${path}?format=${format}`, EXPORT_ACCEPT[format]);
+export function fetchExport(
+  path: string,
+  format: ExportFormat,
+  headers?: Record<string, string>,
+): Promise<Blob> {
+  return fetchBlob(`${path}?format=${format}`, EXPORT_ACCEPT[format], headers ? { headers } : {});
 }
 
 export function downloadBlob(blob: Blob, filename: string) {

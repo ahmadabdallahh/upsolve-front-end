@@ -6,11 +6,7 @@ import { NextIntlClientProvider } from "next-intl";
 export type Messages = typeof import("@/messages/en.json");
 import { currentLanguage, subscribeLanguage, type Language } from "@/lib/language";
 import { getRuntimePreferences, PREFERENCES_CHANGE_EVENT } from "@/lib/preferences";
-
-const loaders: Record<Language, () => Promise<{ default: Messages }>> = {
-  en: () => import("@/messages/en.json"),
-  ar: () => import("@/messages/ar.json"),
-};
+import { loadLocaleCatalog } from "@/lib/locale-catalog";
 
 function currentTimeZone() {
   return getRuntimePreferences()?.timezone ?? "UTC";
@@ -43,9 +39,9 @@ export function I18nProvider({
   useEffect(() => {
     if (catalog.locale === locale && catalog.complete) return;
     let cancelled = false;
-    void loaders[locale]().then((module) => {
+    void loadLocaleCatalog(locale).then((messages) => {
       if (cancelled) return;
-      setCatalog({ locale, messages: module.default, complete: true });
+      setCatalog({ locale, messages, complete: true });
     });
     return () => {
       cancelled = true;

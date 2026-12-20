@@ -109,7 +109,7 @@ function alternateAnalysisId(options: AnalysisHistoryItem[], id: string) {
   const sameHandle = byDateDesc.find(
     (item) => item.id !== id && item.codeforcesUsername === selected.codeforcesUsername,
   );
-  return (sameHandle ?? byDateDesc.find((item) => item.id !== id))?.id ?? "";
+  return sameHandle?.id ?? "";
 }
 
 export function CompareView({
@@ -192,9 +192,8 @@ export function CompareView({
           byDateDesc.filter((other) => other.codeforcesUsername === item.codeforcesUsername)
             .length >= 2,
       )?.codeforcesUsername;
-    const sameHandle = chosenHandle
-      ? byDateDesc.filter((item) => item.codeforcesUsername === chosenHandle)
-      : byDateDesc;
+    if (!chosenHandle) return { baseId: "", targetId: "" };
+    const sameHandle = byDateDesc.filter((item) => item.codeforcesUsername === chosenHandle);
     return { baseId: sameHandle[1]?.id ?? "", targetId: sameHandle[0]?.id ?? "" };
   }, [options, user?.codeforcesHandle]);
 
@@ -265,7 +264,7 @@ export function CompareView({
     );
   }
 
-  if (options.length < 2 && !initialBaseId && !initialTargetId) {
+  if ((options.length < 2 || !defaultPair.targetId) && !initialBaseId && !initialTargetId) {
     return (
       <main
         id="main-content"

@@ -7,6 +7,7 @@ import { Providers } from "@/components/providers";
 import { AnalyticsScript } from "@/components/analytics-script";
 import type { Language } from "@/lib/language";
 import { pickClientMessages } from "@/lib/client-messages";
+import { loadLocaleCatalog } from "@/lib/locale-catalog";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -50,6 +51,9 @@ export async function generateMetadata(): Promise<Metadata> {
       canonical: "./",
     },
     manifest: "/manifest.webmanifest",
+    verification: {
+      google: "TEYklZ1R6h34BkhcU6pd5--8_zsAdcSX5p7Kn3w0Ui8",
+    },
     openGraph: {
       title,
       description,
@@ -71,7 +75,7 @@ export const instant = false;
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = (await getLocale()) as Language;
-  const messages = (await import(`../messages/${locale}.json`)).default;
+  const messages = await loadLocaleCatalog(locale);
   const t = await getTranslations("Common");
   const requestHeaders = await headers();
   const nonce = requestHeaders.get("x-nonce") ?? undefined;

@@ -24,6 +24,8 @@ const ACTIONS: AuditAction[] = [
   "user_sessions_revoked",
   "coach_link_assigned",
   "coach_link_unassigned",
+  "privileged_data_read",
+  "privileged_data_exported",
 ];
 
 interface AuditFilters {

@@ -19,11 +19,15 @@ export function TwoFactorForm({
   challengeToken,
   onVerified,
   onBack,
+  verifyCode,
 }: {
   email: string;
   challengeToken: string;
   onVerified: (user: User) => void;
   onBack: () => void;
+  verifyCode?: (
+    payload: TwoFactorCodeFormValues & { email: string; challengeToken: string },
+  ) => Promise<User>;
 }) {
   const t = useTranslations("AuthExtra.twoFactor");
   const tGoogle = useTranslations("AuthExtra.google");
@@ -73,7 +77,10 @@ export function TwoFactorForm({
   const submitValues = async (values: TwoFactorCodeFormValues) => {
     clearErrors("root");
     try {
-      const user = await verifyMutation.mutateAsync({ email, code: values.code, challengeToken });
+      const payload = { email, code: values.code, challengeToken };
+      const user = verifyCode
+        ? await verifyCode(payload)
+        : await verifyMutation.mutateAsync(payload);
       onVerified(user);
     } catch (error) {
       setError("root", { message: localizedError(error) });

@@ -7,6 +7,7 @@ export function safeNextPath(raw?: string | null): string | null {
   try {
     const url = new URL(value, "https://upsolve.local");
     if (url.origin !== "https://upsolve.local") return null;
+    if (url.pathname.startsWith("/api/") || url.pathname === "/api") return null;
     return `${url.pathname}${url.search}${url.hash}`;
   } catch {
     return null;

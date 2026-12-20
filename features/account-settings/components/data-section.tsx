@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useSessionQuery } from "@/features/auth/hooks";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
@@ -26,8 +27,10 @@ export function DataSection() {
 
 function ExportForm() {
   const t = useTranslations("Settings.data");
+  const { data: session } = useSessionQuery();
   const [pending, setPending] = useState<"json" | "csv" | null>(null);
   const [password, setPassword] = useState("");
+  const requiresPassword = session?.hasLocalPassword !== false;
 
   async function handleExport(format: "json" | "csv") {
     setPending(format);
@@ -59,7 +62,7 @@ function ExportForm() {
           <Button
             variant="secondary"
             compact
-            disabled={pending !== null}
+            disabled={pending !== null || (requiresPassword && !password.trim())}
             pending={pending === "json"}
             pendingLabel={t("preparing")}
             onClick={() => void handleExport("json")}
@@ -69,7 +72,7 @@ function ExportForm() {
           <Button
             variant="secondary"
             compact
-            disabled={pending !== null}
+            disabled={pending !== null || (requiresPassword && !password.trim())}
             pending={pending === "csv"}
             pendingLabel={t("preparing")}
             onClick={() => void handleExport("csv")}
@@ -84,6 +87,8 @@ function ExportForm() {
 
 function DeactivateForm() {
   const t = useTranslations("Settings.data");
+  const { data: session } = useSessionQuery();
+  const requiresPassword = session?.hasLocalPassword !== false;
   const translate = useValidationMessage();
   const router = useRouter();
   const [password, setPassword] = useState("");
@@ -141,6 +146,7 @@ function DeactivateForm() {
             variant="danger"
             pending={deactivate.isPending}
             pendingLabel={t("deactivating")}
+            disabled={!confirmed || (requiresPassword && !password.trim())}
             onClick={() => void handleDeactivate()}
           >
             {t("deactivate")}

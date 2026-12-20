@@ -2,9 +2,11 @@
 
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useCallback } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
 import { TextField } from "@/components/ui/text-field";
-import { setAdminStepUpPassword } from "@/features/rbac/step-up";
+import { StepUpProvider, useAdminStepUp } from "@/features/rbac/step-up-provider";
 import { AnalysesTab } from "./analyses-tab";
 import { AuditTab } from "./audit-tab";
 import { CoachLinksTab } from "./coach-links-tab";
@@ -20,7 +22,17 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 export function AdminConsole() {
+  return (
+    <StepUpProvider>
+      <AdminConsoleInner />
+    </StepUpProvider>
+  );
+}
+
+function AdminConsoleInner() {
   const t = useTranslations("Admin");
+  const { password, setPassword } = useAdminStepUp();
+  const queryClient = useQueryClient();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -28,6 +40,11 @@ export function AdminConsole() {
   const activeId: TabId = TABS.some((tab) => tab.id === requested) ? (requested as TabId) : "users";
   const active = TABS.find((tab) => tab.id === activeId) ?? TABS[0];
   const Active = active.Component;
+
+  const applyStepUp = useCallback(() => {
+    if (!password) return;
+    void queryClient.invalidateQueries();
+  }, [password, queryClient]);
 
   function selectTab(id: TabId) {
     const params = new URLSearchParams(searchParams?.toString() ?? "");
@@ -62,7 +79,12 @@ export function AdminConsole() {
             dir="ltr"
             autoComplete="current-password"
             description={t("stepUpHint")}
-            onChange={(event) => setAdminStepUpPassword(event.target.value)}
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            onBlur={applyStepUp}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") event.currentTarget.blur();
+            }}
           />
         </div>
       </header>

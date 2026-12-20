@@ -608,6 +608,8 @@ export const auditActionSchema = z.enum([
   "user_sessions_revoked",
   "coach_link_assigned",
   "coach_link_unassigned",
+  "privileged_data_read",
+  "privileged_data_exported",
 ]);
 export const auditEventSchema = z.object({
   id: z.string().uuid(),
@@ -670,7 +672,16 @@ export const icpcContestSchema = z.object({
   phase: z.string().min(1),
   startTimeSeconds: z.number().int().nonnegative().nullable().optional(),
   durationSeconds: z.number().int().nonnegative().nullable().optional(),
-  url: z.string().url(),
+  url: z
+    .string()
+    .url()
+    .refine((value) => {
+      try {
+        return ["http:", "https:"].includes(new URL(value).protocol);
+      } catch {
+        return false;
+      }
+    }, "Contest URL must use http(s)."),
 });
 export const icpcContestsResponseSchema = z.object({
   contests: z.array(icpcContestSchema),
@@ -800,7 +811,19 @@ export const googleAccountSchema = z.object({
 });
 
 export const googleAccountsResponseSchema = z.object({ accounts: z.array(googleAccountSchema) });
-export const reactivateResponseSchema = z.object({ user: userSchema, message: z.string() });
+export const reactivateCompletedResponseSchema = z.object({
+  user: userSchema,
+  message: z.string(),
+});
+export const reactivateChallengeResponseSchema = z.object({
+  twoFactorRequired: z.literal(true),
+  email: z.string(),
+  challengeToken: z.string(),
+});
+export const reactivateResponseSchema = z.union([
+  reactivateCompletedResponseSchema,
+  reactivateChallengeResponseSchema,
+]);
 
 export const trainingPlanItemStatusSchema = z.enum(["pending", "done", "skipped"]);
 export const trainingItemOriginSchema = z.enum([

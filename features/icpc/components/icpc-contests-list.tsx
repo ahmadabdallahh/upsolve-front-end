@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { useIcpcContestsQuery } from "@/features/contests/hooks";
+import { safeExternalUrl } from "@/features/account-settings/helpers";
 import { formatDate, formatDuration } from "@/lib/utils";
 
 export function IcpcContestsList() {
@@ -84,7 +85,7 @@ export function IcpcContestsList() {
               ) : null}
             </div>
             <a
-              href={contest.url}
+              href={safeExternalUrl(contest.url) ?? "#"}
               target="_blank"
               rel="noopener noreferrer"
               className="justify-self-start font-mono text-label uppercase tracking-label text-[var(--accent)] underline"

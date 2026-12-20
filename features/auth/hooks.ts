@@ -22,12 +22,14 @@ import {
   resetPassword,
   signup,
   verifyTwoFactor,
+  verifyReactivateTwoFactor,
 } from "./api";
 
 function useCacheSessionUser() {
   const queryClient = useQueryClient();
   return (user: User) => {
-    // A new session must not inherit cached data from the previous account.
+    // A new session must not inherit cached data or a pre-login CSRF token from the previous identity.
+    resetCsrfToken();
     queryClient.removeQueries();
     queryClient.setQueryData(queryKeys.session, user);
   };
@@ -41,6 +43,26 @@ export function useSessionQuery(enabled = true) {
     retry: false,
     refetchOnWindowFocus: true,
   });
+}
+
+export type SessionState = "pending" | "signedIn" | "guest";
+
+/**
+ * Only a definitive 401 is a guest. A pending request or a non-auth failure is
+ * unresolved: CTAs must stay neutral and inert instead of popping in as guest.
+ */
+export function sessionState(session: {
+  isPending: boolean;
+  isError: boolean;
+  data?: unknown;
+  error?: unknown;
+}): SessionState {
+  if (session.data) return "signedIn";
+  if (session.isPending) return "pending";
+  if (session.isError) {
+    return session.error instanceof ApiError && session.error.status === 401 ? "guest" : "pending";
+  }
+  return "guest";
 }
 
 export function useLoginMutation() {
@@ -100,7 +122,7 @@ export function useLogoutMutation() {
       resetCsrfToken();
       clearAccountPreferences();
       queryClient.removeQueries();
-      broadcastLogout();
+      broadcastLogout("manual");
     },
   });
 }
@@ -109,6 +131,10 @@ export function useReactivateAccountMutation() {
   return useMutation({
     mutationFn: (payload: { email: string; password: string }) => reactivateAccount(payload),
   });
+}
+
+export function useVerifyReactivateTwoFactorMutation() {
+  return useMutation({ mutationFn: verifyReactivateTwoFactor });
 }
 
 export function usePostLoginRoute() {
@@ -137,7 +163,7 @@ export function useSessionExpiredRedirect(error: unknown) {
     resetCsrfToken();
     clearAccountPreferences();
     queryClient.removeQueries();
-    broadcastLogout();
+    broadcastLogout("expired");
     router.replace(loginPath(currentPathWithSearch(), "expired"));
   }, [expired, queryClient, router]);
   return expired;

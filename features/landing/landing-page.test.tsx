@@ -21,6 +21,20 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/analytics", () => ({ track: mocks.track }));
 vi.mock("@/features/auth/hooks", () => ({
   useSessionQuery: () => mocks.session,
+  sessionState: (session: {
+    data?: unknown;
+    isPending?: boolean;
+    isError?: boolean;
+    error?: unknown;
+  }) => {
+    if (session.data) return "signedIn";
+    if (session.isPending) return "pending";
+    if (session.isError)
+      return session.error && (session.error as { status?: number }).status === 401
+        ? "guest"
+        : "pending";
+    return "guest";
+  },
 }));
 vi.mock("@/features/auth/components/auth-dialog", () => ({
   AuthDialog: ({ initialMode, onClose }: { initialMode: string; onClose: () => void }) => (

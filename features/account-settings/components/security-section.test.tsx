@@ -27,6 +27,10 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
+vi.mock("@/lib/api/client", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/api/client")>();
+  return { ...actual, getCsrfToken: vi.fn(async () => "csrf-token") };
+});
 vi.mock("@/features/auth/hooks", () => ({
   useSessionQuery: () => mocks.session,
   useSessionExpiredRedirect: () => false,
@@ -153,8 +157,8 @@ describe("SecuritySection two-factor settings", () => {
     window.sessionStorage.clear();
     renderSection();
     await user.click(screen.getByRole("button", { name: "Link Google account" }));
-    expect(mocks.googleLinkUrl).toHaveBeenCalled();
-    expect(window.location.hash).toBe("#google-link");
+    await waitFor(() => expect(mocks.googleLinkUrl).toHaveBeenCalled());
+    await waitFor(() => expect(window.location.hash).toBe("#google-link"));
     expect(window.sessionStorage.getItem("oauthIntent")).toBe("link");
     cleanup();
     window.history.replaceState(null, "", "/");

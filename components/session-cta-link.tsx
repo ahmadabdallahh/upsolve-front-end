@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { QueryClientContext } from "@tanstack/react-query";
 import { useContext } from "react";
+import { SessionCtaPending } from "@/components/session-cta-pending";
 import { buttonStyles, type ButtonVariant } from "@/components/ui/button-styles";
-import { useSessionQuery } from "@/features/auth/hooks";
+import { sessionState, useSessionQuery } from "@/features/auth/hooks";
 
 interface SessionCtaLinkProps {
   guestLabel: string;
@@ -42,14 +43,12 @@ function SessionCtaLinkQuery({
   className,
 }: SessionCtaLinkProps) {
   const session = useSessionQuery();
-  if (session.isPending) {
-    return (
-      <span aria-hidden className="inline-flex h-control w-36 animate-pulse bg-[var(--elev)]" />
-    );
-  }
+  const state = sessionState(session);
+  if (state === "pending") return <SessionCtaPending className={className} />;
+  const signedIn = state === "signedIn";
   return (
-    <CtaLink href={session.data ? signedInHref : guestHref} variant={variant} className={className}>
-      {session.data ? signedInLabel : guestLabel}
+    <CtaLink href={signedIn ? signedInHref : guestHref} variant={variant} className={className}>
+      {signedIn ? signedInLabel : guestLabel}
     </CtaLink>
   );
 }
