@@ -1,0 +1,82 @@
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { I18nProvider } from "@/components/i18n-provider";
+import en from "@/messages/en.json";
+import { StaticPageShell } from "./static-page-shell";
+
+const mocks = vi.hoisted(() => ({
+  hasSession: false,
+}));
+
+vi.mock("next/headers", () => ({
+  cookies: async () => ({
+    has: (name: string) => name === "cfai.sid" && mocks.hasSession,
+  }),
+}));
+
+vi.mock("next-intl/server", async () => {
+  const messages = (await import("@/messages/en.json")).default as Record<string, unknown>;
+  const lookup = (namespace: string, key: string) => {
+    const root = namespace
+      .split(".")
+      .reduce<unknown>((value, part) => (value as Record<string, unknown>)?.[part], messages);
+    const value = key
+      .split(".")
+      .reduce<unknown>((current, part) => (current as Record<string, unknown>)?.[part], root);
+    return typeof value === "string" ? value : `${namespace}.${key}`;
+  };
+  return {
+    getTranslations: async (namespace: string) => (key: string) => lookup(namespace, key),
+  };
+});
+
+async function renderShell() {
+  const element = await StaticPageShell({
+    eyebrow: "About",
+    title: "About Upsolve",
+    children: <p>body</p>,
+  });
+  return render(
+    <I18nProvider initialLocale="en" initialMessages={en}>
+      {element}
+    </I18nProvider>,
+  );
+}
+
+describe("StaticPageShell", () => {
+  beforeEach(() => {
+    mocks.hasSession = false;
+  });
+
+  afterEach(() => cleanup());
+
+  it("renders primary navigation, legal footer, and auth links for guests", async () => {
+    await renderShell();
+
+    const header = document.querySelector("header") as HTMLElement;
+    for (const [name, href] of [
+      ["Home", "/"],
+      ["Help & Methodology", "/help"],
+      ["Privacy", "/privacy"],
+      ["Terms", "/terms"],
+      ["Support", "/support"],
+    ] as const) {
+      const links = screen.getAllByRole("link", { name });
+      expect(links.some((link) => link.getAttribute("href") === href)).toBe(true);
+    }
+    expect(screen.getAllByRole("link", { name: "Log in" })[0]).toHaveAttribute("href", "/login");
+    expect(screen.getAllByRole("link", { name: "Sign up" })[0]).toHaveAttribute("href", "/signup");
+    expect(header).toBeInTheDocument();
+    expect(document.querySelector("footer")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "About" })).toHaveAttribute("href", "/about");
+  });
+
+  it("shows the dashboard link when the session cookie is present", async () => {
+    mocks.hasSession = true;
+    await renderShell();
+
+    expect(screen.getByRole("link", { name: "Dashboard" })).toHaveAttribute("href", "/dashboard");
+    expect(screen.queryByRole("link", { name: "Log in" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Sign up" })).not.toBeInTheDocument();
+  });
+});

@@ -9,7 +9,7 @@ export const instant = false;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Pages");
-  return { title: t("adminTitle"), description: t("adminDescription") };
+  return { title: t("adminTitle"), description: t("adminDescription"), robots: { index: false } };
 }
 
 export default function AdminPage() {

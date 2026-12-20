@@ -6,18 +6,35 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useValidationMessage } from "@/components/use-validation-message";
+import { codeforcesHandleSchema } from "@/features/analysis/schemas";
 import { SnapshotCard } from "./snapshot-card";
 import type { OpenAuth } from "./types";
 
 export function Hero({ onOpenAuth }: { onOpenAuth: OpenAuth }) {
   const t = useTranslations("Landing.hero");
+  const translate = useValidationMessage();
   const router = useRouter();
   const [handle, setHandle] = useState("");
+  const [handleError, setHandleError] = useState<string | null>(null);
 
   function tryHandle(event: React.FormEvent) {
     event.preventDefault();
     const clean = handle.trim();
-    router.push(clean ? `/demo?handle=${encodeURIComponent(clean)}` : "/demo");
+    if (!clean) {
+      setHandleError(null);
+      router.push("/demo");
+      return;
+    }
+    const parsed = codeforcesHandleSchema.safeParse(clean);
+    if (!parsed.success) {
+      setHandleError(
+        parsed.error.issues[0]?.message ?? "Use letters, numbers, underscores, or hyphens.",
+      );
+      return;
+    }
+    setHandleError(null);
+    router.push(`/demo?handle=${encodeURIComponent(parsed.data)}`);
   }
 
   return (
@@ -43,15 +60,29 @@ export function Hero({ onOpenAuth }: { onOpenAuth: OpenAuth }) {
             <input
               id="landing-handle"
               value={handle}
-              onChange={(event) => setHandle(event.target.value)}
+              onChange={(event) => {
+                setHandle(event.target.value);
+                if (handleError) setHandleError(null);
+              }}
               placeholder={t("handlePlaceholder")}
               dir="ltr"
               autoCapitalize="none"
               spellCheck={false}
               maxLength={24}
+              aria-invalid={handleError ? true : undefined}
+              aria-describedby={handleError ? "landing-handle-error" : undefined}
               className="h-12 w-full border border-[var(--line-2)] bg-[var(--surface)] px-3 font-mono text-sm text-[var(--text)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]"
             />
             <Button type="submit">{t("trySample")}</Button>
+            {handleError ? (
+              <p
+                id="landing-handle-error"
+                role="alert"
+                className="font-mono text-xs leading-5 text-[var(--danger)] sm:col-span-2"
+              >
+                {translate(handleError)}
+              </p>
+            ) : null}
           </form>
           <div className="cta-row">
             <Link

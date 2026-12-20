@@ -6,6 +6,7 @@ import { track } from "@/lib/analytics";
 import { AuthDialog, type AuthMode } from "@/features/auth/components/auth-dialog";
 import { useSessionQuery } from "@/features/auth/hooks";
 import { CtaSection } from "./cta-section";
+import { CommunityPricingSection } from "./community-pricing-section";
 import { FeaturesSection } from "./features-section";
 import { Hero } from "./hero";
 import { LandingFooter } from "./landing-footer";
@@ -50,6 +51,7 @@ export function LandingPage({ hasSessionCookie = false }: { hasSessionCookie?: b
           <StatsSection />
           <FeaturesSection />
           <StepsSection />
+          <CommunityPricingSection />
           <CtaSection onOpenAuth={openAuth} />
         </main>
         <LandingFooter onOpenAuth={openAuth} />

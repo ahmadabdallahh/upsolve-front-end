@@ -27,6 +27,9 @@ export function LandingFooter({ onOpenAuth }: { onOpenAuth: OpenAuth }) {
                 <a href="#v7-how">{t("howItWorks")}</a>
               </li>
               <li>
+                <a href="#v7-pricing">{t("pricing")}</a>
+              </li>
+              <li>
                 <Link href="/demo">{t("sample")}</Link>
               </li>
               <li>

@@ -155,4 +155,38 @@ describe("training api", () => {
     expect(JSON.parse(init.body as string)).toEqual({ status: "done" });
     expect(parsed).toEqual(result);
   });
+
+  it("does not abort long-running plan generation at 15s", async () => {
+    vi.useFakeTimers();
+    try {
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce(json({ data: { csrfToken: "token-long" } }))
+        .mockImplementationOnce((_url: string, init?: RequestInit) => {
+          return new Promise<Response>((_resolve, reject) => {
+            init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+          });
+        });
+      vi.stubGlobal("fetch", fetchMock);
+
+      let settled = false;
+      const outcome = regenerateTrainingPlan().then(
+        (value) => {
+          settled = true;
+          return value;
+        },
+        (error: unknown) => {
+          settled = true;
+          return error;
+        },
+      );
+      await vi.advanceTimersByTimeAsync(0);
+      await vi.advanceTimersByTimeAsync(15_000);
+      expect(settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(135_000);
+      expect(await outcome).toMatchObject({ status: 408, code: "TIMEOUT" });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

@@ -140,6 +140,31 @@ describe("report api", () => {
     expect(headers(fetchMock.mock.calls[2]).get("X-CSRF-Token")).toBe("token-1");
   });
 
+  it("accepts share responses with nullable or populated expiresAt", async () => {
+    const baseShare = {
+      analysisId,
+      token: "base64url-token",
+      path: "/api/v1/shared/base64url-token",
+      createdAt: "2026-01-03T10:15:00.000Z",
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json({ data: { share: { ...baseShare, expiresAt: null } } }))
+      .mockResolvedValueOnce(
+        json({
+          data: { share: { ...baseShare, expiresAt: "2026-01-10T10:15:00.000Z" } },
+        }),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(getAnalysisShare(analysisId)).resolves.toMatchObject({
+      share: { expiresAt: null },
+    });
+    await expect(getAnalysisShare(analysisId)).resolves.toMatchObject({
+      share: { expiresAt: "2026-01-10T10:15:00.000Z" },
+    });
+  });
+
   it("loads shared analyses publicly without CSRF", async () => {
     const fetchMock = vi.fn().mockResolvedValueOnce(json({ data: { analysis } }));
     vi.stubGlobal("fetch", fetchMock);

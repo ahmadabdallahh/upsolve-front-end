@@ -78,6 +78,89 @@ describe("LandingPage", () => {
     expect(mocks.push).toHaveBeenCalledWith("/demo");
   });
 
+  it("shows an accessible inline error and stays on page for an invalid handle", async () => {
+    const user = userEvent.setup();
+    renderLanding();
+    const input = screen.getByLabelText("Codeforces handle (sample illustration only)");
+    await user.type(input, "bad handle!");
+    await user.click(screen.getByRole("button", { name: "View fictional sample report" }));
+
+    expect(mocks.push).not.toHaveBeenCalled();
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    const error = screen.getByRole("alert");
+    expect(error).toHaveAttribute("id", "landing-handle-error");
+    expect(error).toHaveTextContent(en.Validation.handleChars);
+    expect(input).toHaveAttribute("aria-describedby", "landing-handle-error");
+
+    await user.clear(input);
+    await user.type(input, "tourist");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "View fictional sample report" }));
+    expect(mocks.push).toHaveBeenCalledWith("/demo?handle=tourist");
+  });
+
+  it("renders ICPC framing and honest free-tier pricing details", () => {
+    const merged = {
+      ...en,
+      Landing: {
+        ...en.Landing,
+        footer: { ...en.Landing.footer, pricing: "Pricing & limits" },
+        community: {
+          kicker: "ICPC & competitive programming communities",
+          title: "Built for ICPC teams, coaches, and regionals",
+          body: "For ICPC teams across MENA, in Arabic or English.",
+          teamsTitle: "Teams & coaches",
+          teamsBody: "Coaches review assigned students read-only.",
+          regionalsTitle: "Regionals & MENA",
+          regionalsBody: "Made for ICPC regional preparation.",
+          arabicTitle: "Arabic-first & RTL",
+          arabicBody: "Every screen works right-to-left.",
+        },
+        pricing: {
+          kicker: "Free tier & pricing honesty",
+          title: "Free today. No paid tier yet.",
+          body: "Core training is free.",
+          freeTitle: "50 analyses / day per account",
+          freeBody: "50 server-key Gemini analyses per day per account.",
+          sharedTitle: "Shared 1,000 / day ceiling",
+          sharedBody: "Server-key analyses share 1,000 requests per day.",
+          byokTitle: "Bring your own key (BYOK)",
+          byokBody: "Add your own AI provider key to bypass server quotas.",
+          note: "There is no paid Upsolve subscription yet.",
+          link: "Read full limits & methodology",
+        },
+      },
+    };
+    render(
+      <I18nProvider initialLocale="en" initialMessages={merged}>
+        <LandingPage />
+      </I18nProvider>,
+    );
+
+    expect(
+      screen.getByRole("heading", { name: "Built for ICPC teams, coaches, and regionals" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Teams & coaches")).toBeInTheDocument();
+    expect(screen.getByText("Regionals & MENA")).toBeInTheDocument();
+    expect(screen.getAllByText(/MENA/).length).toBeGreaterThan(0);
+    expect(
+      screen.getByRole("heading", { name: "Free today. No paid tier yet." }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("50 analyses / day per account")).toBeInTheDocument();
+    expect(screen.getByText("Shared 1,000 / day ceiling")).toBeInTheDocument();
+    expect(screen.getByText("Bring your own key (BYOK)")).toBeInTheDocument();
+    expect(screen.getByText("There is no paid Upsolve subscription yet.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Read full limits & methodology" })).toHaveAttribute(
+      "href",
+      "/help#pricing",
+    );
+    const footer = document.querySelector("footer") as HTMLElement;
+    expect(within(footer).getByRole("link", { name: "Pricing & limits" })).toHaveAttribute(
+      "href",
+      "#v7-pricing",
+    );
+  });
+
   it("opens the auth dialog from a CTA link", async () => {
     const user = userEvent.setup();
     renderLanding();
@@ -134,7 +217,7 @@ describe("LandingPage", () => {
     renderLanding();
     const expected = [
       ["AI coaching sections per report", "5"],
-      ["Problem weekly training plan", "7"],
+      [en.Landing.stats.weeklyPlan, "5–7"],
       ["Deterministic metrics with provenance", "12"],
       ["Arabic and English with RTL", "EN / AR"],
     ] as const;

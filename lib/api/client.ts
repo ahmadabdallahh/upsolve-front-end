@@ -3,6 +3,9 @@ import { csrfResponseSchema } from "./contracts";
 
 const API_BASE_URL_ERROR = "NEXT_PUBLIC_API_BASE_URL must be configured.";
 export const REQUEST_TIMEOUT_MS = 15_000;
+export const LONG_REQUEST_TIMEOUT_MS = 150_000;
+export const CONTEST_REQUEST_TIMEOUT_MS = 60_000;
+export const EXPORT_REQUEST_TIMEOUT_MS = 120_000;
 
 const errorEnvelopeSchema = z.object({
   error: z.object({
@@ -57,7 +60,11 @@ function createRequestSignal(signal?: AbortSignal | null, timeoutMs = REQUEST_TI
   return { signal: controller.signal, cleanup, didTimeout: () => timedOut };
 }
 
-async function fetchWithTimeout(input: string, init: RequestInit, timeoutMs = REQUEST_TIMEOUT_MS) {
+export async function fetchWithTimeout(
+  input: string,
+  init: RequestInit,
+  timeoutMs = REQUEST_TIMEOUT_MS,
+) {
   const requestSignal = createRequestSignal(init.signal, timeoutMs);
   try {
     return await fetch(input, { ...init, signal: requestSignal.signal });
@@ -132,6 +139,7 @@ export async function apiErrorFromResponse(response: Response) {
 interface ApiFetchOptions extends Omit<RequestInit, "body"> {
   body?: BodyInit | null;
   csrf?: boolean;
+  timeoutMs?: number;
 }
 
 function isRetryableBody(body: BodyInit | null | undefined) {
@@ -151,7 +159,7 @@ export async function apiFetch<T>(
   schema: z.ZodType<T>,
   options: ApiFetchOptions = {},
 ): Promise<T> {
-  const { csrf = true, ...init } = options;
+  const { csrf = true, timeoutMs, ...init } = options;
   const method = (init.method ?? "GET").toUpperCase();
   const baseHeaders = new Headers(init.headers);
   baseHeaders.set("Accept", baseHeaders.get("Accept") ?? "application/json");
@@ -161,12 +169,16 @@ export async function apiFetch<T>(
   async function request(token?: string) {
     const headers = new Headers(baseHeaders);
     if (token) headers.set("X-CSRF-Token", token);
-    return fetchWithTimeout(apiUrl(path), {
-      ...init,
-      method,
-      headers,
-      credentials: "include",
-    });
+    return fetchWithTimeout(
+      apiUrl(path),
+      {
+        ...init,
+        method,
+        headers,
+        credentials: "include",
+      },
+      timeoutMs,
+    );
   }
 
   let token = mutation ? await getCsrfToken() : undefined;

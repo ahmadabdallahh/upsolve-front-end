@@ -1,19 +1,15 @@
 import { describe, expect, it } from "vitest";
+import { NextRequest } from "next/server";
 import nextConfig, { buildCsp, validateClientBaseUrl } from "./next.config";
+import { proxy } from "./proxy";
 
 describe("security headers config", () => {
-  it("sets CSP, clickjacking, nosniff, referrer, and permissions headers", async () => {
+  it("sets clickjacking, nosniff, referrer, and permissions headers without duplicating CSP", async () => {
     const rules = await nextConfig.headers!();
     const all = rules.find((rule) => rule.source === "/:path*");
     const headers = new Map((all?.headers ?? []).map((header) => [header.key, header.value]));
-    const csp = headers.get("Content-Security-Policy") ?? "";
 
-    expect(csp).toContain("frame-ancestors 'none'");
-    expect(csp).not.toContain("unsafe-eval");
-    expect(csp).toContain("script-src 'self' 'unsafe-inline'");
-    expect(csp).toContain("connect-src 'self'");
-    expect(csp).toMatch(/connect-src 'self'( http:\/\/localhost:8000)?;/);
-    expect(csp).not.toContain("connect-src 'self' http: https:");
+    expect(headers.has("Content-Security-Policy")).toBe(false);
     expect(headers.get("X-Frame-Options")).toBe("DENY");
     expect(headers.get("X-Content-Type-Options")).toBe("nosniff");
     expect(headers.get("Strict-Transport-Security")).toBe(
@@ -21,6 +17,31 @@ describe("security headers config", () => {
     );
     expect(headers.get("Referrer-Policy")).toBe("strict-origin-when-cross-origin");
     expect(headers.get("Permissions-Policy")).toContain("camera=()");
+  });
+
+  it("builds a nonce-based CSP without script-src unsafe-inline", () => {
+    const csp = buildCsp("/api/v1", "test-nonce", false);
+
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).not.toContain("unsafe-eval");
+    expect(csp).toContain("script-src 'self' 'nonce-test-nonce' 'strict-dynamic';");
+    expect(csp).not.toMatch(/script-src[^;]*unsafe-inline/);
+    expect(csp).toContain("style-src 'self' 'unsafe-inline'");
+    expect(csp).toContain("connect-src 'self';");
+    expect(csp).toMatch(/connect-src 'self'( http:\/\/localhost:8000)?;/);
+    expect(csp).not.toContain("connect-src 'self' http: https:");
+  });
+
+  it("sets a fresh nonce and CSP header per request in proxy", () => {
+    const first = proxy(new NextRequest("http://localhost:3001/demo"));
+    const second = proxy(new NextRequest("http://localhost:3001/demo"));
+    const firstCsp = first.headers.get("Content-Security-Policy") ?? "";
+    const secondCsp = second.headers.get("Content-Security-Policy") ?? "";
+
+    expect(firstCsp).toMatch(/script-src 'self' 'nonce-[^']+' 'strict-dynamic'/);
+    expect(firstCsp).toContain("connect-src 'self'");
+    expect(firstCsp).not.toMatch(/script-src[^;]*unsafe-inline/);
+    expect(firstCsp).not.toBe(secondCsp);
   });
 
   it("restricts connect-src to self and the configured API origin", () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { type MouseEvent, useEffect, useRef, useState } from "react";
+import { type MouseEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
@@ -22,6 +22,7 @@ export function ShareReport({ analysisId }: { analysisId: string }) {
   const { refetch: refetchSession } = useSessionQuery();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const requestIdRef = useRef(0);
   const [open, setOpen] = useState(false);
   const [share, setShare] = useState<AnalysisShare | null>(null);
   const [loading, setLoading] = useState(false);
@@ -30,18 +31,27 @@ export function ShareReport({ analysisId }: { analysisId: string }) {
   const [confirmRevoke, setConfirmRevoke] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
+  const actionsDisabled = loading || busy !== null;
+
+  const closePanel = useCallback(() => {
+    requestIdRef.current += 1;
+    setOpen(false);
+    setLoading(false);
+    setBusy(null);
+    setConfirmRevoke(false);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setOpen(false);
+        closePanel();
         triggerRef.current?.focus();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open]);
+  }, [closePanel, open]);
 
   const publicUrl =
     share === null
@@ -56,37 +66,44 @@ export function ShareReport({ analysisId }: { analysisId: string }) {
   }
 
   async function loadShareState() {
+    const requestId = ++requestIdRef.current;
     setLoading(true);
     setLoadError(null);
     try {
       const result = await getAnalysisShare(analysisId);
+      if (requestIdRef.current !== requestId) return;
       setShare(result.share);
     } catch (cause) {
+      if (requestIdRef.current !== requestId) return;
       setLoadError(errorMessage(cause, t("loadError")));
       handleUnauthorized(cause);
     } finally {
-      setLoading(false);
+      if (requestIdRef.current === requestId) setLoading(false);
     }
   }
 
   async function handleCreate() {
+    if (actionsDisabled) return;
+    const requestId = ++requestIdRef.current;
     setBusy("create");
     setError(null);
     setStatus(null);
     try {
       const created = await createAnalysisShare(analysisId);
+      if (requestIdRef.current !== requestId) return;
       setShare(created);
     } catch (cause) {
+      if (requestIdRef.current !== requestId) return;
       setError(errorMessage(cause, t("createError")));
       handleUnauthorized(cause);
     } finally {
-      setBusy(null);
+      if (requestIdRef.current === requestId) setBusy(null);
     }
   }
 
   function toggleOpen(event: MouseEvent<HTMLButtonElement>) {
     if (open) {
-      setOpen(false);
+      closePanel();
       return;
     }
     triggerRef.current = event.currentTarget;
@@ -95,12 +112,14 @@ export function ShareReport({ analysisId }: { analysisId: string }) {
     setError(null);
     setStatus(null);
     setLoadError(null);
+    setBusy(null);
+    setConfirmRevoke(false);
     void loadShareState();
     window.setTimeout(() => panelRef.current?.focus(), 0);
   }
 
   async function handleCopy() {
-    if (!publicUrl) return;
+    if (!publicUrl || actionsDisabled) return;
     setBusy("copy");
     setError(null);
     setStatus(null);
@@ -115,21 +134,28 @@ export function ShareReport({ analysisId }: { analysisId: string }) {
   }
 
   async function handleRevoke() {
+    if (actionsDisabled) return;
+    const requestId = ++requestIdRef.current;
     setBusy("revoke");
     setConfirmRevoke(false);
     setError(null);
     setStatus(null);
     try {
       await revokeAnalysisShare(analysisId);
+      // Revoke wins over any load/create that was in flight before it finished.
+      requestIdRef.current += 1;
       setShare(null);
+      setLoading(false);
+      setBusy(null);
       queryClient.removeQueries({ queryKey: queryKeys.sharedReports });
       setStatus(t("revoked"));
       toast.success(t("revoked"));
     } catch (cause) {
+      if (requestIdRef.current !== requestId) return;
       setError(errorMessage(cause, t("revokeError")));
       handleUnauthorized(cause);
     } finally {
-      setBusy(null);
+      if (requestIdRef.current === requestId) setBusy(null);
     }
   }
 
@@ -138,6 +164,9 @@ export function ShareReport({ analysisId }: { analysisId: string }) {
   const badgeMarkdown = publicUrl
     ? `[![Upsolve report](${typeof window === "undefined" ? "" : window.location.origin}/badge.svg)](${publicUrl})`
     : null;
+  const expiry = share?.expiresAt
+    ? t("expiresOn", { date: formatDate(share.expiresAt) })
+    : t("noExpiry");
   return (
     <>
       <Button
@@ -171,7 +200,7 @@ export function ShareReport({ analysisId }: { analysisId: string }) {
               compact
               variant="ghost"
               onClick={() => {
-                setOpen(false);
+                closePanel();
                 triggerRef.current?.focus();
               }}
               aria-label={t("closeLabel")}
@@ -193,7 +222,7 @@ export function ShareReport({ analysisId }: { analysisId: string }) {
               <Button
                 compact
                 variant="secondary"
-                disabled={busy !== null}
+                disabled={actionsDisabled}
                 onClick={() => void loadShareState()}
               >
                 {t("retry")}
@@ -204,7 +233,7 @@ export function ShareReport({ analysisId }: { analysisId: string }) {
               <p className="text-xs leading-5 text-[var(--text-2)]">{t("notSharedYet")}</p>
               <Button
                 compact
-                disabled={busy !== null}
+                disabled={actionsDisabled}
                 pending={busy === "create"}
                 pendingLabel={t("creating")}
                 onClick={() => void handleCreate()}
@@ -229,7 +258,7 @@ export function ShareReport({ analysisId }: { analysisId: string }) {
                 <div className="flex flex-wrap gap-2">
                   <Button
                     compact
-                    disabled={busy !== null}
+                    disabled={actionsDisabled}
                     pending={busy === "copy"}
                     onClick={() => void handleCopy()}
                   >
@@ -240,7 +269,7 @@ export function ShareReport({ analysisId }: { analysisId: string }) {
                       <Button
                         compact
                         variant="danger"
-                        disabled={busy !== null}
+                        disabled={actionsDisabled}
                         pending={busy === "revoke"}
                         pendingLabel={t("revoking")}
                         onClick={() => void handleRevoke()}
@@ -250,7 +279,7 @@ export function ShareReport({ analysisId }: { analysisId: string }) {
                       <Button
                         compact
                         variant="ghost"
-                        disabled={busy !== null}
+                        disabled={actionsDisabled}
                         onClick={() => setConfirmRevoke(false)}
                       >
                         {t("cancel")}
@@ -260,7 +289,7 @@ export function ShareReport({ analysisId }: { analysisId: string }) {
                     <Button
                       compact
                       variant="danger"
-                      disabled={busy !== null}
+                      disabled={actionsDisabled}
                       onClick={() => setConfirmRevoke(true)}
                     >
                       {t("revoke")}
@@ -269,7 +298,7 @@ export function ShareReport({ analysisId }: { analysisId: string }) {
                 </div>
               </div>
               <p className="font-mono text-label text-[var(--muted)]">
-                {t("createdOn", { date: formatDate(share.createdAt) })} · {t("noExpiry")}
+                {t("createdOn", { date: formatDate(share.createdAt) })} · {expiry}
               </p>
               {badgeMarkdown ? (
                 <div className="grid gap-1">

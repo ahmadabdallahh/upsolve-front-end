@@ -72,10 +72,13 @@ function DashboardContent({
   }, []);
 
   useEffect(() => {
-    if (!aiTouchedRef.current && aiSettings?.preference && aiSelection === null) {
-      setAiSelection(aiSettings.preference);
-    }
-  }, [aiSelection, aiSettings?.preference]);
+    if (aiTouchedRef.current || !aiSettings) return;
+    setAiSelection((current) => {
+      const next = aiSettings.preference;
+      if (current?.provider === next?.provider && current?.model === next?.model) return current;
+      return next;
+    });
+  }, [aiSettings]);
 
   const aiSummary = aiSelection
     ? `${aiSelection.provider} / ${aiSelection.model || "—"}`

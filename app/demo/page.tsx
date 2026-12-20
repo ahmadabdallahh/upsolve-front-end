@@ -20,12 +20,12 @@ export default async function DemoPage({
   const params = await searchParams;
   const rawHandle = Array.isArray(params.handle) ? params.handle[0] : params.handle;
   const visitorHandle = rawHandle?.trim().slice(0, 24) || null;
-  const rows = [
+  const rows: [string, string, string][] = [
     ["rating", "1,842", "+124"],
     ["solveRate", "68%", "+6pp"],
     ["topGap", "dp", "41%"],
-    ["weeklyPlan", "7 problems", "Week"],
-  ] as const;
+    ["weeklyPlan", t("weeklyPlanValue"), t("weekNote")],
+  ];
   return (
     <StaticPageShell eyebrow={t("eyebrow")} title={t("title")}>
       <p className="border border-[var(--accent)] bg-[var(--surface-2)] p-3 font-mono text-label uppercase tracking-label text-[var(--accent)]">
@@ -46,8 +46,12 @@ export default async function DemoPage({
             <span className="font-mono text-label uppercase tracking-label text-[var(--muted)]">
               {t(`rows.${key}`)}
             </span>
-            <strong className="text-2xl font-extrabold text-[var(--text)]">{value}</strong>
-            <span className="font-mono text-label text-[var(--accent)]">{note}</span>
+            <strong dir="ltr" className="text-2xl font-extrabold text-[var(--text)]">
+              {value}
+            </strong>
+            <span dir="ltr" className="font-mono text-label text-[var(--accent)]">
+              {note}
+            </span>
           </div>
         ))}
       </div>

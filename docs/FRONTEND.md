@@ -45,7 +45,7 @@ Production security posture: keep the same-origin proxy topology so the session 
 ## Contracts and quality gates
 
 - Zod schemas in `lib/api/contracts.ts` are the response validation source; strict errors surface as `INVALID_RESPONSE`.
-- `apiFetch` applies a 15s timeout, propagates caller `AbortSignal`, and validates 204 only for void schemas.
+- `apiFetch` applies a 15s timeout by default, supports per-call `timeoutMs`, propagates caller `AbortSignal`, and validates 204 only for void schemas. Long-running training generation uses 150s, contest loads 60s, and exports 120s.
 - Global 401 handling clears cached account data, preserves `next`, and syncs logout across tabs.
 - A failed analysis stream at `recommendations` (`{items}` without `summary`) is covered by SSE regression tests; invalid SSE frames are skipped.
 - Quality gates run in `.github/workflows/ci.yml`: lint, typecheck, format check, unit tests, coverage, build, bundle budget, audit; Playwright smoke suite in a second job.

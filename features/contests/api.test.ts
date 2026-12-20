@@ -51,4 +51,34 @@ describe("contests api", () => {
     expect(result.contest.problems).toHaveLength(2);
     expect(result.contest.windowSource).toBe("rating_update_cutoff");
   });
+
+  it("does not abort contest loads at 15s", async () => {
+    vi.useFakeTimers();
+    try {
+      const fetchMock = vi.fn((_url: string, init?: RequestInit) => {
+        return new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+        });
+      });
+      vi.stubGlobal("fetch", fetchMock);
+
+      let settled = false;
+      const outcome = getContest(1900).then(
+        (value) => {
+          settled = true;
+          return value;
+        },
+        (error: unknown) => {
+          settled = true;
+          return error;
+        },
+      );
+      await vi.advanceTimersByTimeAsync(15_000);
+      expect(settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(45_000);
+      expect(await outcome).toMatchObject({ status: 408, code: "TIMEOUT" });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

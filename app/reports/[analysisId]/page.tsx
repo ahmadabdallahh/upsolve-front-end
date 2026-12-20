@@ -8,7 +8,7 @@ export const instant = false;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Pages");
-  return { title: t("reportTitle") };
+  return { title: t("reportTitle"), robots: { index: false } };
 }
 
 export default async function ReportPage({ params }: { params: Promise<{ analysisId: string }> }) {

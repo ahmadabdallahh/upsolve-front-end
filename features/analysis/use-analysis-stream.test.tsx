@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/client";
+import { queryKeys } from "@/lib/api/query-keys";
 import { useAnalysisStream } from "./use-analysis-stream";
 
 const analysisId = "c4721c7d-5b90-4743-8db9-7ab3dfd95754";
@@ -297,5 +298,43 @@ describe("useAnalysisStream", () => {
     const freshKeys = idempotencyKeys();
     expect(freshKeys).toHaveLength(3);
     expect(freshKeys[2]).not.toBe(keys[0]);
+  });
+
+  it("refreshes AI usage after analysis completion and failure", async () => {
+    const completionClient = newQueryClient();
+    const completionInvalidate = vi.spyOn(completionClient, "invalidateQueries");
+    const completed = renderHook(() => useAnalysisStream(), {
+      wrapper: wrapper(completionClient),
+    });
+    await act(async () => {
+      completed.result.current.start("tourist");
+    });
+    await waitFor(() => expect(completed.result.current.state.phase).toBe("disconnected"));
+    mocks.poll.data = { id: analysisId, status: "completed" };
+    completed.rerender();
+    await waitFor(() => expect(completed.result.current.state.phase).toBe("completed"));
+    expect(completionInvalidate).toHaveBeenCalledWith({ queryKey: queryKeys.aiUsage });
+    completed.unmount();
+
+    mocks.readAnalysisStream.mockImplementationOnce(async function* () {
+      yield {
+        event: "error",
+        data: {
+          code: "AI_USER_BUDGET_EXCEEDED",
+          message: "Daily AI limit reached.",
+          retryable: false,
+        },
+      };
+    });
+    const failureClient = newQueryClient();
+    const failureInvalidate = vi.spyOn(failureClient, "invalidateQueries");
+    const failed = renderHook(() => useAnalysisStream(), {
+      wrapper: wrapper(failureClient),
+    });
+    await act(async () => {
+      failed.result.current.start("tourist");
+    });
+    await waitFor(() => expect(failed.result.current.state.phase).toBe("failed"));
+    expect(failureInvalidate).toHaveBeenCalledWith({ queryKey: queryKeys.aiUsage });
   });
 });

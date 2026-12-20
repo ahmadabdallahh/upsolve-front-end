@@ -1,4 +1,4 @@
-import { apiFetch } from "@/lib/api/client";
+import { apiFetch, LONG_REQUEST_TIMEOUT_MS } from "@/lib/api/client";
 import {
   trainingPlanResultSchema,
   type TrainingPlanItem,
@@ -11,15 +11,24 @@ export function getTrainingPlan(signal?: AbortSignal): Promise<TrainingPlanResul
 }
 
 export function regenerateTrainingPlan(): Promise<TrainingPlanResult> {
-  return apiFetch("/training/plan/regenerate", trainingPlanResultSchema, { method: "POST" });
+  return apiFetch("/training/plan/regenerate", trainingPlanResultSchema, {
+    method: "POST",
+    timeoutMs: LONG_REQUEST_TIMEOUT_MS,
+  });
 }
 
 export function nextWeekTrainingPlan(): Promise<TrainingPlanResult> {
-  return apiFetch("/training/plan/next-week", trainingPlanResultSchema, { method: "POST" });
+  return apiFetch("/training/plan/next-week", trainingPlanResultSchema, {
+    method: "POST",
+    timeoutMs: LONG_REQUEST_TIMEOUT_MS,
+  });
 }
 
 export function syncTrainingPlan(): Promise<TrainingPlanResult> {
-  return apiFetch("/training/plan/sync", trainingPlanResultSchema, { method: "POST" });
+  return apiFetch("/training/plan/sync", trainingPlanResultSchema, {
+    method: "POST",
+    timeoutMs: LONG_REQUEST_TIMEOUT_MS,
+  });
 }
 
 export function updateTrainingItem(

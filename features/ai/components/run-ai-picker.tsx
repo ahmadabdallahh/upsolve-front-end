@@ -33,20 +33,26 @@ export function RunAiPicker({
 }) {
   const t = useTranslations("Ai.runPicker");
   const tCap = useTranslations("Ai.capabilities");
+  const preference = settings?.preference ?? null;
   const [category, setCategory] = useState<AiModelCapability | "all">("all");
-  const [providerId, setProviderId] = useState(selection?.provider ?? "");
+  const [choseServerDefault, setChoseServerDefault] = useState(false);
+  const providerId =
+    selection?.provider ?? (choseServerDefault ? "" : (preference?.provider ?? ""));
   const credentials = settings?.credentials ?? [];
   const provider = settings ? providerCatalog(settings.catalog, providerId) : undefined;
   const credential = credentials.find((entry) => entry.provider === providerId);
   const models = settings && provider ? credentialModels(provider, credential) : [];
   const filtered = filterModels(models, category);
-  const visibleModelId = filtered.some((model) => model.id === selection?.model)
-    ? (selection?.model ?? "")
+  const fallbackModel =
+    preference?.provider === providerId && selection === null ? preference.model : null;
+  const selectedModel = selection?.provider === providerId ? selection.model : fallbackModel;
+  const visibleModelId = filtered.some((model) => model.id === selectedModel)
+    ? (selectedModel ?? "")
     : (filtered[0]?.id ?? "");
 
   function selectProvider(nextId: string) {
     setCategory("all");
-    setProviderId(nextId);
+    setChoseServerDefault(nextId === "");
     if (!nextId || !settings) {
       onChange(null);
       return;

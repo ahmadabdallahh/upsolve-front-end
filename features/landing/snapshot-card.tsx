@@ -16,8 +16,8 @@ export function SnapshotCard() {
           <b>{t("sample")}</b>
         </div>
         <div className="krate">
-          <strong>1,842</strong>
-          <em>+124</em>
+          <strong dir="ltr">1,842</strong>
+          <em dir="ltr">+124</em>
         </div>
         <div className="kspark">
           <svg viewBox="0 0 300 52" preserveAspectRatio="none" aria-hidden="true">
@@ -47,7 +47,7 @@ export function SnapshotCard() {
               {bars.map((height, index) => (
                 <span key={`${days[index]}-${index}`}>
                   <i style={{ "--h": `${height}%` } as React.CSSProperties} />
-                  <b>{days[index]}</b>
+                  <b dir="ltr">{days[index]}</b>
                 </span>
               ))}
             </div>
@@ -69,23 +69,23 @@ export function SnapshotCard() {
                     strokeDashoffset="42"
                   />
                 </svg>
-                <b>68%</b>
+                <b dir="ltr">68%</b>
               </div>
               <div>
-                <strong>34 / 50</strong>
+                <strong dir="ltr">34 / 50</strong>
                 <span>{t("weeklyGoal")}</span>
               </div>
             </div>
             <div className="trow">
               <span>{t("dp")}</span>
-              <em>82%</em>
+              <em dir="ltr">82%</em>
             </div>
             <div className="tline">
               <i style={{ width: "82%" }} />
             </div>
             <div className="trow">
               <span>{t("graphs")}</span>
-              <em>64%</em>
+              <em dir="ltr">64%</em>
             </div>
             <div className="tline">
               <i style={{ width: "64%" }} />

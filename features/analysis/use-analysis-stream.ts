@@ -408,12 +408,18 @@ export function useAnalysisStream() {
     void queryClient.invalidateQueries({ queryKey: queryKeys.analysis(completedId) });
     void queryClient.invalidateQueries({ queryKey: queryKeys.analysisCompareOptions });
     void queryClient.invalidateQueries({ queryKey: queryKeys.trainingPlan });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.aiUsage });
     void queryClient.prefetchQuery({
       queryKey: queryKeys.analysis(completedId),
       queryFn: ({ signal }) => getAnalysis(completedId, signal),
     });
     router.push(`/reports/${completedId}`);
   }, [completedId, queryClient, router]);
+
+  useEffect(() => {
+    if (state.phase !== "failed") return;
+    void queryClient.invalidateQueries({ queryKey: queryKeys.aiUsage });
+  }, [queryClient, state.phase]);
 
   useEffect(() => {
     if (state.phase !== "disconnected" || !pollData) return;

@@ -17,6 +17,7 @@ export async function generateMetadata({
   return {
     title,
     description,
+    robots: { index: false },
     openGraph: {
       title,
       description,

@@ -14,6 +14,7 @@ const state = vi.hoisted(() => ({
     refetch: vi.fn(),
   },
   aiCalls: 0,
+  pickerSelection: null as unknown,
   user: { id: "22222222-2222-4222-8222-222222222222", codeforcesHandle: "" },
   streamPhase: "idle",
   push: vi.fn(),
@@ -47,7 +48,10 @@ vi.mock("next/navigation", () => ({
 vi.mock("sonner", () => ({ toast: (...args: unknown[]) => state.toast(...args) }));
 vi.mock("@/lib/analytics", () => ({ trackReturnVisit: vi.fn() }));
 vi.mock("@/features/ai/components/run-ai-picker", () => ({
-  RunAiPicker: () => <div data-testid="run-ai-picker" />,
+  RunAiPicker: ({ selection }: { selection: unknown }) => {
+    state.pickerSelection = selection;
+    return <div data-testid="run-ai-picker" />;
+  },
 }));
 vi.mock("./onboarding-card", () => ({ OnboardingCard: () => null }));
 vi.mock("./next-training-action", () => ({ NextTrainingAction: () => null }));
@@ -77,6 +81,7 @@ describe("DashboardView AI settings states", () => {
       refetch: vi.fn(),
     };
     state.aiCalls = 0;
+    state.pickerSelection = null;
     state.user = { id: "22222222-2222-4222-8222-222222222222", codeforcesHandle: "" };
     state.streamPhase = "idle";
     state.push = vi.fn();
@@ -129,5 +134,33 @@ describe("DashboardView AI settings states", () => {
 
     await waitFor(() => expect(state.toast).toHaveBeenCalled());
     expect(state.aiCalls).toBe(1);
+  });
+
+  it("applies the saved AI preference when the user has no explicit selection", async () => {
+    const preference = { provider: "gemini" as const, model: "gemini-2.5-pro" };
+    state.ai = {
+      data: {
+        ...readySettings,
+        preference,
+        credentials: [
+          {
+            provider: "gemini",
+            keyLast4: "1234",
+            status: "valid",
+            lastValidatedAt: null,
+            baseUrl: null,
+            customName: null,
+            customModels: [],
+          },
+        ],
+      },
+      isPending: false,
+      isError: false,
+      refetch: vi.fn(),
+    };
+    renderDashboard();
+
+    await waitFor(() => expect(state.pickerSelection).toEqual(preference));
+    expect(screen.getByText(/gemini \/ gemini-2\.5-pro/)).toBeInTheDocument();
   });
 });

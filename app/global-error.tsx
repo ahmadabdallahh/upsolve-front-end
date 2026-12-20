@@ -2,10 +2,38 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import en from "@/messages/en.json";
-import ar from "@/messages/ar.json";
-
 type Locale = "en" | "ar";
+
+// Keep the root error boundary standalone: avoid shipping full i18n catalogs on hard failures.
+const ERROR_COPY: Record<
+  Locale,
+  {
+    eyebrow: string;
+    title: string;
+    description: string;
+    retry: string;
+    dashboard: string;
+    home: string;
+  }
+> = {
+  en: {
+    eyebrow: "Upsolve · Error",
+    title: "This page hit a snag.",
+    description:
+      "Something went wrong while rendering this page. Retry, or head back to your dashboard.",
+    retry: "Try again",
+    dashboard: "Dashboard",
+    home: "Home",
+  },
+  ar: {
+    eyebrow: "Upsolve · خطأ",
+    title: "حدث خلل في هذه الصفحة.",
+    description: "حدث خطأ أثناء عرض هذه الصفحة. أعد المحاولة أو عد إلى لوحة التحكم.",
+    retry: "حاول مرة أخرى",
+    dashboard: "لوحة التحكم",
+    home: "الرئيسية",
+  },
+};
 
 function detectLocale(): Locale {
   if (typeof window === "undefined") return "en";
@@ -36,7 +64,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   const [locale] = useState<Locale>(() => detectLocale());
-  const copy = (locale === "ar" ? ar : en).ErrorPage;
+  const copy = ERROR_COPY[locale];
 
   useEffect(() => {
     console.error(error);

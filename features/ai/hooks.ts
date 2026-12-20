@@ -25,6 +25,7 @@ export function useAiUsageQuery() {
     queryKey: queryKeys.aiUsage,
     queryFn: ({ signal }) => getAiUsage(signal),
     retry: false,
+    staleTime: 0,
   });
 }
 

@@ -3,7 +3,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -23,8 +22,6 @@ export function SignupForm({ onSuccess }: { onSuccess?: () => void }) {
   const translate = useValidationMessage();
   const router = useRouter();
   const signupMutation = useSignupMutation();
-  const tExtra = useTranslations("Auth.signupForm");
-  const [codeforcesHandle, setCodeforcesHandle] = useState("");
   const {
     register,
     handleSubmit,
@@ -33,7 +30,13 @@ export function SignupForm({ onSuccess }: { onSuccess?: () => void }) {
     formState: { errors, isSubmitting },
   } = useForm<SignupFormValues>({
     resolver: zodResolver(signupFormSchema),
-    defaultValues: { username: "", email: "", password: "", confirmPassword: "" },
+    defaultValues: {
+      username: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+      codeforcesHandle: "",
+    },
     mode: "onTouched",
   });
 
@@ -44,7 +47,7 @@ export function SignupForm({ onSuccess }: { onSuccess?: () => void }) {
       const payload = toSignupPayload(values);
       await signupMutation.mutateAsync(payload);
       track("signup_submitted");
-      const handle = codeforcesHandle.trim();
+      const handle = values.codeforcesHandle?.trim();
       if (handle) window.sessionStorage.setItem("upsolve:pending-handle", handle);
       toast.success(t("success"));
       onSuccess?.();
@@ -104,13 +107,14 @@ export function SignupForm({ onSuccess }: { onSuccess?: () => void }) {
       />
       <TextField
         id="signup-codeforces-handle"
-        label={tExtra("handleLabel")}
-        placeholder={tExtra("handlePlaceholder")}
+        label={t("handleLabel")}
+        placeholder={t("handlePlaceholder")}
         dir="ltr"
         autoComplete="off"
-        value={codeforcesHandle}
-        onChange={(event) => setCodeforcesHandle(event.target.value)}
-        description={tExtra("handleDescription")}
+        maxLength={24}
+        description={t("handleDescription")}
+        error={errors.codeforcesHandle?.message}
+        {...register("codeforcesHandle")}
       />
       {errors.root?.message ? (
         <p

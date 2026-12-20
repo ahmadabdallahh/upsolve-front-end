@@ -342,6 +342,7 @@ body.menu-open #v7 header {
 }
 
 #v7 .hero-copy {
+  min-width: 0;
   padding: clamp(56px, 7vw, 104px) 0 clamp(56px, 7vw, 104px) clamp(28px, 4vw, 56px);
   padding-inline: 0 clamp(28px, 4vw, 56px);
   border-inline-end: 1px solid var(--line);
@@ -386,7 +387,10 @@ body.menu-open #v7 header {
 }
 
 #v7 .hero-side {
-  padding: clamp(56px, 7vw, 104px) 0 clamp(56px, 7vw, 104px) clamp(28px, 4vw, 56px);
+  min-width: 0;
+  padding-block: clamp(56px, 7vw, 104px);
+  padding-inline-start: clamp(28px, 4vw, 56px);
+  padding-inline-end: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -411,6 +415,8 @@ body.menu-open #v7 header {
 /* snapshot card */
 #v7 .kcard {
   position: relative;
+  min-width: 0;
+  max-width: 100%;
   border: 1px solid var(--line-2);
   background: var(--surface);
   box-shadow: var(--shadow-hard);
@@ -425,13 +431,16 @@ body.menu-open #v7 header {
 }
 
 #v7 .kcard-core {
+  min-width: 0;
   padding: 22px;
 }
 
 #v7 .khead {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 6px 12px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
   font-family: var(--font-mono);
@@ -448,9 +457,23 @@ body.menu-open #v7 header {
 
 #v7 .krate {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 10px;
+  min-width: 0;
   margin-top: 16px;
+}
+
+/* Keep numeric tokens LTR and isolated so Arabic RTL does not reorder +124 or 1,842. */
+#v7 .krate strong,
+#v7 .krate em,
+#v7 .donut b,
+#v7 .kgoal strong,
+#v7 .trow em,
+#v7 .bars b {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
 }
 
 #v7 .krate strong {
@@ -488,9 +511,13 @@ body.menu-open #v7 header {
 
 #v7 .kgrid {
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   gap: 16px;
   margin-top: 14px;
+}
+
+#v7 .kgrid > div {
+  min-width: 0;
 }
 
 #v7 .tk {
@@ -545,9 +572,15 @@ body.menu-open #v7 header {
 
 #v7 .kgoal {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
+  min-width: 0;
   margin-top: 8px;
+}
+
+#v7 .kgoal > div:last-child {
+  min-width: 0;
 }
 
 #v7 .donut {
@@ -583,6 +616,7 @@ body.menu-open #v7 header {
 
 #v7 .kgoal strong {
   display: block;
+  white-space: nowrap;
   font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
@@ -602,12 +636,18 @@ body.menu-open #v7 header {
 #v7 .trow {
   display: flex;
   justify-content: space-between;
+  gap: 6px;
   font-family: var(--font-mono);
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text2);
   margin-top: 8px;
+}
+
+#v7 .trow span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 #v7 .trow em {
@@ -1117,6 +1157,75 @@ body.menu-open #v7 header {
   box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.4);
 }
 
+/* community + pricing */
+#v7 .trust-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+#v7 .trust-card {
+  min-width: 0;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  padding: 24px;
+}
+
+#v7 .trust-card .tk {
+  margin-bottom: 14px;
+}
+
+#v7 .trust-card h3 {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+#v7 .trust-card p:last-child {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text2);
+}
+
+#v7 .pricing-sect {
+  border-top: 1px solid var(--line-2);
+}
+
+#v7 .pricing-lead {
+  max-width: 64ch;
+  margin-bottom: 24px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text2);
+}
+
+#v7 .pricing-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+#v7 .pricing-foot p {
+  max-width: 66ch;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
 /* footer */
 #v7 footer {
   padding: 72px 0 120px;
@@ -1215,6 +1324,10 @@ body.menu-open #v7 header {
 
   #v7 .rail {
     grid-template-columns: 1fr 1fr;
+  }
+
+  #v7 .trust-grid {
+    grid-template-columns: 1fr;
   }
 
   #v7 .fcard:nth-child(2),
@@ -1322,6 +1435,14 @@ body.menu-open #v7 header {
 
   #v7 .rail {
     grid-template-columns: 1fr;
+  }
+
+  #v7 .krate strong {
+    font-size: 38px;
+  }
+
+  #v7 .kgoal {
+    gap: 8px;
   }
 
   #v7 .fbot {

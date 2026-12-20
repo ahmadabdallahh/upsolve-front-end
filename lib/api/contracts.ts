@@ -140,6 +140,7 @@ export const analysisShareSchema = z.object({
   token: z.string().min(1),
   path: z.string(),
   createdAt: z.string(),
+  expiresAt: z.string().nullable().optional(),
 });
 
 export const analysisShareResponseSchema = z.object({

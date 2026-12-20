@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { headers } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Bricolage_Grotesque, Geist_Mono, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { Providers } from "@/components/providers";
@@ -44,6 +45,14 @@ export async function generateMetadata(): Promise<Metadata> {
       template: "%s — Upsolve",
     },
     description,
+    alternates: {
+      canonical: "./",
+      languages: {
+        en: "./",
+        ar: "./",
+        "x-default": "./",
+      },
+    },
     manifest: "/manifest.webmanifest",
     openGraph: {
       title,
@@ -68,6 +77,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const locale = (await getLocale()) as Language;
   const messages = (await import(`../messages/${locale}.json`)).default;
   const t = await getTranslations("Common");
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   return (
     <html
@@ -80,7 +90,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     >
       <head>
         <meta id="theme-color" name="theme-color" content="#101010" />
-        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: bootScript }} />
         {process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN ? (
           <AnalyticsScript domain={process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN} />
         ) : null}

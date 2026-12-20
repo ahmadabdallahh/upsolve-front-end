@@ -41,19 +41,23 @@ const catalog = {
   ],
 };
 
-function makeSettings(credentials: AiSettings["credentials"]): AiSettings {
+function makeSettings(
+  credentials: AiSettings["credentials"],
+  preference: AiSettings["preference"] = null,
+): AiSettings {
   return {
     catalog: { ...catalog, capabilities: [...catalog.capabilities], tiers: [...catalog.tiers] },
     credentials,
-    preference: null,
+    preference,
   };
 }
 
 function renderPicker(
   credentials: AiSettings["credentials"],
   selection: RunAiSelectionValue | null = null,
+  preference: AiSettings["preference"] = null,
 ) {
-  const settings = makeSettings(credentials);
+  const settings = makeSettings(credentials, preference);
   return render(
     <I18nProvider initialLocale="en" initialMessages={en}>
       <RunAiPicker settings={settings} selection={selection} onChange={vi.fn()} disabled={false} />
@@ -162,5 +166,103 @@ describe("RunAiPicker", () => {
     expect(
       screen.getByText("Add model IDs for this custom provider in Settings."),
     ).toBeInTheDocument();
+  });
+
+  it("shows the saved preference provider and model when there is no explicit selection", () => {
+    renderPicker(
+      [
+        {
+          provider: "gemini",
+          keyLast4: "1234",
+          status: "valid",
+          lastValidatedAt: null,
+          baseUrl: null,
+          customName: null,
+          customModels: [],
+        },
+      ],
+      null,
+      { provider: "gemini", model: "gemini-2.5-pro" },
+    );
+
+    expect(screen.getByRole("combobox", { name: "Provider" })).toHaveValue("gemini");
+    expect(screen.getByRole("combobox", { name: "Model" })).toHaveValue("gemini-2.5-pro");
+    expect(screen.getByRole("combobox", { name: "Category" })).toBeEnabled();
+  });
+
+  it("syncs the selected provider when selection arrives after mount", () => {
+    const credentials: AiSettings["credentials"] = [
+      {
+        provider: "gemini",
+        keyLast4: "1234",
+        status: "valid",
+        lastValidatedAt: null,
+        baseUrl: null,
+        customName: null,
+        customModels: [],
+      },
+    ];
+    const settings = makeSettings(credentials);
+    const { rerender } = render(
+      <I18nProvider initialLocale="en" initialMessages={en}>
+        <RunAiPicker settings={settings} selection={null} onChange={vi.fn()} disabled={false} />
+      </I18nProvider>,
+    );
+    expect(screen.getByRole("combobox", { name: "Provider" })).toHaveValue("");
+
+    rerender(
+      <I18nProvider initialLocale="en" initialMessages={en}>
+        <RunAiPicker
+          settings={settings}
+          selection={{ provider: "gemini", model: "gemini-2.5-pro" }}
+          onChange={vi.fn()}
+          disabled={false}
+        />
+      </I18nProvider>,
+    );
+    expect(screen.getByRole("combobox", { name: "Provider" })).toHaveValue("gemini");
+    expect(screen.getByRole("combobox", { name: "Model" })).toHaveValue("gemini-2.5-pro");
+  });
+
+  it("lets a saved-preference picker switch back to server default", async () => {
+    const user = userEvent.setup();
+    const credentials: AiSettings["credentials"] = [
+      {
+        provider: "gemini",
+        keyLast4: "1234",
+        status: "valid",
+        lastValidatedAt: null,
+        baseUrl: null,
+        customName: null,
+        customModels: [],
+      },
+    ];
+    function PreferencePicker() {
+      const [selection, setSelection] = useState<RunAiSelectionValue | null>(null);
+      return (
+        <>
+          <RunAiPicker
+            settings={makeSettings(credentials, { provider: "gemini", model: "gemini-2.5-pro" })}
+            selection={selection}
+            onChange={setSelection}
+            disabled={false}
+          />
+          <output data-testid="selection">
+            {selection ? `${selection.provider}:${selection.model}` : "server"}
+          </output>
+        </>
+      );
+    }
+    render(
+      <I18nProvider initialLocale="en" initialMessages={en}>
+        <PreferencePicker />
+      </I18nProvider>,
+    );
+    expect(screen.getByRole("combobox", { name: "Provider" })).toHaveValue("gemini");
+
+    await user.selectOptions(screen.getByRole("combobox", { name: "Provider" }), "");
+
+    expect(screen.getByRole("combobox", { name: "Provider" })).toHaveValue("");
+    expect(screen.getByTestId("selection")).toHaveTextContent("server");
   });
 });

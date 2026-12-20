@@ -12,7 +12,7 @@ export const instant = false;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("AuthPages.verify");
-  return { title: t("metaTitle"), description: t("metaDescription") };
+  return { title: t("metaTitle"), description: t("metaDescription"), robots: { index: false } };
 }
 
 type VerifySearchParams = Promise<{

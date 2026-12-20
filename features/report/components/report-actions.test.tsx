@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
@@ -15,6 +15,7 @@ const messages = {
       ...en.ReportExtra.share,
       confirmRevoke: "Confirm revoke",
       cancel: "Cancel",
+      expiresOn: "Expires {date}",
     },
   },
 } as typeof en;
@@ -298,5 +299,123 @@ describe("ReportActions", () => {
 
     await waitFor(() => expect(auth.refetch).toHaveBeenCalled());
     expect(nav.replace).toHaveBeenCalledWith(expect.stringContaining("/login"));
+  });
+
+  it("shows the expiry date when present and no-expiry when absent", async () => {
+    const user = userEvent.setup();
+    const share = {
+      analysisId,
+      token: "expiring-token",
+      path: "/api/v1/shared/expiring-token",
+      createdAt: "2026-01-03T10:15:00.000Z",
+      expiresAt: "2026-01-10T10:15:00.000Z",
+    };
+    api.getAnalysisShare.mockResolvedValueOnce({ share });
+    renderActions();
+
+    await user.click(screen.getByRole("button", { name: "Share report" }));
+    await screen.findByRole("textbox", { name: "Public share link" });
+    expect(screen.getByText(/Expires .*2026/)).toBeInTheDocument();
+    expect(screen.queryByText(/No expiry/)).not.toBeInTheDocument();
+
+    cleanup();
+    api.getAnalysisShare.mockResolvedValueOnce({ share: { ...share, expiresAt: null } });
+    renderActions();
+    await user.click(screen.getByRole("button", { name: "Share report" }));
+    await screen.findByRole("textbox", { name: "Public share link" });
+    expect(screen.getByText(/No expiry/)).toBeInTheDocument();
+    expect(screen.queryByText(/Expires/)).not.toBeInTheDocument();
+  });
+
+  it("ignores a stale load that resolves after revoke completes", async () => {
+    const user = userEvent.setup();
+    const existingShare = {
+      analysisId,
+      token: "existing-token",
+      path: "/api/v1/shared/existing-token",
+      createdAt: "2026-01-03T10:15:00.000Z",
+      expiresAt: null,
+    };
+    api.getAnalysisShare.mockResolvedValueOnce({ share: existingShare });
+    let resolveRevoke!: () => void;
+    api.revokeAnalysisShare.mockReturnValueOnce(
+      new Promise<void>((resolve) => {
+        resolveRevoke = resolve;
+      }),
+    );
+    renderActions();
+
+    await user.click(screen.getByRole("button", { name: "Share report" }));
+    await screen.findByRole("textbox", { name: "Public share link" });
+    await user.click(screen.getByRole("button", { name: "Revoke link" }));
+    await user.click(screen.getByRole("button", { name: "Confirm revoke" }));
+    await user.click(screen.getByRole("button", { name: "Close share dialog" }));
+
+    let resolveLoad!: (value: { share: typeof existingShare }) => void;
+    api.getAnalysisShare.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveLoad = resolve;
+      }),
+    );
+    await user.click(screen.getByRole("button", { name: "Share report" }));
+    expect(screen.getByText("Checking share status")).toBeInTheDocument();
+
+    await act(async () => {
+      resolveRevoke();
+      await Promise.resolve();
+    });
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent("Share link revoked."),
+    );
+    expect(screen.getByRole("button", { name: "Create share link" })).toBeInTheDocument();
+
+    await act(async () => {
+      resolveLoad({ share: existingShare });
+      await Promise.resolve();
+    });
+    await waitFor(() =>
+      expect(screen.queryByRole("textbox", { name: "Public share link" })).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole("button", { name: "Create share link" })).toBeInTheDocument();
+  });
+
+  it("ignores a stale create that resolves after the link was revoked", async () => {
+    const user = userEvent.setup();
+    const createdShare = {
+      analysisId,
+      token: "created-token",
+      path: "/api/v1/shared/created-token",
+      createdAt: "2026-01-03T10:15:00.000Z",
+      expiresAt: null,
+    };
+    let resolveCreate!: (value: typeof createdShare) => void;
+    api.createAnalysisShare.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveCreate = resolve;
+      }),
+    );
+    renderActions();
+
+    await user.click(screen.getByRole("button", { name: "Share report" }));
+    await user.click(await screen.findByRole("button", { name: "Create share link" }));
+    expect(screen.getByRole("button", { name: "Creating" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Close share dialog" }));
+
+    api.getAnalysisShare.mockResolvedValueOnce({ share: createdShare });
+    await user.click(screen.getByRole("button", { name: "Share report" }));
+    await screen.findByRole("textbox", { name: "Public share link" });
+    await user.click(screen.getByRole("button", { name: "Revoke link" }));
+    await user.click(screen.getByRole("button", { name: "Confirm revoke" }));
+    await waitFor(() => expect(api.revokeAnalysisShare).toHaveBeenCalledWith(analysisId));
+    await screen.findByRole("button", { name: "Create share link" });
+
+    await act(async () => {
+      resolveCreate(createdShare);
+      await Promise.resolve();
+    });
+    await waitFor(() =>
+      expect(screen.queryByRole("textbox", { name: "Public share link" })).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole("button", { name: "Create share link" })).toBeInTheDocument();
   });
 });

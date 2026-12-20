@@ -27,6 +27,16 @@ export function track(event: AnalyticsEvent, properties: Record<string, unknown>
   }
   const dataLayer = (window as unknown as { dataLayer?: unknown[] }).dataLayer;
   if (Array.isArray(dataLayer)) dataLayer.push({ event, ...properties });
+  try {
+    const plausible = (
+      window as unknown as {
+        plausible?: (event: string, options?: { props?: Record<string, unknown> }) => void;
+      }
+    ).plausible;
+    if (typeof plausible === "function") plausible(event, { props: properties });
+  } catch {
+    // Third-party analytics must never break the app.
+  }
   window.dispatchEvent(new CustomEvent("upsolve:analytics", { detail: payload }));
 }
 

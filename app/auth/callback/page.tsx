@@ -26,7 +26,7 @@ export async function generateMetadata({
   const t = await getTranslations("AuthPagesExtra.callback");
   const params = await searchParams;
   const copy = CALLBACK_COPY_KEYS[callbackKind(first(params.status))];
-  return { title: t("metaTitle"), description: t(copy.body) };
+  return { title: t("metaTitle"), description: t(copy.body), robots: { index: false } };
 }
 
 export default async function AuthCallbackPage({

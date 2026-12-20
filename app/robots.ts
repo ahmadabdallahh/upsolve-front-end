@@ -6,7 +6,25 @@ function siteUrl() {
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/auth/", "/reset-password"] },
+    rules: {
+      userAgent: "*",
+      allow: "/",
+      disallow: [
+        "/auth/",
+        "/reset-password",
+        "/forgot-password",
+        "/unsubscribe",
+        "/verify-email",
+        "/dashboard",
+        "/settings",
+        "/admin",
+        "/coach",
+        "/training",
+        "/compare",
+        "/reports",
+        "/contests",
+      ],
+    },
     sitemap: `${siteUrl()}/sitemap.xml`,
   };
 }

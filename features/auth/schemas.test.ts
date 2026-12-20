@@ -79,6 +79,20 @@ describe("signupFormSchema", () => {
     const parsed = signupFormSchema.parse(valid);
     expect(parsed.username).toBe("coder_17");
     expect(parsed.email).toBe("coder@example.com");
+    expect(parsed.codeforcesHandle).toBeUndefined();
+  });
+
+  it("validates an optional Codeforces handle when provided", () => {
+    expect(signupFormSchema.safeParse({ ...valid, codeforcesHandle: "  " }).success).toBe(true);
+    const parsed = signupFormSchema.parse({ ...valid, codeforcesHandle: "  tourist  " });
+    expect(parsed.codeforcesHandle).toBe("tourist");
+    const invalid = signupFormSchema.safeParse({ ...valid, codeforcesHandle: "bad handle!" });
+    expect(invalid.success).toBe(false);
+    if (!invalid.success) {
+      expect(invalid.error.issues.some((issue) => issue.path.includes("codeforcesHandle"))).toBe(
+        true,
+      );
+    }
   });
 
   it("reports confirm password mismatch on confirmPassword", () => {

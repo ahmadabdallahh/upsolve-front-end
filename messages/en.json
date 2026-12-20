@@ -84,13 +84,13 @@
       "titleAccent": "Smarter",
       "titleAfter": ".",
       "titleSecondLine": "Compete Better.",
-      "lead": "After every contest, see what was left on the table, get this week’s 7-problem plan, and track solves automatically. Arabic and RTL included. The sample report below uses fictional data; create a free account to analyze your own handle.",
+      "lead": "After every contest, see what was left on the table, get this week’s 5–7-problem plan, and track solves automatically. Arabic and RTL included. The sample report below uses fictional data; create a free account to analyze your own handle.",
       "getStarted": "Get Started",
       "exploreFeatures": "Explore Features",
       "metaSeason": "Report — ",
       "metaWeek": "5 coaching sections",
       "metaStatus": "Weekly plan — ",
-      "metaActive": "7 problems",
+      "metaActive": "5–7 problems",
       "handleLabel": "Codeforces handle (sample illustration only)",
       "handlePlaceholder": "tourist",
       "trySample": "View fictional sample report",
@@ -134,7 +134,7 @@
     },
     "stats": {
       "aiSections": "AI coaching sections per report",
-      "weeklyPlan": "Problem weekly training plan",
+      "weeklyPlan": "Problems in the weekly training plan",
       "metrics": "Deterministic metrics with provenance",
       "languages": "Arabic and English with RTL",
       "note": "Product capabilities, not user counts."
@@ -160,7 +160,8 @@
       "support": "Support",
       "login": "Log in",
       "copyright": "© {year} Upsolve. All rights reserved.",
-      "tagline": "Analyze · Fix · Train weekly"
+      "tagline": "Analyze · Fix · Train weekly",
+      "pricing": "Pricing & limits"
     },
     "marquee": {
       "ariaLabel": "Tracked topics",
@@ -180,6 +181,30 @@
       ],
       "pause": "Pause topic ticker",
       "play": "Play topic ticker"
+    },
+    "community": {
+      "kicker": "ICPC & competitive programming communities",
+      "title": "Built for ICPC teams, coaches, and regionals",
+      "body": "From university ICPC teams and coaches to self-taught contenders across MENA, Upsolve turns Codeforces contests into a weekly training loop in Arabic or English.",
+      "teamsTitle": "Teams & coaches",
+      "teamsBody": "Coaches review assigned students read-only, while every member follows their own contest gaps, weekly plan, and progress.",
+      "regionalsTitle": "Regionals & MENA",
+      "regionalsBody": "Made for ICPC regional preparation and Arabic-speaking communities across MENA, using public Codeforces data as the source.",
+      "arabicTitle": "Arabic-first & RTL",
+      "arabicBody": "Every screen works right-to-left in Arabic or English. Codeforces topic tags stay in English for consistency."
+    },
+    "pricing": {
+      "kicker": "Free tier & pricing honesty",
+      "title": "Free today. No paid tier yet.",
+      "body": "Core training is free. Here are the exact AI limits, with no hidden upsell.",
+      "freeTitle": "50 analyses / day per account",
+      "freeBody": "50 server-key Gemini analyses per day per account. The remaining count is shown in Settings → AI and resets at 00:00 UTC.",
+      "sharedTitle": "Shared 1,000 / day ceiling",
+      "sharedBody": "Server-key analyses share a server-wide ceiling of 1,000 requests per day. If busy days hit it first, server AI pauses until 00:00 UTC.",
+      "byokTitle": "Bring your own key (BYOK)",
+      "byokBody": "Add your own AI provider key to bypass server quotas and use your preferred models. You pay that provider directly.",
+      "note": "There is no paid Upsolve subscription yet. Deterministic metrics and percentages are always free of AI quotas.",
+      "link": "Read full limits & methodology"
     }
   },
   "Pages": {
@@ -1862,7 +1887,7 @@
     },
     "empty": {
       "title": "No training plan yet",
-      "description": "Complete a Codeforces analysis to generate a focused weekly plan of problems to solve.",
+      "description": "Complete a Codeforces analysis to generate a focused weekly plan of up to 7 problems to solve.",
       "action": "Start an analysis"
     },
     "header": {
@@ -1998,7 +2023,8 @@
       "loadError": "Could not load share status. Try again.",
       "retry": "Retry",
       "confirmRevoke": "Confirm revoke",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "expiresOn": "Expires {date}"
     },
     "ownerActions": {
       "label": "Report actions",
@@ -2230,7 +2256,7 @@
       "title": "How Upsolve computes your report",
       "lead": "Upsolve separates deterministic metrics from AI interpretation so you can trust the numbers and judge the advice.",
       "metricsTitle": "Metrics and provenance",
-      "metricsBody": "Submission counts, solve rates, topic/difficulty breakdowns, consistency, and rating progression are computed from your public Codeforces data. Topic strength compares recent versus earlier acceptance rates and labels strong/improving/weak states. Provenance records schema and metric versions. Codeforces topic and tag labels stay in English.",
+      "metricsBody": "Submission counts, solve rates, topic/difficulty breakdowns, consistency, and rating progression are computed from your public Codeforces data. Topic strength compares recent versus earlier acceptance rates and labels strong/improving/weak states. Provenance records schema and metric versions. Codeforces topic and tag labels stay in English. Weekly training plans target 5–7 problems.",
       "aiTitle": "AI interpretation and limits",
       "aiBody": "Five AI sections summarize performance, topics, difficulty, consistency, and recommendations. They can be wrong or generic, depend on the chosen provider/model, and are not official Codeforces data.",
       "freshnessTitle": "Data freshness",
@@ -2260,11 +2286,13 @@
         "weeklyPlan": "Weekly training plan"
       },
       "loopTitle": "From report to weekly plan",
-      "loopBody": "The report flags missed contest opportunities, ranks topic gaps, and feeds a 7-problem weekly plan. Solving on Codeforces is detected automatically.",
+      "loopBody": "The report flags missed contest opportunities, ranks topic gaps, and feeds a 5–7-problem weekly plan. Solving on Codeforces is detected automatically.",
       "cta": "Analyze your real handle",
       "back": "Back to home",
       "sampleBadge": "Sample illustration · fictional handle · not real data",
-      "visitorNote": "You entered @{handle}. The numbers below are illustrative sample data for @{sample}, not real data for @{handle}."
+      "visitorNote": "You entered @{handle}. The numbers below are illustrative sample data for @{sample}, not real data for @{handle}.",
+      "weeklyPlanValue": "5–7 problems",
+      "weekNote": "Week"
     },
     "home": "Home"
   },

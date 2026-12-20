@@ -1,4 +1,9 @@
-import { apiErrorFromResponse, apiUrl } from "./client";
+import {
+  apiErrorFromResponse,
+  apiUrl,
+  EXPORT_REQUEST_TIMEOUT_MS,
+  fetchWithTimeout,
+} from "./client";
 
 export function queryString(params: Record<string, string | number | undefined | null>) {
   const query = new URLSearchParams();
@@ -29,12 +34,17 @@ export async function fetchBlob(
   path: string,
   accept: string,
   init: RequestInit = {},
+  timeoutMs = EXPORT_REQUEST_TIMEOUT_MS,
 ): Promise<Blob> {
-  const response = await fetch(apiUrl(path), {
-    ...init,
-    headers: { ...init.headers, Accept: accept },
-    credentials: "include",
-  });
+  const response = await fetchWithTimeout(
+    apiUrl(path),
+    {
+      ...init,
+      headers: { ...init.headers, Accept: accept },
+      credentials: "include",
+    },
+    timeoutMs,
+  );
   if (!response.ok) throw await apiErrorFromResponse(response);
   return response.blob();
 }

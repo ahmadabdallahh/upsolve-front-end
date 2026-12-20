@@ -175,6 +175,79 @@ describe("apiFetch", () => {
       code: "INVALID_RESPONSE",
     });
   });
+
+  it("times out after the default 15s timeout", async () => {
+    vi.useFakeTimers();
+    try {
+      const fetchMock = vi.fn((_url: string, init?: RequestInit) => {
+        return new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+        });
+      });
+      vi.stubGlobal("fetch", fetchMock);
+
+      let settled = false;
+      const outcome = apiFetch("/slow", okSchema).then(
+        (value) => {
+          settled = true;
+          return value;
+        },
+        (error: unknown) => {
+          settled = true;
+          return error;
+        },
+      );
+      await vi.advanceTimersByTimeAsync(14_999);
+      expect(settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(await outcome).toMatchObject({ status: 408, code: "TIMEOUT" });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("honors a per-call timeoutMs instead of aborting at 15s", async () => {
+    vi.useFakeTimers();
+    try {
+      let resolveRequest!: (response: Response) => void;
+      const fetchMock = vi.fn((_url: string, init?: RequestInit) => {
+        return new Promise<Response>((resolve, reject) => {
+          resolveRequest = resolve;
+          init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+        });
+      });
+      const combined = vi.fn((url: string, init?: RequestInit) =>
+        url.endsWith("/auth/csrf")
+          ? Promise.resolve(json({ data: { csrfToken: "token-1" } }))
+          : fetchMock(url, init),
+      );
+      vi.stubGlobal("fetch", combined);
+
+      let settled = false;
+      const outcome = apiFetch("/slow", okSchema, {
+        method: "POST",
+        timeoutMs: 60_000,
+      }).then(
+        (value) => {
+          settled = true;
+          return value;
+        },
+        (error: unknown) => {
+          settled = true;
+          return error;
+        },
+      );
+      await vi.advanceTimersByTimeAsync(0);
+      await vi.advanceTimersByTimeAsync(15_000);
+      expect(settled).toBe(false);
+      resolveRequest(json({ data: { value: 7 } }));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(await outcome).toEqual({ value: 7 });
+      expect(combined).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe("apiUrl", () => {

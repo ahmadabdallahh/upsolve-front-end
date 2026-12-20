@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { codeforcesHandleSchema } from "@/features/analysis/schemas";
 
 const encoder = new TextEncoder();
 
@@ -47,12 +48,26 @@ export const loginPasswordSchema = z
     }
   });
 
+export const optionalCodeforcesHandleSchema = z
+  .string()
+  .trim()
+  .optional()
+  .superRefine((value, context) => {
+    if (!value) return;
+    const parsed = codeforcesHandleSchema.safeParse(value);
+    if (parsed.success) return;
+    for (const issue of parsed.error.issues) {
+      context.addIssue({ code: "custom", message: issue.message });
+    }
+  });
+
 export const signupFormSchema = z
   .object({
     username: usernameSchema,
     email: emailSchema,
     password: signupPasswordSchema,
     confirmPassword: z.string().min(1, "Confirm your password."),
+    codeforcesHandle: optionalCodeforcesHandleSchema,
   })
   .superRefine((values, context) => {
     if (values.password !== values.confirmPassword) {
